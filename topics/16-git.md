@@ -943,6 +943,240 @@ Merge Queue چه مشکلی را حل می‌کند؟
 
 **Follow-up questions** #1599 چه زمانی Squash Merge مناسب است؟ · #1598 Merge Queue چه مشکلی را حل می‌کند؟
 
+## 1601. How does Git manage changes internally?
+
+معماری داخلی Git چگونه کار می‌کند؟ تفاوت Working Directory، Staging Area
+و Repository چیست؟
+
+> Git سه فضای اصلی دارد: Working Directory محل تغییر فایل‌ها، Staging
+> Area محل آماده‌سازی تغییرات برای Commit و Repository محل نگهداری
+> Objectها و تاریخچه است. با `git add` محتوای فایل به‌صورت Blob ذخیره و
+> Index به آن اشاره می‌کند. با `git commit` یک Commit Object ساخته می‌شود
+> که به Tree و Commit والد اشاره دارد.
+
+از دید مهندسی، Staging Area امکان ساخت Atomic Commit را فراهم می‌کند و
+باعث می‌شود تغییرات مستقل، قابل بررسی و قابل بازگشت باشند.
+
+**Follow-up questions** #1602 Git Objects چیست؟ · #1603 تفاوت HEAD و
+Branch چیست؟
+
+**کلیدواژه‌ها** Working Directory، Staging Area، Index، Repository،
+Atomic Commit
+
+---
+
+## 1602. What are the four main Git objects?
+
+چهار نوع اصلی Git Object یعنی Blob، Tree، Commit و Tag را توضیح دهید.
+
+> Blob محتوای فایل را نگهداری می‌کند. Tree ساختار دایرکتوری و ارجاع به
+> Blobها و Treeهای دیگر را نگهداری می‌کند. Commit به یک Tree، Commitهای
+> والد و اطلاعاتی مانند Author و Message اشاره می‌کند. Tag برای نام‌گذاری
+> یک نسخه یا Object مشخص استفاده می‌شود. Git مبتنی بر Snapshot است، نه
+> ذخیره صرفاً Diff تغییرات؛ البته برای بهینه‌سازی از مکانیزم‌هایی مانند
+> Delta Compression استفاده می‌کند.
+
+از دید مهندسی، این ساختار امکان مدیریت نسخه‌ها، استفاده مجدد از داده‌های
+یکسان و بازیابی وضعیت پروژه در هر Commit را فراهم می‌کند.
+
+**Follow-up questions** #1603 Lightweight Tag و Annotated Tag چه تفاوتی
+دارند؟ · #1604 Git Hash چگونه تولید می‌شود؟
+
+**کلیدواژه‌ها** Blob، Tree، Commit، Tag، Snapshot، Object Database
+
+---
+
+## 1603. What are HEAD and Detached HEAD?
+
+مفهوم HEAD چیست؟ تفاوت HEAD، Branch و Detached HEAD را توضیح دهید.
+
+> HEAD یک Reference است که موقعیت فعلی Checkout را مشخص می‌کند. در حالت
+> معمول به Branch فعلی اشاره دارد و Branch نیز به آخرین Commit خود اشاره
+> می‌کند. در Detached HEAD مستقیماً روی یک Commit قرار می‌گیریم. اگر در این
+> وضعیت Commit جدیدی ایجاد کنیم، Commit ساخته می‌شود اما Branch معمولی
+> به‌صورت خودکار به آن اشاره نمی‌کند.
+
+برای جلوگیری از گم شدن Reference هنگام ادامه توسعه، بهتر است یک Branch
+جدید ایجاد کنیم:
+
+```bash
+git switch -c feature/recovered-work
+```
+
+**Follow-up questions** #1604 تفاوت SHA-1 و SHA-256 چیست؟ · #1605 چرا
+Rebase شناسه Commitها را تغییر می‌دهد؟
+
+**کلیدواژه‌ها** HEAD، Branch، Detached HEAD، Reference، Checkout
+
+---
+
+## 1604. How does Git identify objects using hashes?
+
+Git چگونه از Hash برای شناسایی Objectها استفاده می‌کند؟ چرا تغییر یک
+کاراکتر می‌تواند Hash یک Object را تغییر دهد؟
+
+> Git از Content Addressable Storage استفاده می‌کند؛ یعنی هر Object
+> براساس محتوای خود شناسه دریافت می‌کند. در محاسبه Hash، نوع Object،
+> اندازه و محتوای آن دخیل هستند. با تغییر محتوا، Hash جدیدی تولید می‌شود.
+> Git به‌صورت سنتی از SHA-1 استفاده می‌کند و SHA-256 نیز در Repositoryهای
+> جدید پشتیبانی می‌شود.
+
+از دید مهندسی، Hash امکان شناسایی Objectها، بررسی یکپارچگی داده‌ها و
+جلوگیری از ذخیره‌سازی تکراری محتوا را فراهم می‌کند.
+
+**Follow-up questions** #1605 Git Merge و Rebase چه تفاوتی دارند؟ ·
+#1606 Three-way Merge چگونه کار می‌کند؟
+
+**کلیدواژه‌ها** Hash، SHA-1، SHA-256، Content Addressable Storage،
+Integrity
+
+---
+
+## 1605. How do merge and rebase differ?
+
+فرق merge و rebase چیست؟
+
+> Merge دو تاریخچه را به هم می‌رساند و ممکن است یک Commit ادغام بسازد.
+> Rebase تغییرات شاخه را روی مبنای تازه دوباره اعمال می‌کند، پس شناسه
+> Commitهای بازپخش‌شده عوض می‌شود. برای شاخه شخصی قبل از PR از Rebase
+> استفاده می‌کنم. بازنویسی شاخه مشترک نیاز به هماهنگی دارد.
+
+برای مرتب کردن شاخه شخصی قبل از PR می‌توانم Rebase کنم. بازنویسی شاخه‌ای
+که دیگران روی آن کار کرده‌اند نیاز به هماهنگی دارد.
+
+**Follow-up questions** #1606 Fast-Forward Merge چیست؟ · #1607 Three-way
+Merge چگونه کار می‌کند؟
+
+**کلیدواژه‌ها** Merge، Rebase، History، Fast-Forward، Merge Commit
+
+---
+
+## 1606. How do you resolve merge conflicts?
+
+Git چگونه Merge Conflict را تشخیص می‌دهد و چطور باید آن را حل کرد؟
+
+> Git معمولاً از Three-way Merge استفاده می‌کند و سه نسخه Base، Ours و
+> Theirs را بررسی می‌کند. اگر تغییرات دو شاخه ناسازگار باشند و Git نتواند
+> نتیجه نهایی را تشخیص دهد، Conflict ایجاد می‌شود. ابتدا فایل‌های دارای
+> تعارض را شناسایی می‌کنم، منطق هر دو تغییر را بررسی می‌کنم، نتیجه مناسب
+> را پیاده‌سازی می‌کنم و پس از اجرای تست‌ها تغییرات را Stage می‌کنم.
+
+```bash
+git diff --name-only --diff-filter=U
+git add src/payment.service.ts
+git commit
+```
+
+از دید Technical Lead، Conflictهای مکرر ممکن است نشانه وابستگی زیاد
+ماژول‌ها یا ضعف در تقسیم مسئولیت تیم باشند.
+
+**Follow-up questions** #1607 تفاوت Ours و Theirs چیست؟ · #1608 چگونه
+Conflictهای مکرر را کاهش می‌دهیم؟
+
+**کلیدواژه‌ها** Merge Conflict، Three-way Merge، Base، Ours، Theirs
+
+---
+
+## 1607. What are the differences between reset, revert and restore?
+
+تفاوت Reset، Revert و Restore چیست و هرکدام چه کاربردی دارند؟
+
+> Reset برای جابه‌جایی HEAD و تغییر وضعیت Index و Working Directory
+> استفاده می‌شود. در Soft فقط HEAD جابه‌جا می‌شود، در Mixed علاوه بر HEAD،
+> Index هم بازنشانی می‌شود و در Hard هر سه بخش تغییر می‌کنند. Revert یک
+> Commit جدید برای معکوس کردن اثر Commit قبلی می‌سازد. Restore برای
+> بازگرداندن محتوای فایل‌ها استفاده می‌شود.
+
+برای اصلاح Commit منتشرشده روی Main معمولاً Revert را انتخاب می‌کنم، چون
+تاریخچه مشترک را بازنویسی نمی‌کند.
+
+```bash
+git reset --soft HEAD~1
+git revert <commit-hash>
+git restore src/app.ts
+```
+
+**Follow-up questions** #1608 تفاوت Reset Soft و Mixed چیست؟ · #1609 چرا
+Revert برای Main امن‌تر است؟
+
+**کلیدواژه‌ها** Reset، Revert، Restore، HEAD، Index، Working Directory
+
+---
+
+## 1608. How can you recover lost commits using reflog?
+
+Git Reflog چیست و چگونه می‌توان Commitهای ازدست‌رفته را بازیابی کرد؟
+
+> Reflog تاریخچه جابه‌جایی Referenceهای محلی را نگهداری می‌کند. برخلاف Git
+> Log که Commitهای قابل دسترس از Referenceهای فعلی را نمایش می‌دهد،
+> Reflog حرکت‌های قبلی HEAD و Referenceها را نیز ثبت می‌کند. اگر اشتباهاً
+> Reset انجام داده باشیم، می‌توانیم شناسه Commit قبلی را پیدا کنیم و یک
+> Branch جدید برای بازیابی آن بسازیم.
+
+```bash
+git reflog
+git branch recovery <commit-hash>
+```
+
+Reflog محلی است و جایگزین Backup نیست؛ چون اطلاعات آن ممکن است بعد از
+انقضای دوره نگهداری و Garbage Collection از دسترس خارج شوند.
+
+**Follow-up questions** #1609 تفاوت Git Log و Reflog چیست؟ · #1610
+Garbage Collection در Git چیست؟
+
+**کلیدواژه‌ها** Reflog، Recovery، Reset، Reference، Garbage Collection
+
+---
+
+## 1609. How do fetch and pull differ?
+
+تفاوت Git Fetch و Pull چیست؟ Remote Tracking Branch چه کاربردی دارد؟
+
+> Local Branch شاخه موجود در Repository محلی است. Remote Tracking Branch
+> یک Reference محلی است که آخرین وضعیت شناخته‌شده Branch راه دور را
+> نگهداری می‌کند. Fetch اطلاعات جدید را دریافت می‌کند و Remote Tracking
+> Branchها را به‌روزرسانی می‌کند، اما Branch فعلی را ادغام نمی‌کند. Pull
+> معمولاً ابتدا Fetch و سپس Merge یا Rebase انجام می‌دهد.
+
+در تیم‌های چندنفره، ترجیح می‌دهم ابتدا Fetch انجام دهم و تغییرات Remote را
+بررسی کنم تا قبل از ادغام از وضعیت تاریخچه مطلع باشم.
+
+```bash
+git fetch origin
+git log --oneline --graph --all
+```
+
+**Follow-up questions** #1610 تفاوت Origin و Upstream چیست؟ · #1611
+تفاوت Pull با Rebase و Pull با Merge چیست؟
+
+**کلیدواژه‌ها** Fetch، Pull، Remote، Remote Tracking Branch، Origin
+
+---
+
+## 1610. What are the risks of force push?
+
+تفاوت `git push --force` و `git push --force-with-lease` چیست و چرا
+Force Push خطرناک است؟
+
+> Force Push برای بازنویسی Reference راه دور استفاده می‌شود و ممکن است
+> Commitهای جدیدی را که دیگران Push کرده‌اند از تاریخچه Branch حذف کند.
+> Force With Lease قبل از بازنویسی بررسی می‌کند که Reference راه دور هنوز
+> با مقدار مورد انتظار مطابقت داشته باشد. در تیم چندنفره برای جلوگیری از
+> حذف تغییرات دیگران، Force With Lease را به Force Push ترجیح می‌دهم.
+
+```bash
+git push --force-with-lease
+```
+
+از دید Technical Lead، روی Main و Release Branch باید Branch Protection
+فعال باشد، دسترسی مستقیم Push محدود شود و تغییرات از طریق PR انجام شوند.
+
+**Follow-up questions** #1611 تفاوت Force With Lease و Force چیست؟ ·
+#1612 Branch Protection چه مشکلاتی را حل می‌کند؟
+
+**کلیدواژه‌ها** Force Push، Force With Lease، Branch Protection، Remote
+History
+
 ---
 
 برای مطالعهٔ بیشتر · [Git](https://git-scm.com/docs) · [Rebase](https://git-scm.com/docs/git-rebase)

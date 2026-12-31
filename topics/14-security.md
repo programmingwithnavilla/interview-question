@@ -876,6 +876,244 @@ Residual Risk چیست؟
 
 **Follow-up questions** #1407 چطور یک کنترل امنیتی را در CI اعتبارسنجی کنیم؟ · #1406 چطور کنترل‌های امنیتی را اولویت‌بندی کنیم؟
 
+## 1610. What is the difference between Authentication and Authorization?
+
+فرق Authentication و Authorization چیست؟
+
+> Authentication هویت کاربر را تأیید می‌کند، درحالی‌که Authorization مشخص می‌کند کاربر پس از احراز هویت اجازه انجام چه عملیات و دسترسی به چه منابعی را دارد. مثلاً Login موفق به معنی مجاز بودن کاربر برای مشاهده تمام اسناد نیست. بررسی Authorization باید در سمت Backend و متناسب با منبع و عملیات انجام شود.
+
+**Follow-up questions** #1630 What is Multi-Factor Authentication? · #1631 What is Role-Based Access Control?
+
+**کلیدواژه‌ها** Authentication Authorization Identity Access Control Permissions
+
+---
+
+## 1611. What is the difference between Encryption, Hashing, and Encoding?
+
+فرق Encryption و Hashing و Encoding چیست؟
+
+> Encryption داده را با استفاده از کلید به فرمتی غیرقابل خواندن تبدیل می‌کند و امکان بازیابی آن با کلید مناسب وجود دارد. Hashing یک تبدیل یک‌طرفه است و برای ذخیره پسورد از الگوریتم‌هایی مانند Argon2 استفاده می‌کنیم. Encoding صرفاً تغییر فرمت داده برای انتقال یا ذخیره‌سازی است و هدف امنیتی ندارد؛ مانند Base64.
+
+**Follow-up questions** #1632 What is AES-GCM? · #1633 What is a Digital Signature?
+
+**کلیدواژه‌ها** Encryption Hashing Encoding AES Argon2 Base64
+
+---
+
+## 1612. What is SQL Injection and how can you prevent it?
+
+حمله SQL Injection چیست و چگونه از آن جلوگیری می‌کنید؟
+
+> SQL Injection زمانی اتفاق می‌افتد که ورودی کنترل‌نشده کاربر وارد ساختار Query شود و مهاجم بتواند منطق اجرای SQL را تغییر دهد. مهم‌ترین راهکار جلوگیری، استفاده از Parameterized Queries و Prepared Statements است. همچنین باید سطح دسترسی Database User را محدود کنیم و از ساخت Query با String Concatenation اجتناب کنیم.
+
+**Follow-up questions** #1634 What are Prepared Statements? · #1635 Can ORM completely prevent SQL Injection?
+
+**کلیدواژه‌ها** SQL Injection Parameterized Query Prepared Statement ORM Database
+
+---
+
+## 1613. What is Cross-Site Scripting (XSS)?
+
+حمله XSS چیست و چه انواعی دارد؟
+
+> XSS آسیب‌پذیری‌ای است که مهاجم از طریق آن می‌تواند اسکریپت مخرب را در مرورگر قربانی اجرا کند. سه نوع اصلی آن Stored XSS، Reflected XSS و DOM-based XSS هستند. برای جلوگیری باید از Output Encoding، Sanitization، Content Security Policy و روش‌های امن نمایش داده استفاده کنیم. در React خروجی معمولی JSX به‌صورت پیش‌فرض Escape می‌شود، اما استفاده ناامن از dangerouslySetInnerHTML همچنان می‌تواند خطرناک باشد.
+
+**Follow-up questions** #1636 What is Content Security Policy? · #1637 What is the difference between XSS and CSRF?
+
+**کلیدواژه‌ها** XSS Stored Reflected DOM CSP Sanitization
+
+---
+
+## 1614. What is Cross-Site Request Forgery (CSRF)?
+
+حمله CSRF چیست و چگونه از آن جلوگیری می‌کنید؟
+
+> CSRF حمله‌ای است که در آن مهاجم کاربر احراز هویت‌شده را فریب می‌دهد تا بدون اطلاع خودش درخواستی به یک سرویس ارسال کند. این حمله معمولاً زمانی خطرناک است که مرورگر اعتبارنامه‌هایی مانند Cookie را به‌صورت خودکار همراه درخواست ارسال کند. برای جلوگیری از آن می‌توان از CSRF Token، تنظیم SameSite برای Cookie و بررسی Origin استفاده کرد. HttpOnly به‌تنهایی جلوی CSRF را نمی‌گیرد.
+
+**Follow-up questions** #1638 What is the SameSite Cookie attribute? · #1639 Why does HttpOnly not prevent CSRF?
+
+**کلیدواژه‌ها** CSRF Cookie SameSite Origin CSRF Token
+
+---
+
+## 1615. How does JWT work and how does it differ from Session-based Authentication?
+
+JWT چگونه کار می‌کند و چه تفاوتی با Session دارد؟
+
+> JWT ساختاری برای انتقال Claims بین دو طرف است و از سه بخش Header، Payload و Signature تشکیل می‌شود. سرور با بررسی Signature و Claims اعتبار Token را تأیید می‌کند. در Session-based Authentication وضعیت نشست معمولاً سمت سرور نگهداری می‌شود، اما JWT می‌تواند بدون نگهداری Session در هر درخواست اعتبارسنجی شود. بااین‌حال ابطال فوری JWT نیازمند مکانیزم تکمیلی است و JWT همیشه انتخاب بهتری نسبت به Session نیست.
+
+**Follow-up questions** #1640 What is JWT Signature Validation? · #1641 How can you revoke a JWT?
+
+**کلیدواژه‌ها** JWT Session Stateless Claims Signature Authentication
+
+---
+
+## 1616. What is the difference between Access Token and Refresh Token?
+
+تفاوت Access Token و Refresh Token چیست؟
+
+> Access Token برای دسترسی به APIها استفاده می‌شود و معمولاً عمر کوتاهی دارد. Refresh Token برای دریافت Access Token جدید استفاده می‌شود و معمولاً اعتبار طولانی‌تری دارد. برای امنیت بیشتر باید Refresh Token را به‌صورت امن نگهداری کنیم، از Rotation استفاده کنیم و امکان Revoke کردن آن را فراهم کنیم. همچنین باید استفاده مجدد از Token باطل‌شده را شناسایی کنیم.
+
+**Follow-up questions** #1642 What is Refresh Token Rotation? · #1643 How do you detect Refresh Token Reuse?
+
+**کلیدواژه‌ها** Access Token Refresh Token Rotation Revoke Token Expiration
+
+---
+
+## 1617. What is the difference between RBAC, ABAC, and ACL?
+
+تفاوت RBAC و ABAC و ACL چیست؟
+
+> RBAC دسترسی را بر اساس نقش کاربر تعیین می‌کند. ABAC بر اساس ویژگی‌های کاربر، منبع، عملیات و شرایط محیطی تصمیم‌گیری می‌کند. ACL نیز برای هر منبع، لیستی از کاربران یا گروه‌ها و مجوزهای آن‌ها نگهداری می‌کند. در یک سامانه مدیریت اسناد می‌توان از RBAC برای مجوزهای کلی و ABAC برای بررسی مالکیت، سازمان و وضعیت سند استفاده کرد.
+
+**Follow-up questions** #1644 What is Policy-Based Access Control? · #1645 How would you implement Authorization in a multi-tenant system?
+
+**کلیدواژه‌ها** RBAC ABAC ACL Policy Authorization Multi-Tenancy
+
+---
+
+## 1618. What is the Principle of Least Privilege?
+
+اصل حداقل سطح دسترسی چیست؟
+
+> این اصل بیان می‌کند هر کاربر، سرویس یا پردازش باید فقط به حداقل منابع و مجوزهای موردنیاز برای انجام وظیفه خود دسترسی داشته باشد. مثلاً سرویس Document نباید دسترسی کامل به دیتابیس Payment داشته باشد. این اصل را می‌توان با Database Permissions، Kubernetes RBAC، Service Account و Network Policies پیاده‌سازی کرد.
+
+**Follow-up questions** #1646 What is Privilege Escalation? · #1647 How does Least Privilege reduce the Blast Radius?
+
+**کلیدواژه‌ها** Least Privilege RBAC Service Account IAM Blast Radius
+
+---
+
+## 1619. Why is using SHA256 for password storage insecure?
+
+چرا استفاده از SHA256 برای ذخیره پسورد ناامن است؟
+
+> SHA256 یک الگوریتم Hash سریع و عمومی است. این سرعت باعث می‌شود مهاجم بتواند تعداد زیادی Hash را برای حدس زدن پسوردها محاسبه کند. برای ذخیره پسورد بهتر است از الگوریتم‌های اختصاصی مانند Argon2id، bcrypt یا scrypt استفاده کنیم. Salt برای هر پسورد مقدار تصادفی و منحصربه‌فردی ایجاد می‌کند و Pepper یک مقدار محرمانه اضافی است که باید جدا از دیتابیس نگهداری شود.
+
+**Follow-up questions** #1648 What is Salt and Pepper? · #1649 What is the difference between bcrypt and Argon2?
+
+**کلیدواژه‌ها** SHA256 Argon2 bcrypt Salt Pepper Password Hashing
+
+---
+
+## 1620. What is Broken Access Control?
+
+آسیب‌پذیری Broken Access Control چیست؟
+
+> زمانی اتفاق می‌افتد که سیستم نتواند مجوزهای دسترسی کاربران را به‌درستی کنترل کند. مثلاً کاربر A با تغییر شناسه سند در URL بتواند سند کاربر B را مشاهده کند. این حالت یکی از نمونه‌های IDOR است. برای جلوگیری باید مالکیت منبع و مجوز کاربر در Backend بررسی شود. استفاده از UUID به‌تنهایی مشکل را حل نمی‌کند.
+
+**Follow-up questions** #1650 What is IDOR? · #1651 What is Horizontal and Vertical Privilege Escalation?
+
+**کلیدواژه‌ها** Broken Access Control IDOR Ownership Authorization
+
+---
+
+## 1621. What is Rate Limiting and how does it differ from Throttling?
+
+Rate Limiting چیست و چه تفاوتی با Throttling دارد؟
+
+> Rate Limiting تعداد درخواست‌های مجاز را در یک بازه زمانی مشخص محدود می‌کند. Throttling نرخ پردازش یا ارسال درخواست‌ها را کنترل می‌کند و می‌تواند باعث تأخیر یا کاهش سرعت پردازش شود. در معماری Distributed باید از یک منبع مشترک مانند Redis استفاده کنیم تا محدودیت بین تمام Instanceها هماهنگ باشد. الگوریتم‌هایی مانند Token Bucket و Sliding Window برای این کار استفاده می‌شوند.
+
+**Follow-up questions** #1652 What is Token Bucket Algorithm? · #1653 How do you implement Distributed Rate Limiting with Redis?
+
+**کلیدواژه‌ها** Rate Limiting Throttling Redis Token Bucket Sliding Window
+
+---
+
+## 1622. What is CORS and does it protect against server-side attacks?
+
+CORS چیست و آیا جلوی حملات سمت سرور را می‌گیرد؟
+
+> CORS مکانیزمی مبتنی بر HTTP Header است که مشخص می‌کند مرورگر اجازه دارد پاسخ درخواست‌های Cross-Origin را در اختیار JavaScript قرار دهد یا خیر. این مکانیزم مبتنی بر Same-Origin Policy است و به‌تنهایی ابزار کنترل دسترسی Backend محسوب نمی‌شود. حتی با تنظیم صحیح CORS باید Authentication و Authorization مستقل از آن در سمت سرور انجام شوند.
+
+**Follow-up questions** #1654 What is Same-Origin Policy? · #1655 What is a CORS Preflight Request?
+
+**کلیدواژه‌ها** CORS SOP Origin Preflight HTTP Headers
+
+---
+
+## 1623. What is Server-Side Request Forgery (SSRF)?
+
+حمله SSRF چیست؟
+
+> SSRF زمانی اتفاق می‌افتد که مهاجم بتواند Backend را وادار کند به URL یا منابعی درخواست ارسال کند که نباید به آن‌ها دسترسی داشته باشد. مثلاً یک API دریافت URL می‌تواند برای دسترسی به سرویس‌های داخلی یا Metadata زیرساخت مورد سوءاستفاده قرار بگیرد. برای جلوگیری باید از Allowlist، اعتبارسنجی مقصد، مسدود کردن IPهای خصوصی و محدود کردن Egress Network استفاده کنیم.
+
+**Follow-up questions** #1656 What is DNS Rebinding? · #1657 How can Network Policies prevent SSRF?
+
+**کلیدواژه‌ها** SSRF URL Validation DNS Rebinding Egress Allowlist
+
+---
+
+## 1624. How does TLS protect data in transit?
+
+TLS چگونه از اطلاعات در حال انتقال محافظت می‌کند؟
+
+> TLS پروتکلی برای ایجاد ارتباط امن بین دو سیستم است و سه ویژگی اصلی محرمانگی، یکپارچگی و احراز هویت را فراهم می‌کند. در TLS Handshake طرفین پارامترهای ارتباط و کلیدهای موردنیاز را توافق می‌کنند. Certificate نیز برای تأیید هویت سرور استفاده می‌شود. HTTPS در واقع پروتکل HTTP است که روی TLS اجرا می‌شود.
+
+**Follow-up questions** #1658 What happens during TLS Handshake? · #1659 What is the role of Certificate Authority?
+
+**کلیدواژه‌ها** TLS HTTPS Handshake Certificate CA Encryption
+
+---
+
+## 1625. What is a Man-in-the-Middle (MITM) attack?
+
+حمله MITM چیست؟
+
+> MITM زمانی اتفاق می‌افتد که مهاجم بتواند در مسیر ارتباط دو طرف قرار بگیرد و اطلاعات را شنود یا دست‌کاری کند. استفاده از TLS معتبر، بررسی Certificate، فعال‌سازی HSTS و جلوگیری از اتصال به Certificateهای نامعتبر از راهکارهای مقابله هستند. اگر کلاینت Certificate را به‌درستی اعتبارسنجی نکند، حتی استفاده از TLS هم ممکن است در برابر برخی حملات بی‌اثر شود.
+
+**Follow-up questions** #1660 What is HSTS? · #1661 What is Certificate Pinning?
+
+**کلیدواژه‌ها** MITM TLS HSTS Certificate Validation Certificate Pinning
+
+---
+
+## 1626. What is Secrets Management?
+
+مدیریت اطلاعات محرمانه چیست؟
+
+> Secrets Management فرآیند ذخیره‌سازی، دسترسی، چرخش و مدیریت اطلاعات حساس مانند API Key، Password و Private Key است. قرار دادن این اطلاعات در Git خطرناک است، چون ممکن است حتی بعد از حذف فایل در تاریخچه Repository باقی بمانند. بهتر است از ابزارهایی مانند Vault یا Secret Manager استفاده کنیم و دسترسی به Secretها را محدود و قابل Audit کنیم.
+
+**Follow-up questions** #1662 What is Secret Rotation? · #1663 How do Kubernetes Secrets work?
+
+**کلیدواژه‌ها** Secrets Management Vault Secret Rotation Kubernetes IAM
+
+---
+
+## 1627. How do you prevent lateral movement after a Kubernetes service is compromised?
+
+اگر یکی از سرویس‌های Kubernetes مورد نفوذ قرار بگیرد، چگونه از گسترش حمله جلوگیری می‌کنید؟
+
+> هدف اصلی محدود کردن Blast Radius و جلوگیری از Lateral Movement است. برای این کار از Network Policies جهت محدود کردن ارتباط Podها، RBAC برای محدود کردن مجوزها، Service Account مجزا برای هر سرویس و Secret Management برای محافظت از اطلاعات حساس استفاده می‌کنیم. همچنین اجرای Container با کاربر غیر Root، حذف Capabilities غیرضروری و استفاده از mTLS برای ارتباط سرویس‌ها اهمیت دارد.
+
+**Follow-up questions** #1664 What is Kubernetes RBAC? · #1665 What is Network Segmentation?
+
+**کلیدواژه‌ها** Kubernetes Security Network Policy RBAC mTLS Blast Radius
+
+---
+
+## 1628. What is the difference between Vulnerability, Threat, and Risk?
+
+تفاوت Vulnerability و Threat و Risk چیست؟
+
+> Vulnerability یک ضعف یا آسیب‌پذیری در سیستم است. Threat عامل یا شرایطی است که می‌تواند از این ضعف سوءاستفاده کند. Risk احتمال وقوع یک اتفاق نامطلوب همراه با میزان تأثیر آن است. مثلاً SQL Injection یک Vulnerability است، مهاجمی که قصد سوءاستفاده از آن را دارد Threat محسوب می‌شود و احتمال افشای اطلاعات مشتریان Risk است.
+
+**Follow-up questions** #1666 What is CVSS? · #1667 How do you prioritize security risks?
+
+**کلیدواژه‌ها** Vulnerability Threat Risk CVSS Impact Likelihood
+
+---
+
+## 1629. How would you prevent privilege escalation after an account compromise?
+
+اگر یک حساب کاربری مورد نفوذ قرار بگیرد، چگونه از گسترش نفوذ جلوگیری می‌کنید؟
+
+> ابتدا باید دامنه نفوذ و فعالیت‌های مشکوک را شناسایی کنیم و در صورت نیاز حساب، Session و Tokenهای مربوطه را مسدود یا باطل کنیم. سپس با استفاده از Least Privilege، Authorization، MFA، Network Segmentation و Audit Logging از گسترش دسترسی جلوگیری می‌کنیم. همچنین باید امکان تشخیص رفتار غیرعادی و اجرای Incident Response را فراهم کنیم. هدف اصلی محدود کردن Blast Radius و جلوگیری از Lateral Movement است.
+
+**Follow-up questions** #1668 What is Defense in Depth? · #1669 What is Zero Trust Architecture?
+
+**کلیدواژه‌ها** Privilege Escalation Defense in Depth Zero Trust Incident Response Audit Logging
+
 ---
 
 برای مطالعهٔ بیشتر · [REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) · [Passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) · [File uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
