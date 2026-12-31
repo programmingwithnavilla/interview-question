@@ -1,6 +1,7 @@
 // Exact token search. Persian spellings and common technical aliases share a canonical form.
 export function normalize(value = '') {
   return String(value).normalize('NFKC').toLowerCase()
+    .replace(/===/g, ' strict equality ').replace(/==/g, ' loose equality ')
     .replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c))
     .replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
     .replace(/[أإآ]/g, 'ا').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه')
@@ -51,6 +52,13 @@ hash map|hashmap|هش مپ
 tree|trees|درخت
 generic|generics|جنریک|ژنریک|گنریک
 javascript|java script|js|جاوا اسکریپت|جاواسکریپت
+shallow copy|کپی سطحی
+deep copy|کپی عمیق
+temporal dead zone|tdz
+weak reference|weak ref|weakref
+child process|child processes|چایلد پراسس
+forin|for in
+forof|for of
 typescript|type script|ts|تایپ اسکریپت|تایپاسکریپت
 nodejs|node js|node.js|نود جی اس
 proxy|proxies|پروکسی|پراکسی
@@ -275,14 +283,22 @@ export function createSearch(bank, topics, subtopics) {
     'layered architecture':102, 'messaging':1, 'event driven architecture':1601,
     'message broker':1602, 'circular dependency':1651, 'forwardref':1653,
     'prefetchcount':1647, 'noack':1646, 'produceronlymode':1648,
-    'acks':1628, 'durable':1611, 'x message ttl':1615
+    'acks':1628, 'durable':1611, 'x message ttl':1615,
+    'event loop':1666, 'closure':1667, 'promise all':1668, 'promise allsettled':1668,
+    'promise any':1668, 'shallow copy':1669, 'deep copy':1669,
+    'temporal dead zone':1670, 'prototype chain':1672, 'async await':1673,
+    'garbage collection':1674, 'loose equality strict equality':1676, 'weakmap':1678, 'call apply bind':1680,
+    'object freeze object seal':1683, 'symbol':1684, 'immutability':1685,
+    'forin forof':1687, 'debounce throttle':1688, 'currying':1689,
+    'weak reference':1690, 'generator function':1691, 'event delegation':1692,
+    'abortcontroller promise race':1693, 'commonjs esm':1694, 'worker thread child process':1695
   }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.topic===6&&r.supplemental)) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null

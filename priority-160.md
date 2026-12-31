@@ -990,9 +990,9 @@ const id = pickField(order,'id') // number
 
 ترتیب Promise و setTimeout و کد هم‌زمان چیست؟
 
-اول کد هم‌زمان اجرا می‌شه. بعد نوبت microtaskهای آماده مثل then است و پس از آن timer فرصت اجرا پیدا می‌کنه. setTimeout با زمان صفر فقط می‌گوید تأخیر عمدی نمی‌خوام، تضمین نمی‌کنه callback همین الان اجرا شود.
+وقتی کد روی Main Thread اجرا می‌شه، اول تمام دستورهای Synchronous روی Call Stack تموم می‌شن. بعد Runtime، Microtaskهای آماده مثل Promise.then رو پردازش می‌کنه و بعد وارد اجرای Timerها و Callbackهای I/O می‌شه. Delay صفر به معنی زمان اجرای قطعی نیست. یک Microtask Chain طولانی حتی می‌تونه رسیدگی به I/O رو عقب بندازه.
 
-**Example** خروجی این کد A D C B است. در Node ترتیب setImmediate و setTimeout خارج از زمینهٔ مشخص تضمین عمومی ندارد. زنجیرهٔ بی‌پایان microtask می‌تونه I/O رو معطل کند.
+**Example** خروجی مثال زیر A، D، C، B هست. Promise.then جلوتر از Timer اجرا می‌شه. ترتیب setImmediate و setTimeout خارج از یک Context مشخص تضمین عمومی نداره.
 
 ```js
 console.log('A')
@@ -1001,88 +1001,70 @@ Promise.resolve().then(()=>console.log('C'))
 console.log('D')
 ```
 
-**Follow-up questions**
-
-- [703. Promise chaining — When does the Promise executor run?](topics/07-javascript.md#703-promise-chaining--when-does-the-promise-executor-run) · Executor یک Promise چه زمانی اجرا می‌شود؟
-- [717. Async control — How do you preserve output order?](topics/07-javascript.md#717-async-control--how-do-you-preserve-output-order) · چطور ترتیب نتیجه‌ها را در اجرای موازی حفظ کنیم؟
+**Follow-up** Microtask Queue، process.nextTick، libuv phases، Event Loop Lag.
 
 ### 092. How do Promise.all, allSettled, race and any differ?
 
 فرق Promise.all و allSettled و race و any چیست؟
 
-اگر همهٔ نتایج رو لازم دارم از all استفاده می‌کنم. اگر شکست یکی نباید بقیهٔ نتایج رو پنهان کند allSettled مناسبه. race اولین نتیجه، حتی خطا، رو می‌ده. any منتظر اولین موفقیت می‌مونه.
+Promise.all زمانی مناسبه که همه نتیجه‌ها لازم باشن و با اولین Rejection نتیجه کلی Reject می‌شه. allSettled نتیجه تک‌تک عملیات‌ها رو بعد از Settle شدن همه برمی‌گردونه. race اولین نتیجه موفق یا خطا و any اولین نتیجه موفق رو می‌ده. any در صورت شکست همه با AggregateError رد می‌شه. این متدها عملیات باقی‌مونده رو خودکار Cancel نمی‌کنن.
 
-**Example** برای نمایش داشبورد ناقص allSettled مناسبه. شکست all بقیه رو خودکار لغو نمی‌کنه. برای عملیات سازگار از AbortController و برای هزار درخواست از محدودیت هم‌زمانی استفاده می‌کنم.
+**Example** در داشبورد برای Profile و Orders مستقل از allSettled استفاده می‌کنم تا خطای یکی مانع نمایش بقیه نشه. برای Timeout درخواست از AbortController و برای تعداد زیاد عملیات از Concurrency Limit استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [704. Promise chaining — Does Promise.race cancel the loser?](topics/07-javascript.md#704-promise-chaining--does-promiserace-cancel-the-loser) · آیا Promise.race عملیات بازنده را لغو می‌کند؟
-- [715. Async control — Why is Promise.all insufficient for throttling?](topics/07-javascript.md#715-async-control--why-is-promiseall-insufficient-for-throttling) · چرا Promise.all برای Throttling کافی نیست؟
+**Follow-up** Fail-fast، AggregateError، حفظ ترتیب خروجی، Cancellation و Bounded Concurrency.
 
 ### 093. How can a closure retain memory?
 
 Closure چیست و چه ربطی به حافظه دارد؟
 
-تابع حتی بعد از تمام شدن تابع بیرونی به متغیرهای محیطی که در آن تعریف شده دسترسی دارد. به این می‌گوییم closure. برای شمارنده مفید است ولی اگر تابع رو جایی دائمی ثبت کنیم ممکنه دادهٔ بزرگی رو هم زنده نگه دارد.
+Closure یعنی یک Function به Lexical Environment محل تعریف خودش دسترسی داره، حتی اگر Function بیرونی دیگه اجرا نشه. برای State خصوصی یا Callback مفیده. وقتی Closure رو در Listener یا Cache طولانی‌عمر نگه دارم، Referenceهای Captureشده هم ممکنه زنده بمونن و Memory Leak ایجاد کنن.
 
-**Example** هر بار ساخت شمارنده محیط جدا دارد. اگر callback ثبت‌شده در یک emitter سراسری دادهٔ بزرگ درخواست رو capture کند، آن داده تا حذف مرجع باقی می‌مونه.
+**Example** هر بار اجرای counter یک Binding مستقل می‌سازه. در یک EventEmitter مشترک Listenerهای وابسته به Socket رو هنگام Disconnect حذف می‌کنم تا Closureهای بلااستفاده نگه داشته نشن.
 
 ```js
 function counter(){ let n=0; return ()=>++n }
 const next=counter() // next() → 1, next() → 2
 ```
 
-**Follow-up questions**
-
-- [094. How does this differ in arrow functions and regular functions?](topics/07-javascript.md#094-how-does-this-differ-in-arrow-functions-and-regular-functions) · تفاوت this در تابع معمولی و arrow چیست؟
-- [665. JavaScript scope — Why does var often print the final counter?](topics/07-javascript.md#665-javascript-scope--why-does-var-often-print-the-final-counter) · چرا var در حلقه و Callbackها معمولاً مقدار نهایی شمارنده را چاپ می‌کند؟
+**Follow-up** Lexical Environment، Reachability، Garbage Collector و Retaining Path.
 
 ### 096. How do unknown, any and never differ in TypeScript?
 
 فرق unknown و any و never چیست؟
 
-با any می‌تونم تقریباً هر کاری بکنم و بررسی نوع رو از دست می‌دم. با unknown اول باید معلوم کنم چه داده‌ای دارم. never یعنی در آن نقطه نباید هیچ مقدار ممکنی باقی مانده باشه، مثلاً بعد از رسیدگی به تمام حالت‌های یک union.
+any عملاً بررسی Type رو برای اون مقدار کنار می‌ذاره. unknown یعنی Type فعلاً معلوم نیست و قبل از استفاده باید با Narrowing یا Validation مشخصش کنم. never مجموعه مقادیریه که هیچ عضو ممکن نداره و برای مسیرهای غیرقابل‌دسترسی یا Exhaustiveness استفاده می‌شه.
 
-**Example** پاسخ سرویس خارجی رو unknown می‌گیرم و schema رو می‌سنجم. در switch روی union با قرار دادن مقدار باقی‌مانده در never، اضافه شدن حالت جدید بدون رسیدگی خطای کامپایل می‌ده.
+**Example** پاسخ سرویس بیرونی رو unknown می‌گیرم و Zod یا DTO Validation انجام می‌دم. برای switch روی وضعیت Order از never استفاده می‌کنم تا اضافه شدن وضعیت جدید بدون Handler خطای Compile بده.
 
-**Follow-up questions**
-
-- [090. How do TypeScript generics preserve type information?](topics/07-javascript.md#090-how-do-typescript-generics-preserve-type-information-) · Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
-- [725. TypeScript generics — Why use two type parameters for map?](topics/07-javascript.md#725-typescript-generics--why-use-two-type-parameters-for-map) · چرا برای map عمومی در TypeScript دو پارامتر نوع تعریف کنیم؟
+**Follow-up** Type Guard، Exhaustive Check، Type Assertion و Runtime Validation.
 
 ### 098. Why does forEach fail to wait for async callbacks?
 
 چرا await داخل forEach منتظر اتمام همه نمی‌ماند؟
 
-forEach به Promise برگشتی از callback کاری ندارد و قبل از تمام شدن درخواست‌ها برمی‌گردد. اگر ترتیب مهم باشه از for of و await استفاده می‌کنم. برای چند کار مستقل از Promise.all با map استفاده می‌کنم.
+forEach خودش Synchronous Method هست و Promise برگشتی Callback async رو Await نمی‌کنه. بنابراین Function بیرونی ممکنه قبل از پایان عملیات Respond کنه و Rejection هم بدون Handler بمونه. برای اجرای ترتیبی از for...of با await و برای تعداد کم کار مستقل از Promise.all همراه map استفاده می‌کنم.
 
-**Example** اگر ترتیب ثبت گردش‌های حساب مهمه، اجرای سری مناسبه. برای ۵۰هزار ایمیل صف کار با concurrency محدود می‌ذارم تا همه یکجا شروع نشوند.
+**Example** در ثبت ترتیب گردش حساب، بعد از هر عملیات منتظر نتیجه می‌مونم. برای ارسال ۵۰هزار ایمیل از Queue و Concurrency Limit استفاده می‌کنم تا سرویس بیرونی یا Connection Pool تحت فشار قرار نگیره.
 
-**Follow-up questions**
-
-- [716. Async control — How do you implement bounded concurrency?](topics/07-javascript.md#716-async-control--how-do-you-implement-bounded-concurrency) · چطور تعداد عملیات ناهم‌زمان را محدود کنیم؟
-- [715. Async control — Why is Promise.all insufficient for throttling?](topics/07-javascript.md#715-async-control--why-is-promiseall-insufficient-for-throttling) · چرا Promise.all برای Throttling کافی نیست؟
+**Follow-up** Promise.all، Async Iterator، Unhandled Rejection و Bounded Concurrency.
 
 ### 710. Memory management — What makes an object collectible?
 
 چه زمانی یک شیء برای Garbage Collection قابل جمع‌آوری است؟
 
-GC وقتی می‌تونه یک شیء رو جمع کند که دیگر از ریشه‌های زندهٔ برنامه مسیر ارجاع قوی به آن نرسد. زمان دقیق آزاد شدن حافظه دست ما نیست.
+Object زمانی برای Garbage Collection قابل جمع‌آوریه که دیگه از GC Rootها با Strong Reference قابل دسترسی نباشه. تعداد Reference به‌تنهایی معیار کافی نیست. موتور می‌تونه Cycleهای جدا افتاده رو هم جمع‌آوری کنه، اما زمان دقیق آزاد شدن حافظه مشخص نیست.
 
-**Example** بعد از هر بار اتصال و قطع، تعداد listenerها و اندازهٔ heap افزایش می‌یابد. اگر بعد از ۱۰۰ بار قطع، bus هنوز ۱۰۰ تابع نگهدارندهٔ socket رو داشته باشه، GC نمی‌تونه آن‌ها رو جمع کند. بعد از off شمار listener باید به مقدار پایه برگردد.
+**Example** وقتی Request تمام شده و Listener و Timer و Cache به اون اشاره ندارن، Objectهای مربوط به Request می‌تونن جمع‌آوری بشن.
 
-**Follow-up questions**
-
-- [711. Memory management — Do circular references always leak?](topics/07-javascript.md#711-memory-management--do-circular-references-always-leak) · آیا ارجاع‌های حلقوی همیشه Memory Leak ایجاد می‌کنند؟
-- [712. Memory management — Why does removing an anonymous listener fail?](topics/07-javascript.md#712-memory-management--why-does-removing-an-anonymous-listener-fail) · چرا حذف Listener ناشناس ممکن است ناموفق باشد؟
+**Follow-up** Reachability، Mark-and-Sweep، Generation و Retaining Path.
 
 ### 716. Async control — How do you implement bounded concurrency?
 
 چطور تعداد عملیات ناهم‌زمان را محدود کنیم؟
 
-به‌جای اینکه هزار Promise رو یکجا شروع کنم، بیست worker راه می‌اندازم. هر کدام پس از تمام شدن کار فعلی، درخواست بعدی رو از صف برمی‌دارد. به این ترتیب هیچ‌وقت بیش از بیست درخواست فعال ندارم.
+برای محدود کردن Concurrency، تعداد کارهای In-flight رو ثابت نگه می‌دارم و با پایان هر کار، Job بعدی شروع می‌شه. می‌تونم از یک Worker Pool یا Semaphore و Libraryهایی مثل p-limit استفاده کنم. Error Policy و Cancellation باید مشخص باشن.
 
-**Example** برای هزار درخواست بیرونی بیش از ۲۰ کار هم‌زمان مجاز نیست. در نمونهٔ زیر حتی برای هزار شناسه حداکثر بیست عملیات هم‌زمان آغاز می‌شه. خروجی به ترتیب ورودی می‌مونه. برای کنترل خطا در هر کار باید سیاست جدا تعریف شود.
+**Example** در Import فایل، حداکثر ۱۰ Validation یا Write فعال می‌ذارم و ظرفیت Connection Pool و Latency رو اندازه می‌گیرم تا Limit مناسب انتخاب بشه.
 
 ```js
 async function bounded(ids, load) {
@@ -1099,10 +1081,7 @@ async function bounded(ids, load) {
 }
 ```
 
-**Follow-up questions**
-
-- [715. Async control — Why is Promise.all insufficient for throttling?](topics/07-javascript.md#715-async-control--why-is-promiseall-insufficient-for-throttling) · چرا Promise.all برای Throttling کافی نیست؟
-- [717. Async control — How do you preserve output order?](topics/07-javascript.md#717-async-control--how-do-you-preserve-output-order) · چطور ترتیب نتیجه‌ها را در اجرای موازی حفظ کنیم؟
+**Follow-up** Semaphore، Queue، Backpressure، Retry و Fairness.
 
 ## [Application Architecture](topics/08-architecture.md)
 

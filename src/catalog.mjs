@@ -63,15 +63,16 @@ Microservices and WebSocket gateways|86,650-659|microservices,MessagePattern,Eve
 Queues and scheduled jobs|660-664|queue,worker,Cron,background job,event emitter,صف,تسک زمان بندی
 Circular dependencies and refactoring|1651-1658|circular dependency,circular dependecy,forwardRef,ModuleRef,barrel file,refactoring,provider cycle,module cycle,وابستگی حلقوی,وابستگی دوری
 DI, scopes and execution context|1659-1665|IoC,DIP,DI,Dependency Injection,Dependency Inversion,Inject,Injection Token,useExisting,useClass,metadata,ExecutionContext,ArgumentsHost,Scope.REQUEST`,
-`JavaScript scope and closures|93-94,665-670|scope,closure,this,var,let,const,hoisting,TDZ,کلوژر,اسکوپ
-Equality, objects and prototypes|95,671-685|prototype,Object.is,strict equality,shallow copy,deep copy,structuredClone,descriptor,کپی,پروتوتایپ
-Proxy and collections|88,686-694|Proxy,Reflect,trap,Map,Set,WeakMap,WeakSet,پروکسی,پراکسی,مپ
-Array methods and functions|695-699,749-753|array,map,filter,reduce,find,debounce,throttle,memoization,currying,آرایه,توابع
-Promises, async and event loop|91-92,98,700-709,715-724|Promise,async,await,event loop,nextTick,setImmediate,microtask,concurrency,AbortSignal,async iterator,پرامیس,ایونت لوپ,همزمانی
-Memory management|89,710-714|memory leak,GC,garbage collection,heap snapshot,retaining path,RSS,نشت حافظه,مموری لیک,گاربج کالکشن
+`JavaScript scope and closures|93-94,665-670,1667,1670-1671,1680|scope,closure,this,var,let,const,hoisting,TDZ,call,apply,bind,کلوژر,اسکوپ
+Equality, objects and prototypes|95,671-685,1669,1672,1676-1677,1683-1686|prototype,Object.is,strict equality,shallow copy,deep copy,structuredClone,descriptor,Symbol,Immutability,کپی,پروتوتایپ
+Proxy and collections|88,686-694,1678-1679|Proxy,Reflect,trap,Map,Set,WeakMap,WeakSet,پروکسی,پراکسی,مپ
+Array methods and functions|695-699,749-753,1682,1687-1689|array,map,filter,reduce,find,forEach,for...in,for...of,debounce,throttle,memoization,currying,آرایه,توابع
+Promises, async and event loop|91-92,98,700-709,715-724,1666,1668,1673,1681,1691,1693|Promise,async,await,event loop,nextTick,setImmediate,microtask,concurrency,AbortSignal,async iterator,generator,پرامیس,ایونت لوپ,همزمانی
+Memory management|89,710-714,1674,1690|memory leak,GC,garbage collection,heap snapshot,retaining path,RSS,WeakRef,نشت حافظه,مموری لیک,گاربج کالکشن
 TypeScript generics and type narrowing|90,96,725-732|TypeScript,generic,keyof,type guard,unknown,any,never,discriminated union,جنریک,تایپ اسکریپت
 Utility types and type safety|97,733-743|TypeScript,utility types,Partial,Record,Pick,Omit,Readonly,strictNullChecks,satisfies,interface,تایپ,اینترفیس
-Modules and builds|744-748|CommonJS,ESM,import,export,module,tsconfig,path alias,ماژول`,
+Modules and builds|744-748,1694|CommonJS,ESM,import,export,module,tsconfig,path alias,ماژول
+Node.js runtime and event handling|1675,1692,1695|event delegation,event bubbling,EventEmitter,libuv,thread pool,worker threads,child process,non blocking I/O,IPC,همزمانی`,
 `DDD strategic design|99,754-764|DDD,domain driven design,bounded context,ubiquitous language,context map,anti corruption layer,دامنه محور,زبان مشترک
 Aggregates and domain behavior|103,765-779|aggregate,entity,value object,domain service,domain event,invariant,اگریکیت,موجودیت,شی ارزش
 Layered, clean and hexagonal architecture|102,104,780-789|layered architecture,layer architecture,clean architecture,hexagonal,ports and adapters,معماری لایه ای,معماری تمیز

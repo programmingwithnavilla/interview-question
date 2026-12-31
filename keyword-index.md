@@ -1673,9 +1673,9 @@
 
 ## JavaScript and TypeScript
 
-### JavaScript scope and closures (8)
+### JavaScript scope and closures (12)
 
-**Keywords** scope · closure · this · var · let · const · hoisting · TDZ · کلوژر · اسکوپ
+**Keywords** scope · closure · this · var · let · const · hoisting · TDZ · call · apply · bind · کلوژر · اسکوپ
 
 - [093. How can a closure retain memory?](topics/07-javascript.md#093-how-can-a-closure-retain-memory) ★
   Closure چیست و چه ربطی به حافظه دارد؟
@@ -1693,10 +1693,18 @@
   Lexical Shadowing چیست؟
 - [670. JavaScript scope — What is hoisted for var?](topics/07-javascript.md#670-javascript-scope--what-is-hoisted-for-var)
   در var چه چیزی Hoist می‌شود؟
+- [1667. What is a Closure and how can it cause a memory leak?](topics/07-javascript.md#1667-what-is-a-closure-and-how-can-it-cause-a-memory-leak)
+  Closure چیست و چطور می‌تواند باعث Memory Leak شود؟
+- [1670. What are the differences between var, let and const, and what is TDZ?](topics/07-javascript.md#1670-what-are-the-differences-between-var-let-and-const-and-what-is-tdz)
+  تفاوت var، let و const چیست و Temporal Dead Zone یا TDZ چه مفهومی دارد؟
+- [1671. How is this determined in JavaScript and how do Arrow Functions differ?](topics/07-javascript.md#1671-how-is-this-determined-in-javascript-and-how-do-arrow-functions-differ)
+  مقدار this در JavaScript چگونه تعیین می‌شود و Arrow Function چه تفاوتی دارد؟
+- [1680. What are the differences between call, apply and bind?](topics/07-javascript.md#1680-what-are-the-differences-between-call-apply-and-bind)
+  تفاوت call، apply و bind در JavaScript چیست؟
 
-### Equality, objects and prototypes (16)
+### Equality, objects and prototypes (24)
 
-**Keywords** prototype · Object.is · strict equality · shallow copy · deep copy · structuredClone · descriptor · کپی · پروتوتایپ
+**Keywords** prototype · Object.is · strict equality · shallow copy · deep copy · structuredClone · descriptor · Symbol · Immutability · کپی · پروتوتایپ
 
 - [095. How do shallow and deep copies differ?](topics/07-javascript.md#095-how-do-shallow-and-deep-copies-differ)
   فرق کپی سطحی و عمیق چیست؟
@@ -1730,8 +1738,24 @@
   تفاوت Object.seal و Object.freeze چیست؟
 - [685. Property descriptors — Is Object.freeze recursive?](topics/07-javascript.md#685-property-descriptors--is-objectfreeze-recursive)
   آیا Object.freeze تودرتو عمل می‌کند؟
+- [1669. What is the difference between Shallow Copy and Deep Copy?](topics/07-javascript.md#1669-what-is-the-difference-between-shallow-copy-and-deep-copy)
+  تفاوت Shallow Copy و Deep Copy چیست؟
+- [1672. What is the Prototype Chain in JavaScript?](topics/07-javascript.md#1672-what-is-the-prototype-chain-in-javascript)
+  Prototype Chain در JavaScript چیست؟
+- [1676. What is the difference between == and === in JavaScript?](topics/07-javascript.md#1676-what-is-the-difference-between--and--in-javascript)
+  تفاوت == و === در JavaScript چیست؟
+- [1677. How do null, undefined and NaN differ?](topics/07-javascript.md#1677-how-do-null-undefined-and-nan-differ)
+  تفاوت null، undefined و NaN چیست؟
+- [1683. What is the difference between Object.freeze and Object.seal?](topics/07-javascript.md#1683-what-is-the-difference-between-objectfreeze-and-objectseal)
+  تفاوت Object.freeze و Object.seal چیست؟
+- [1684. What is a Symbol and how does it differ from a String property key?](topics/07-javascript.md#1684-what-is-a-symbol-and-how-does-it-differ-from-a-string-property-key)
+  Symbol چیست و چه تفاوتی با String به‌عنوان Object Key دارد؟
+- [1685. What is Immutability and why is it useful in backend applications?](topics/07-javascript.md#1685-what-is-immutability-and-why-is-it-useful-in-backend-applications)
+  Immutability چیست و چرا در پروژه‌های Backend اهمیت دارد؟
+- [1686. How does Object.create differ from the new operator?](topics/07-javascript.md#1686-how-does-objectcreate-differ-from-the-new-operator)
+  تفاوت Object.create و استفاده از new چیست؟
 
-### Proxy and collections (10)
+### Proxy and collections (12)
 
 **Keywords** Proxy · Reflect · trap · Map · Set · WeakMap · WeakSet · پروکسی · پراکسی · مپ
 
@@ -1755,10 +1779,14 @@
   چرا WeakMap قابل پیمایش نیست؟
 - [694. Collections — Can WeakMap replace an LRU cache?](topics/07-javascript.md#694-collections--can-weakmap-replace-an-lru-cache)
   آیا WeakMap می‌تواند جای کش LRU را بگیرد؟
+- [1678. What are the differences between Map and WeakMap?](topics/07-javascript.md#1678-what-are-the-differences-between-map-and-weakmap)
+  تفاوت Map و WeakMap چیست؟
+- [1679. What is the difference between Set and Array?](topics/07-javascript.md#1679-what-is-the-difference-between-set-and-array)
+  تفاوت Set و Array چیست؟
 
-### Array methods and functions (10)
+### Array methods and functions (14)
 
-**Keywords** array · map · filter · reduce · find · debounce · throttle · memoization · currying · آرایه · توابع
+**Keywords** array · map · filter · reduce · find · forEach · for...in · for...of · debounce · throttle · memoization · currying · آرایه · توابع
 
 - [695. Array methods — map or forEach?](topics/07-javascript.md#695-array-methods--map-or-foreach)
   تفاوت map و forEach چیست؟
@@ -1780,10 +1808,18 @@
   چرا برای تبدیل داده تابع Pure را ترجیح می‌دهیم؟
 - [753. Functional utilities — How do you avoid stale closure state?](topics/07-javascript.md#753-functional-utilities--how-do-you-avoid-stale-closure-state)
   چطور از وضعیت قدیمی داخل Closure جلوگیری کنیم؟
+- [1682. How do forEach, map and filter differ?](topics/07-javascript.md#1682-how-do-foreach-map-and-filter-differ)
+  تفاوت forEach، map و filter چیست؟
+- [1687. What is the difference between for...in and for...of?](topics/07-javascript.md#1687-what-is-the-difference-between-forin-and-forof)
+  تفاوت for...in و for...of چیست؟
+- [1688. What is the difference between Debounce and Throttle?](topics/07-javascript.md#1688-what-is-the-difference-between-debounce-and-throttle)
+  تفاوت Debounce و Throttle چیست؟
+- [1689. What is Currying in JavaScript?](topics/07-javascript.md#1689-what-is-currying-in-javascript)
+  Currying چیست و چه کاربردی دارد؟
 
-### Promises, async and event loop (23)
+### Promises, async and event loop (29)
 
-**Keywords** Promise · async · await · event loop · nextTick · setImmediate · microtask · concurrency · AbortSignal · async iterator · پرامیس · ایونت لوپ · همزمانی
+**Keywords** Promise · async · await · event loop · nextTick · setImmediate · microtask · concurrency · AbortSignal · async iterator · generator · پرامیس · ایونت لوپ · همزمانی
 
 - [091. In what order do synchronous code, promises and timers run?](topics/07-javascript.md#091-in-what-order-do-synchronous-code-promises-and-timers-run) ★
   ترتیب Promise و setTimeout و کد هم‌زمان چیست؟
@@ -1831,10 +1867,22 @@
   چه زمانی Async Generator مفید است؟
 - [724. Generators — How do you consume an async iterable?](topics/07-javascript.md#724-generators--how-do-you-consume-an-async-iterable)
   چطور یک Async Iterable را پیمایش کنیم؟
+- [1666. How does the Event Loop work in JavaScript?](topics/07-javascript.md#1666-how-does-the-event-loop-work-in-javascript)
+  Event Loop در JavaScript چگونه کار می‌کند؟
+- [1668. What are the differences between Promise.all, allSettled, race and any?](topics/07-javascript.md#1668-what-are-the-differences-between-promiseall-allsettled-race-and-any)
+  تفاوت Promise.all، Promise.allSettled، Promise.race و Promise.any چیست؟
+- [1673. How does async/await work with Promises?](topics/07-javascript.md#1673-how-does-asyncawait-work-with-promises)
+  async/await چگونه کار می‌کند و چه تفاوتی با Promise دارد؟
+- [1681. How do Synchronous and Asynchronous execution differ?](topics/07-javascript.md#1681-how-do-synchronous-and-asynchronous-execution-differ)
+  تفاوت Synchronous و Asynchronous چیست؟
+- [1691. What is a Generator Function and how does it work?](topics/07-javascript.md#1691-what-is-a-generator-function-and-how-does-it-work)
+  Generator Function چیست و چگونه کار می‌کند؟
+- [1693. Why is AbortController different from Promise.race when cancelling an operation?](topics/07-javascript.md#1693-why-is-abortcontroller-different-from-promiserace-when-cancelling-an-operation)
+  چرا AbortController با Promise.race برای Cancel کردن یک عملیات تفاوت دارد؟
 
-### Memory management (6)
+### Memory management (8)
 
-**Keywords** memory leak · GC · garbage collection · heap snapshot · retaining path · RSS · نشت حافظه · مموری لیک · گاربج کالکشن
+**Keywords** memory leak · GC · garbage collection · heap snapshot · retaining path · RSS · WeakRef · نشت حافظه · مموری لیک · گاربج کالکشن
 
 - [089. How do you detect and prevent memory leaks in Node.js?](topics/07-javascript.md#089-how-do-you-detect-and-prevent-memory-leaks-in-nodejs-) ★
   چطور Memory Leak در Node.js را تشخیص می‌دهید و جلو می‌گیرید؟
@@ -1848,6 +1896,10 @@
   Retaining Path در Heap Snapshot چیست؟
 - [714. Memory management — How can buffers grow outside the heap?](topics/07-javascript.md#714-memory-management--how-can-buffers-grow-outside-the-heap)
   چطور Bufferها خارج از JS Heap رشد می‌کنند؟
+- [1674. How does the Garbage Collector reclaim memory, and when does it retain objects?](topics/07-javascript.md#1674-how-does-the-garbage-collector-reclaim-memory-and-when-does-it-retain-objects)
+  Garbage Collector چگونه حافظه را آزاد می‌کند و چه زمانی نمی‌تواند یک Object را حذف کند؟
+- [1690. How does WeakRef differ from a normal Strong Reference?](topics/07-javascript.md#1690-how-does-weakref-differ-from-a-normal-strong-reference)
+  تفاوت WeakRef و Reference معمولی چیست؟
 
 ### TypeScript generics and type narrowing (10)
 
@@ -1903,7 +1955,7 @@
 - [743. Type safety — Can TypeScript validate incoming JSON alone?](topics/07-javascript.md#743-type-safety--can-typescript-validate-incoming-json-alone)
   آیا TypeScript به‌تنهایی JSON ورودی را اعتبارسنجی می‌کند؟
 
-### Modules and builds (5)
+### Modules and builds (6)
 
 **Keywords** CommonJS · ESM · import · export · module · tsconfig · path alias · ماژول
 
@@ -1917,6 +1969,19 @@
   چرا از Circular Import دوری کنیم؟
 - [748. Modules and builds — What is a declaration file?](topics/07-javascript.md#748-modules-and-builds--what-is-a-declaration-file)
   فایل Declaration چیست؟
+- [1694. What are the differences between CommonJS and ES Modules in Node.js?](topics/07-javascript.md#1694-what-are-the-differences-between-commonjs-and-es-modules-in-nodejs)
+  تفاوت CommonJS و ES Modules در Node.js چیست؟
+
+### Node.js runtime and event handling (3)
+
+**Keywords** event delegation · event bubbling · EventEmitter · libuv · thread pool · worker threads · child process · non blocking I/O · IPC · همزمانی
+
+- [1675. How can JavaScript handle concurrent I/O despite being single-threaded?](topics/07-javascript.md#1675-how-can-javascript-handle-concurrent-io-despite-being-single-threaded)
+  با وجود Single-thread بودن JavaScript، چطور عملیات I/O هم‌زمان انجام می‌شوند؟
+- [1692. What is Event Delegation and why is it useful?](topics/07-javascript.md#1692-what-is-event-delegation-and-why-is-it-useful)
+  Event Delegation چیست و چه مزیتی دارد؟
+- [1695. How do Worker Threads and Child Processes differ in Node.js?](topics/07-javascript.md#1695-how-do-worker-threads-and-child-processes-differ-in-nodejs)
+  تفاوت Worker Threads و Child Processes در Node.js چیست؟
 
 ## Application Architecture
 

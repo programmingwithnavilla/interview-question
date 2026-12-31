@@ -38,12 +38,13 @@ const collectionLabels = {
   all: 'All questions',
   priority: 'Top 10 per topic',
   review: 'Quick review',
+  javascript: 'JavaScript 30',
   drills: 'Interview drills',
   saved: 'Bookmarks',
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const collectionIcons = { all:'≡', priority:'★', review:'◷', javascript:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
 const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
@@ -66,6 +67,7 @@ function collectionIncludes(question, collection=state.collection) {
   switch(collection) {
     case 'priority': return question.priority
     case 'review': return question.starred
+    case 'javascript': return question.topic===6&&question.supplemental
     case 'drills': return question.supplemental
     case 'saved': return saved.has(question.id)
     case 'recent': return recent.includes(question.id)
@@ -81,6 +83,7 @@ function filterOptions() {
     priority: state.collection==='priority',
     review: state.collection==='review',
     supplemental: state.collection==='drills',
+    seniorJavaScript: state.collection==='javascript',
     bookmarks: state.collection==='saved' ? saved : state.collection==='recent' ? new Set(recent) : null,
     documented: state.collection==='cases',
     withCode: state.withCode
@@ -166,6 +169,7 @@ function makeHighlighter(query) {
 }
 function orderResults(results) {
   if(input.value.trim())return results
+  if(state.collection==='javascript')return [...results].sort((a,b)=>a.question.id-b.question.id)
   if(state.collection==='recent') {
     const order=new Map(recent.map((id,index)=>[id,index]))
     return [...results].sort((a,b)=>order.get(a.question.id)-order.get(b.question.id))
@@ -194,8 +198,9 @@ function renderResults(resetScroll) {
     const question=result.question
     const group=groupsById.get(question.subtopic)
     let heading=''
-    if(grouped&&lastGroup!==group.id)heading='<div class="result-group">'+escapeHtml(group.name)+'</div>'
-    lastGroup=group.id
+    const groupKey=state.collection==='javascript'?(question.id<=1675?'Main 10':'Additional 20'):group.id
+    if(grouped&&lastGroup!==groupKey)heading='<div class="result-group">'+escapeHtml(state.collection==='javascript'?groupKey:group.name)+'</div>'
+    lastGroup=groupKey
     return heading+resultRow(result,index,query,highlight)
   }).join(''):'<div class="empty-list">No matching questions</div>'
   if(resetScroll) list.scrollTop=0
