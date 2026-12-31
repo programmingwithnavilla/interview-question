@@ -9,7 +9,12 @@ Retries and error handling|8,191-194|retry,backoff,jitter,DLQ,dead letter queue,
 Outbox and idempotency|5-6,152,195-202|transactional outbox,inbox,idempotency,deduplication,CDC,پیام تکراری,اوت باکس,اید مپوتنسی
 Saga and event contracts|14-15,203-210|Saga,compensation,orchestration,choreography,schema evolution,versioning,ساگا,جبران,قرارداد رویداد
 Event sourcing and Redis Streams|17-18,211-218|event sourcing,projection,replay,snapshot,Redis Streams,XACK,XPENDING,XAUTOCLAIM,بازپخش,ردیس استریم
-Backpressure and stream processing|13,16,219-230|backpressure,consumer lag,queue capacity,watermark,request reply,correlation ID,فشار برگشتی,تاخیر صف,ظرفیت صف`,
+Backpressure and stream processing|13,16,219-230|backpressure,consumer lag,queue capacity,watermark,request reply,correlation ID,فشار برگشتی,تاخیر صف,ظرفیت صف
+Messaging architecture fundamentals|1601-1610|EDA,event driven architecture,message broker,producer,consumer,fan-out,choreography,eventual consistency,poison message,معماری رویداد محور,صف پیام
+RabbitMQ queue and message properties|1611-1625|RabbitMQ,durable,exclusive,autoDelete,persistent,deliveryMode,x-message-ttl,x-expires,x-dead-letter-exchange,x-dead-letter-routing-key,mandatory,x-max-length,x-overflow,x-queue-type,redelivered,consumerTag,headers
+Kafka configuration properties|1626-1639|bootstrap.servers,group.id,client.id,acks,enable.idempotence,max.in.flight.requests.per.connection,retries,delivery.timeout.ms,linger.ms,batch.size,compression.type,auto.offset.reset,enable.auto.commit,max.poll.records,session.timeout.ms,heartbeat.interval.ms,retention.ms,cleanup.policy
+CloudEvents event attributes|1640-1645|CloudEvents,specversion,type,source,id,subject,time,data,datacontenttype,dataschema,event metadata
+NestJS transports and BullMQ properties|1646-1650|noAck,prefetchCount,producerOnlyMode,attempts,backoff,jobId,removeOnComplete,NestJS,RabbitMQ,Kafka,BullMQ`,
 `TypeORM migrations|19-20,25-26,266-275|TypeORM,migration,migration:create,migration:generate,migration:run,migration:revert,synchronize,backfill,مایگریشن,مهاجرت,تغییر اسکیما
 Prisma migrations and errors|23,153,306-310|Prisma,migrate dev,migrate deploy,db push,migrate resolve,P2002,P2003,P2025,P2034,پریزما,خطای مایگریشن
 Persistence and updates|236-245,261-265|repository,save,insert,update,preload,soft delete,restore,partial update,حذف نرم,ذخیره,به روز رسانی
@@ -55,7 +60,9 @@ Interceptors and exception filters|625-634|interceptor,exception filter,catchErr
 Controllers and lifecycle hooks|87,635-644|controller,route,passthrough,StreamableFile,onModuleInit,onApplicationBootstrap,shutdown,hooks,کنترلر,چرخه عمر
 NestJS with TypeORM|645-649|TypeORM,InjectRepository,forFeature,DataSource,repository,تایپ اورم
 Microservices and WebSocket gateways|86,650-659|microservices,MessagePattern,EventPattern,ClientProxy,SubscribeMessage,WebSocketGateway,سوکت,میکروسرویس
-Queues and scheduled jobs|660-664|queue,worker,Cron,background job,event emitter,صف,تسک زمان بندی`,
+Queues and scheduled jobs|660-664|queue,worker,Cron,background job,event emitter,صف,تسک زمان بندی
+Circular dependencies and refactoring|1651-1658|circular dependency,circular dependecy,forwardRef,ModuleRef,barrel file,refactoring,provider cycle,module cycle,وابستگی حلقوی,وابستگی دوری
+DI, scopes and execution context|1659-1665|IoC,DIP,DI,Dependency Injection,Dependency Inversion,Inject,Injection Token,useExisting,useClass,metadata,ExecutionContext,ArgumentsHost,Scope.REQUEST`,
 `JavaScript scope and closures|93-94,665-670|scope,closure,this,var,let,const,hoisting,TDZ,کلوژر,اسکوپ
 Equality, objects and prototypes|95,671-685|prototype,Object.is,strict equality,shallow copy,deep copy,structuredClone,descriptor,کپی,پروتوتایپ
 Proxy and collections|88,686-694|Proxy,Reflect,trap,Map,Set,WeakMap,WeakSet,پروکسی,پراکسی,مپ

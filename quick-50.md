@@ -8,41 +8,49 @@
 
 معماری رویدادمحور چیست و چه زمانی انتخابش می‌کنیم؟
 
-وقتی سفارش پرداخت شد، سرویس پرداخت فقط خبر OrderPaid را منتشر می‌کند. انبار و حسابداری هر کدام کار خودشان را انجام می‌دهند. مزیتش این است که برای اضافه کردن سیستم امتیازدهی لازم نیست کد پرداخت را تغییر بدهیم. در عوض باید حواسمان به پیام تکراری و تأخیر مصرف‌کننده باشد.
+Event-driven Architecture رو وقتی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن و لازم نباشه ناشر منتظر نتیجه همه اون‌ها بمونه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هر کدوم رفتار خودشون رو دارن. مزیت اصلی کاهش Temporal Coupling و امکان Scale مستقل هست. در عوض Eventual Consistency، مدیریت خطا، Ordering و Idempotency رو باید از ابتدا طراحی کنیم.
 
-**Example** برای ارسال رسید و امتیازدهی مناسب است. برای اعلام فوری مجاز بودن پرداخت، پاسخ هم‌زمان یا وضعیت صریح «در انتظار» لازم است.
+**Example** اگر بعد از پرداخت، انبار، حسابداری و سیستم امتیازدهی همگی باید کار کنن، یک Integration Event منتشر می‌کنم. اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
+
+**Follow-up** Event vs Command، Pub/Sub، Outbox، Idempotent Consumer و Saga.
 
 ### 002. How do queues, Pub/Sub and event streams differ?
 
 فرق Queue با Pub/Sub و Event Stream چیست؟
 
-اگر از سه کارگر فقط یکی باید رسید را بسازد، یک صف کافی است. اگر انبار و حسابداری هر دو باید از خرید باخبر شوند، برای هر کدام اشتراک جدا می‌گذارم. وقتی لازم است گزارش دیروز را دوباره بسازم، سراغ Stream می‌روم چون می‌توانم از offset قبلی بخوانم.
+در Work Queue چند Consumer برای برداشتن کار از یک صف رقابت می‌کنن، بنابراین هدف اینه هر Job توسط یک Worker انجام بشه. Pub/Sub یک Event رو برای چند Subscription مستقل منتشر می‌کنه و Event Stream یک Log ماندگار و قابل Replay در اختیار Consumer Groupها می‌ذاره. انتخاب بستگی به نوع تحویل و نیاز به تاریخچه داره.
 
-**Example** اگر قرار باشد هم انبار و هم حسابداری همهٔ سفارش‌ها را ببینند، وصل کردن هر دو به یک صف کاری اشتباه است. در آن حالت ممکن است سفارش ۴۲ را فقط انبار بگیرد و سفارش ۴۳ را فقط حسابداری. در RabbitMQ می‌شود دو صف جدا را به یک exchange وصل کرد.
+**Example** برای تولید PDF یک Queue کاری کافی هست. برای اینکه مالی و انبار هر دو از OrderPaid خبردار بشن Subscription مستقل می‌سازم. اگر مدل گزارش باید دوباره از تاریخچه ساخته بشه، Stream مثل Kafka مناسب‌تره.
+
+**Follow-up** Queue vs Topic، Consumer Group، Routing، Offset و Replay.
 
 ### 003. Kafka or RabbitMQ for a new service?
 
 چه زمانی Kafka و چه زمانی RabbitMQ؟
 
-سؤال اولم این است که بعد از مصرف، باز هم به پیام نیاز داریم؟ برای ساخت مجدد گزارش از تاریخچهٔ سفارش‌ها معمولاً Kafka را انتخاب می‌کنم. برای تقسیم کارهایی مثل ساخت PDF بین چند worker با مسیریابی و ACK جداگانه، RabbitMQ انتخاب ساده‌ای است.
+Kafka و RabbitMQ هر دو Message Broker هستن ولی مدل عملیاتی متفاوتی دارن. Kafka برای Event Stream ماندگار، Throughput بالا، Consumer Groupهای مستقل و Replay مناسب هست. RabbitMQ در مدل Queue و Exchange برای Work Queue، Routing انعطاف‌پذیر و ACK پیام‌ها کاربرد ساده‌ای داره. انتخابم براساس حجم، Ordering، نیاز Replay، Latency و توان عملیاتی تیمه.
 
-**Example** مثلاً لاگ سفارش با نیاز بازسازی گزارش را روی Kafka و کار تولید PDF را در صف می‌گذارم. هزینهٔ عملیات، تأخیر و مهارت تیم را هم می‌سنجم. RabbitMQ هم قابلیت Streams دارد.
+**Example** برای تاریخچه سفارش‌هایی که گزارش‌ها باید دوباره ازش ساخته بشن Kafka رو ارزیابی می‌کنم. برای تولید تصویر و PDF، RabbitMQ یا Job Queue می‌تونه نیاز رو با پیچیدگی کمتر پوشش بده.
+
+**Follow-up** Kafka partition/offset، RabbitMQ Exchange/Binding، Retention، Quorum Queue و DLQ.
 
 ### 004. What do at-most-once, at-least-once and exactly-once guarantee?
 
 سه تضمین تحویل پیام چه تفاوتی دارند؟
 
-در at-most-once ممکن است پیام از دست برود. در at-least-once پیام می‌تواند دوباره برسد، پس مصرف‌کننده باید تکرار را تحمل کند. وقتی می‌گوییم exactly-once باید محدوده‌اش را بگوییم. تضمین Kafka خودبه‌خود شامل برداشت از حساب بانکی نمی‌شود.
+At-most-once یعنی پیام ممکنه از دست بره ولی در محدوده تعریف‌شده دوباره تحویل داده نمی‌شه. At-least-once احتمال Duplicate Delivery رو می‌پذیره تا پیام با Retry قابل بازیابی باشه. Exactly-once باید محدوده مشخص داشته باشه، یعنی اثر پردازش در اون محدوده یک بار ثبت بشه. Broker به‌تنهایی اثر خارجی مثل عملیات بانکی رو Exactly-once نمی‌کنه.
 
-**Example** تراکنش Kafka می‌تواند offset و خروجی Kafka را با هم ثبت کند. فراخوانی API بانک خارج از آن است و به کلید یکتای پرداخت و تطبیق نتیجه نیاز دارد.
+**Example** تراکنش Kafka می‌تونه Offset ورودی و رکورد خروجی Kafka رو با هم Commit کنه. اما برای برداشت از بانک، Idempotency Key و استعلام نتیجه پرداخت مستقل لازم هست.
+
+**Follow-up** Exactly-once semantics vs Effect-once، commit/ACK، Inbox و Transactional Outbox.
 
 ### 005. How do you prevent duplicate events from reducing stock twice?
 
 اگر پیام دوبار رسید، چگونه از دوبار کم شدن موجودی جلوگیری کنیم؟
 
-فرض کنیم موجودی کم شده ولی قبل از ACK برنامه قطع شده است. پیام دوباره می‌رسد. برای همین شناسهٔ پیام و نام مصرف‌کننده را با قید یکتا، در همان تراکنشی ثبت می‌کنم که موجودی کم می‌شود. اگر شناسه تکراری بود فقط ACK می‌دهم.
+در سیستم At-least-once از Idempotent Consumer استفاده می‌کنم. برای هر Event یک eventId پایدار داریم و Consumer ترکیب ConsumerName و eventId رو با Unique Constraint در Inbox ثبت می‌کنه. ثبت Inbox و تغییر موجودی باید در یک Transaction انجام بشن و ACK بعد از Commit ارسال بشه. در Retry اگر Event قبلا پردازش شده بود اثر رو دوباره اعمال نمی‌کنم.
 
-**Example** اگر درج تکراری بود، اثر را تکرار نمی‌کنم. اگر تغییر موجودی ناموفق بود کل تراکنش برمی‌گردد. برای اثر خارجی از idempotency key همان سرویس استفاده می‌کنم.
+**Example** اگه موجودی کم شده ولی Worker قبل از ACK Crash کنه، Broker پیام رو دوباره می‌فرسته. Unique Constraint روی Inbox اجازه کم کردن دوباره موجودی رو نمی‌ده.
 
 ```sql
 INSERT INTO inbox(consumer, event_id) VALUES ('stock', $1)
@@ -50,29 +58,37 @@ ON CONFLICT (consumer, event_id) DO NOTHING RETURNING event_id;
 -- Apply the stock update only if a row was returned.
 ```
 
+**Follow-up** Race Condition، اثر خارجی، Retention رکورد Inbox و Duplicate Payload.
+
 ### 006. How does the transactional outbox solve the dual-write problem?
 
 چطور ثبت سفارش و انتشار پیام را هماهنگ کنیم؟
 
-مشکل اینجاست که ممکن است سفارش در DB ثبت شود و درست قبل از ارسال پیام برنامه از کار بیفتد. راه‌حل Outbox است. سفارش و رویدادش با هم commit می‌شوند و یک پردازش جدا رویدادهای ارسال‌نشده را منتشر می‌کند. احتمال تکرار هنوز هست.
+Transactional Outbox مشکل Dual Write رو حل می‌کنه. اگر اول DB رو Commit کنیم و بعد Event رو Publish کنیم، Crash بین این دو ممکنه رویداد رو گم کنه. در Outbox تغییر اصلی و رکورد Event رو در یک Transaction می‌نویسیم، بعد یک Relay یا CDC Changes ثبت‌شده رو به Broker می‌رسونه. احتمال انتشار تکراری هنوز وجود داره و Consumer باید Idempotent باشه.
 
-**Example** اگر relay بعد از publish و قبل از ثبت موفقیت قطع شود، رویداد دوباره می‌رسد. سن قدیمی‌ترین پیام منتشرنشده را پایش و برای پاک‌سازی رکوردهای ارسال‌شده برنامه تعیین می‌کنم.
+**Example** در ایجاد سفارش، رکورد orders و outbox_events با هم Commit می‌شن. Relay پیام OrderPlaced رو منتشر می‌کنه و بعد از Confirm وضعیت ارسال رو ثبت می‌کنه. ریست شدن Relay پس از Publish ممکنه باعث Retry بشه.
+
+**Follow-up** Inbox، CDC، Publisher Confirm، Event Ordering و مانیتور کردن سن Outbox.
 
 ### 007. How do you preserve event order per order ID in Kafka?
 
 ترتیب پیام‌های یک سفارش را با چند مصرف‌کننده چطور حفظ کنیم؟
 
-لازم نیست کل صف به ترتیب پردازش شود. برای من ترتیب رویدادهای هر سفارش مهم است. در Kafka کلید را orderId می‌گذارم، پردازش همان کلید را سری انجام می‌دهم و با شمارهٔ نسخه متوجه رویداد جاافتاده می‌شوم.
+در Kafka ترتیب رکورد در محدوده هر Partition تضمین می‌شه. اگر ترتیب رو برای هر سفارش لازم داشته باشم، orderId رو Partition Key قرار می‌دم و پردازش Eventهای همون Key رو به شکل سری انجام می‌دم. اجرای موازی داخل Consumer، Retry و تغییر تعداد Partitionها ممکنه ترتیب اثر کسب‌وکار رو عوض کنن، پس Version رو هم بررسی می‌کنم.
 
-**Example** ترتیب لاگ درون پارتیشن است. اجرای موازی، retry جداگانه یا تغییر تعداد پارتیشن‌ها ممکن است ترتیب اثرها را بر هم بزند. شکاف نسخه را نگه می‌دارم و بازیابی می‌کنم.
+**Example** برای OrderPlaced و OrderPaid یک سفارش، هر دو با Key یکسان منتشر می‌شن. اگر OrderPaid با Version 2 قبل از Version 1 به اثر نهایی برسه، مصرف‌کننده شکاف Version رو تشخیص می‌ده.
+
+**Follow-up** Partition Key، Offset، Rebalance، Ordering per aggregate و Retry topology.
 
 ### 008. How should retries and dead-letter queues handle a failing message?
 
 وقتی پردازش پیام مرتب خطا می‌دهد چه کنیم؟
 
-اول می‌بینم تکرار اصلاً فایده‌ای دارد یا نه. اگر درگاه موقتاً 503 بدهد، با فاصلهٔ افزایشی و کمی اختلاف تصادفی چند بار تلاش می‌کنم. برای پیام با ساختار غلط، retry فایده‌ای ندارد. پیام را با علت خطا به DLQ می‌فرستم.
+اول نوع Failure رو تشخیص می‌دم. Transient Error مثل 503 رو با Retry محدود، Exponential Backoff و Jitter دوباره امتحان می‌کنم. برای Permanent Error مثل Payload ناسازگار یا پایان Retry Budget، پیام رو به Dead Letter Queue می‌فرستم. با Correlation ID، تعداد تلاش و علت شکست رو قابل پیگیری می‌کنم.
 
-**Example** ارسال مطمئن به مسیر خطا را قبل از حذف پیام اصلی تضمین می‌کنم. پس از رفع علت، بازپخش محدود و تکرارپذیر انجام می‌دهم. برای ترتیب سخت، عبور از پیام خراب تصمیم دامنه است.
+**Example** برای درگاه پیامک که موقتاً قطع شده Retry با فاصله انجام می‌دم. اگر شناسه مشتری در Event نامعتبر باشه، تلاش فوری بی‌پایان فایده نداره و DLQ جلوی Block شدن صف رو می‌گیره.
+
+**Follow-up** NACK و requeue، DLX، Poison Message، Retry Budget و Idempotency.
 
 ## [ORM, TypeORM and Prisma](topics/02-orm.md)
 
@@ -80,9 +96,9 @@ ON CONFLICT (consumer, event_id) DO NOTHING RETURNING event_id;
 
 چطور در TypeORM یک Migration می‌سازید و اجرا می‌کنید؟
 
-مثلاً برای اضافه کردن کد رهگیری، فیلد را به Order اضافه می‌کنم و با migration:generate اختلاف Entity و دیتابیس توسعه را می‌گیرم. SQL داخل up و down را می‌خوانم، روی دیتابیس آزمایشی رفت و برگشت را تست می‌کنم و بعد با migration:run نسخه را اعمال می‌کنم.
+Migration در ORM یک تغییر Version-controlled و قابل بازبینی روی Schema دیتابیس هست. در TypeORM 0.3 ابتدا Entity رو تغییر می‌دم، بعد با DataSource محیط توسعه migration:generate رو اجرا می‌کنم. SQL داخل up و down رو بازبینی و روی DB آزمایشی تست می‌کنم. در Deployment، migration:run رو در یک Job کنترل‌شده اجرا می‌کنم و synchronize در Production خاموش می‌مونه.
 
-**Example** نمونه برای TypeORM 0.3 و CommonJS با ts-node است. فایل DataSource باید entity و migration را بشناسد و synchronize خاموش باشد. در تست، run سپس revert سپس run را امتحان می‌کنم. در تولید یک Job مسئول اجراست. برای ESM از typeorm-ts-node-esm استفاده می‌کنم.
+**Example** برای افزودن فیلد trackingCode به Order، Migration SQL رو بررسی می‌کنم تا داده‌های قبلی از دست نرن. اگر ستون بزرگ یا الزامی باشه ابتدا Schema سازگار با هر دو نسخه برنامه می‌سازم و بعد Backfill و Constraint رو اعمال می‌کنم.
 
 ```bash
 npx typeorm-ts-node-commonjs migration:generate ./src/migrations/AddTracking -d ./src/data-source.ts
@@ -91,13 +107,15 @@ npx typeorm-ts-node-commonjs migration:run -d ./src/data-source.ts
 npx typeorm-ts-node-commonjs migration:revert -d ./src/data-source.ts
 ```
 
+**Follow-up** generate vs create، run vs revert، DataSource، Expand-Contract و Zero-downtime migration.
+
 ### 020. How do you add a required column to 20 million rows without downtime?
 
 ستون اجباری را روی جدول ۲۰ میلیونی چطور بدون قطع سرویس اضافه کنیم؟
 
-اگر از همان اول ستون را NOT NULL کنم، نسخهٔ قبلی برنامه ممکن است نتواند سفارش ثبت کند. ابتدا ستون را nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی را دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید را اعمال می‌کنم.
+اگر از همان اول ستون رو NOT NULL کنم، نسخهٔ قبلی برنامه ممکنه نتواند سفارش ثبت کند. ابتدا ستون رو nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی رو دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید رو اعمال می‌کنم.
 
-**Example** در PostgreSQL برای کاهش زمان قفل سنگین از CHECK با NOT VALID و سپس VALIDATE جداگانه استفاده می‌کنم. برای هر batch نرخ lag و مدت قفل را می‌سنجم. مقدار ارز را از فاکتور معتبر می‌گیرم. DDL همچنان به قفل کوتاه نیاز دارد.
+**Example** در PostgreSQL برای کاهش زمان قفل سنگین از CHECK با NOT VALID و سپس VALIDATE جداگانه استفاده می‌کنم. برای هر batch نرخ lag و مدت قفل رو می‌سنجم. مقدار ارز رو از فاکتور معتبر می‌گیرم. DDL همچنان به قفل کوتاه نیاز دارد.
 
 ```sql
 ALTER TABLE orders ADD COLUMN currency varchar(3);
@@ -107,13 +125,18 @@ ALTER TABLE orders VALIDATE CONSTRAINT currency_present;
 ALTER TABLE orders ALTER COLUMN currency SET NOT NULL;
 ```
 
+**Follow-up questions**
+
+- [019. How do you generate, run and revert a TypeORM migration?](topics/02-orm.md#019-how-do-you-generate-run-and-revert-a-typeorm-migration-) · چطور در TypeORM یک Migration می‌سازید و اجرا می‌کنید؟
+- [025. How do migration:create, migration:generate and rollback work?](topics/02-orm.md#025-how-do-migrationcreate-migrationgenerate-and-rollback-work) · فرق migration:create و generate چیست و اگر تغییر اشتباه بود چه می‌کنید؟
+
 ### 021. How do you detect and fix N+1 queries in TypeORM?
 
 مشکل N+1 را با مثال در TypeORM حل کنید.
 
-برای نمایش ۱۰۰ سفارش، یک بار سفارش‌ها را می‌خوانیم و داخل حلقه ۱۰۰ بار هم نام مشتری را می‌گیریم. این می‌شود N+1. اگر فقط نام مشتری لازم باشد همان یک JOIN کافی است. برای رابطه‌های پرحجم گاهی دو کوئری دسته‌ای بهتر جواب می‌دهند.
+N+1 وقتی اتفاق می‌افته که برای N رکورد اصلی ابتدا یک Query می‌زنیم و بعد برای هر رکورد به شکل جداگانه یک Query رابطه اجرا می‌کنیم. در نتیجه تعداد Queryها با اندازه لیست رشد می‌کنه. برای رفعش بسته به Cardinality رابطه از Join، Eager/Explicit Loading یا Batch Query استفاده می‌کنم و تعداد SQL و هزینهٔ واقعی اجرا رو اندازه می‌گیرم.
 
-**Example** لاگ SQL را قبل و بعد مقایسه می‌کنم. برای دو رابطهٔ چندتایی مثل ۱۰ قلم و ۵ پرداخت، JOIN ممکن است برای یک سفارش ۵۰ ردیف بسازد. در این حالت بارگذاری دسته‌ای بهتر است.
+**Example** برای نمایش صد سفارش همراه نام مشتری اگر داخل حلقه برای هر سفارش Customer رو بخونم ممکنه ۱۰۱ Query بزنم. با Join یا خواندن یک Batch از شناسه مشتری‌ها و Map کردن نتیجه، تعداد رفت‌وبرگشت‌ها کم می‌شه.
 
 ```ts
 const rows = await orders.createQueryBuilder('o')
@@ -123,13 +146,15 @@ const rows = await orders.createQueryBuilder('o')
   .getRawMany()
 ```
 
+**Follow-up** Lazy Loading، QueryBuilder، Join Explosion، DataLoader و Pagination.
+
 ### 022. How do you reserve the last item safely in a TypeORM transaction?
 
 تراکنش TypeORM برای رزرو آخرین کالا را چطور می‌نویسید؟
 
-اگر موجودی را بخوانم و بعد کم کنم، دو خریدار ممکن است هر دو عدد یک را ببینند. شرط stock > 0 را داخل خود UPDATE می‌گذارم. فقط اگر یک ردیف تغییر کرد، با همان manager رزرو را می‌سازم تا خطای درج، کاهش موجودی را هم برگرداند.
+اگر موجودی رو بخوانم و بعد کم کنم، دو خریدار ممکنه هر دو عدد یک رو ببینند. شرط stock > 0 رو داخل خود UPDATE می‌ذارم. فقط اگر یک ردیف تغییر کرد، با همان manager رزرو رو می‌سازم تا خطای درج، کاهش موجودی رو هم برگرداند.
 
-**Example** در PostgreSQL با موجودی ۱ و دو درخواست هم‌زمان، باید یک رزرو و موجودی صفر بماند. اگر درج رزرو شکست خورد، کاهش موجودی هم برمی‌گردد. requestId قید یکتا دارد تا تکرار همان درخواست دوباره اثر نگذارد.
+**Example** در PostgreSQL با موجودی ۱ و دو درخواست هم‌زمان، باید یک رزرو و موجودی صفر بماند. اگر درج رزرو شکست خورد، کاهش موجودی هم برمی‌گردد. requestId Unique Constraint دارد تا تکرار همان درخواست دوباره اثر نگذارد.
 
 ```ts
 await ds.transaction(async em => {
@@ -141,13 +166,18 @@ await ds.transaction(async em => {
 })
 ```
 
+**Follow-up questions**
+
+- [027. When do you need a TypeORM QueryRunner?](topics/02-orm.md#027-when-do-you-need-a-typeorm-queryrunner) · چه وقت QueryRunner لازم است؟
+- [249. Repository boundaries — Can one local transaction span two DataSources?](topics/02-orm.md#249-repository-boundaries--can-one-local-transaction-span-two-datasources) · آیا یک تراکنش محلی می‌تواند دو DataSource را پوشش دهد؟
+
 ### 023. When do you use migrate dev, migrate deploy or db push in Prisma?
 
 در Prisma فرق migrate dev و deploy و db push چیست؟
 
-در توسعه با migrate dev تغییر مدل را به فایل migration تبدیل می‌کنم. فایل را بازبینی و همراه کد commit می‌کنم. در انتشار، migrate deploy فقط تغییرات معوق را اجرا می‌کند. db push برای نمونه‌سازی سریع مناسب است چون تاریخچهٔ migration نمی‌سازد.
+در توسعه با migrate dev تغییر مدل رو به فایل migration تبدیل می‌کنم. فایل رو بازبینی و همراه کد commit می‌کنم. در انتشار، migrate deploy فقط تغییرات معوق رو اجرا می‌کنه. db push برای نمونه‌سازی سریع مناسبه چون تاریخچهٔ migration نمی‌سازد.
 
-**Example** برای اضافه کردن sku یکتا، ابتدا داده‌های تکراری را پیدا می‌کنم و SQL تولیدی را بازبینی می‌کنم. فایل migration را با کد commit می‌کنم. تولید Prisma Client را در build جداگانه انجام می‌دهم.
+**Example** برای اضافه کردن sku یکتا، ابتدا داده‌های تکراری رو پیدا می‌کنم و SQL تولیدی رو بازبینی می‌کنم. فایل migration رو با کد commit می‌کنم. تولید Prisma Client رو در build جداگانه انجام می‌دم.
 
 ```bash
 npx prisma migrate dev --name add_sku --create-only
@@ -158,18 +188,28 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
+**Follow-up questions**
+
+- [153. How do you recover from a Prisma migration blocked by duplicate emails?](topics/02-orm.md#153-how-do-you-recover-from-a-prisma-migration-blocked-by-duplicate-emails) · وقتی migrate deploy به علت ایمیل تکراری شکست خورد چه کنیم؟
+- [306. Prisma failures — How do you handle P2002?](topics/02-orm.md#306-prisma-failures--how-do-you-handle-p2002) · با خطای P2002 در Prisma چه کنیم؟
+
 ### 024. When should you use optimistic or pessimistic locking?
 
 قفل خوش‌بینانه و بدبینانه را کجا به کار می‌برید؟
 
-برای ویرایش پروفایل احتمال تعارض کم است. در UPDATE نسخهٔ قبلی را شرط می‌گذارم و اگر ردیفی تغییر نکرد به کاربر خبر می‌دهم. این حالت خوش‌بینانه است. وقتی برای تصمیم‌گیری باید چند مقدار را بخوانم و همان لحظه تغییر بدهم، در یک تراکنش کوتاه قفل بدبینانه می‌گیرم.
+برای ویرایش پروفایل احتمال تعارض کم است. در UPDATE نسخهٔ قبلی رو شرط می‌ذارم و اگر ردیفی تغییر نکرد به کاربر خبر می‌دم. این حالت خوش‌بینانه است. وقتی برای تصمیم‌گیری باید چند مقدار رو بخوانم و همان لحظه تغییر بدهم، در یک تراکنش کوتاه Pessimistic Locking می‌گیرم.
 
-**Example** دو کاربر نسخهٔ ۷ را باز کرده‌اند. اولی به ۸ می‌رساند، دومی صفر ردیف می‌گیرد و باید داده را تازه کند. داشتن ستون version به‌تنهایی جای شرط UPDATE را نمی‌گیرد.
+**Example** دو کاربر نسخهٔ ۷ رو باز کرده‌اند. اولی به ۸ می‌رساند، دومی صفر ردیف می‌گیره و باید داده رو تازه کند. داشتن ستون version به‌تنهایی جای شرط UPDATE رو نمی‌گیره.
 
 ```sql
 UPDATE profile SET name = $1, version = version + 1
 WHERE id = $2 AND version = $3 RETURNING version;
 ```
+
+**Follow-up questions**
+
+- [022. How do you reserve the last item safely in a TypeORM transaction?](topics/02-orm.md#022-how-do-you-reserve-the-last-item-safely-in-a-typeorm-transaction-) · تراکنش TypeORM برای رزرو آخرین کالا را چطور می‌نویسید؟
+- [027. When do you need a TypeORM QueryRunner?](topics/02-orm.md#027-when-do-you-need-a-typeorm-queryrunner) · چه وقت QueryRunner لازم است؟
 
 ## [Algorithms and Data Structures](topics/03-algorithms.md)
 
@@ -177,9 +217,9 @@ WHERE id = $2 AND version = $3 RETURNING version;
 
 جست‌وجوی دودویی را روی آرایهٔ مرتب پیاده کنید.
 
-وسط آرایهٔ مرتب را با عدد موردنظر مقایسه می‌کنم. اگر عدد بزرگ‌تر باشد می‌دانم سمت چپ و خود وسط دیگر جواب نیستند. هر بار نصف بازه حذف می‌شود، پس زمان O(log n) است و در نسخهٔ حلقه‌ای فقط O(1) حافظهٔ اضافه لازم دارم.
+وسط آرایهٔ مرتب رو با عدد موردنظر مقایسه می‌کنم. اگر عدد بزرگ‌تر باشه می‌دانم سمت چپ و خود وسط دیگر جواب نیستن. هر بار نصف بازه حذف می‌شه، پس زمان O(log n) است و در نسخهٔ حلقه‌ای فقط O(1) حافظهٔ اضافه لازم دارم.
 
-**Example** برای [2,5,8,12,16] و هدف ۱۲ ابتدا ۸ را می‌بینم، سپس بازهٔ اندیس ۳ تا ۴ و پاسخ ۳. بازه بسته است و با mid±1 کوچک می‌شود. ورودی خالی یا نبود هدف، منفی یک می‌دهد.
+**Example** برای [2,5,8,12,16] و هدف ۱۲ ابتدا ۸ رو می‌بینم، سپس بازهٔ اندیس ۳ تا ۴ و پاسخ ۳. بازه بسته است و با mid±1 کوچک می‌شه. ورودی خالی یا نبود هدف، منفی یک می‌ده.
 
 ```js
 function binary(a,x) {
@@ -194,21 +234,31 @@ function binary(a,x) {
 }
 ```
 
+**Follow-up questions**
+
+- [039. How do you search a rotated sorted array in logarithmic time?](topics/03-algorithms.md#039-how-do-you-search-a-rotated-sorted-array-in-logarithmic-time-) · در آرایهٔ مرتب چرخیده، عدد را با زمان لگاریتمی پیدا کنید.
+- [321. How do you find the insertion position in a sorted array?](topics/03-algorithms.md#321-how-do-you-find-the-insertion-position-in-a-sorted-array) · چطور محل درج عدد را در آرایه مرتب پیدا کنیم؟
+
 ### 034. Should you sort an array before searching it?
 
 آرایه نامرتب است، برای سرچ اول مرتب کنیم؟
 
-بستگی دارد چند بار قرار است جست‌وجو کنیم. برای یک بار، پیمایش O(n) از مرتب‌سازی مقایسه‌ای O(n log n) ارزان‌تر است. برای جست‌وجوهای بازه‌ای زیاد یک بار مرتب می‌کنم و بعد هر بار O(log n) هزینه می‌دهم. اگر فقط وجود یک مقدار مهم باشد، Set هم گزینهٔ خوبی است.
+بستگی دارد چند بار قرار است جست‌وجو کنیم. برای یک بار، پیمایش O(n) از مرتب‌سازی مقایسه‌ای O(n log n) ارزان‌تر است. برای جست‌وجوهای بازه‌ای زیاد یک بار مرتب می‌کنم و بعد هر بار O(log n) هزینه می‌دم. اگر فقط وجود یک مقدار مهم باشه، Set هم گزینهٔ خوبی است.
 
-**Example** برای عضویت دقیق ۱۰هزار کد در یک میلیون رکورد، با حافظهٔ کافی Set را یک بار می‌سازم و هر بررسی به طور میانگین O(1) است. اگر اندیس اولیه مهم است Map از مقدار به فهرست اندیس‌ها می‌سازم.
+**Example** برای عضویت دقیق ۱۰هزار کد در یک میلیون رکورد، با حافظهٔ کافی Set رو یک بار می‌سازم و هر بررسی به طور میانگین O(1) است. اگر اندیس اولیه مهمه Map از مقدار به فهرست اندیس‌ها می‌سازم.
+
+**Follow-up questions**
+
+- [033. How do you implement binary search on a sorted array?](topics/03-algorithms.md#033-how-do-you-implement-binary-search-on-a-sorted-array-) · جست‌وجوی دودویی را روی آرایهٔ مرتب پیاده کنید.
+- [039. How do you search a rotated sorted array in logarithmic time?](topics/03-algorithms.md#039-how-do-you-search-a-rotated-sorted-array-in-logarithmic-time-) · در آرایهٔ مرتب چرخیده، عدد را با زمان لگاریتمی پیدا کنید.
 
 ### 035. How do you sort numbers and use multiple sort keys in JavaScript?
 
 مرتب‌سازی عددی و چندمعیاره در JavaScript چطور است؟
 
-در جاوااسکریپت sort بدون comparator اعداد را مثل رشته مقایسه می‌کند و ممکن است ۱۰ را قبل از ۲ بگذارد. برای صعودی از (a,b) => a-b استفاده می‌کنم. اگر آرایهٔ اولیه باید بماند، اول یک کپی می‌گیرم.
+در JavaScript sort بدون comparator اعداد رو مثل رشته مقایسه می‌کنه و ممکنه ۱۰ رو قبل از ۲ بگذارد. برای صعودی از (a,b) => a-b استفاده می‌کنم. اگر آرایهٔ اولیه باید بماند، اول یک کپی می‌گیرم.
 
-**Example** در رتبه‌بندی، امتیاز بیشتر جلوتر و هنگام تساوی شناسهٔ کوچک‌تر جلوتر است. با کپی آرایه ورودی را حفظ می‌کنم. استاندارد JS مرتب‌سازی پایدار می‌خواهد ولی الگوریتم و پیچیدگی مشخصی تحمیل نمی‌کند.
+**Example** در رتبه‌بندی، امتیاز بیشتر جلوتر و هنگام تساوی شناسهٔ کوچک‌تر جلوتر است. با کپی آرایه ورودی رو حفظ می‌کنم. استاندارد JS مرتب‌سازی پایدار می‌خواد ولی الگوریتم و پیچیدگی مشخصی تحمیل نمی‌کنه.
 
 ```js
 const nums = [10,2,1]
@@ -216,13 +266,18 @@ const sorted = [...nums].sort((a,b)=>a-b) // [1,2,10]
 const rank = rows => [...rows].sort((a,b)=>b.score-a.score || a.id-b.id)
 ```
 
+**Follow-up questions**
+
+- [037. How do quicksort, merge sort and heapsort compare?](topics/03-algorithms.md#037-how-do-quicksort-merge-sort-and-heapsort-compare-) · Quick Sort و Merge Sort و Heap Sort را مقایسه کنید.
+- [038. How do you merge sorted arrays and implement merge sort?](topics/03-algorithms.md#038-how-do-you-merge-sorted-arrays-and-implement-merge-sort-) · ادغام دو آرایهٔ مرتب و پیاده‌سازی Merge Sort چگونه است؟
+
 ### 036. How do you find the first and last occurrence of a value?
 
 اولین و آخرین وقوع عدد تکراری را چطور پیدا کنیم؟
 
-یک بار اولین خانه‌ای را پیدا می‌کنم که مقدارش حداقل x است و بار دوم اولین خانه‌ای که از x بزرگ‌تر است. اگر این دو اندیس برابر باشند، x وجود ندارد. وگرنه اندیس دوم منهای یک آخرین وقوع است. هر دو جست‌وجو با هم O(log n) زمان می‌برند.
+یک بار اولین خانه‌ای رو پیدا می‌کنم که مقدارش حداقل x است و بار دوم اولین خانه‌ای که از x بزرگ‌تر است. اگر این دو اندیس برابر باشن، x وجود ندارد. وگرنه اندیس دوم منهای یک آخرین وقوع است. هر دو جست‌وجو با هم O(log n) زمان می‌برند.
 
-**Example** برای [1,2,2,2,4] و x=2 مرزها ۱ و ۴ هستند، پس جواب [1,3] است. بازه نیمه‌باز است و اگر مرزها برابر باشند هدف وجود ندارد. زمان O(log n) و حافظه O(1).
+**Example** برای [1,2,2,2,4] و x=2 مرزها ۱ و ۴ هستن، پس جواب [1,3] است. بازه نیمه‌باز است و اگر مرزها برابر باشن هدف وجود ندارد. زمان O(log n) و حافظه O(1).
 
 ```js
 function bound(a,x,upper=false){
@@ -240,21 +295,31 @@ function range(a,x){
 }
 ```
 
+**Follow-up questions**
+
+- [322. How do you find the last value below a threshold?](topics/03-algorithms.md#322-how-do-you-find-the-last-value-below-a-threshold) · چطور آخرین مقدار کوچک‌تر از یک آستانه را پیدا کنیم؟
+- [321. How do you find the insertion position in a sorted array?](topics/03-algorithms.md#321-how-do-you-find-the-insertion-position-in-a-sorted-array) · چطور محل درج عدد را در آرایه مرتب پیدا کنیم؟
+
 ### 037. How do quicksort, merge sort and heapsort compare?
 
 Quick Sort و Merge Sort و Heap Sort را مقایسه کنید.
 
-اگر ترتیب اقلام مساوی مهم باشد Merge Sort پایدار انتخاب خوبی است ولی برای آرایه بافر O(n) می‌خواهد. Heap Sort زمان بدترین حالت O(n log n) و حافظهٔ کم دارد. Quick Sort معمولاً سریع است ولی با تقسیم‌های نامتوازن ممکن است به O(n²) برسد.
+اگر ترتیب اقلام مساوی مهم باشه Merge Sort پایدار انتخاب خوبی است ولی برای آرایه بافر O(n) می‌خواد. Heap Sort زمان بدترین حالت O(n log n) و حافظهٔ کم دارد. Quick Sort معمولاً سریع است ولی با تقسیم‌های نامتوازن ممکنه به O(n²) برسد.
 
-**Example** برای ادغام فایل‌های مرتب روی دیسک از Merge خارجی استفاده می‌کنم. برای حافظهٔ محدود Heap و اگر سرعت میانگین مهم باشد Quick با محور تصادفی مناسب است. Quick و Heap معمولاً پایدار نیستند. در Quick فضای پشته هم حساب می‌شود.
+**Example** برای ادغام فایل‌های مرتب روی دیسک از Merge خارجی استفاده می‌کنم. برای حافظهٔ محدود Heap و اگر سرعت میانگین مهم باشه Quick با محور تصادفی مناسبه. Quick و Heap معمولاً پایدار نیستن. در Quick فضای پشته هم حساب می‌شه.
+
+**Follow-up questions**
+
+- [038. How do you merge sorted arrays and implement merge sort?](topics/03-algorithms.md#038-how-do-you-merge-sorted-arrays-and-implement-merge-sort-) · ادغام دو آرایهٔ مرتب و پیاده‌سازی Merge Sort چگونه است؟
+- [042. How do you implement quicksort without Array.sort?](topics/03-algorithms.md#042-how-do-you-implement-quicksort-without-arraysort) · Quick Sort را بدون sort پیاده کنید.
 
 ### 038. How do you merge sorted arrays and implement merge sort?
 
 ادغام دو آرایهٔ مرتب و پیاده‌سازی Merge Sort چگونه است؟
 
-برای ادغام، یک اشاره‌گر ابتدای هر آرایه می‌گذارم و هر بار کوچک‌تر را برمی‌دارم. ادغام دو آرایه O(n+m) است. در Merge Sort آرایه را تا بخش‌های تک‌عضوی نصف می‌کنیم و همین ادغام را در هر سطح انجام می‌دهیم. کل زمان O(n log n) می‌شود.
+برای ادغام، یک اشاره‌گر ابتدای هر آرایه می‌ذارم و هر بار کوچک‌تر رو برمی‌دارم. ادغام دو آرایه O(n+m) است. در Merge Sort آرایه رو تا بخش‌های تک‌عضوی نصف می‌کنیم و همین ادغام رو در هر سطح انجام می‌دیم. کل زمان O(n log n) می‌شه.
 
-**Example** ادغام [1,4] و [2,3] خروجی [1,2,3,4] می‌دهد. در تساوی، انتخاب از چپ ترتیب قبلی را نگه می‌دارد. اوج حافظهٔ کمکی O(n) است. استفاده از shift تکراری ممکن است هزینهٔ جابه‌جایی اضافه کند.
+**Example** ادغام [1,4] و [2,3] خروجی [1,2,3,4] می‌ده. در تساوی، انتخاب از چپ ترتیب قبلی رو نگه می‌دارد. اوج حافظهٔ کمکی O(n) است. استفاده از shift تکراری ممکنه هزینهٔ جابه‌جایی اضافه کند.
 
 ```js
 function merge(a,b){
@@ -271,13 +336,18 @@ function mergeSort(a){
 }
 ```
 
+**Follow-up questions**
+
+- [037. How do quicksort, merge sort and heapsort compare?](topics/03-algorithms.md#037-how-do-quicksort-merge-sort-and-heapsort-compare-) · Quick Sort و Merge Sort و Heap Sort را مقایسه کنید.
+- [042. How do you implement quicksort without Array.sort?](topics/03-algorithms.md#042-how-do-you-implement-quicksort-without-arraysort) · Quick Sort را بدون sort پیاده کنید.
+
 ### 039. How do you search a rotated sorted array in logarithmic time?
 
 در آرایهٔ مرتب چرخیده، عدد را با زمان لگاریتمی پیدا کنید.
 
-نکته اینجاست که اگر مقادیر یکتا باشند، دست‌کم یکی از دو نیمه مرتب است. اول آن نیمه را پیدا می‌کنم و می‌بینم هدف در محدوده‌اش هست یا نه. با حذف نیم دیگر در هر مرحله زمان O(log n) و حافظه O(1) می‌شود.
+نکته اینجاست که اگر مقادیر یکتا باشن، دست‌کم یکی از دو نیمه مرتب است. اول آن نیمه رو پیدا می‌کنم و می‌بینم هدف در محدوده‌اش هست یا نه. با حذف نیم دیگر در هر مرحله زمان O(log n) و حافظه O(1) می‌شه.
 
-**Example** در [4,5,6,7,0,1,2] برای صفر، وسط ۷ است. بخش [4,7] مرتب است و صفر در آن نیست، پس به راست می‌روم و اندیس ۴ را می‌یابم. با تکرارهای مبهم بدترین زمان می‌تواند خطی شود.
+**Example** در [4,5,6,7,0,1,2] برای صفر، وسط ۷ است. بخش [4,7] مرتب است و صفر در آن نیست، پس به راست می‌روم و اندیس ۴ رو می‌یابم. با تکرارهای مبهم بدترین زمان می‌تونه خطی شود.
 
 ```js
 function rotated(a,x){
@@ -295,19 +365,28 @@ function rotated(a,x){
 }
 ```
 
+**Follow-up questions**
+
+- [033. How do you implement binary search on a sorted array?](topics/03-algorithms.md#033-how-do-you-implement-binary-search-on-a-sorted-array-) · جست‌وجوی دودویی را روی آرایهٔ مرتب پیاده کنید.
+- [321. How do you find the insertion position in a sorted array?](topics/03-algorithms.md#321-how-do-you-find-the-insertion-position-in-a-sorted-array) · چطور محل درج عدد را در آرایه مرتب پیدا کنیم؟
+
 ### 040. How do you find the top 10 values in a stream?
 
 ده مقدار بزرگ‌تر از جریان چند میلیون عدد را چگونه نگه داریم؟
 
-لازم نیست چند میلیون عدد را مرتب کنم. یک min-heap ده‌تایی نگه می‌دارم. وقتی پر شد، ریشه کوچک‌ترین عدد بین ده عدد برتر است. فقط عددی که از ریشه بزرگ‌تر باشد وارد این جمع می‌شود. برای k عضو زمان O(n log k) و فضا O(k) است.
+لازم نیست چند میلیون عدد رو مرتب کنم. یک min-heap ده‌تایی نگه می‌دارم. وقتی پر شد، ریشه کوچک‌ترین عدد بین ده عدد برتر است. فقط عددی که از ریشه بزرگ‌تر باشه وارد این جمع می‌شه. برای k عضو زمان O(n log k) و فضا O(k) است.
 
-**Example** برای k=3 و ورودی [5,1,9,7,2] ابتدا ریشه ۱ است، ۷ جای آن می‌آید و ۲ رد می‌شود. نتیجه ۵،۷،۹ است. اگر خروجی مرتب بخواهند این k عضو را جدا مرتب می‌کنم.
+**Example** برای k=3 و ورودی [5,1,9,7,2] ابتدا ریشه ۱ است، ۷ جای آن می‌آید و ۲ رد می‌شه. نتیجه ۵،۷،۹ است. اگر خروجی مرتب بخواهند این k عضو رو جدا مرتب می‌کنم.
+
+**Follow-up questions**
+
+- [401. How do you maintain the running median?](topics/03-algorithms.md#401-how-do-you-maintain-the-running-median) · چطور میانه اعداد یک جریان پیوسته را نگه داریم؟
 
 ### 041. How do you merge overlapping intervals?
 
 بازه‌های زمانی هم‌پوشان را چطور یکی کنیم؟
 
-اول بازه‌ها را بر اساس زمان شروع مرتب می‌کنم. اگر بازهٔ بعدی با آخرین بازهٔ خروجی تداخل داشت، پایان را برابر بزرگ‌ترِ دو پایان می‌گذارم. وگرنه یک بازهٔ تازه به خروجی اضافه می‌کنم. هزینهٔ اصلی همان مرتب‌سازی است.
+اول بازه‌ها رو بر اساس زمان شروع مرتب می‌کنم. اگر بازهٔ بعدی با آخرین بازهٔ خروجی تداخل داشت، پایان رو برابر بزرگ‌ترِ دو پایان می‌ذارم. وگرنه یک بازهٔ تازه به خروجی اضافه می‌کنم. هزینهٔ اصلی همان مرتب‌سازی است.
 
 **Example** برای [1,6] و [2,3] و [5,8] پاسخ [1,8] است. جایگزینی سادهٔ پایان با ۳ اشتباه است. برای بازه‌های نیمه‌باز و تلاقی واقعی، از شرط کوچک‌ترِ اکید استفاده می‌کنم. زمان O(n log n) و خروجی O(n).
 
@@ -323,31 +402,43 @@ function intervals(rows){
 }
 ```
 
+**Follow-up questions**
+
+- [360. How do you detect overlapping meetings?](topics/03-algorithms.md#360-how-do-you-detect-overlapping-meetings) · چطور تداخل بازه‌های زمانی جلسه‌ها را تشخیص دهیم؟
+- [362. How do you maximize the number of non-overlapping jobs?](topics/03-algorithms.md#362-how-do-you-maximize-the-number-of-non-overlapping-jobs) · چطور بیشترین تعداد کار بدون تداخل را انتخاب کنیم؟
+
 ## [Web Services and WebSockets](topics/04-web.md)
 
 ### 051. When should you use WebSocket, HTTP, SSE or long polling?
 
 WebSocket و HTTP و SSE و Long Polling چه فرقی دارند؟
 
-برای ثبت سفارش یک درخواست HTTP کافی است. اگر فقط درصد پیشرفت را از سرور می‌خواهم SSE ساده است. برای چت که هر دو طرف مرتب پیام می‌فرستند WebSocket می‌خواهم. در Long Polling سرور درخواست را تا رسیدن خبر یا اتمام مهلت باز نگه می‌دارد و کلاینت دوباره درخواست می‌زند.
+برای ثبت سفارش یک درخواست HTTP کافیه. اگر فقط درصد پیشرفت رو از سرور می‌خوام SSE ساده است. برای چت که هر دو طرف مرتب پیام می‌فرستند WebSocket می‌خوام. در Long Polling سرور درخواست رو تا رسیدن خبر یا اتمام مهلت باز نگه می‌دارد و کلاینت دوباره درخواست می‌زند.
 
-**Example** برای چت و تایپ زنده WebSocket، برای درصد پیشرفت خروجی اکسل SSE و برای ثبت درخواست ساخت خروجی POST مناسب است. در SSE با شناسهٔ رخداد و نگهداری تاریخچه می‌توان بعد از قطع از Last-Event-ID ادامه داد.
+**Example** برای چت و تایپ زنده WebSocket، برای درصد پیشرفت خروجی اکسل SSE و برای ثبت درخواست ساخت خروجی POST مناسبه. در SSE با شناسهٔ رخداد و نگهداری تاریخچه می‌شه بعد از قطع از Last-Event-ID ادامه داد.
+
+**Follow-up questions**
+
+- [468. WebSocket lifecycle — How does the HTTP/1.1 handshake complete?](topics/04-web.md#468-websocket-lifecycle--how-does-the-http11-handshake-complete) · Handshake وب‌سوکت روی HTTP/1.1 چطور کامل می‌شود؟
+- [057. What is the difference between a socket, WebSocket and Socket.IO?](topics/04-web.md#057-what-is-the-difference-between-a-socket-websocket-and-socketio) · تفاوت socket و WebSocket و Socket.IO چیست؟
 
 ### 052. How do you scale Socket.IO across multiple pods?
 
 چطور Socket.IO را روی چند Pod اجرا کنیم؟
 
-فرض کنیم من به پاد A وصلم و شما به B. اگر A پیام را فقط روی اتصال‌های خودش بفرستد، شما چیزی نمی‌گیرید. برای همین بین پادها یک adapter مشترک مثل Redis می‌گذارم. اگر polling هم فعال باشد، درخواست‌های یک نشست باید با sticky session به همان پاد برسند.
+در Socket.IO هر Pod فقط Connectionهای محلی خودش رو در اختیار داره. برای اینکه Broadcast یا Room Event به Clientهای متصل به سایر Podها هم برسه، از Adapter مشترک مثل Redis Adapter استفاده می‌کنم. اگر HTTP Long-polling فعاله، Sticky Session هم برای مسیریابی درخواست‌های یک Session به نمونه درست لازمه.
 
-**Example** اگر سارا روی A و علی روی B باشند، emit محلی کافی نیست. در حالت فقط WebSocket اتصال ثابت است و برای همان اتصال sticky لازم نیست. تاریخچهٔ پیام را جدا ذخیره می‌کنم تا با قطع Redis یا reconnect قابل بازیابی باشد.
+**Example** اگر کاربر A روی Pod اول و کاربر B روی Pod دوم متصل باشه، بدون Adapter پیام Room ممکنه فقط به A برسه. Redis Adapter انتشار بین نمونه‌ها رو هماهنگ می‌کنه. برای پیام‌های از دست‌رفته در زمان قطع اتصال، پیام رو در دیتابیس ذخیره می‌کنم.
+
+**Follow-up** WebSocket-only transport، Redis Adapter، Sticky Session، Reconnect و Delivery Guarantee.
 
 ### 053. How does an idempotency key prevent a duplicate charge after a timeout?
 
 پرداخت انجام شده ولی پاسخ POST گم شده، چطور جلوی برداشت دوم را می‌گیرید؟
 
-نرسیدن پاسخ لزوماً به معنی ناموفق بودن پرداخت نیست. برای هر بار تصمیم به پرداخت یک Idempotency-Key می‌سازم و در تلاش مجدد همان را می‌فرستم. سرور برای همان کاربر، کلید و مبلغ، نتیجهٔ قبلی را برمی‌گرداند. اگر وضعیت بانک هنوز معلوم نیست، اول با مرجع قبلی استعلام می‌گیرم.
+Idempotency Key برای عملیات اثرگذار مثل پرداخت به ما اجازه می‌ده Retryهای مربوط به یک Intent رو با هم مرتبط کنیم. سرور ترکیب کاربر و کلید رو با Payload معتبر و نتیجه ماندگار نگه می‌داره. اگر Request قبلی موفق شده باشه، تلاش دوباره نتیجه همون عملیات رو می‌گیره. اگر نتیجه هنوز نامعلومه، اول با مرجع قبلی وضعیت رو تطبیق می‌دیم.
 
-**Example** نمونهٔ مستند Shopify در سرویس پرداخت GraphQL کلید را ورودی اجباری کرده و برای درخواست هم‌زمان با همان کلید قفل می‌گیرد و 409 می‌دهد. در طراحی زیر برای REST، کلید با بدنهٔ متفاوت رد می‌شود و نتیجهٔ مبهم بانک با همان مرجع استعلام می‌شود.
+**Example** Client برای پرداخت سفارش ۴۲ یک Idempotency-Key تولید می‌کنه. اگه بعد از Commit پرداخت Response گم شد، دوباره با همون Key درخواست می‌فرسته و نباید برداشت دوم ایجاد بشه.
 
 ```http
 POST /payments HTTP/1.1
@@ -357,21 +448,28 @@ Idempotency-Key: invoice-82-attempt-1
 {"invoiceId":82,"amount":45000,"currency":"IRR"}
 ```
 
+**Follow-up** Unique Constraint، Race Condition، TTL رکورد Idempotency و Payload Conflict.
+
 ### 054. REST, GraphQL, gRPC or SOAP for an order service?
 
 برای سرویس سفارش REST یا GraphQL یا gRPC یا SOAP؟
 
-برای API عمومی سفارش معمولاً REST کافی است. اگر کلاینت‌ها ترکیب‌های متفاوتی از اطلاعات می‌خواهند GraphQL را بررسی می‌کنم. بین دو سرویس داخلی با قرارداد مشخص و نیاز به streaming، gRPC مناسب است. برای اتصال به بانکی که WSDL داده، از SOAP استفاده می‌کنم.
+برای API عمومی سفارش معمولاً REST کافیه. اگر کلاینت‌ها ترکیب‌های متفاوتی از اطلاعات می‌خواهند GraphQL رو بررسی می‌کنم. بین دو سرویس داخلی با قرارداد مشخص و نیاز به streaming، gRPC مناسبه. برای اتصال به بانکی که WSDL داده، از SOAP استفاده می‌کنم.
 
-**Example** برای صفحهٔ موبایل با سفارش و آدرس و اقلام، GraphQL تعداد رفت‌وبرگشت را کم می‌کند اما هزینهٔ resolver و N+1 را باید محدود کرد. برای بانک دارای WSDL همان SOAP و برای ارتباط داخلی پرتعداد gRPC را با تست تأخیر ارزیابی می‌کنم.
+**Example** برای صفحهٔ موبایل با سفارش و آدرس و اقلام، GraphQL تعداد رفت‌وبرگشت رو کم می‌کنه اما هزینهٔ resolver و N+1 رو باید محدود کرد. برای بانک دارای WSDL همان SOAP و برای ارتباط داخلی پرتعداد gRPC رو با تست تأخیر ارزیابی می‌کنم.
+
+**Follow-up questions**
+
+- [064. What makes a REST API stateless?](topics/04-web.md#064-what-makes-a-rest-api-stateless) · چرا REST را stateless می‌نامند؟
+- [402. REST resource design — How should a create endpoint respond?](topics/04-web.md#402-rest-resource-design--how-should-a-create-endpoint-respond) · Endpoint ایجاد منبع در REST چگونه پاسخ دهد؟
 
 ### 055. How would you design an API for a two-minute report job?
 
 یک API برای ساخت گزارش دو دقیقه‌ای طراحی کنید.
 
-لازم نیست اتصال کاربر را دو دقیقه باز نگه دارم. درخواست را ثبت می‌کنم و با 202 و آدرس پیگیری برمی‌گردانم. یک worker گزارش را می‌سازد. کاربر با GET همان آدرس می‌بیند گزارش در صف است، تمام شده یا خطا خورده.
+لازم نیست اتصال کاربر رو دو دقیقه باز نگه دارم. درخواست رو ثبت می‌کنم و با 202 و آدرس پیگیری برمی‌گردانم. یک worker گزارش رو می‌سازد. کاربر با GET همان آدرس می‌بیند گزارش در صف است، تمام شده یا خطا خورده.
 
-**Example** اگر پس از ثبت کار صف قطع شود، Outbox یا اسکن کارهای pending لازم است. با همان کلید درخواست job تکراری نمی‌سازم. مالکیت گزارش در هر GET کنترل و لینک دانلود زمان‌دار می‌شود.
+**Example** اگر پس از ثبت کار صف قطع شود، Outbox یا اسکن کارهای pending لازم است. با همان کلید درخواست job تکراری نمی‌سازم. مالکیت گزارش در هر GET کنترل و لینک دانلود زمان‌دار می‌شه.
 
 ```http
 HTTP/1.1 202 Accepted
@@ -382,13 +480,23 @@ Content-Type: application/json
 {"id":42,"status":"queued"}
 ```
 
+**Follow-up questions**
+
+- [063. How do you evolve an API without breaking older clients?](topics/04-web.md#063-how-do-you-evolve-an-api-without-breaking-older-clients) · چگونه API را بدون شکستن کلاینت قدیمی تغییر می‌دهید؟
+- [483. API gateway — What belongs in a gateway?](topics/04-web.md#483-api-gateway--what-belongs-in-a-gateway) · چه مسئولیت‌هایی در API Gateway قرار می‌گیرند؟
+
 ### 056. How do you process payment webhooks reliably?
 
 چطور Webhook درگاه را مطمئن دریافت می‌کنید؟
 
-ابتدا اصالت پیام را طبق مستند درگاه بررسی می‌کنم. شناسهٔ رویداد را یکتا ذخیره می‌کنم و بعد پاسخ موفق می‌دهم. قبل از تغییر وضعیت سفارش، مبلغ، مرجع و نتیجه را با بانک تطبیق می‌دهم. رسیدن دوبارهٔ همان پیام نباید باعث دو بار ارسال کالا شود.
+ابتدا اصالت پیام رو طبق مستند درگاه بررسی می‌کنم. شناسهٔ رویداد رو یکتا ذخیره می‌کنم و بعد پاسخ موفق می‌دم. قبل از تغییر وضعیت سفارش، مبلغ، مرجع و نتیجه رو با بانک تطبیق می‌دم. رسیدن دوبارهٔ همان پیام نباید باعث دو بار ارسال کالا شود.
 
-**Example** اگر paid دوبار و pending دیرتر رسید، سفارش نباید دوبار ارسال شود یا به عقب برگردد. با جدول گذار وضعیت و قید یکتای اثر این را کنترل می‌کنم. در صورت شکست ذخیره‌سازی، موفقیت کاذب نمی‌دهم.
+**Example** اگر paid دوبار و pending دیرتر رسید، سفارش نباید دوبار ارسال شود یا به عقب برگردد. با جدول گذار وضعیت و Unique Constraint اثر این رو کنترل می‌کنم. در صورت شکست ذخیره‌سازی، موفقیت کاذب نمی‌دم.
+
+**Follow-up questions**
+
+- [055. How would you design an API for a two-minute report job?](topics/04-web.md#055-how-would-you-design-an-api-for-a-two-minute-report-job-) · یک API برای ساخت گزارش دو دقیقه‌ای طراحی کنید.
+- [062. How do you paginate a changing list of orders?](topics/04-web.md#062-how-do-you-paginate-a-changing-list-of-orders) · صفحه‌بندی فهرست سفارش‌های در حال تغییر را چطور طراحی می‌کنید؟
 
 ## [System Design](topics/05-system.md)
 
@@ -396,33 +504,45 @@ Content-Type: application/json
 
 در مصاحبه طراحی سیستم را از کجا شروع می‌کنید؟
 
-اول می‌پرسم در شلوغ‌ترین ساعت چند درخواست داریم، کدام داده نباید از دست برود و کاربر چقدر می‌تواند منتظر بماند. بعد مسیر یک خواندن و یک نوشتن را می‌کشم. از روی همین دو مسیر می‌شود فهمید کجا به ایندکس، کش، صف یا نمونهٔ بیشتر نیاز داریم.
+اول می‌پرسم در شلوغ‌ترین ساعت چند درخواست داریم، کدام داده نباید از دست برود و کاربر چقدر می‌تونه منتظر بماند. بعد مسیر یک خواندن و یک نوشتن رو می‌کشم. از روی همین دو مسیر می‌شه فهمید کجا به Index، کش، صف یا نمونهٔ بیشتر نیاز داریم.
 
 **Example** فرض کنیم روزی ۸٫۶۴ میلیون درخواست داریم، یعنی میانگین ۱۰۰ در ثانیه. پیک ده‌برابری ۱۰۰۰ است. با میانگین پاسخ ۲۰۰ms در پیک پایدار، طبق قانون لیتل حدود ۲۰۰ درخواست هم‌زمان داریم. اگر هر Pod در محدودهٔ SLO تا ۲۵۰ درخواست در ثانیه پاسخ دهد، ۴ نمونه لازم است و با تحمل از دست دادن یک نمونه حداقل ۵.
+
+**Follow-up questions**
+
+- [488. Capacity estimation — What concurrency should you expect?](topics/05-system.md#488-capacity-estimation--what-concurrency-should-you-expect) · چه تعداد درخواست هم‌زمان باید انتظار داشته باشیم؟
+- [489. Capacity estimation — What is the read rate?](topics/05-system.md#489-capacity-estimation--what-is-the-read-rate) · نرخ خواندن را چطور حساب کنیم؟
 
 ### 066. How would you design a highly available order service?
 
 چطور High Availability برای سرویس سفارش طراحی می‌کنید؟
 
-اول بررسی می‌کنم با حذف یک ماشین یا یک ناحیه چه چیزی از کار می‌افتد. API را در چند ناحیه پشت load balancer می‌گذارم. برای DB هم replica، انتخاب رهبر و جلوگیری از نوشتن هم‌زمان دو رهبر لازم است. در آخر باید نشان بدهم ظرفیت باقی‌مانده جواب پیک را می‌دهد.
+High Availability یعنی سیستم در برابر خرابی‌های تعریف‌شده همچنان قابلیت پاسخ معتبر داشته باشه. برای API از Replicaهای Stateless در Failure Domainهای مختلف و Load Balancer استفاده می‌کنم. دیتابیس هم باید Replication، Failover و جلوگیری از Split Brain داشته باشه. ظرفیت بعد از خرابی و وابستگی‌های مشترک رو هم اندازه می‌گیرم.
 
-**Example** مثلاً با ۶ Pod در ۳ ناحیه، خرابی یک ناحیه ۴ Pod باقی می‌گذارد. اگر پیک به ۵ نیاز دارد طرح کافی نیست. قطع یک ناحیه را آزمایش می‌کنم و نرخ موفقیت، تأخیر و دادهٔ ازدست‌رفته را می‌سنجم.
+**Example** اگه سه Zone داریم و بعد از خروج یک Zone ظرفیت سرویس به ۱۶۰۰ RPS می‌رسه اما پیک ۱۸۰۰ RPS هست، طرح با وجود Replica کافی نیست و باید ظرفیت یا سیاست Load Shedding رو اصلاح کنیم.
+
+**Follow-up** SLA/SLO، RTO/RPO، Failure Domain، Quorum و Failover.
 
 ### 067. How do vertical scaling, horizontal scaling, replication and sharding differ?
 
 فرق Scaling عمودی، افقی، Replica و Sharding چیست؟
 
-اگر به همان ماشین CPU و RAM اضافه کنم مقیاس عمودی است. اگر تعداد ماشین‌ها را بیشتر کنم افقی است. Replica کپی همان داده است و به خواندن و بازیابی کمک می‌کند. در Sharding هر گره بخشی از داده را نگه می‌دارد تا بار ذخیره و نوشتن پخش شود.
+اگر به همان ماشین CPU و RAM اضافه کنم مقیاس عمودی است. اگر تعداد ماشین‌ها رو بیشتر کنم افقی است. Replica کپی همان داده است و به خواندن و بازیابی کمک می‌کنه. در Sharding هر گره بخشی از داده رو نگه می‌دارد تا بار ذخیره و نوشتن پخش شود.
 
-**Example** برای کاتالوگ با ۹۵٪ خواندن ابتدا plan و cache، سپس read replica را بررسی می‌کنم. اگر نوشتن یک tenant بسیار داغ است، شارد صرفاً با tenantId فشار او را پخش نمی‌کند. کلید را از الگوی بار انتخاب می‌کنم.
+**Example** برای کاتالوگ با ۹۵٪ خواندن ابتدا plan و cache، سپس read replica رو بررسی می‌کنم. اگر نوشتن یک tenant بسیار داغ است، شارد صرفاً با tenantId فشار او رو پخش نمی‌کنه. کلید رو از الگوی بار انتخاب می‌کنم.
+
+**Follow-up questions**
+
+- [077. How do L4 and L7 load balancing differ?](topics/05-system.md#077-how-do-l4-and-l7-load-balancing-differ) · توزیع بار L4 و L7 و الگوریتم‌های آن چه فرقی دارند؟
+- [065. How do you start a system design interview and estimate capacity?](topics/05-system.md#065-how-do-you-start-a-system-design-interview-and-estimate-capacity-) · در مصاحبه طراحی سیستم را از کجا شروع می‌کنید؟
 
 ### 068. How would you sell 100 tickets under 10,000 concurrent requests?
 
 فروش ۱۰۰ بلیت به ۱۰هزار درخواست هم‌زمان را طراحی کنید.
 
-مهم‌ترین شرط این است که فروش و رزرو معتبر جمعاً از ۱۰۰ بیشتر نشود. کم کردن ظرفیت و ثبت رزرو موقت را در یک تراکنش انجام می‌دهم. پرداخت بیرون تراکنش است. موقع تأیید یا انقضا فقط یکی از این دو عملیات باید بتواند وضعیت رزرو را عوض کند.
+مهم‌ترین شرط این است که فروش و رزرو معتبر جمعاً از ۱۰۰ بیشتر نشود. کم کردن ظرفیت و ثبت رزرو موقت رو در یک تراکنش انجام می‌دم. پرداخت بیرون تراکنش است. موقع تأیید یا انقضا فقط یکی از این دو عملیات باید بتواند وضعیت رزرو رو عوض کند.
 
-**Example** اگر پرداخت بعد از انقضا رسید، وضعیت را خودکار به sold تغییر نمی‌دهم و طبق قرارداد بازپرداخت یا تطبیق می‌کنم. آزمون بار باید نشان دهد مجموع رزرو معتبر و فروش از ۱۰۰ بیشتر نشده، درخواست تکراری اثر اضافه ندارد و رزرو مرده آزاد می‌شود.
+**Example** اگر پرداخت بعد از انقضا رسید، وضعیت رو خودکار به sold تغییر نمی‌دم و طبق قرارداد بازپرداخت یا تطبیق می‌کنم. آزمون بار باید نشان دهد مجموع رزرو معتبر و فروش از ۱۰۰ بیشتر نشده، درخواست تکراری اثر اضافه ندارد و رزرو مرده آزاد می‌شه.
 
 ```sql
 UPDATE events SET available=available-1
@@ -430,21 +550,36 @@ WHERE id=$1 AND available>0 RETURNING id;
 -- Insert reservation in the same transaction on success.
 ```
 
+**Follow-up questions**
+
+- [520. Payment ledger — What invariant protects the ledger?](topics/05-system.md#520-payment-ledger--what-invariant-protects-the-ledger) · کدام قانون باید همیشه در دفتر مالی برقرار باشد؟
+- [521. Payment ledger — How do you deduplicate a transfer?](topics/05-system.md#521-payment-ledger--how-do-you-deduplicate-a-transfer) · چطور جلوی ثبت تکراری یک انتقال وجه را بگیریم؟
+
 ### 069. How would you design a URL shortener at scale?
 
 یک URL Shortener در مقیاس بالا طراحی کنید.
 
-برای هر لینک شناسهٔ یکتا می‌سازم و نمایش Base62 آن را به عنوان کد کوتاه می‌دهم. موقع باز کردن لینک، اول کش و بعد جدول نگاشت را می‌خوانم. اگر مقصد قابل تغییر باشد redirect موقت می‌دهم. آمار کلیک را جدا ثبت می‌کنم تا باز شدن لینک معطل نماند.
+برای هر لینک شناسهٔ یکتا می‌سازم و نمایش Base62 آن رو به عنوان کد کوتاه می‌دم. موقع باز کردن لینک، اول کش و بعد جدول نگاشت رو می‌خوانم. اگر مقصد قابل تغییر باشه redirect موقت می‌دم. آمار کلیک رو جدا ثبت می‌کنم تا باز شدن لینک معطل نماند.
 
-**Example** با ۱ میلیون لینک روزانه، در ۵ سال حدود ۱٫۸۲۵ میلیارد لینک داریم. فضای ۶ رقم Base62 حدود ۵۶٫۸ میلیارد است. این ظرفیت مانع تصادم کد تصادفی نمی‌شود و قید یکتا لازم است. شمارش کلیک را غیرهم‌زمان و مقصد را از نظر سوءاستفاده کنترل می‌کنم.
+**Example** با ۱ میلیون لینک روزانه، در ۵ سال حدود ۱٫۸۲۵ میلیارد لینک داریم. فضای ۶ رقم Base62 حدود ۵۶٫۸ میلیارد است. این ظرفیت مانع تصادم کد تصادفی نمی‌شه و Unique Constraint لازم است. شمارش کلیک رو غیرهم‌زمان و مقصد رو از نظر سوءاستفاده کنترل می‌کنم.
+
+**Follow-up questions**
+
+- [525. Feed design — What is fan-out on write?](topics/05-system.md#525-feed-design--what-is-fan-out-on-write) · Fan-out on Write در Feed چیست؟
+- [526. Feed design — What is fan-out on read?](topics/05-system.md#526-feed-design--what-is-fan-out-on-read) · Fan-out on Read چیست؟
 
 ### 070. How would you build a distributed rate limiter?
 
 Rate Limiter توزیع‌شده برای چند Pod چگونه کار می‌کند؟
 
-اگر روی هر پاد جدا سقف بگذارم، سهمیهٔ کاربر با تعداد پادها تغییر می‌کند. در Token Bucket برای هر کاربر و مسیر یک سطل مشترک در Redis دارم. محاسبهٔ توکن‌های اضافه‌شده و مصرف توکن باید اتمیک باشد. اگر توکن نداشت 429 و زمان انتظار می‌دهم.
+اگر روی هر Pod جدا سقف بگذارم، سهمیهٔ کاربر با تعداد Podها تغییر می‌کنه. در Token Bucket برای هر کاربر و مسیر یک سطل مشترک در Redis دارم. محاسبهٔ توکن‌های اضافه‌شده و مصرف توکن باید اتمیک باشه. اگر توکن نداشت 429 و زمان انتظار می‌دم.
 
-**Example** با ظرفیت ۲۰ و نرخ ۵ در ثانیه، پس از مصرف فوری ۲۰ توکن، ۲۰۰ms بعد یکی آزاد است. شمارندهٔ محلی با ۴ Pod ممکن است چهار برابر اجازه بدهد. برای خرابی Redis مسیر پرداخت را محدود و برای خواندن عمومی سقف محلی موقت می‌گذارم.
+**Example** با ظرفیت ۲۰ و نرخ ۵ در ثانیه، پس از مصرف فوری ۲۰ توکن، ۲۰۰ms بعد یکی آزاد است. شمارندهٔ محلی با ۴ Pod ممکنه چهار برابر اجازه بدهد. برای خرابی Redis مسیر پرداخت رو محدود و برای خواندن عمومی سقف محلی موقت می‌ذارم.
+
+**Follow-up questions**
+
+- [550. Distributed cache topology — Why avoid modulo hashing on resize?](topics/05-system.md#550-distributed-cache-topology--why-avoid-modulo-hashing-on-resize) · چرا هنگام تغییر تعداد گره‌های کش از Modulo Hashing استفاده نکنیم؟
+- [551. Distributed cache topology — How does consistent hashing reduce movement?](topics/05-system.md#551-distributed-cache-topology--how-does-consistent-hashing-reduce-movement) · Consistent Hashing چطور جابه‌جایی کلیدها را کم می‌کند؟
 
 ## [NestJS](topics/06-nest.md)
 
@@ -452,9 +587,9 @@ Rate Limiter توزیع‌شده برای چند Pod چگونه کار می‌ک
 
 Dependency Injection در NestJS چیست و چه مشکلی را حل می‌کند؟
 
-اگر Checkout خودش با new درگاه بانک را بسازد، برای تست هم به همان درگاه وابسته می‌شوم. در Nest فقط وابستگی را در constructor اعلام می‌کنم. Nest از روی token می‌فهمد کدام provider را تحویل بدهد. در تست همان token را به یک درگاه آزمایشی وصل می‌کنم.
+Dependency Injection یعنی مسئولیت ساخت و تأمین Dependencyها رو از خود کلاس می‌گیریم و به یک Container واگذار می‌کنیم. در NestJS وابستگی‌ها رو در Constructor تعریف می‌کنیم و IoC Container با استفاده از Provider و Token، Instance مناسب رو Resolve می‌کنه. این کار مدیریت Scope و Lifecycle رو متمرکز می‌کنه و بالا رفتن Testability و کاهش Coupling رو راحت‌تر می‌کنه، به‌خصوص وقتی وابستگی رو به یک Abstraction تعریف کنیم.
 
-**Example** چون interface تایپ‌اسکریپت در runtime حذف می‌شود از Symbol مشترک استفاده می‌کنم. در ماژول، provider و Checkout را ثبت می‌کنم. برای مصرف بیرونی token را export و ماژول را import می‌کنم.
+**Example** فرض کن CheckoutService به PaymentGateway نیاز داره. اگر خودش با new بانک مشخصی رو بسازه، عوض کردن بانک یا تست Checkout سخت می‌شه. با DI برای Production یک Real Gateway و برای تست یک Mock Provider به همون Token می‌دیم، بدون تغییر منطق CheckoutService.
 
 ```ts
 const PAY = Symbol('PAY')
@@ -468,13 +603,15 @@ class Checkout {
 // Test override: overrideProvider(PAY).useValue(fakeGateway)
 ```
 
+**Follow-up** تفاوت DI با DIP و IoC، Injection Token، useClass، useValue، Scope و Circular Dependency.
+
 ### 079. What is the NestJS execution order for middleware, guards, interceptors, pipes and filters?
 
 ترتیب Middleware، Guard، Interceptor، Pipe و Filter چیست؟
 
-اول Middleware اجرا می‌شود، بعد Guard، بعد بخش ورودی Interceptor و سپس Pipe. حالا متد Controller اجرا می‌شود. موقع برگشت، Interceptorها به ترتیب عکس اجرا می‌شوند. Filter مرحلهٔ ثابت این مسیر نیست و فقط در صورت باقی ماندن خطای مدیریت‌نشده وارد می‌شود.
+در HTTP Request Lifecycle نست، اول Middleware اجرا می‌شه، بعد Guardها تصمیم می‌گیرن Request اجازه ادامه داره یا نه. بعد بخش قبل از Handler در Interceptor اجرا می‌شه، Pipeها ورودی رو Transform و Validate می‌کنن و در نهایت متد Controller اجرا می‌شه. موقع برگشت Interceptorها به ترتیب معکوس اجرا می‌شن. Exception Filter فقط وقتی وارد عمل می‌شه که یک Exception مدیریت‌نشده بهش برسه.
 
-**Example** مثال POST سفارش را در نظر بگیر. ابتدا requestId می‌سازم، بعد مجوز خرید را می‌سنجم، زمان‌گیری را شروع می‌کنم و سپس DTO را اعتبارسنجی می‌کنم. اگر Guard رد کند Pipe و handler اجرا نمی‌شوند. سرویس در صورت فراخوانی متد کنترلر وارد کار می‌شود.
+**Example** در ثبت سفارش Middleware یک Request ID می‌سازه، AuthGuard هویت رو چک می‌کنه، Interceptor زمان‌گیری رو شروع می‌کنه، ValidationPipe فیلدهای سفارش رو بررسی می‌کنه و بعد Controller متد CheckoutService رو صدا می‌زنه.
 
 ```text
 Middleware → Guards → Interceptors (before) → Pipes → Handler
@@ -482,13 +619,17 @@ Handler → Interceptors (after, reverse) → Response
 Uncaught exception → Matching exception filter
 ```
 
+**Follow-up** ترتیب Global → Controller → Route، برگشت Interceptor به ترتیب معکوس، Guard قبل از Pipe و Filter نزدیک‌تر به Handler.
+
 ### 080. How does NestJS order global, controller and route-level handlers?
 
 در کدام سطح Guard و Pipe و Interceptor و Filter اجرا می‌شوند؟
 
-در مسیر ورود، ترتیب معمول از global به controller و بعد route است. در برگشت Interceptor مربوط به route زودتر تمام می‌شود. برای خطا برعکس از نزدیک‌ترین Filter به متد شروع می‌کنیم. اگر همان‌جا خطا گرفته شد، خودکار به Filter بعدی نمی‌رود.
+NestJS برای Middleware، Guard و بیشتر اجزای ورودی Lifecycle از سطح عمومی به سطح اختصاصی حرکت می‌کنه. Guardها ابتدا Global، بعد Controller و بعد Route اجرا می‌شن. Interceptor در مسیر Request همین ترتیب و در مسیر Response ترتیب معکوس رو داره. Exception Filter از Route شروع می‌کنه، بعد Controller و در نهایت Global، چون نزدیک‌ترین Filter مرتبط اول فرصت رسیدگی داره.
 
-**Example** برای دو interceptor سراسری A و متد B، ترتیب A-in سپس B-in سپس B-out و A-out است. در چند پارامتر، اعمال Pipe پارامتری از آخرین پارامتر به اول شروع می‌شود. استثنای گرفته‌شده در فیلتر محلی خودکار به فیلتر بالاتر نمی‌رود.
+**Example** اگر یک LoggingInterceptor سراسری و یک TransformInterceptor روی Controller داشته باشیم، Logging اول وارد می‌شه و آخر خارج می‌شه. برای خطایی که Filter خود Route رسیدگی کرده، Filter عمومی دوباره خودکار اجرا نمی‌شه.
+
+**Follow-up** Pipeهای Global، Controller، Route و Parameter، ترتیب معکوس پارامترها در Pipeهای سطح Parameter، تفاوت Global Filter و APP_FILTER.
 
 ## [JavaScript and TypeScript](topics/07-javascript.md)
 
@@ -496,9 +637,9 @@ Uncaught exception → Matching exception filter
 
 Proxy در JavaScript چیست و Reflect چه کمکی می‌کند؟
 
-Proxy به من اجازه می‌دهد وقتی کسی یک ویژگی شیء را می‌خواند یا تغییر می‌دهد، وسط کار یک قاعده اجرا کنم. مثلاً در set قیمت منفی را رد می‌کنم و بقیهٔ مقدارها را با Reflect.set به همان روش عادی روی شیء می‌نویسم.
+Proxy در JavaScript یک واسطه روی Object هست که عملیات‌هایی مثل خواندن، نوشتن یا فراخوانی رو با Trap کنترل می‌کنه. Target منبع اصلی داده‌ست و Handler تعیین می‌کنه کدوم عملیات تغییر رفتار داشته باشه. Reflect کمک می‌کنه عملیات پیش‌فرض رو با Receiver درست انجام بدیم و از شکستن رفتار Object جلوگیری کنیم.
 
-**Example** در این مثال قیمت منفی رد می‌شود. trap مربوط به set باید نتیجهٔ بولی موفقیت را برگرداند. دسترسی مستقیم به شیء اصلی از Proxy عبور نمی‌کند، بنابراین اعتبارسنجی سمت سرور هنوز لازم است.
+**Example** روی Object تنظیمات یک Proxy می‌ذارم تا در set مقدار نامعتبر قیمت رد بشه و بقیه تغییرات با Reflect.set روی Target اعمال بشن. این مکان مناسبی برای Metadata یا مشاهده تغییراته، اما مجوز دسترسی API باید در مرز درست کنترل بشه.
 
 ```js
 const item = new Proxy({price:100},{
@@ -512,13 +653,15 @@ item.price=120 // OK
 // item.price=-1 throws RangeError
 ```
 
+**Follow-up** Target، Handler، get/set Trap، Reflect و Proxy invariants.
+
 ### 089. How do you detect and prevent memory leaks in Node.js?
 
 چطور Memory Leak در Node.js را تشخیص می‌دهید و جلو می‌گیرید؟
 
-اگر بعد از هر قطع اتصال، listener هنوز socket را نگه داشته باشد، GC نمی‌تواند حافظه‌اش را آزاد کند. اول چند بار یک بار کاری ثابت را تکرار می‌کنم. اگر کف heap بعد از GC بالا برود، دو snapshot را مقایسه می‌کنم تا ببینم چه چیزی هنوز به آن اشیا ارجاع دارد.
+Memory Leak وقتی رخ می‌ده که Object دیگه موردنیاز برنامه نیست ولی هنوز از یک Reference زنده قابل دسترسیه، پس Garbage Collector نمی‌تونه اون رو آزاد کنه. برای تشخیص، یک بار کاری ثابت رو تکرار می‌کنم و روند heapUsed بعد از GC رو بررسی می‌کنم. با Heap Snapshot و Retaining Path دنبال Reference غیرضروری می‌گردم. رشد RSS همیشه به معنی نشتی JS Heap نیست.
 
-**Example** مثلاً با هر اتصال سوکت یک listener روی bus می‌ماند و کل socket را نگه می‌دارد. هنگام قطع آن را حذف می‌کنم و تست اتصال و قطع را تکرار می‌کنم. رشد RSS با heap ثابت ممکن است بیرون heap باشد. snapshot را روی نمونهٔ ایزوله می‌گیرم چون حافظه و توقف زیادی می‌خواهد.
+**Example** در WebSocket، اگر برای هر Client یک Listener روی EventEmitter مشترک ثبت کنم ولی هنگام Disconnect حذفش نکنم، Listener می‌تونه Socket و داده‌های وابسته رو زنده نگه داره. در handleDisconnect با همون Reference از off استفاده و تعداد Listenerها رو پس از تکرار اتصال بررسی می‌کنم.
 
 ```js
 function attach(socket,bus){
@@ -528,13 +671,15 @@ function attach(socket,bus){
 }
 ```
 
+**Follow-up** heapUsed، RSS، external و arrayBuffers، Heap Snapshot و هزینه گرفتن Snapshot در Production.
+
 ### 090. How do TypeScript generics preserve type information?
 
 Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
 
-فرض کنیم تابعی یک شیء و نام یکی از فیلدهایش را می‌گیرد. با Generic می‌توانم بگویم کلید باید متعلق به همین شیء باشد و نتیجه هم دقیقاً نوع همان فیلد را داشته باشد. با any اگر نام فیلد را غلط بنویسم احتمالاً تازه موقع اجرا متوجه می‌شوم.
+Generic در TypeScript اجازه می‌ده رابطه Type ورودی و خروجی رو بدون از دست دادن Type Safety بیان کنیم. برخلاف any، Compiler می‌تونه نوع واقعی رو Infer کنه و با Constraintهایی مثل extends بررسی کنه Type ورودی قابلیت لازم رو داره. Generic در Runtime به‌تنهایی Validation داده ایجاد نمی‌کنه.
 
-**Example** برای شیء سفارش، انتخاب id خروجی عدد می‌دهد و کلید ساختگی در زمان کامپایل خطاست. این تضمین دادهٔ خام دریافتی از شبکه را در runtime اعتبارسنجی نمی‌کند.
+**Example** یک تابع getProperty<T, K extends keyof T> تعریف می‌کنم که Object و نام فیلد رو بگیره و مقدار از نوع T[K] رو برگردونه. اگر User فقط id و name داشته باشه، ارسال کلید amount در زمان Compile خطاست.
 
 ```ts
 function pickField<T, K extends keyof T>(obj:T,key:K):T[K]{
@@ -545,31 +690,39 @@ const id = pickField(order,'id') // number
 // pickField(order,'amount') // compile error
 ```
 
+**Follow-up** Generic Constraint، keyof، Type Inference، Type Erasure و Runtime Validation.
+
 ## [Application Architecture](topics/08-architecture.md)
 
 ### 099. How would you apply domain-driven design to an online store?
 
 Domain-Driven Design را با مثال فروشگاه توضیح دهید.
 
-در DDD از زبان و قواعد کسب‌وکار شروع می‌کنیم. مثلاً برای فروش «کالا» یعنی قیمت و تخفیف، ولی برای انبار یعنی موجودی و محل نگهداری. به جای اینکه همهٔ این قواعد را در یک کلاس بریزیم، برای هر محدوده مدل خودش را می‌سازیم. به این محدوده Bounded Context می‌گوییم.
+Domain-Driven Design رویکردی برای طراحی نرم‌افزار بر اساس Domain و قواعد واقعی کسب‌وکار هست. به‌جای اینکه ساختار سیستم رو صرفاً از روی جدول‌های DB تعیین کنیم، مدل و مرزها رو با Ubiquitous Language و Bounded Context مشخص می‌کنیم. در سطح مدل، Entity و Value Object و Aggregate کمک می‌کنن Invariantهای کسب‌وکار در جای درست باقی بمونن.
 
-**Example** در فروش، محصول شامل قیمت و تخفیف است. در انبار همان SKU با محل و موجودی مدل می‌شود. Order اجازهٔ افزودن قلم بعد از پرداخت نمی‌دهد و OrderPaid را منتشر می‌کند. این مرزها می‌توانند در یک برنامه پیاده شوند.
+**Example** در فروشگاه، Product در Context فروش قیمت و تخفیف داره ولی در Context انبار با SKU، تعداد و محل نگهداری شناخته می‌شه. نباید این دو مدل رو بی‌دلیل در یک کلاس جهانی جمع کنیم.
+
+**Follow-up** Strategic و Tactical DDD، Bounded Context، Aggregate Root، Domain Event و Context Mapping.
 
 ### 100. How do you choose between a modular monolith and microservices?
 
 Monolith یا Microservice را به عنوان لید چگونه انتخاب می‌کنید؟
 
-برای یک تیم کوچک که هنوز مرزهای محصولش تغییر می‌کند، با مونولیت ماژولار شروع می‌کنم. اگر مثلاً بخش گزارش چند برابر بقیه منابع می‌خواهد یا باید جدا منتشر شود، هزینهٔ جداسازی را می‌سنجم. بعد از جداسازی باید خطای شبکه و هماهنگی داده را هم خود تیم مدیریت کند.
+Monolith و Microservices رو براساس مرز دامنه، اندازه تیم، نیاز به Deployment مستقل و Scale انتخاب می‌کنم. Modular Monolith می‌تونه در یک Process مرزهای Scope و مسئولیت مشخصی داشته باشه و عملیات ساده‌تری داره. Microservice استقلال Release و Scale یک قابلیت رو بیشتر می‌کنه، ولی هزینه Network، Data Consistency و Observability رو بالا می‌بره.
 
-**Example** اگر تولید PDF باعث کندی API شده، ابتدا worker جدا با صف می‌گذارم. وقتی تیم گزارش مالک داده و انتشار مستقل شد آن مرز را سرویس می‌کنم. تعداد خطوط کد به‌تنهایی دلیل جداسازی نیست.
+**Example** برای یک فروشگاه با تیم کوچک، ماژول‌های Orders، Inventory و Payments رو ابتدا در Modular Monolith نگه می‌دارم. اگر گزارش‌گیری بار CPU و چرخه انتشار مستقل پیدا کرد، اون رو مرحله‌ای با قرارداد و مالکیت داده مشخص جدا می‌کنم.
+
+**Follow-up** Distributed Monolith، Strangler Fig، Database per Service و Saga.
 
 ### 101. What architecture suits a high-traffic Node.js and NestJS application?
 
 معماری مناسب Node.js و NestJS برای بار بالا چیست؟
 
-بار برنامه تعیین‌کننده است. ثبت سفارش بیشتر منتظر دیتابیس و شبکه می‌ماند، پس API را بی‌حالت و I/O را غیرمسدود نگه می‌دارم. ساخت PDF سنگین را به worker می‌دهم. اگر هم کار باید بعد از قطع برنامه ادامه پیدا کند، قبل از آن یک صف ماندگار می‌گذارم.
+برای Architecture نود اول ماهیت Workload رو بررسی می‌کنم. API با I/O زیاد از Event Loop و عملیات ناهم‌زمان سود می‌بره، ولی کار CPU-bound روی همون Thread می‌تونه بقیه Requestها رو معطل کنه. API رو Stateless و ماژولار طراحی می‌کنم و کارهای سنگین رو بسته به دوام موردنیاز به Worker Thread، Process جدا یا Durable Queue می‌دم.
 
-**Example** برای فروشگاه، ثبت سفارش کوتاه و اتمیک است و PDF فاکتور پس از commit ساخته می‌شود. با p95، تأخیر event loop، عمق صف و مدت انتظار اتصال بررسی می‌کنم کدام بخش باید بیشتر شود.
+**Example** در فروشگاه ثبت سفارش و تراکنش موجودی کوتاهه، اما ساخت PDF فاکتور رو بعد از commit با Job Worker انجام می‌دم. معیارم Event Loop Delay، زمان Pool Wait، p95 و Lag صف هست.
+
+**Follow-up** libuv، Worker Thread، Kubernetes Pods، Connection Pool و Backpressure.
 
 ## [DevOps and Kubernetes](topics/09-devops.md)
 
@@ -577,9 +730,9 @@ Monolith یا Microservice را به عنوان لید چگونه انتخاب �
 
 چطور یک اپ NestJS را روی چند Pod اجرا می‌کنید؟
 
-برای سه پاد از یک image و یک Deployment با سه replica استفاده می‌کنم. Service درخواست‌ها را بین پادهای آماده پخش می‌کند. اگر نشست کاربر در حافظهٔ پاد اول بماند، درخواست بعدی روی پاد دوم به مشکل می‌خورد. پس وضعیت مشترک را بیرون پاد و اجرای migration را در یک Job جدا نگه می‌دارم.
+در Kubernetes از Deployment برای تعریف Image و تعداد Replicaهای API استفاده می‌کنم، از Service برای مسیریابی به Podهای Ready و در صورت نیاز از Ingress برای مسیر ورودی استفاده می‌کنم. خود API باید Stateless باشه و Session، فایل و Job قابل بازیابی خارج از حافظه یک Pod نگه داشته بشن. منابع مشترک مثل DB Connection Pool رو هم با بیشترین تعداد Replica تنظیم می‌کنم.
 
-**Example** اگر سه Pod هر کدام cron ارسال صورتحساب داشته باشند سه بار اجرا می‌شود. زمان‌بندی را از API جدا و اثر را با کلید یکتا کنترل می‌کنم. برای تحمل خرابی، پادها را بین node و zone پخش می‌کنم. دستورات زیر برای Deployment موجود و بدون HPA هستند.
+**Example** سه Pod از NestJS Deploy می‌کنم. Session رو در Redis و فایل رو در Object Storage نگه می‌دارم. Migration یک Job جداست تا هم‌زمان در هر سه Pod اجرا نشه. HPA طبق بار واقعی تعداد نمونه رو تنظیم می‌کنه.
 
 ```bash
 kubectl scale deployment/orders --replicas=3
@@ -588,13 +741,20 @@ kubectl get pods -l app=orders -o wide
 kubectl get endpointslices -l kubernetes.io/service-name=orders
 ```
 
+**Follow-up** Deployment، Service، HPA، Readiness، Migration Job و Connection Pool.
+
 ### 109. How do you manage zero-downtime deployment and rollback?
 
 چطور انتشار بدون قطعی و rollback را مدیریت می‌کنید؟
 
-در انتشار تدریجی اول باید پاد جدید واقعاً آماده شود و بعد پاد قبلی از مدار خارج شود. اگر منابع کافی داشته باشم maxUnavailable را صفر و maxSurge را یک می‌گذارم. نسخهٔ قبلی باید با schema جدید هم کار کند تا برگشت به آن ممکن باشد.
+در انتشار تدریجی اول باید Pod جدید واقعاً آماده شود و بعد Pod قبلی از مدار خارج شود. اگر منابع کافی داشته باشم maxUnavailable رو صفر و maxSurge رو یک می‌ذارم. نسخهٔ قبلی باید با schema جدید هم کار کند تا برگشت به آن ممکن باشه.
 
-**Example** دو نسخه باید با schema مشترک کار کنند. اگر p95 یا خطای 5xx بدتر شد انتشار را متوقف و image را برمی‌گردانم. rollback برنامه migration دیتابیس را برنمی‌گرداند. در canary ابتدا سهم کوچکی از ترافیک را می‌سنجم.
+**Example** دو نسخه باید با schema مشترک کار کنند. اگر p95 یا خطای 5xx بدتر شد انتشار رو متوقف و image رو برمی‌گردانم. rollback برنامه migration دیتابیس رو برنمی‌گرداند. در canary ابتدا سهم کوچکی از ترافیک رو می‌سنجم.
+
+**Follow-up questions**
+
+- [114. What should a Node.js CI/CD pipeline include?](topics/09-devops.md#114-what-should-a-nodejs-cicd-pipeline-include) · یک CI/CD مناسب تیم Node چه مراحلی دارد؟
+- [907. CI quality gates — What should block a merge?](topics/09-devops.md#907-ci-quality-gates--what-should-block-a-merge) · چه چیزی باید جلوی Merge را در CI بگیرد؟
 
 ## [Databases](topics/10-database.md)
 
@@ -602,9 +762,9 @@ kubectl get endpointslices -l kubernetes.io/service-name=orders
 
 کوئری کند را چطور تحلیل و ایندکس مناسب انتخاب می‌کنید؟
 
-اول با همان پارامترهایی که کند بوده‌اند plan را می‌گیرم. اگر برای آخرین ۲۰ سفارش یک مشتری کل جدول اسکن و مرتب می‌شود، ایندکسی با customer_id و بعد زمان و شناسهٔ نزولی را امتحان می‌کنم. معیارم تغییر زمان اجرا و تعداد صفحه‌های خوانده‌شده است.
+اول با همان پارامترهایی که کند بوده‌اند plan رو می‌گیرم. اگر برای آخرین ۲۰ سفارش یک مشتری کل جدول اسکن و مرتب می‌شه، Indexی با customer_id و بعد زمان و شناسهٔ نزولی رو امتحان می‌کنم. معیارم تغییر زمان اجرا و تعداد صفحه‌های خوانده‌شده است.
 
-**Example** برای آخرین ۲۰ سفارش یک مشتری، کلید برابر customer_id و بعد زمان و شناسهٔ نزولی مناسب است. برای فیلتر کم‌انتخاب اسکن ترتیبی ممکن است ارزان‌تر باشد. ANALYZE واقعاً کوئری را اجرا می‌کند و هر ایندکس هزینهٔ نوشتن دارد.
+**Example** برای آخرین ۲۰ سفارش یک مشتری، کلید برابر customer_id و بعد زمان و شناسهٔ نزولی مناسبه. برای فیلتر کم‌انتخاب اسکن ترتیبی ممکنه ارزان‌تر باشه. ANALYZE واقعاً Query رو اجرا می‌کنه و هر Index هزینهٔ نوشتن دارد.
 
 ```sql
 CREATE INDEX orders_recent ON orders(customer_id,created_at DESC,id DESC);
@@ -613,15 +773,25 @@ SELECT id,created_at FROM orders WHERE customer_id=42
 ORDER BY created_at DESC,id DESC LIMIT 20;
 ```
 
+**Follow-up questions**
+
+- [937. Index design — How do you order composite index columns?](topics/10-database.md#937-index-design--how-do-you-order-composite-index-columns) · ترتیب ستون‌ها در Composite Index را چطور انتخاب کنیم؟
+- [938. Index design — What is a covering index?](topics/10-database.md#938-index-design--what-is-a-covering-index) · Covering Index چیست؟
+
 ## [Caching and Redis](topics/11-cache.md)
 
 ### 124. How does cache-aside work and how do you limit stale reads?
 
 Cache Aside چگونه کار می‌کند و چطور دادهٔ کهنه را کم کنیم؟
 
-اول دنبال کالا در کش می‌گردم. اگر نبود از DB می‌خوانم و با TTL در کش می‌گذارم. در ویرایش، اول تغییر را commit می‌کنم و بعد کلید کش را حذف می‌کنم. برای مبلغ قطعی خرید باز هم به منبع اصلی رجوع می‌کنم چون احتمال خواندن مقدار قدیمی هست.
+اول دنبال کالا در کش می‌گردم. اگر نبود از DB می‌خوانم و با TTL در کش می‌ذارم. در ویرایش، اول تغییر رو commit می‌کنم و بعد کلید کش رو حذف می‌کنم. برای مبلغ قطعی خرید باز هم به منبع اصلی رجوع می‌کنم چون احتمال خواندن مقدار قدیمی هست.
 
-**Example** اگر خوانندهٔ قدیمی بعد از حذف کلید دوباره مقدار قبلی را بنویسد، TTL تنها عمر خطا را محدود می‌کند. برای قیمت حساس، نسخهٔ داده را کنترل و مبلغ نهایی را از منبع معتبر محاسبه می‌کنم.
+**Example** اگر خوانندهٔ قدیمی بعد از حذف کلید دوباره مقدار قبلی رو بنویسد، TTL تنها عمر خطا رو محدود می‌کنه. برای قیمت حساس، نسخهٔ داده رو کنترل و مبلغ نهایی رو از منبع معتبر محاسبه می‌کنم.
+
+**Follow-up questions**
+
+- [1030. Cache economics — How many database reads remain?](topics/11-cache.md#1030-cache-economics--how-many-database-reads-remain) · بعد از Cache چه تعداد خواندن به دیتابیس می‌رسد؟
+- [1029. Cache economics — How do you compute hit ratio?](topics/11-cache.md#1029-cache-economics--how-do-you-compute-hit-ratio) · Cache Hit Ratio را چطور حساب کنیم؟
 
 ## [Design Patterns and Modular Architecture](topics/12-patterns.md)
 
@@ -629,9 +799,14 @@ Cache Aside چگونه کار می‌کند و چطور دادهٔ کهنه را
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-محاسبهٔ مبلغ را از ارسال رسید جدا می‌کنم. برای اضافه کردن بانک جدید به checkout دست نمی‌زنم. هر بانک باید همان تضمین‌های قرارداد پرداخت را رعایت کند. پرداخت و بازپرداخت را دو قابلیت جدا می‌گیرم و Checkout را به قرارداد وصل می‌کنم. این‌ها به ترتیب پنج اصل SOLID هستند.
+محاسبهٔ مبلغ رو از ارسال رسید جدا می‌کنم. برای اضافه کردن بانک جدید به checkout دست نمی‌زنم. هر بانک باید همان تضمین‌های قرارداد پرداخت رو رعایت کند. پرداخت و بازپرداخت رو دو قابلیت جدا می‌گیرم و Checkout رو به قرارداد وصل می‌کنم. این‌ها به ترتیب پنج اصل SOLID هستن.
 
-**Example** به ترتیب مسئولیت واحد، باز بودن برای توسعه، جایگزینی، تفکیک رابط و وارونگی وابستگی‌اند. اگر یک درگاه refund ندارد آن را مجبور به متدی که همیشه خطا می‌دهد نمی‌کنم.
+**Example** به ترتیب مسئولیت واحد، باز بودن برای توسعه، جایگزینی، تفکیک رابط و Dependency Inversion‌اند. اگر یک درگاه refund ندارد آن رو مجبور به متدی که همیشه خطا می‌ده نمی‌کنم.
+
+**Follow-up questions**
+
+- [1125. Single responsibility — How do you split the service?](topics/12-patterns.md#1125-single-responsibility--how-do-you-split-the-service) · چطور یک سرویس دارای چند مسئولیت را تقسیم کنیم؟
+- [1147. Dependency inversion — How does a service locator differ?](topics/12-patterns.md#1147-dependency-inversion--how-does-a-service-locator-differ) · Service Locator چه تفاوتی با Constructor Injection دارد؟
 
 ## [Node.js Performance](topics/13-performance.md)
 
@@ -639,6 +814,11 @@ SOLID را در یک مثال پرداخت توضیح دهید.
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-اول با یک درخواست کند شروع می‌کنم و روی trace می‌بینم وقت کجا رفته. مثلاً ممکن است SQL فقط ۳۰ms طول کشیده باشد ولی سرویس ۷۰۰ms منتظر اتصال مانده باشد. در آن حالت قبل از تغییر ایندکس سراغ pool و تراکنش‌های طولانی می‌روم.
+اول با یک درخواست کند شروع می‌کنم و روی trace می‌بینم وقت کجا رفته. مثلاً ممکنه SQL فقط ۳۰ms طول کشیده باشه ولی سرویس ۷۰۰ms منتظر اتصال مانده باشه. در آن حالت قبل از تغییر Index سراغ pool و تراکنش‌های طولانی می‌روم.
 
-**Example** اگر در پاسخ ۹۰۰ms فقط ۳۰ms SQL اجرا شده و ۷۰۰ms انتظار اتصال داریم، ابتدا تراکنش طولانی و اندازهٔ pool را بررسی می‌کنم. بعد از تغییر همان بار را تکرار و p95 و نرخ خطا را مقایسه می‌کنم.
+**Example** اگر در پاسخ ۹۰۰ms فقط ۳۰ms SQL اجرا شده و ۷۰۰ms انتظار اتصال داریم، ابتدا تراکنش طولانی و اندازهٔ pool رو بررسی می‌کنم. بعد از تغییر همان بار رو تکرار و p95 و نرخ خطا رو مقایسه می‌کنم.
+
+**Follow-up questions**
+
+- [1224. Node profiling — Why can one core limit a Node service?](topics/13-performance.md#1224-node-profiling--why-can-one-core-limit-a-node-service) · چرا ممکن است یک هسته CPU عامل محدودیت سرویس Node.js باشد؟
+- [1225. Node profiling — What does a CPU profile capture?](topics/13-performance.md#1225-node-profiling--what-does-a-cpu-profile-capture) · CPU Profile چه اطلاعاتی ثبت می‌کند؟

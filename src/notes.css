@@ -144,7 +144,8 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; m
 .result-context { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-star { color: #a77728; font-size: 13px; flex: 0 0 auto; line-height: 1; }
 .result-code { flex: 0 0 auto; color: #627e9c; font: 11px/1 Consolas, monospace; }
-.result-title { font-size: 13.5px; font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
+.result-translation { font: 600 13px/1.75 Tahoma, "Segoe UI", sans-serif; text-align: right; align-self: stretch; overflow-wrap: anywhere; color: #21374f; }
+.result-title { font-size: 12.5px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; color: #42566d; }
 mark { background: #fce5a7; color: #3f3215; border-radius: 2px; padding: 0 1px; }
 .result-footer { border-top: 1px solid var(--line); padding: 8px 12px; color: #7c899a; display: flex; align-items: center; justify-content: space-between; font-size: 11px; gap: 6px; flex: 0 0 auto; background: #fff; }
 .empty-list { padding: 30px 18px; color: #77879b; text-align: center; font-size: 13px; }
@@ -167,7 +168,7 @@ mark { background: #fce5a7; color: #3f3215; border-radius: 2px; padding: 0 1px; 
 .question-number { color: #667b93; font: 600 12px/1.35 Consolas, "Courier New", monospace; margin-left: 6px; }
 .priority-sign { font-size: 11.5px; color: #946923; font-weight: 600; }
 .question-title { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.32; font-weight: 650; color: #192d45; letter-spacing: -.4px; margin: 0 0 9px; overflow-wrap: anywhere; outline-offset: 4px; }
-.question-translation { color: #78879b; font: 13px/1.8 Tahoma, "Segoe UI", sans-serif; margin: 0 0 13px; }
+.question-translation { color: #273f5b; font: 600 16px/1.9 Tahoma, "Segoe UI", sans-serif; margin: 0 0 14px; text-align: right; }
 .fa-text { direction: rtl; text-align: right; font: 16px/2.05 Tahoma, "Segoe UI", Arial, sans-serif; color: #1d2a3a; margin: 0; overflow-wrap: anywhere; }
 .answer-card { border: 1px solid #d9e5f3; border-right: 4px solid #3f75b0; border-radius: 8px; background: #f6f9fd; padding: 14px 17px 15px; margin: 0 0 20px; }
 .answer-card .fa-text { font-size: 16.5px; line-height: 2.05; }
@@ -177,6 +178,13 @@ mark { background: #fce5a7; color: #3f3215; border-radius: 2px; padding: 0 1px; 
 .block-heading .secondary { min-height: 29px; padding: 4px 8px; font-size: 12px; }
 .example-block { margin: 0 0 25px; }
 .example-block .fa-text { font-size: 15.5px; line-height: 2; color: #384657; }
+.followup-block { background: #f7f9fc; border: 1px solid #e2e8f0; border-radius: 7px; margin: 0 0 18px; padding: 12px 14px; }
+.followup-block .fa-text { font-size: 14.5px; line-height: 1.9; color: #42556c; }
+.related-question { width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; border: 1px solid #e0e7ef; background: #fff; border-radius: 5px; padding: 9px; margin: 6px 0 0; }
+.related-question:hover { border-color: #a9c2e0; background: #f0f5fc; }
+.related-question span { font: 11.5px Consolas,monospace; color: #6c829b; align-self: center; }
+.related-question strong { font: 600 13px/1.7 Tahoma,"Segoe UI",sans-serif; text-align: right; }
+.related-question small { font-size: 12px; color: #5b6d82; grid-column: 2; }
 .text-button { padding: 2px 0; color: #527397; font-size: 12px; font-weight: 550; }
 .text-button:hover { text-decoration: underline; color: var(--accent); }
 .code-panel { background: #f2f5f9; border: 1px solid #dae2ec; border-radius: 8px; overflow: hidden; margin-top: 17px; }

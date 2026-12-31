@@ -14,6 +14,7 @@ const aliasLines = `
 dependency injection|di|تزریق وابستگی|دپندنسی اینجکشن|دیپندنسی اینجکشن|depency injecttion|dependency injecttion
 dependency|depency|dependancy
 injection|injecttion
+circular dependency|circular dependencies|circular dependecy|circular dependancy|وابستگی حلقوی|وابستگی دوری|سیرکولار دیپندنسی
 nestjs|nest|nest js|nest.js|نست|نست جی اس
 guard|guards|quard|گارد|گاردها|گارد ها
 middleware|middlewares|میان افزار|میانافزار|میدل ور|میدلویر|میدلور
@@ -262,7 +263,8 @@ export function createSearch(bank, topics, subtopics) {
     const topic = field(topics[question.topic].en, 7, 'Topic')
     const example = field(question.d, 5, 'Example')
     const code = field(question.code || '', 10, 'Code')
-    return { question, fields:[subject,keywords,category,topic,body,example,code], group }
+    const followup = field(question.followup || '', 8, 'Follow-up')
+    return { question, fields:[subject,keywords,category,topic,body,example,code,followup], group }
   })
   const byId = new Map(indexed.map(entry => [entry.question.id, entry]))
   const top = new Map(Object.entries({
@@ -270,14 +272,17 @@ export function createSearch(bank, topics, subtopics) {
     'typescript':90, 'generic':90, 'memory leak':89, 'unit test':144, 'high availability':66,
     'binary search':33, 'multiple pod':108, 'kubernetes multiple pod':108,
     'migration':19, 'jwt':140, 'n+1':21, 'sort algorithm':37, 'algorithm sort':37,
-    'layered architecture':102, 'messaging':1, 'event driven architecture':1
+    'layered architecture':102, 'messaging':1, 'event driven architecture':1601,
+    'message broker':1602, 'circular dependency':1651, 'forwardref':1653,
+    'prefetchcount':1647, 'noack':1646, 'produceronlymode':1648,
+    'acks':1628, 'durable':1611, 'x message ttl':1615
   }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null

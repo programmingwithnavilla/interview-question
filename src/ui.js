@@ -38,12 +38,13 @@ const collectionLabels = {
   all: 'All questions',
   priority: 'Top 10 per topic',
   review: 'Quick review',
+  drills: 'Interview drills',
   saved: 'Bookmarks',
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', saved:'☆', recent:'↶', cases:'▤' }
-const popularKeywords = ['dependency injection','request lifecycle','migration','N+1','binary search','sorting','memory leak','Kafka','RabbitMQ','high availability','WebSocket','DDD','Kubernetes']
+const collectionIcons = { all:'≡', priority:'★', review:'◷', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
 const validIds = stored => Array.isArray(stored) ? [...new Set(stored.filter(id=>questionsById.has(id)))] : []
@@ -65,6 +66,7 @@ function collectionIncludes(question, collection=state.collection) {
   switch(collection) {
     case 'priority': return question.priority
     case 'review': return question.starred
+    case 'drills': return question.supplemental
     case 'saved': return saved.has(question.id)
     case 'recent': return recent.includes(question.id)
     case 'cases': return Boolean(question.ref)
@@ -78,6 +80,7 @@ function filterOptions() {
     subtopic: state.subtopic,
     priority: state.collection==='priority',
     review: state.collection==='review',
+    supplemental: state.collection==='drills',
     bookmarks: state.collection==='saved' ? saved : state.collection==='recent' ? new Set(recent) : null,
     documented: state.collection==='cases',
     withCode: state.withCode
@@ -179,7 +182,8 @@ function resultRow(result,index,query,highlight) {
     (question.priority?'<span class="result-star" title="Priority question" aria-label="Priority question">★</span>':'')+
     (question.code?'<span class="result-code" title="Includes code">&lt;/&gt;</span>':'')+
     (saved.has(question.id)?'<span class="result-star" title="Bookmarked" aria-label="Bookmarked">◆</span>':'')+
-    '</span><span class="result-title">'+highlight(question.q)+'</span></button>'
+    '</span><span class="result-translation" lang="fa" dir="rtl">'+highlight(question.question)+'</span>'+
+    '<span class="result-title">'+highlight(question.q)+'</span></button>'
 }
 function renderResults(resetScroll) {
   const query=input.value.trim()
@@ -225,6 +229,14 @@ function codeBlock(question) {
   if(!question.code)return ''
   return '<div class="code-panel"><div class="code-heading"><span>'+escapeHtml(question.lang?.toUpperCase()||'CODE')+'</span><button type="button" data-action="copy-code">Copy code</button></div><pre><code>'+escapeHtml(question.code)+'</code></pre></div>'
 }
+function followupContent(question) {
+  const notes=question.followup?'<p class="fa-text" lang="fa">'+mixedText(question.followup)+'</p>':''
+  const links=question.related.map(id=>{
+    const next=questionsById.get(id)
+    return '<button type="button" class="related-question" data-action="related" data-related="'+id+'"><span>#'+next.num+'</span><strong lang="fa" dir="rtl">'+mixedText(next.question)+'</strong><small>'+escapeHtml(next.q)+'</small></button>'
+  }).join('')
+  return notes||links?'<section class="followup-block"><div class="block-heading"><h3>'+(notes?'Follow-up topics':'Follow-up questions')+'</h3></div>'+notes+links+'</section>':''
+}
 function readerContent(question) {
   const group=groupsById.get(question.subtopic)
   const references=topics[question.topic].refs
@@ -233,11 +245,12 @@ function readerContent(question) {
     '<div class="breadcrumb"><button type="button" data-action="browse-topic">'+escapeHtml(topics[question.topic].en)+'</button><span>›</span><button type="button" data-action="browse-subtopic">'+escapeHtml(group.name)+'</button><span class="question-number">#'+question.num+'</span>'+(question.priority?'<span class="priority-sign">★ Priority</span>':'')+'</div>'+
     '<h2 class="question-title" id="answerTitle" tabindex="-1">'+escapeHtml(question.q)+'</h2>'+
     (question.question?'<p class="question-translation" lang="fa" dir="rtl">'+mixedText(question.question)+'</p>':'')+
-    '<section class="answer-card" aria-labelledby="shortAnswerHeading"><div class="block-heading"><h3 id="shortAnswerHeading">Short answer</h3></div>'+
+    '<section class="answer-card" aria-labelledby="shortAnswerHeading"><div class="block-heading"><h3 id="shortAnswerHeading">Interview answer</h3></div>'+
     '<p class="fa-text" lang="fa">'+mixedText(question.a)+'</p></section>'+
     '<section class="example-block"><div class="block-heading"><h3>'+(question.scenario?'Scenario':'Example & explanation')+'</h3><button type="button" class="text-button" data-action="toggle-example" aria-expanded="true">Hide</button></div>'+
     '<div id="exampleContent"><p class="fa-text" lang="fa">'+mixedText(question.d)+'</p>'+codeBlock(question)+
     (question.ref?'<div class="references"><a href="'+escapeHtml(question.ref[1])+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(question.ref[0])+'</a></div>':'')+'</div></section>'+
+    followupContent(question)+
     '<div class="note-actions"><button type="button" class="secondary" data-action="copy-both">Copy answer + example</button>'+
     (question.code?'<button type="button" class="secondary" data-action="copy-code">Copy code</button>':'')+'</div>'+
     (references.length?'<details class="references"><summary>Technical references</summary><div>'+relatedLinks+'</div></details>':'')+
@@ -456,6 +469,17 @@ reader.addEventListener('click',event=>{
     }
     case 'browse-topic': if(question)browse(question,false); break
     case 'browse-subtopic': if(question)browse(question,true); break
+    case 'related': {
+      const next=questionsById.get(Number(button.dataset.related))
+      if(next){
+        clearScope()
+        searchMode.value='keywords'
+        input.value='#'+next.num
+        refreshFilters()
+        recordRecent(next)
+      }
+      break
+    }
     case 'try-full': searchMode.value='full';renderSearch();break
     case 'all-scope': clearScope();refreshFilters();break
     case 'clear-query': clearQuery();break
@@ -515,7 +539,7 @@ $('#time').addEventListener('click',()=>{
 })
 $('#reset').addEventListener('click',()=>{clearInterval(timerInterval);deadline=0;remaining=3600000;tick()})
 window.addEventListener('beforeprint',()=>{
-  $('#print-notes').innerHTML=state.results.map(({question})=>'<article><h2>'+question.num+'. '+escapeHtml(question.q)+'</h2><p class="fa-text" lang="fa">'+mixedText(question.a)+'</p><p class="fa-text" lang="fa">'+mixedText(question.d)+'</p>'+(question.code?'<pre>'+escapeHtml(question.code)+'</pre>':'')+'</article>').join('')
+  $('#print-notes').innerHTML=state.results.map(({question})=>'<article><h2>'+question.num+'. '+escapeHtml(question.q)+'</h2><p class="fa-text" lang="fa">'+mixedText(question.question)+'</p><p class="fa-text" lang="fa">'+mixedText(question.a)+'</p><p class="fa-text" lang="fa">'+mixedText(question.d)+'</p>'+(question.code?'<pre>'+escapeHtml(question.code)+'</pre>':'')+(question.followup?'<p class="fa-text" lang="fa">'+mixedText(question.followup)+'</p>':'')+'</article>').join('')
 })
 window.addEventListener('afterprint',()=>$('#print-notes').replaceChildren())
 
