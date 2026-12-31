@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Backend Interview Notes</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <div class="identity">
+      <span class="book-mark" aria-hidden="true">N</span>
+      <div>
+        <h1>Backend Interview Notes</h1>
+        <span id="bankSize" class="muted"></span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="focusMode" class="quiet" type="button" aria-pressed="false" title="Expand the answer pane">Focus answer</button>
+      <button id="help" class="quiet" type="button">Shortcuts <kbd>?</kbd></button>
+      <div class="timer">
+        <button id="time" type="button" aria-label="Start 60 minute timer"><span id="timeValue">60:00</span><span id="timeAction">Start</span></button>
+        <button id="reset" type="button" title="Reset timer" hidden>Reset</button>
+      </div>
+    </div>
+  </header>
+  <section class="search-panel" aria-label="Search and filter">
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="term" type="search" dir="auto" placeholder="Search keywords, phrases or #079…" spellcheck="false" autocomplete="off" aria-label="Search all notes">
+        <button id="clearQuery" class="clear-query" type="button" aria-label="Clear search" hidden>×</button>
+        <kbd class="search-hotkey">Ctrl K</kbd>
+      </div>
+      <select id="searchMode" aria-label="Search mode" title="Keyword, exact phrase, or full text">
+        <option value="keywords">Keywords</option>
+        <option value="phrase">Exact phrase</option>
+        <option value="full">Full text</option>
+      </select>
+      <button id="clearAll" type="button" class="secondary reset-filters" hidden>Clear filters</button>
+    </div>
+    <div class="scope-row">
+      <div class="mobile-filters">
+        <select id="collectionMobile" aria-label="Reading list"></select>
+        <select id="menu" aria-label="Topic"></select>
+      </div>
+      <select id="subtopic" aria-label="Subtopic"></select>
+      <label class="check-control"><input id="codeOnly" type="checkbox"> With code</label>
+      <div class="keyword-strip">
+        <span>Keywords</span>
+        <div id="suggestions" aria-label="Suggested keywords"></div>
+      </div>
+    </div>
+  </section>
+  <div id="mobileSwitch" class="mobile-switch" aria-label="Results or answer">
+    <button id="showResults" type="button" aria-pressed="false">Results <span id="mobileCount"></span></button>
+    <button id="showAnswer" type="button" aria-pressed="true">Answer</button>
+    <span id="mobilePosition"></span>
+  </div>
+  <main class="workspace" id="workspace" data-mobile="answer">
+    <aside class="sidebar" aria-label="Library and topics">
+      <div class="nav-heading">Library</div>
+      <nav id="collections" aria-label="Reading lists"></nav>
+      <div class="nav-section">
+        <div class="nav-heading">Topics <button id="allTopics" type="button" class="nav-reset">All</button></div>
+        <nav id="topicNav" aria-label="Topics"></nav>
+      </div>
+      <div class="sidebar-footer"><a href="keyword-index.md">Markdown index</a><span>Offline</span></div>
+    </aside>
+    <section class="result-pane" aria-label="Questions">
+      <div class="pane-heading">
+        <div><h2 id="resultsHeading">Questions</h2><span id="status" aria-live="polite"></span></div>
+        <span class="result-key-hint"><kbd>↑</kbd><kbd>↓</kbd> Select</span>
+      </div>
+      <div id="list" tabindex="0" aria-label="Question results"></div>
+      <div class="result-footer"><span id="searchSummary">Keywords and titles</span><span id="resultPosition"></span></div>
+    </section>
+    <section class="reader-pane" aria-label="Selected answer">
+      <div class="reader-toolbar">
+        <div class="reader-nav">
+          <button id="prev" type="button" class="nav-arrow" aria-label="Previous result" title="Previous result (Alt + ↑)">↑</button>
+          <button id="next" type="button" class="nav-arrow" aria-label="Next result" title="Next result (Alt + ↓)">↓</button>
+          <span id="position"></span>
+        </div>
+        <div class="reader-options">
+          <button id="bookmark" type="button" class="secondary" aria-pressed="false">☆ Bookmark</button>
+          <button id="copyBoth" type="button" class="secondary" title="Copy short answer and example">Copy + example</button>
+          <button id="copyShort" type="button" class="primary" title="Copy answer (Ctrl + Enter)">Copy answer</button>
+        </div>
+      </div>
+      <div id="reader" class="reader-body" tabindex="-1"></div>
+    </section>
+  </main>
+</div>
+<dialog id="shortcuts">
+  <div class="dialog-heading"><h2>Keyboard shortcuts</h2><button id="closeHelp" type="button" aria-label="Close shortcuts">×</button></div>
+  <dl>
+    <div><dt>Focus search</dt><dd><kbd>Ctrl K</kbd> or <kbd>/</kbd></dd></div>
+    <div><dt>Previous / next result</dt><dd><kbd>↑</kbd> <kbd>↓</kbd> <small>in search or results</small></dd></div>
+    <div><dt>Previous / next from anywhere</dt><dd><kbd>Alt ↑</kbd> <kbd>Alt ↓</kbd></dd></div>
+    <div><dt>Open selected answer</dt><dd><kbd>Enter</kbd></dd></div>
+    <div><dt>Copy short answer</dt><dd><kbd>Ctrl Enter</kbd></dd></div>
+    <div><dt>Clear search</dt><dd><kbd>Esc</kbd></dd></div>
+    <div><dt>Question number</dt><dd><code>#079</code></dd></div>
+  </dl>
+  <p lang="fa" dir="rtl">با Keywords تمام کلمه‌های اصلی را جست‌وجو کن. اگر عبارت دقیق می‌خواهی آن را داخل گیومه بنویس یا Exact phrase را انتخاب کن. Full text پاسخ‌ها و مثال‌ها را هم می‌گردد. نتیجه و جواب به‌صورت هم‌زمان نمایش داده می‌شوند.</p>
+</dialog>
+<output id="toast" role="status" hidden></output>
+<div id="print-notes" aria-hidden="true"></div>
+<script>
+const {bank,topics,subtopics}=/*BANK*/;
+/*SEARCH*/
+/*UI*/
+</script>
+</body>
+</html>
