@@ -1660,133 +1660,158 @@ Sentinel مسئول پیدا کردن primary سالم و هماهنگی failove
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-محاسبهٔ مبلغ رو از ارسال رسید جدا می‌کنم. برای اضافه کردن بانک جدید به checkout دست نمی‌زنم. هر بانک باید همان تضمین‌های قرارداد پرداخت رو رعایت کند. پرداخت و بازپرداخت رو دو قابلیت جدا می‌گیرم و Checkout رو به قرارداد وصل می‌کنم. این‌ها به ترتیب پنج اصل SOLID هستن.
+SOLID پنج Design Principle برای کاهش Coupling و کنترل تغییرات نرم‌افزاره. Single Responsibility Principle یا SRP مسئولیت‌هایی با دلیل تغییر متفاوت رو جدا می‌کنه. Open/Closed Principle یا OCP امکان توسعه Behavior با Extension Point مناسب رو می‌ده. Liskov Substitution Principle یا LSP می‌گه Implementation باید قرارداد Base Type رو حفظ کنه. Interface Segregation Principle یا ISP، Interfaceها رو متناسب با نیاز Client کوچک می‌کنه. Dependency Inversion Principle یا DIP باعث می‌شه لایه‌های High-level و Low-level به Abstraction وابسته باشن.
 
-**Example** به ترتیب مسئولیت واحد، باز بودن برای توسعه، جایگزینی، تفکیک رابط و Dependency Inversion‌اند. اگر یک درگاه refund ندارد آن رو مجبور به متدی که همیشه خطا می‌ده نمی‌کنم.
+**Example** Checkout فقط به PaymentGateway وابسته‌ست. MellatGateway و SamanGateway از طریق DI قابل جایگزینی هستن، Refund یک Capability جداست و محاسبه مبلغ و ارسال رسید هرکدوم مسئولیت مستقل دارن.
 
-**Follow-up questions**
+```ts
+interface PaymentGateway {
+  charge(amount: number): Promise<PaymentResult>;
+}
+interface RefundGateway {
+  refund(transactionId: string): Promise<void>;
+}
+class CheckoutService {
+  constructor(private readonly payment: PaymentGateway) {}
+  checkout(amount: number) { return this.payment.charge(amount); }
+}
+// Register MellatGateway or a test double at the composition root.
+```
 
-- [1125. Single responsibility — How do you split the service?](topics/12-patterns.md#1125-single-responsibility--how-do-you-split-the-service) · چطور یک سرویس دارای چند مسئولیت را تقسیم کنیم؟
-- [1147. Dependency inversion — How does a service locator differ?](topics/12-patterns.md#1147-dependency-inversion--how-does-a-service-locator-differ) · Service Locator چه تفاوتی با Constructor Injection دارد؟
+**Follow-up** SRP، OCP، LSP، ISP، DIP، Coupling و Testability.
 
 ### 130. How do Strategy, Factory and Adapter differ?
 
 فرق Strategy و Factory و Adapter چیست؟
 
-اگر هزینهٔ پیک و پست رو با دو روش حساب کنم، هر روش یک Strategy است. Factory بر اساس نوع ارسال پیاده‌سازی لازم رو می‌سازد یا انتخاب می‌کنه. اگر شرکت پست ورودی متفاوتی بخواهد Adapter قرارداد داخلی ما رو به قالب مورد انتظار آن تبدیل می‌کنه.
+Strategy یک خانواده Behavior قابل تعویض تحت Contract مشترک تعریف می‌کنه. Factory تصمیم مربوط به ساخت یا انتخاب Implementation رو متمرکز می‌کنه. Adapter قرارداد موجود یک Component خارجی رو به Contract مورد انتظار سیستم تبدیل می‌کنه. می‌تونم هر سه رو کنار هم استفاده کنم، چون مسائل متفاوتی حل می‌کنن.
 
-**Example** محاسبهٔ ارسال فوری و عادی دو Strategy هستن. Factory بر اساس مقصد انتخاب می‌کنه. Adapter قالب درخواست پست رو به API شرکت حمل تبدیل می‌کنه.
+**Example** ShippingFactory بر اساس نوع ارسال، StandardShipping یا ExpressShipping Strategy انتخاب می‌کنه. PostAdapter درخواست داخلی CalculateShipping رو به فرمت API شرکت پست تبدیل می‌کنه.
 
-**Follow-up questions**
-
-- [131. How do Decorator, Proxy and Facade differ?](topics/12-patterns.md#131-how-do-decorator-proxy-and-facade-differ) · Decorator و Proxy و Facade چه فرقی دارند؟
-- [1169. Adapter — What belongs in an adapter?](topics/12-patterns.md#1169-adapter--what-belongs-in-an-adapter) · چه مسئولیت‌هایی در Adapter قرار می‌گیرند؟
+**Follow-up** Strategy vs State، Factory Method، Abstract Factory، Ports and Adapters.
 
 ### 131. How do Decorator, Proxy and Facade differ?
 
 Decorator و Proxy و Facade چه فرقی دارند؟
 
-اگر دور درگاه زمان‌سنج بگذارم Decorator است. اگر قبل از رساندن درخواست دسترسی رو چک کنم نقش Proxy دارد. اگر پشت یک متد checkout چند سرویس رو هماهنگ کنم و مصرف‌کننده درگیر جزئیات نشود، یک Facade ساخته‌ام.
+Decorator یک Component رو با همون Interface Wrap می‌کنه و رفتار اضافه می‌کنه. Proxy به‌عنوان نماینده دسترسی به Target رو مدیریت می‌کنه، مثلاً Lazy Load، Permission یا ارتباط Remote. Facade یک Interface ساده و سطح بالاتر روی Subsystem پیچیده ارائه می‌ده. Intent الگو در انتخابش مهمه.
 
-**Example** زمان‌گیری دور Gateway یک Decorator، کنترل دسترسی به سند یک Proxy و متد checkout برای هماهنگی سفارش و پرداخت یک Facade است.
+**Example** LoggingPaymentGateway زمان و نتیجه پرداخت رو ثبت می‌کنه، AuthorizationProxy اجازه Download رو بررسی می‌کنه و CheckoutFacade هماهنگی Order و Payment رو پشت یک API تجاری می‌ذاره.
 
-**Follow-up questions**
-
-- [1178. Decorator — How does a TypeScript decorator differ?](topics/12-patterns.md#1178-decorator--how-does-a-typescript-decorator-differ) · تفاوت Decorator زبان TypeScript با الگوی طراحی Decorator چیست؟
-- [130. How do Strategy, Factory and Adapter differ?](topics/12-patterns.md#130-how-do-strategy-factory-and-adapter-differ) · فرق Strategy و Factory و Adapter چیست؟
+**Follow-up** Structural Patterns، Wrapper، Composition، Proxy Invariants و Coupling.
 
 ### 132. How do you enforce module boundaries?
 
 چگونه مرز ماژول را حفظ می‌کنید؟
 
-فروش برای رزرو کالا باید از انبار درخواست بدهد. اگر مستقیماً موجودی جدول انبار رو تغییر دهد، هم قانون رزرو رو دور می‌زند هم به شکل جدول وابسته می‌شه. برای همین ورودی عمومی ماژول رو کوچک نگه می‌دارم و دسترسی به جزئیات داخلی رو محدود می‌کنم.
+در Modular Architecture هر Module مالک داده و رفتار Domain خودش هست و بقیه Moduleها فقط از Public Contract اون استفاده می‌کنن. Boundary رو با imports/exports، Dependency Direction، Lint Rule و Architecture Test اجرا می‌کنم. دسترسی مستقیم به Repository داخلی Module دیگر، Coupling به Schema و دور زدن Invariant ایجاد می‌کنه.
 
-**Example** انبار از طریق reserve موجودی رو تغییر می‌ده. فروش مستقیماً UPDATE انبار نمی‌زند. قواعد import و تست معماری برای جلوگیری از چرخه مفیدند.
+**Example** OrdersModule به جای UPDATE مستقیم جدول Inventory، از reserve(productId, quantity) روی Public API انبار استفاده می‌کنه. تغییر ساختار داخلی انبار نباید OrdersService رو مجبور به تغییر کنه.
 
-**Follow-up questions**
-
-- [1214. Module API — Why define a public entry point?](topics/12-patterns.md#1214-module-api--why-define-a-public-entry-point) · چرا Public Entry Point برای ماژول تعریف کنیم؟
-- [1215. Module API — How do barrel files create cycles?](topics/12-patterns.md#1215-module-api--how-do-barrel-files-create-cycles) · Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
+**Follow-up** Module Encapsulation، Cohesion، Dependency Inversion، Circular Dependency و DDD Bounded Context.
 
 ### 133. How does Observer differ from Pub/Sub?
 
 Observer با Pub/Sub چه تفاوتی دارد؟
 
-در Observer معمولاً شیء اصلی فهرستی از شنونده‌ها دارد و مستقیم به آن‌ها خبر می‌ده. در Pub/Sub ناشر پیام رو به یک موضوع می‌فرستد و لازم نیست بداند چه کسانی مشترک‌اند. ماندگاری پیام به پیاده‌سازی بستگی دارد.
+Observer رابطه Subject و Observerها رو تعریف می‌کنه؛ Subject تغییر رو به Listenerهای ثبت‌شده اطلاع می‌ده. Pub/Sub معمولاً Publisher رو از Subscriber با Topic یا Broker جدا می‌کنه. هر دو برای واکنش به Event مفیدن، ولی Delivery، Persistence و Error Handling به Implementation بستگی داره. Observer درون Process اغلب مستقیم و Synchronous اجرا می‌شه.
 
-**Example** رویداد درون process برای به‌روزرسانی متریک محلی کافیه. برای رسید پرداخت پس از crash به تحویل ماندگار و تکرار امن نیاز دارم.
+**Example** برای تغییر محلی Config از Observer/EventEmitter استفاده می‌کنم. برای ارسال Invoice بعد از OrderCreated بین سرویس‌ها از Broker، Outbox و Idempotent Consumer استفاده می‌کنم تا Crash باعث از دست رفتن Event نشه.
 
-**Follow-up questions**
-
-- [1194. Observer lifecycle — Who owns unsubscribe?](topics/12-patterns.md#1194-observer-lifecycle--who-owns-unsubscribe) · چه کسی مسئول Unsubscribe در Observer است؟
-- [1195. Observer lifecycle — Why can synchronous observers add latency?](topics/12-patterns.md#1195-observer-lifecycle--why-can-synchronous-observers-add-latency) · چرا Observerهای هم‌زمان Latency را زیاد می‌کنند؟
+**Follow-up** EventEmitter، Pub/Sub، Broker، Fan-out، Delivery Semantics و Lifecycle.
 
 ### 1145. Dependency inversion — Is DI the same as DIP?
 
 آیا DI و DIP یک مفهوم هستند؟
 
-Dependency Inversion و Dependency Injection دو مفهوم متفاوت هستن. DI یک Mechanism برای مدیریت و تأمین Dependencyهاست، ولی DIP یک Design Principle از SOLID محسوب می‌شه. ممکنه Dependency از Constructor دریافت بشه اما کلاس همچنان مستقیماً به یک Concrete Implementation وابسته باشه. برای رعایت DIP، منطق High-level و جزئیات Low-level هر دو باید به یک Abstraction وابسته باشن.
+Dependency Injection و Dependency Inversion دو مفهوم متفاوتن. DI Mechanism تأمین Dependency از بیرون Class هست؛ DIP Design Principleیه که می‌گه Moduleهای High-level و Low-level به Abstraction وابسته باشن. ممکنه با DI همچنان یک Concrete Implementation رو Inject کنم و DIP رعایت نشده باشه.
 
-**Example** CheckoutService به جای اینکه به MellatGateway وابسته باشه به قرارداد PaymentGateway وابسته می‌شه. MellatGateway اون قرارداد رو Implement می‌کنه و Nest Container با Token مربوط Gateway واقعی یا Mock رو به Checkout می‌ده.
+**Example** به‌جای constructor(private gateway: MellatGateway)، Checkout به PaymentGateway Interface و یک Injection Token وابسته می‌شه. در تست Mock و در Production Adapter واقعی ثبت می‌کنم.
 
-**Follow-up** فرق DI و IoC، Interface در Runtime، Abstraction، Coupling و Composition Root.
+```ts
+interface PaymentGateway {
+  charge(amount: number): Promise<string>;
+}
+const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
+@Injectable()
+class CheckoutService {
+  constructor(@Inject(PAYMENT_GATEWAY) private gateway: PaymentGateway) {}
+  charge(amount: number) { return this.gateway.charge(amount); }
+}
+// providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
+```
+
+**Follow-up** IoC Container، Composition Root، token، Abstraction و Coupling.
 
 ### 1154. State machine — How do you model allowed transitions?
 
 چطور گذارهای مجاز State Machine را مدل کنیم؟
 
-برای هر وضعیت می‌نویسم چه رخدادی ما رو به کدام وضعیت می‌برد. مثلاً پرداخت از pending به paid مجاز است ولی لغو مستقیم از shipped مجاز نیست. این جدول هم مبنای کد است و هم تست.
+State Machine وضعیت‌های مجاز و Transitionها رو صریح مدل می‌کنه. هر Transition می‌تونه Guard، Effect و Error Contract داشته باشه. Invariant تجاری باید در Domain و Persistence به صورت سازگار حفظ بشه.
 
-**Example** سفارش از pending به paid و سپس shipped می‌رود. لغو بعد از ارسال ممنوع است. اگر پرداخت و لغو هم‌زمان شروع شوند، فقط یکی باید وضعیت pending رو با موفقیت تغییر دهد. صفر سطر تغییر یعنی درخواست دوم باید وضعیت جدید رو بخواند.
+**Example** Order pending می‌تونه paid یا cancelled بشه. Order paid فقط با refund workflow به refunded می‌ره. مستقیم تغییر status از cancelled به paid رو رد می‌کنم.
 
 ```sql
 UPDATE orders SET status='paid'
 WHERE id=$1 AND status='pending' RETURNING id;
 ```
 
-**Follow-up questions**
-
-- [1156. State machine — How do you protect transitions under concurrency?](topics/12-patterns.md#1156-state-machine--how-do-you-protect-transitions-under-concurrency) · چطور State Transition را در برابر رقابت هم‌زمان محافظت کنیم؟
-- [1157. State machine — What should happen on duplicate transitions?](topics/12-patterns.md#1157-state-machine--what-should-happen-on-duplicate-transitions) · در صورت تکرار یک Transition چه اتفاقی بیفتد؟
+**Follow-up** Finite State Machine، Guards، Transition Table، optimistic locking.
 
 ### 1160. Factories — How does Factory Method vary construction?
 
 Factory Method چطور نوع شیء ساخته‌شده را تغییر می‌دهد؟
 
-در Factory Method ترتیب کلی کار در کلاس پایه می‌مونه ولی ساخت شیء رو به یک متد می‌سپاریم. هر زیرکلاس می‌تونه همان مرحله رو عوض کند، مثلاً به جای درگاه داخلی، درگاه بین‌المللی بسازد.
+Factory Method یک Extension Point برای ساخت Object تعریف می‌کنه که Subclass یا Implementation می‌تونه نوع Product رو تغییر بده؛ منطق استفاده از Product در سطح Base باقی می‌مونه. در TypeScript می‌تونم این Variation رو با Factory Function یا Composition ساده‌تر پیاده‌سازی کنم.
 
-**Example** برای هر کشور باید درگاه، قالب رسید و روش تسویهٔ سازگار انتخاب شود. کلاس پایه ترتیب اعتبارسنجی و ارسال رو ثابت دارد ولی متد ساخت درگاه در کلاس‌های کشورها پیاده‌سازی متفاوت می‌ده. اگر فقط انتخاب تابع لازم است factory ساده کافیه.
+**Example** ExportJobBase فرآیند Export رو اجرا می‌کنه و createWriter در CsvExportJob و JsonExportJob Writer متفاوت می‌سازه.
 
-**Follow-up questions**
+```ts
+interface Writer { write(rows: Row[]): Promise<void> }
+abstract class ExportJob {
+  protected abstract createWriter(): Writer;
+  async run(rows: Row[]) {
+    await this.createWriter().write(rows);
+  }
+}
+class CsvExportJob extends ExportJob {
+  protected createWriter(): Writer { return new CsvWriter(); }
+}
+```
 
-- [1159. Factories — What does a simple factory centralize?](topics/12-patterns.md#1159-factories--what-does-a-simple-factory-centralize) · Simple Factory چه تصمیمی را متمرکز می‌کند؟
-- [1161. Factories — What does Abstract Factory create?](topics/12-patterns.md#1161-factories--what-does-abstract-factory-create) · Abstract Factory چه چیزی می‌سازد؟
+**Follow-up** Factory Method، Product Interface، Template Method، inheritance trade-off.
 
 ### 1200. Repository — What is Unit of Work?
 
 Unit of Work چیست؟
 
-Unit of Work تغییرهای مرتبط رو کنار هم نگه می‌دارد و در پایان یکجا نهایی می‌کنه. مثلاً قرار نیست ذخیرهٔ سفارش موفق شود ولی تغییر موجودی به خاطر یک خطای دیگر نیمه‌کاره بماند.
+Unit of Work مجموعه تغییرات چند Entity/Repository رو در یک مرز کاری هماهنگ می‌کنه و امکان Commit یا Rollback واحد می‌ده. ORMها ممکنه Mechanismهای متفاوتی داشته باشن؛ برای TypeORM با Transactional EntityManager همه Repositoryها باید Context مشترک استفاده کنن.
 
-**Example** دامنه می‌خواد سفارش پرداخت‌نشده رو پیدا و تغییراتش رو ذخیره کند. اگر کم کردن موجودی موفق و درج سفارش ناموفق شود، هیچ‌یک نباید باقی بماند. همهٔ Repositoryها باید از همان transaction manager استفاده کنند.
+**Example** در Checkout رزرو Inventory، ثبت Order و Outbox داخل یک DataSource.transaction انجام می‌شه. اگر یکی شکست خورد همه تغییرات DB Rollback می‌شن.
 
-**Follow-up questions**
+```ts
+await dataSource.transaction(async manager => {
+  const inventory = manager.getRepository(Inventory);
+  const changed = await inventory.createQueryBuilder().update()
+    .set({ available: () => 'available - 1' })
+    .where('id = :id AND available > 0', { id: productId }).execute();
+  if (changed.affected !== 1) throw new Error('Out of stock');
+  await manager.getRepository(Order).insert(order);
+  await manager.getRepository(OutboxEvent).insert(event);
+});
+```
 
-- [1199. Repository — What should a domain repository expose?](topics/12-patterns.md#1199-repository--what-should-a-domain-repository-expose) · Repository دامنه چه متدهایی در اختیار برنامه قرار دهد؟
-- [1201. Repository — Why avoid a generic CRUD wrapper everywhere?](topics/12-patterns.md#1201-repository--why-avoid-a-generic-crud-wrapper-everywhere) · چرا همه Repositoryها را یک Generic CRUD Wrapper نکنیم؟
+**Follow-up** Unit of Work، transaction boundary، EntityManager، QueryRunner.
 
 ### 1204. Singleton — What does a process singleton guarantee?
 
 Singleton در یک Process چه تضمینی می‌دهد؟
 
-singleton در یک پردازش فقط یک نمونه می‌ده. اگر برنامه چهار Pod داشته باشه هنوز ممکنه کار چهار بار اجرا شود. برای اجرای یک بار در کل سامانه به هماهنگی بیرون از حافظهٔ پردازش نیاز دارم.
+Singleton در Node.js معمولاً یک Instance در Scope Container یا Module/Process تعریف‌شده داره. این تضمین به Process، Worker Thread یا Pod دیگر تعمیم پیدا نمی‌کنه و ثبت جدا در Container هم Instance جدا می‌سازه.
 
-**Example** تیم می‌خواد ارسال گزارش هفتگی فقط یک بار در همهٔ Podها اتفاق بیفتد. با چهار Pod و یک singleton در هر Pod هنوز چهار تلاش اجرا داریم. روی شرکت و هفته Unique Constraint می‌ذارم و ارسال رو با یک کلید مشترک تکرارپذیر می‌کنم.
+**Example** ApiConfigService یک Singleton در Nest Context هست، اما سه Pod سه Instance مستقل دارن. برای Job یکتا به Coordination مشترک نیاز داریم.
 
-**Follow-up questions**
-
-- [1205. Singleton — Why avoid request data in singleton fields?](topics/12-patterns.md#1205-singleton--why-avoid-request-data-in-singleton-fields) · چرا داده Request را در فیلد Singleton نگه نداریم؟
-- [1206. Singleton — Why prefer container-managed lifetime?](topics/12-patterns.md#1206-singleton--why-prefer-container-managed-lifetime) · چرا طول عمر Singleton را به DI Container بسپاریم؟
+**Follow-up** Singleton Scope، DI Lifecycle، cluster، distributed coordination.
 
 ## [Node.js Performance](topics/13-performance.md)
 
@@ -1794,35 +1819,29 @@ singleton در یک پردازش فقط یک نمونه می‌ده. اگر بر
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-اول با یک درخواست کند شروع می‌کنم و روی trace می‌بینم وقت کجا رفته. مثلاً ممکنه SQL فقط ۳۰ms طول کشیده باشه ولی سرویس ۷۰۰ms منتظر اتصال مانده باشه. در آن حالت قبل از تغییر Index سراغ pool و تراکنش‌های طولانی می‌روم.
+اول Baseline می‌گیرم و p95/p99، Throughput، Error Rate، CPU، RSS/heapUsed و Event Loop Delay رو به تفکیک Endpoint و Pod بررسی می‌کنم. بعد Distributed Trace کمک می‌کنه Latency به Queue Wait، Database، Network یا CPU تفکیک بشه. CPU Profile برای محاسبه سنگین و Heap Snapshot برای Retention مفیدن. تغییر رو بر اساس Bottleneck انجام می‌دم و با همان Workload و Error Budget دوباره اندازه می‌گیرم.
 
-**Example** اگر در پاسخ ۹۰۰ms فقط ۳۰ms SQL اجرا شده و ۷۰۰ms انتظار اتصال داریم، ابتدا تراکنش طولانی و اندازهٔ pool رو بررسی می‌کنم. بعد از تغییر همان بار رو تکرار و p95 و نرخ خطا رو مقایسه می‌کنم.
+**Example** اگر API پرداخت ۹۰۰ms طول می‌کشه ولی Query واقعی ۳۰ms و Pool Wait حدود ۷۰۰ms هست، اول Transaction طولانی و Connection Saturation رو اصلاح می‌کنم. اضافه کردن Index به Query سریع مشکل اصلی رو حل نمی‌کنه.
 
-**Follow-up questions**
-
-- [1224. Node profiling — Why can one core limit a Node service?](topics/13-performance.md#1224-node-profiling--why-can-one-core-limit-a-node-service) · چرا ممکن است یک هسته CPU عامل محدودیت سرویس Node.js باشد؟
-- [1225. Node profiling — What does a CPU profile capture?](topics/13-performance.md#1225-node-profiling--what-does-a-cpu-profile-capture) · CPU Profile چه اطلاعاتی ثبت می‌کند؟
+**Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.
 
 ### 135. How do worker threads, cluster and libuv differ?
 
 فرق Worker Threads و Cluster و libuv چیست؟
 
-Worker Thread برای اجرای محاسبهٔ JS روی thread جداست. Cluster چند پردازش Node با حافظهٔ مستقل راه می‌اندازد. libuv هم برای بعضی کارهای داخلی مثل خواندن فایل و فشرده‌سازی pool دارد. هر درخواست شبکه لزوماً یک thread اشغال نمی‌کنه.
+Worker Threads برای اجرای JavaScript موازی در Threadهای جدا داخل یک Process هستن و هر Worker محیط V8/Event Loop خودش رو داره. Cluster چند Process مستقل Node.js با حافظه جدا ایجاد می‌کنه که می‌تونن روی Port مشترک ترافیک بگیرن. libuv Thread Pool برای بعضی APIهای داخلی مثل File System، Crypto و DNS lookup استفاده می‌شه. Network I/O معمولاً با Kernel مدیریت می‌شه.
 
-**Example** برای پردازش تصویر CPU‌بر از pool کارگر استفاده می‌کنم. فراخوانی شبکهٔ async معمولاً Worker نمی‌خواد. افزایش تعداد process روی هر Pod ممکنه تعداد اتصال DB رو چند برابر کند.
+**Example** برای محاسبه CPU-bound گزارش، Worker Pool محدود می‌ذارم. برای افزایش ظرفیت HTTP چند Pod/Process می‌ذارم و تعداد کل Connectionهای DB رو متناسب تنظیم می‌کنم. I/O معمولی نیازی به Worker اضافی نداره.
 
-**Follow-up questions**
-
-- [1239. Worker threads — Why use a worker pool?](topics/13-performance.md#1239-worker-threads--why-use-a-worker-pool) · چرا از Worker Pool استفاده کنیم؟
-- [1240. Worker threads — How many workers should run?](topics/13-performance.md#1240-worker-threads--how-many-workers-should-run) · تعداد مناسب Worker Threadها را چطور تعیین کنیم؟
+**Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC و Horizontal Scaling.
 
 ### 136. How do you stream multi-gigabyte files with bounded memory?
 
 چطور فایل چند گیگابایتی را با حافظهٔ محدود انتقال دهیم؟
 
-فایل رو کامل در حافظه نمی‌ریزم. با stream تکه‌تکه می‌خوانم و با pipeline به پاسخ وصل می‌کنم. اگر دانلود کاربر کند باشه، backpressure سرعت خواندن رو پایین می‌آورد تا داده پشت سر هم در حافظه جمع نشود.
+Stream داده رو مرحله‌ای منتقل می‌کنه تا مجبور نباشم کل فایل رو در RAM نگه دارم. Backpressure سرعت Producer رو با توان Consumer هماهنگ می‌کنه. با pipeline جریان Error، پایان و Destroy منابع بهتر مدیریت می‌شه. highWaterMark یک Threshold برای Buffering هست و Memory Limit قطعی کل Pipeline نیست. Disconnect و Cancellation رو هم پوشش می‌دم.
 
-**Example** در نوشتن دستی، وقتی write مقدار false داد تا drain صبر می‌کنم. خواندن کل فایل در حافظه با ده دانلود هم‌زمان خطر OOM دارد.
+**Example** در API دانلود گزارش ۳GB از createReadStream و pipeline به HTTP Response استفاده می‌کنم. اگر Client کندتر بخونه، Bufferها به شکل کنترل‌شده رفتار می‌کنن و خواندن سریع‌تر از ظرفیت مصرف متوقف/کند می‌شه.
 
 ```js
 const {pipeline}=require('node:stream/promises')
@@ -1832,106 +1851,82 @@ async function download(path,res){
 }
 ```
 
-**Follow-up questions**
-
-- [1254. Stream internals — What does highWaterMark control?](topics/13-performance.md#1254-stream-internals--what-does-highwatermark-control) · پراپرتی highWaterMark در Stream چه چیزی را کنترل می‌کند؟
-- [1255. Stream internals — What changes in object mode?](topics/13-performance.md#1255-stream-internals--what-changes-in-object-mode) · در Object Mode چه چیزی در Stream تغییر می‌کند؟
+**Follow-up** Readable/Writable، highWaterMark، drain، pipeline، AbortSignal و Object Mode.
 
 ### 137. Why does async code still block the event loop?
 
 چرا async کردن تابع سنگین مشکل را حل نمی‌کند؟
 
-اگر ابتدای تابع async یک محاسبهٔ دوثانیه‌ای داشته باشم، همان دو ثانیه بقیهٔ درخواست‌ها معطل می‌مونن. async فقط نحوهٔ برگشت نتیجه رو به Promise تبدیل می‌کنه. برای محاسبهٔ سنگین باید کار رو تقسیم کرد یا به worker سپرد.
+async/await اجرای ادامه Function رو برای Promise Suspend می‌کنه، ولی کد Synchronous داخل Function هنوز روی همون Thread اجرا می‌شه. اگر JSON.parse بزرگ، Loop سنگین یا Sync I/O داشته باشم، Event Loop نمی‌تونه سایر Callbackها رو اجرا کنه. برای کار CPU-bound از Worker Pool یا تقسیم حساب‌شده به Chunk استفاده می‌کنم.
 
-**Example** JSON.parse روی ورودی عظیم داخل async همچنان مسدودکننده است. محدودیت اندازه، parser جریانی یا worker رو با اندازه‌گیری انتخاب می‌کنم.
+**Example** یک Endpoint با JSON بزرگ حتی اگر async باشه p99 بقیه درخواست‌ها رو بالا می‌بره. ابتدا محدودیت اندازه و Profile می‌گیرم و بعد Parsing جریانی یا Worker رو انتخاب می‌کنم.
 
-**Follow-up questions**
-
-- [1229. Event loop metrics — What is event loop delay?](topics/13-performance.md#1229-event-loop-metrics--what-is-event-loop-delay) · Event Loop Delay چیست؟
-- [1230. Event loop metrics — What is event loop utilization?](topics/13-performance.md#1230-event-loop-metrics--what-is-event-loop-utilization) · Event Loop Utilization چیست؟
+**Follow-up** Call Stack، Microtask starvation، CPU-bound vs I/O-bound، Event Loop Delay.
 
 ### 138. How do p99 latency, throughput and average response time differ?
 
 p99 و throughput و میانگین چه تفاوتی دارند؟
 
-اگر p99 برابر ۸۰۰ms باشه، تقریباً ۹۹ درصد درخواست‌ها حداکثر در همین مدت جواب گرفته‌اند. میانگین به‌تنهایی نمی‌گوید کندترین کاربران چقدر معطل شده‌اند. throughput هم تعداد کارهایی است که در یک بازه واقعاً تمام شده‌اند.
+Latency زمان تکمیل یک Request هست و Throughput تعداد عملیات تکمیل‌شده در واحد زمان. Average به Outlier حساسه و توزیع را کامل نشون نمی‌ده. p99 مقداریه که تقریباً ۹۹ درصد نمونه‌ها کمتر یا مساوی اونن. Threshold باید بر اساس SLO و Endpoint مشخص بشه و Error Rate هم کنار Latency گزارش بشه.
 
-**Example** در ۱۰۰هزار درخواست، کندترین یک درصد حدود هزار تجربه است. برای Memory Leak تست طولانی، برای سقف ظرفیت تست فشار و برای بار عادی تست بار نماینده می‌گیرم.
+**Example** در ۱۰۰هزار درخواست با p99=800ms تقریباً هزار مورد در Tail کند قرار دارن. اگر Throughput زیاد شده ولی p99 و Timeout بدتر شدن، ظرفیت واقعی مورد قبول SLO افزایش پیدا نکرده.
 
-**Follow-up questions**
-
-- [1220. Latency analysis — Can you average p99 across pods?](topics/13-performance.md#1220-latency-analysis--can-you-average-p99-across-pods) · آیا می‌توان p99 چند Pod را میانگین گرفت؟
-- [1221. Latency analysis — How do you isolate queue time?](topics/13-performance.md#1221-latency-analysis--how-do-you-isolate-queue-time) · چطور زمان انتظار در صف را از زمان پردازش جدا کنیم؟
+**Follow-up** Percentile، Tail Latency، RPS، Little's Law، Histogram و SLO.
 
 ### 1229. Event loop metrics — What is event loop delay?
 
 Event Loop Delay چیست؟
 
-اگر قرار بود یک timer بعد از ده میلی‌ثانیه اجرا شود ولی حلقهٔ رویداد دیرتر توانسته به آن برسد، این عقب‌افتادگی رو event loop delay می‌نامیم. معمولاً دنبال کار طولانی JS یا وقفهٔ GC می‌گردم.
+Event Loop Delay نشان می‌ده Callback زمان‌بندی‌شده چقدر دیرتر از فرصت مورد انتظار اجرا می‌شه. افزایشش می‌تونه از CPU-bound Callback، GC Pause، Blocking I/O یا Scheduler Pressure باشه. با monitorEventLoopDelay می‌تونم Distribution Lag رو اندازه بگیرم و با CPU و Trace تفسیر کنم.
 
-**Example** در یک Pod هنگام سریال‌سازی گزارش، درخواست سلامت هم دیر جواب می‌گیره. اگر زمان اجرای timer ده‌میلی‌ثانیه‌ای ۱۶۰ms طول بکشد، حدود ۱۵۰ms تأخیر مشاهده شده است. برای تشخیص علت این بازه رو با CPU profile تطبیق می‌دم.
+**Example** اگر p99 Event Loop Delay همزمان با p99 API بالا بره و CPU Profile یک JSON.parse سنگین نشون بده، Parsing یا اندازه ورودی رو کنترل می‌کنم.
 
-**Follow-up questions**
-
-- [1230. Event loop metrics — What is event loop utilization?](topics/13-performance.md#1230-event-loop-metrics--what-is-event-loop-utilization) · Event Loop Utilization چیست؟
-- [1231. Event loop metrics — How do you measure loop lag?](topics/13-performance.md#1231-event-loop-metrics--how-do-you-measure-loop-lag) · چطور مقدار Event Loop Lag را اندازه بگیریم؟
+**Follow-up** perf_hooks، histogram nanoseconds، ELU، GC pause و CPU profile.
 
 ### 1234. libuv pool — Which tasks commonly use the pool?
 
 کدام عملیات معمولاً از Thread Pool مربوط به libuv استفاده می‌کنند؟
 
-در Node خیلی از عملیات فایل، فشرده‌سازی و dns.lookup از pool مشترک libuv استفاده می‌کنن. برای همین گاهی اجرای هم‌زمان چند کار فشرده‌سازی باعث می‌شه خواندن یک فایل کوچک هم دیر تمام شود.
+libuv Thread Pool برای عملیات خاصی از Node مانند بسیاری از Async File System APIها، dns.lookup و برخی Crypto/Zlib APIها استفاده می‌شه. همه I/Oها از Pool نمی‌رن؛ Network Socket معمولاً توسط Kernel و Event Loop مدیریت می‌شه. Pool مشترک بین کارهای مرتبط ظرفیت محدودی داره.
 
-**Example** هم‌زمان با پردازش فایل‌های فشرده، خواندن فایل تنظیمات هم کند می‌شه. اگر تمام workerها در حال فشرده‌سازی باشن، خواندن فایل کوچک هم ممکنه در صف بماند. سقف concurrency فشرده‌سازی رو پایین می‌آورم و تأخیر فایل رو دوباره می‌سنجم.
+**Example** اگر همزمان هزار pbkdf2 async انجام بدم، fs.readFile هم ممکنه به خاطر Queue Pool دیر شروع بشه.
 
-**Follow-up questions**
-
-- [1238. libuv pool — How do you protect short tasks?](topics/13-performance.md#1238-libuv-pool--how-do-you-protect-short-tasks) · چطور کارهای کوتاه را از تأخیر کارهای حجیم محافظت کنیم؟
-- [1235. libuv pool — Does every socket consume a thread?](topics/13-performance.md#1235-libuv-pool--does-every-socket-consume-a-thread) · آیا هر Socket یک Thread اشغال می‌کند؟
+**Follow-up** UV_THREADPOOL_SIZE، dns.lookup vs dns.resolve، crypto، fs.
 
 ### 1245. Heap diagnostics — RSS or heapUsed?
 
 تفاوت RSS و heapUsed چیست؟
 
-heapUsed اندازهٔ بخش استفاده‌شده از heap JavaScript رو می‌گوید. RSS حافظهٔ مقیم کل پردازش رو نشان می‌ده. ممکنه بافرها زیاد شوند، RSS بالا برود و heapUsed تقریباً ثابت بماند.
+heapUsed حافظه Objectهای JS در Heap و heapTotal ظرفیت فعلی V8 Heap رو نشان می‌ده. RSS کل صفحات حافظه Resident Process شامل Heap، Stack، Native Allocation و Code هست. external و arrayBuffers برای Buffer/Native data هم مهمن. افزایش RSS همیشه Leak در JS Heap نیست.
 
-**Example** پس از هر دورهٔ ده‌دقیقه‌ای، حافظه از ۳۰۰ به ۴۰۰ و سپس ۵۰۰MB می‌رسد. اگر heapUsed نزدیک ۱۰۰MB ثابت بماند ولی RSS رشد کند، قبل از نتیجه‌گیری دربارهٔ نشت اشیای JS، مصرف buffer و حافظهٔ بومی رو مقایسه می‌کنم.
+**Example** در Upload بزرگ heapUsed ثابت ولی external و RSS بالا می‌رن. Stream Buffering و Retention Native Bufferها رو بررسی می‌کنم.
 
 ```js
 const { rss, heapUsed, external, arrayBuffers } = process.memoryUsage()
 console.log({ rss, heapUsed, external, arrayBuffers })
 ```
 
-**Follow-up questions**
-
-- [1244. Heap diagnostics — Why compare post-GC baselines?](topics/13-performance.md#1244-heap-diagnostics--why-compare-post-gc-baselines) · چرا کف مصرف حافظه بعد از GC را مقایسه کنیم؟
-- [1246. Heap diagnostics — What is retained size?](topics/13-performance.md#1246-heap-diagnostics--what-is-retained-size) · Retained Size در تحلیل Heap چیست؟
+**Follow-up** process.memoryUsage، external، arrayBuffers، fragmentation.
 
 ### 1269. Database bottlenecks — What is the first pool metric to inspect?
 
 در Connection Pool ابتدا کدام Metric را بررسی کنیم؟
 
-قبل از تغییر SQL می‌بینم چند درخواست منتظر اتصال‌اند و هر کدام چقدر در صف مانده‌اند. اگر pool پر باشه، بعد دنبال این می‌گردم که کدام مسیر اتصال رو بیشتر از حد لازم نگه داشته است.
+برای Bottleneck دیتابیس اول Acquisition Wait و تعداد Connection Active/Idle/Pending رو کنار زمان واقعی Query و Transaction بررسی می‌کنم. Pool Wait زیاد می‌تونه نشانه Connection Leak، Query کند، Transaction طولانی یا Pool/DB محدود باشه.
 
-**Example** زمان SQL پنج میلی‌ثانیه است ولی دریافت connection گاهی یک ثانیه طول می‌کشد. اگر هر ۲۰ اتصال مشغول و ۴۰ درخواست منتظر باشن، ابتدا اتصال‌های آزاد‌نشده و تراکنش‌های طولانی رو پیدا می‌کنم. سریع‌تر کردن SQL پنج‌میلی‌ثانیه‌ای به تنهایی انتظار یک‌ثانیه‌ای رو رفع نمی‌کنه.
+**Example** در PostgreSQL Query p95=20ms ولی انتظار Pool=600ms هست. Long Transactionها و Client release رو بررسی می‌کنم قبل از افزایش max pool.
 
-**Follow-up questions**
-
-- [1270. Database bottlenecks — How do you find a leaked client?](topics/13-performance.md#1270-database-bottlenecks--how-do-you-find-a-leaked-client) · چطور Connection آزاد نشده را پیدا کنیم؟
-- [1271. Database bottlenecks — Why can an idle transaction hurt throughput?](topics/13-performance.md#1271-database-bottlenecks--why-can-an-idle-transaction-hurt-throughput) · چرا تراکنش بیکار می‌تواند Throughput را کم کند؟
+**Follow-up** Connection pooling، acquisition time، pg_stat_activity، saturation.
 
 ### 1284. Load testing — What is an open workload model?
 
 Open Workload Model در تست بار چیست؟
 
-در مدل باز، درخواست‌ها با نرخ از پیش تعیین‌شده می‌رسند. اگر سرویس کند شود، مولد برای پاسخ قبلی صبر نمی‌کنه. این کمک می‌کنه صفی که در پیک واقعی ایجاد می‌شه در تست هم دیده شود.
+در Open Workload Model ورود Requestها با نرخ زمانی مستقل از زمان پاسخ سیستم تعریف می‌شه. در Closed Workload تعداد کاربر ثابت معمولاً بعد از پایان Request بعدی رو شروع می‌کنن. برای مدل کردن RPS واقعی زیر Overload، Open Model اغلب مفیده.
 
-**Example** هدف سامانه p95 زیر ۳۰۰ms در ۲۰۰۰ درخواست بر ثانیه است. در بار باز، مولد حتی با کندشدن سرویس تلاش می‌کنه هر ثانیه ۲۰۰۰ کار جدید بفرستد. تعداد واقعی ارسال و درخواست‌های جاافتاده رو همراه p95 گزارش می‌کنم.
+**Example** در k6 از constant-arrival-rate برای ۱۰۰۰ RPS استفاده می‌کنم تا اگر API کند شد نرخ ورودی به شکل مصنوعی کم نشه؛ Dropped Iteration را هم بررسی می‌کنم.
 
-**Follow-up questions**
-
-- [1287. Load testing — Why model realistic data skew?](topics/13-performance.md#1287-load-testing--why-model-realistic-data-skew) · چرا توزیع نامتوازن واقعی داده‌ها را در تست شبیه‌سازی کنیم؟
-- [1285. Load testing — What is coordinated omission?](topics/13-performance.md#1285-load-testing--what-is-coordinated-omission) · Coordinated Omission چیست؟
+**Follow-up** Open/closed workload، arrival rate، coordinated omission.
 
 ## [Web Security](topics/14-security.md)
 

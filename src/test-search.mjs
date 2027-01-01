@@ -19,7 +19,7 @@ assert.equal(bank.filter(r=>r.topic===6&&r.followup).length,144)
 assert.equal(ids('',{supplemental:true}).length,233)
 assert.equal(ids('',{must:true}).length,bank.filter(r=>r.must).length)
 assert(bank.filter(r=>r.id>=1696).every(r=>r.must&&r.followup&&r.d))
-for(const topic of [13,14,15]) assert(bank.filter(r=>r.topic===topic).every(r=>r.followup&&r.d))
+for(const topic of [11,12,13,14,15]) assert(bank.filter(r=>r.topic===topic).every(r=>r.followup&&r.d))
 assert.deepEqual(ids('',{seniorJavaScript:true}),Array.from({length:30},(_,i)=>1666+i))
 assert.equal(ids('',{seniorJavaScript:true,topic:5}).length,0)
 assert.equal(normalize('تَايپ‌اسكريپت ۱۲٣'),'تایپ اسکریپت 123')
@@ -33,7 +33,7 @@ for(const g of subtopics) {
   assert(ids('',{subtopic:g.id}).every(id=>bank.find(r=>r.id===id).topic===g.topic))
 }
 assert.equal(ids('',{review:true}).length,50)
-assert.equal(ids('',{withCode:true}).length,150)
+assert.equal(ids('',{withCode:true}).length,183)
 assert.equal(ids('',{bookmarks:new Set([79])}).length,1)
 assert.deepEqual(ids('#۰۷۹'),[79])
 assert.deepEqual(ids('#1600'),[1600])
@@ -100,6 +100,18 @@ first('testing strategy',1818)
 first('partition tolerance',1791)
 first('orchestration',1793)
 first('idempotency key',1795)
+for(const [query,id] of [
+  ['SRP',1124],['OCP',1129],['LSP',1134],['ISP',1139],['DIP',1144],
+  ['strategy pattern',1149],['state machine',1154],['factory method',1160],
+  ['abstract factory',1161],['builder pattern',1164],['adapter pattern',1169],
+  ['decorator pattern',1174],['command pattern',1184],['chain of responsibility',1189],
+  ['repository pattern',1199],['unit of work',1200],['singleton pattern',1204],['template method',1209]
+]) first(query,id,{topic:11})
+for(const [query,id] of [
+  ['CPU profile',1225],['Event Loop Delay',1229],['ELU',1230],['monitorEventLoopDelay',1231],
+  ['UV_THREADPOOL_SIZE',1237],['heap snapshot',1247],['highWaterMark',1254],
+  ['maxSockets',1265],['coordinated omission',1285],['saturation knee',1291]
+]) first(query,id,{topic:12})
 assert.equal(ids('memory leak',{seniorJavaScript:true})[0],1667)
 assert(ids('middleware',{topic:5}).includes(79))
 assert(ids('middleware',{topic:2}).length===0)

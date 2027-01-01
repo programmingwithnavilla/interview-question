@@ -799,14 +799,25 @@ Cache Aside چگونه کار می‌کند و چطور دادهٔ کهنه را
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-محاسبهٔ مبلغ رو از ارسال رسید جدا می‌کنم. برای اضافه کردن بانک جدید به checkout دست نمی‌زنم. هر بانک باید همان تضمین‌های قرارداد پرداخت رو رعایت کند. پرداخت و بازپرداخت رو دو قابلیت جدا می‌گیرم و Checkout رو به قرارداد وصل می‌کنم. این‌ها به ترتیب پنج اصل SOLID هستن.
+SOLID پنج Design Principle برای کاهش Coupling و کنترل تغییرات نرم‌افزاره. Single Responsibility Principle یا SRP مسئولیت‌هایی با دلیل تغییر متفاوت رو جدا می‌کنه. Open/Closed Principle یا OCP امکان توسعه Behavior با Extension Point مناسب رو می‌ده. Liskov Substitution Principle یا LSP می‌گه Implementation باید قرارداد Base Type رو حفظ کنه. Interface Segregation Principle یا ISP، Interfaceها رو متناسب با نیاز Client کوچک می‌کنه. Dependency Inversion Principle یا DIP باعث می‌شه لایه‌های High-level و Low-level به Abstraction وابسته باشن.
 
-**Example** به ترتیب مسئولیت واحد، باز بودن برای توسعه، جایگزینی، تفکیک رابط و Dependency Inversion‌اند. اگر یک درگاه refund ندارد آن رو مجبور به متدی که همیشه خطا می‌ده نمی‌کنم.
+**Example** Checkout فقط به PaymentGateway وابسته‌ست. MellatGateway و SamanGateway از طریق DI قابل جایگزینی هستن، Refund یک Capability جداست و محاسبه مبلغ و ارسال رسید هرکدوم مسئولیت مستقل دارن.
 
-**Follow-up questions**
+```ts
+interface PaymentGateway {
+  charge(amount: number): Promise<PaymentResult>;
+}
+interface RefundGateway {
+  refund(transactionId: string): Promise<void>;
+}
+class CheckoutService {
+  constructor(private readonly payment: PaymentGateway) {}
+  checkout(amount: number) { return this.payment.charge(amount); }
+}
+// Register MellatGateway or a test double at the composition root.
+```
 
-- [1125. Single responsibility — How do you split the service?](topics/12-patterns.md#1125-single-responsibility--how-do-you-split-the-service) · چطور یک سرویس دارای چند مسئولیت را تقسیم کنیم؟
-- [1147. Dependency inversion — How does a service locator differ?](topics/12-patterns.md#1147-dependency-inversion--how-does-a-service-locator-differ) · Service Locator چه تفاوتی با Constructor Injection دارد؟
+**Follow-up** SRP، OCP، LSP، ISP، DIP، Coupling و Testability.
 
 ## [Node.js Performance](topics/13-performance.md)
 
@@ -814,11 +825,8 @@ SOLID را در یک مثال پرداخت توضیح دهید.
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-اول با یک درخواست کند شروع می‌کنم و روی trace می‌بینم وقت کجا رفته. مثلاً ممکنه SQL فقط ۳۰ms طول کشیده باشه ولی سرویس ۷۰۰ms منتظر اتصال مانده باشه. در آن حالت قبل از تغییر Index سراغ pool و تراکنش‌های طولانی می‌روم.
+اول Baseline می‌گیرم و p95/p99، Throughput، Error Rate، CPU، RSS/heapUsed و Event Loop Delay رو به تفکیک Endpoint و Pod بررسی می‌کنم. بعد Distributed Trace کمک می‌کنه Latency به Queue Wait، Database، Network یا CPU تفکیک بشه. CPU Profile برای محاسبه سنگین و Heap Snapshot برای Retention مفیدن. تغییر رو بر اساس Bottleneck انجام می‌دم و با همان Workload و Error Budget دوباره اندازه می‌گیرم.
 
-**Example** اگر در پاسخ ۹۰۰ms فقط ۳۰ms SQL اجرا شده و ۷۰۰ms انتظار اتصال داریم، ابتدا تراکنش طولانی و اندازهٔ pool رو بررسی می‌کنم. بعد از تغییر همان بار رو تکرار و p95 و نرخ خطا رو مقایسه می‌کنم.
+**Example** اگر API پرداخت ۹۰۰ms طول می‌کشه ولی Query واقعی ۳۰ms و Pool Wait حدود ۷۰۰ms هست، اول Transaction طولانی و Connection Saturation رو اصلاح می‌کنم. اضافه کردن Index به Query سریع مشکل اصلی رو حل نمی‌کنه.
 
-**Follow-up questions**
-
-- [1224. Node profiling — Why can one core limit a Node service?](topics/13-performance.md#1224-node-profiling--why-can-one-core-limit-a-node-service) · چرا ممکن است یک هسته CPU عامل محدودیت سرویس Node.js باشد؟
-- [1225. Node profiling — What does a CPU profile capture?](topics/13-performance.md#1225-node-profiling--what-does-a-cpu-profile-capture) · CPU Profile چه اطلاعاتی ثبت می‌کند؟
+**Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.

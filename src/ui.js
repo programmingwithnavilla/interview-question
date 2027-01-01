@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector)
 const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const formatNumber = value => value.toLocaleString('en-US')
 function mixedText(value) {
-  const pattern=/[A-Za-z][A-Za-z0-9._+/#-]*(?:\([a-zA-Z0-9 +²*]*\))?(?: [A-Za-z0-9][A-Za-z0-9._+/#-]*)*/g
+  const pattern=/(?:[0-9۰-۹٠-٩]+(?:[.٫][0-9۰-۹٠-٩]+)?[ \u00a0]?(?:ms|s|KB|MB|GB|TB|RPS|TPS|vCPU|%)(?![A-Za-z])|@?[A-Za-z][A-Za-z0-9.:_+/#-]*(?:\([a-zA-Z0-9 +²*]*\))?(?: [A-Za-z0-9][A-Za-z0-9.:_+/#-]*)*)/g
   let output='', offset=0
   for(const match of value.matchAll(pattern)){
     output+=escapeHtml(value.slice(offset,match.index))+'<bdi dir="ltr">'+escapeHtml(match[0])+'</bdi>'

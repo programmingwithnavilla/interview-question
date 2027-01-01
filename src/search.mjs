@@ -308,7 +308,19 @@ export function createSearch(bank, topics, subtopics) {
     'idempotency key':1795, 'encryption':1803, 'hashing':1804, 'encoding':1805,
     'base64':1806, 'rbac':1808, 'abac':1809, 'acl':1810, 'throttling':1812,
     'defense in depth':1815, 'zero trust':1816, 'testing strategy':1818, 'test strategy':1818,
-    'contract testing':1822, 'test pyramid':1826
+    'contract testing':1822, 'test pyramid':1826,
+    'solid':129, 'srp':1124, 'ocp':1129, 'lsp':1134, 'isp':1139, 'dip':1144,
+    'single responsibility principle':1124, 'open closed principle':1129,
+    'liskov substitution principle':1134, 'interface segregation principle':1139,
+    'dependency inversion principle':1144, 'dependency inversion':1144,
+    'strategy pattern':1149, 'state machine':1154, 'factory method':1160,
+    'abstract factory':1161, 'builder pattern':1164, 'adapter pattern':1169,
+    'decorator pattern':1174, 'command pattern':1184, 'chain of responsibility':1189,
+    'repository pattern':1199, 'unit of work':1200, 'specification pattern':1203,
+    'singleton pattern':1204, 'template method':1209,
+    'event loop delay':1229, 'event loop utilization':1230, 'elu':1230,
+    'monitoreventloopdelay':1231, 'cpu profile':1225, 'uv threadpool size':1237,
+    'highwatermark':1254, 'coordinated omission':1285, 'saturation knee':1291
   }))
 
   function search(query, options={}) {

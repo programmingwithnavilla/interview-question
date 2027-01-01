@@ -1473,14 +1473,11 @@ Cache Stampede و Penetration و Avalanche چیست؟
 
 فرق Strategy و Factory و Adapter چیست؟
 
-اگر هزینهٔ پیک و پست رو با دو روش حساب کنم، هر روش یک Strategy است. Factory بر اساس نوع ارسال پیاده‌سازی لازم رو می‌سازد یا انتخاب می‌کنه. اگر شرکت پست ورودی متفاوتی بخواهد Adapter قرارداد داخلی ما رو به قالب مورد انتظار آن تبدیل می‌کنه.
+Strategy یک خانواده Behavior قابل تعویض تحت Contract مشترک تعریف می‌کنه. Factory تصمیم مربوط به ساخت یا انتخاب Implementation رو متمرکز می‌کنه. Adapter قرارداد موجود یک Component خارجی رو به Contract مورد انتظار سیستم تبدیل می‌کنه. می‌تونم هر سه رو کنار هم استفاده کنم، چون مسائل متفاوتی حل می‌کنن.
 
-**Example** محاسبهٔ ارسال فوری و عادی دو Strategy هستن. Factory بر اساس مقصد انتخاب می‌کنه. Adapter قالب درخواست پست رو به API شرکت حمل تبدیل می‌کنه.
+**Example** ShippingFactory بر اساس نوع ارسال، StandardShipping یا ExpressShipping Strategy انتخاب می‌کنه. PostAdapter درخواست داخلی CalculateShipping رو به فرمت API شرکت پست تبدیل می‌کنه.
 
-**Follow-up questions**
-
-- [131. How do Decorator, Proxy and Facade differ?](topics/12-patterns.md#131-how-do-decorator-proxy-and-facade-differ) · Decorator و Proxy و Facade چه فرقی دارند؟
-- [1169. Adapter — What belongs in an adapter?](topics/12-patterns.md#1169-adapter--what-belongs-in-an-adapter) · چه مسئولیت‌هایی در Adapter قرار می‌گیرند؟
+**Follow-up** Strategy vs State، Factory Method، Abstract Factory، Ports and Adapters.
 
 ## [Web Security](topics/14-security.md)
 
