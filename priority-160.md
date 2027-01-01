@@ -74,9 +74,9 @@ Transactional Outbox مشکل Dual Write رو حل می‌کنه. اگر اول 
 
 ترتیب پیام‌های یک سفارش را با چند مصرف‌کننده چطور حفظ کنیم؟
 
-در Kafka ترتیب رکورد در محدوده هر Partition تضمین می‌شه. اگر ترتیب رو برای هر سفارش لازم داشته باشم، orderId رو Partition Key قرار می‌دم و پردازش Eventهای همون Key رو به شکل سری انجام می‌دم. اجرای موازی داخل Consumer، Retry و تغییر تعداد Partitionها ممکنه ترتیب اثر کسب‌وکار رو عوض کنن، پس Version رو هم بررسی می‌کنم.
+در Kafka ترتیب پیام‌ها در سطح Partition تضمین می‌شه، نه کل Topic. برای حفظ ترتیب Eventهای هر سفارش، از orderId به‌عنوان Partition Key استفاده می‌کنم تا تمام Eventهای مربوط به یک سفارش وارد یک Partition بشن. Consumerها رو در یک Consumer Group قرار می‌دم تا در هر لحظه هر Partition فقط به یک Consumer اختصاص داشته باشه. داخل Consumer هم پردازش پیام‌های مربوط به یک سفارش رو به‌صورت سری انجام می‌دم، ولی سفارش‌های مختلف می‌تونن به‌صورت موازی پردازش بشن. از اونجایی که Retry، پردازش Async و تغییر تعداد Partitionها ممکنه ترتیب پردازش رو تحت تأثیر قرار بدن، در سطح Business Logic هم از Event Version و Idempotency استفاده می‌کنم تا پیام‌های تکراری یا خارج از ترتیب باعث تغییر اشتباه وضعیت سفارش نشن.
 
-**Example** برای OrderPlaced و OrderPaid یک سفارش، هر دو با Key یکسان منتشر می‌شن. اگر OrderPaid با Version 2 قبل از Version 1 به اثر نهایی برسه، مصرف‌کننده شکاف Version رو تشخیص می‌ده.
+**Example** فرض کن برای یک سفارش دو Event به نام OrderPlaced با Version 1 و OrderPaid با Version 2 داریم. هر دو رو با orderId یکسان منتشر می‌کنم تا وارد یک Partition بشن. اگر پردازش OrderPlaced به خطا بخوره، اجازه نمی‌دم OrderPaid قبل از پردازش موفق Event قبلی وضعیت سفارش رو تغییر بده. همچنین اگر به هر دلیلی Version 2 قبل از Version 1 به مرحله اعمال تغییرات برسه، Consumer اختلاف Version رو تشخیص می‌ده و پردازش اون رو تا اعمال Version قبلی به تعویق می‌اندازه. به این شکل هم ترتیب پردازش در سطح Kafka و هم سازگاری وضعیت سفارش در سطح Business Logic حفظ می‌شه.
 
 **Follow-up** Partition Key، Offset، Rebalance، Ordering per aggregate و Retry topology.
 
