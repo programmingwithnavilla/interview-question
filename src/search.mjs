@@ -156,6 +156,13 @@ oop|object oriented|شی گرایی|شیء گرایی
 design pattern|design patterns|الگوی طراحی|الگوهای طراحی
 singleton|سینگلتون
 factory|فکتوری
+factory method|فکتوری متد|factorymethod
+abstract factory|ابسترکت فکتوری|abstractfactory
+builder|بیلدر
+adapter|آداپتر
+facade|فاساد|فیساد
+observer|آبزرور|ناظر
+unit of work|uow|یونیت اف ورک
 decorator|دکوراتور
 strategy|استراتژی
 performance|کارایی|پرفورمنس
@@ -309,25 +316,49 @@ export function createSearch(bank, topics, subtopics) {
     'base64':1806, 'rbac':1808, 'abac':1809, 'acl':1810, 'throttling':1812,
     'defense in depth':1815, 'zero trust':1816, 'testing strategy':1818, 'test strategy':1818,
     'contract testing':1822, 'test pyramid':1826,
-    'solid':129, 'srp':1124, 'ocp':1129, 'lsp':1134, 'isp':1139, 'dip':1144,
-    'single responsibility principle':1124, 'open closed principle':1129,
-    'liskov substitution principle':1134, 'interface segregation principle':1139,
-    'dependency inversion principle':1144, 'dependency inversion':1144,
-    'strategy pattern':1149, 'state machine':1154, 'factory method':1160,
-    'abstract factory':1161, 'builder pattern':1164, 'adapter pattern':1169,
-    'decorator pattern':1174, 'command pattern':1184, 'chain of responsibility':1189,
-    'repository pattern':1199, 'unit of work':1200, 'specification pattern':1203,
-    'singleton pattern':1204, 'template method':1209,
+    'design pattern':1834, 'solid':1835, 'srp':1836, 'ocp':1837, 'lsp':1838, 'isp':1839, 'dip':1840,
+    'single responsibility principle':1836, 'open closed principle':1837,
+    'liskov substitution principle':1838, 'interface segregation principle':1839,
+    'dependency inversion principle':1840, 'dependency inversion':1840,
+    'coupling':1841, 'cohesion':1842, 'composition over inheritance':1844,
+    'dry kiss yagni':1845, 'creational structural behavioral':1846,
+    'singleton pattern':1847, 'simple factory':1848, 'factory method':1849,
+    'abstract factory':1850, 'builder pattern':1851, 'prototype pattern':1852,
+    'adapter pattern':1853, 'facade pattern':1854, 'decorator pattern':1855,
+    'proxy pattern':1856, 'bridge pattern':1857, 'composite pattern':1858,
+    'flyweight pattern':1859, 'strategy pattern':1860, 'state pattern':1861,
+    'state machine':1154, 'observer pattern':1862, 'pub sub pattern':1863,
+    'command pattern':1864, 'chain of responsibility':1865, 'template method':1866,
+    'mediator pattern':1867, 'iterator pattern':1868, 'memento pattern':1869,
+    'visitor pattern':1870, 'interpreter pattern':1871, 'repository pattern':1872,
+    'unit of work':1873, 'specification pattern':1874, 'null object pattern':1875,
+    'object pool pattern':1876, 'ports and adapters pattern':1878,
+    'circuit breaker pattern':1879, 'bulkhead pattern':1880, 'retry pattern':1881,
+    'transactional outbox pattern':1882, 'saga pattern':1894, 'cqrs pattern':1895,
+    'event sourcing pattern':1896, 'anti corruption layer':1897, 'service locator':1898,
+    'polymorphism':1899, 'separation of concerns':1900, 'dependency injection pattern':1901,
+    'active record data mapper':1902, 'dao repository':1903,
     'event loop delay':1229, 'event loop utilization':1230, 'elu':1230,
     'monitoreventloopdelay':1231, 'cpu profile':1225, 'uv threadpool size':1237,
     'highwatermark':1254, 'coordinated omission':1285, 'saturation knee':1291
   }))
+  const patternTop = new Map(Object.entries({
+    'di':1901, 'dependency injection':1901, 'singleton':1847, 'factory':1848,
+    'builder':1851, 'prototype':1852, 'adapter':1853, 'facade':1854,
+    'decorator':1855, 'proxy':1856, 'bridge':1857, 'composite':1858, 'flyweight':1859,
+    'strategy':1860, 'state':1861, 'observer':1862, 'pub sub':1863, 'command':1864,
+    'mediator':1867, 'iterator':1868, 'memento':1869, 'visitor':1870, 'interpreter':1871,
+    'repository':1872, 'specification':1874, 'null object':1875, 'object pool':1876,
+    'dto':1877, 'ports and adapters':1878, 'circuit breaker':1879, 'bulkhead':1880,
+    'retry':1881, 'outbox':1882, 'saga':1894, 'cqrs':1895, 'event sourcing':1896,
+    'active record':1902, 'data mapper':1902, 'dao':1903
+  }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, must=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, must=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!must||r.must) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!must||r.must) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null
@@ -365,7 +396,7 @@ export function createSearch(bank, topics, subtopics) {
         else if (fields[1].canonical.includes(' '+consecutive+' ')) score += 42
         else if (entry.group.name && fields[2].canonical.includes(' '+consecutive+' ')) score += 12
       }
-      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id) score+=110
+      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id || ((topic===11||patternEssentials)&&patternTop.get(whole)===question.id)) score+=110
       if (question.priority) score+=5
       if (question.starred) score+=2
       const result = {question,score,matched}

@@ -3113,9 +3113,9 @@
 
 ## Design Patterns and Modular Architecture
 
-### SOLID principles (26)
+### SOLID principles (35)
 
-**Keywords** SOLID · SRP · OCP · LSP · ISP · DIP · dependency inversion · composition root · سالید · اصول طراحی
+**Keywords** SOLID · SRP · OCP · LSP · ISP · DIP · dependency inversion · composition root · service locator · سالید · اصول طراحی
 
 - [129. How do you apply SOLID to a payment service?](topics/12-patterns.md#129-how-do-you-apply-solid-to-a-payment-service-) ★
   SOLID را در یک مثال پرداخت توضیح دهید.
@@ -3169,8 +3169,26 @@
   Service Locator چه تفاوتی با Constructor Injection دارد؟
 - [1148. Dependency inversion — When is an abstraction unnecessary?](topics/12-patterns.md#1148-dependency-inversion--when-is-an-abstraction-unnecessary)
   چه زمانی Abstraction اضافه لازم نیست؟
+- [1835. What is SOLID and what problem does it solve?](topics/12-patterns.md#1835-what-is-solid-and-what-problem-does-it-solve)
+  SOLID چیست و پنج اصل آن چه مشکلی را حل می‌کنند؟
+- [1836. What is the Single Responsibility Principle (SRP)?](topics/12-patterns.md#1836-what-is-the-single-responsibility-principle-srp)
+  Single Responsibility Principle یا SRP چیست؟
+- [1837. What is the Open/Closed Principle (OCP)?](topics/12-patterns.md#1837-what-is-the-openclosed-principle-ocp)
+  Open/Closed Principle یا OCP چیست و چگونه در Backend رعایت می‌شود؟
+- [1838. What is the Liskov Substitution Principle (LSP)?](topics/12-patterns.md#1838-what-is-the-liskov-substitution-principle-lsp)
+  Liskov Substitution Principle یا LSP چیست و چه زمانی نقض می‌شود؟
+- [1839. What is the Interface Segregation Principle (ISP)?](topics/12-patterns.md#1839-what-is-the-interface-segregation-principle-isp)
+  Interface Segregation Principle یا ISP چیست و چه مزیتی دارد؟
+- [1840. What is the Dependency Inversion Principle (DIP)?](topics/12-patterns.md#1840-what-is-the-dependency-inversion-principle-dip)
+  Dependency Inversion Principle یا DIP چیست و Dependency چگونه معکوس می‌شود؟
+- [1893. How would you fix an interface that violates LSP and ISP?](topics/12-patterns.md#1893-how-would-you-fix-an-interface-that-violates-lsp-and-isp)
+  اگر بعضی Providerها متدهای یک Interface را پشتیبانی نکنند، چطور LSP و ISP را رعایت می‌کنید؟
+- [1898. What is a Service Locator and why is constructor injection often preferable?](topics/12-patterns.md#1898-what-is-a-service-locator-and-why-is-constructor-injection-often-preferable)
+  Service Locator چیست و چه تفاوتی با Constructor Injection دارد؟
+- [1901. What is Dependency Injection as a design pattern?](topics/12-patterns.md#1901-what-is-dependency-injection-as-a-design-pattern)
+  Dependency Injection به‌عنوان Design Pattern چیست و چه چیزی را از کلاس جدا می‌کند؟
 
-### Strategy and State (10)
+### Strategy and State (14)
 
 **Keywords** strategy · state · state machine · transition · استراتژی · وضعیت
 
@@ -3194,10 +3212,18 @@
   در صورت تکرار یک Transition چه اتفاقی بیفتد؟
 - [1158. State machine — When is a transition table enough?](topics/12-patterns.md#1158-state-machine--when-is-a-transition-table-enough)
   چه زمانی جدول Transition کافی است؟
+- [1860. What is the Strategy design pattern?](topics/12-patterns.md#1860-what-is-the-strategy-design-pattern)
+  Strategy Design Pattern چیست و چه زمانی به‌جای if و switch مناسب است؟
+- [1861. What is the State design pattern?](topics/12-patterns.md#1861-what-is-the-state-design-pattern)
+  State Design Pattern چیست و با State Machine چه ارتباطی دارد؟
+- [1888. How would you prevent concurrent invalid state transitions in a State Pattern?](topics/12-patterns.md#1888-how-would-you-prevent-concurrent-invalid-state-transitions-in-a-state-pattern)
+  چطور در State Pattern از Transition ناسازگار تحت Concurrency زیاد جلوگیری می‌کنید؟
+- [1890. How do you choose between Strategy, State and Command in a real workflow?](topics/12-patterns.md#1890-how-do-you-choose-between-strategy-state-and-command-in-a-real-workflow)
+  در یک Workflow واقعی چگونه بین Strategy، State و Command تصمیم می‌گیرید؟
 
-### Factories and Builder (10)
+### Factories and Builder (15)
 
-**Keywords** factory method · abstract factory · builder · fluent interface · فکتوری · بیلدر
+**Keywords** factory method · abstract factory · simple factory · builder · prototype · fluent interface · فکتوری · بیلدر
 
 - [1159. Factories — What does a simple factory centralize?](topics/12-patterns.md#1159-factories--what-does-a-simple-factory-centralize)
   Simple Factory چه تصمیمی را متمرکز می‌کند؟
@@ -3219,10 +3245,20 @@
   Fluent Interface چیست؟
 - [1168. Builder — When is an options object simpler?](topics/12-patterns.md#1168-builder--when-is-an-options-object-simpler)
   چه زمانی Options Object از Builder ساده‌تر است؟
+- [1848. What is a Simple Factory pattern?](topics/12-patterns.md#1848-what-is-a-simple-factory-pattern)
+  Simple Factory چیست و چه کاربردی دارد؟
+- [1849. What is the Factory Method design pattern?](topics/12-patterns.md#1849-what-is-the-factory-method-design-pattern)
+  Factory Method چیست و با Simple Factory چه تفاوتی دارد؟
+- [1850. What is the Abstract Factory design pattern?](topics/12-patterns.md#1850-what-is-the-abstract-factory-design-pattern)
+  Abstract Factory چیست و چه تفاوتی با Factory Method دارد؟
+- [1851. What is the Builder design pattern?](topics/12-patterns.md#1851-what-is-the-builder-design-pattern)
+  Builder Design Pattern چیست و چه زمانی استفاده از آن منطقی است؟
+- [1852. What is the Prototype design pattern?](topics/12-patterns.md#1852-what-is-the-prototype-design-pattern)
+  Prototype Design Pattern چیست و با Prototype در JavaScript چه فرقی دارد؟
 
-### Adapter, Decorator and Proxy (17)
+### Structural design patterns (25)
 
-**Keywords** adapter · decorator · proxy · facade · پروکسی · آداپتر · دکوراتور
+**Keywords** adapter · decorator · proxy · facade · bridge · composite · flyweight · پروکسی · آداپتر · دکوراتور
 
 - [130. How do Strategy, Factory and Adapter differ?](topics/12-patterns.md#130-how-do-strategy-factory-and-adapter-differ) ★
   فرق Strategy و Factory و Adapter چیست؟
@@ -3258,10 +3294,26 @@
   چرا مجوز دسترسی را پیش از خواندن Cache بررسی کنیم؟
 - [1183. Proxy — How can a proxy preserve transparency?](topics/12-patterns.md#1183-proxy--how-can-a-proxy-preserve-transparency)
   چطور Proxy رفتار قابل انتظار شیء اصلی را حفظ کند؟
+- [1853. What is the Adapter design pattern?](topics/12-patterns.md#1853-what-is-the-adapter-design-pattern)
+  Adapter Design Pattern چیست و چرا در ارتباط با سرویس‌های خارجی استفاده می‌شود؟
+- [1854. What is the Facade design pattern?](topics/12-patterns.md#1854-what-is-the-facade-design-pattern)
+  Facade Design Pattern چیست و چه مشکلی در معماری حل می‌کند؟
+- [1855. What is the Decorator design pattern?](topics/12-patterns.md#1855-what-is-the-decorator-design-pattern)
+  Decorator Design Pattern چیست و چطور با Composition رفتار اضافه می‌کند؟
+- [1856. What is the Proxy design pattern?](topics/12-patterns.md#1856-what-is-the-proxy-design-pattern)
+  Proxy Design Pattern چیست و چه انواعی دارد؟
+- [1857. What is the Bridge design pattern?](topics/12-patterns.md#1857-what-is-the-bridge-design-pattern)
+  Bridge Design Pattern چیست و چه زمانی از آن استفاده می‌شود؟
+- [1858. What is the Composite design pattern?](topics/12-patterns.md#1858-what-is-the-composite-design-pattern)
+  Composite Design Pattern چیست و برای ساختار درختی چه کاربردی دارد؟
+- [1859. What is the Flyweight design pattern?](topics/12-patterns.md#1859-what-is-the-flyweight-design-pattern)
+  Flyweight Design Pattern چیست و چطور مصرف حافظه را کاهش می‌دهد؟
+- [1891. How do Adapter, Bridge and Facade differ in a multi-provider system?](topics/12-patterns.md#1891-how-do-adapter-bridge-and-facade-differ-in-a-multi-provider-system)
+  در سیستم Multi-provider تفاوت Adapter، Bridge و Facade چیست؟
 
-### Command, Chain and Observer (16)
+### Command, Chain and Observer (25)
 
-**Keywords** command · chain of responsibility · observer · pub sub · handler · آبزرور · ناظر
+**Keywords** command · chain of responsibility · observer · pub sub · mediator · iterator · memento · visitor · interpreter · handler · آبزرور · ناظر
 
 - [133. How does Observer differ from Pub/Sub?](topics/12-patterns.md#133-how-does-observer-differ-from-pubsub) ★
   Observer با Pub/Sub چه تفاوتی دارد؟
@@ -3295,10 +3347,28 @@
   چرا به ترتیب پنهان Observerها وابسته نباشیم؟
 - [1198. Observer lifecycle — What is a one-shot listener?](topics/12-patterns.md#1198-observer-lifecycle--what-is-a-one-shot-listener)
   One-shot Listener چیست؟
+- [1862. What is the Observer design pattern?](topics/12-patterns.md#1862-what-is-the-observer-design-pattern)
+  Observer Design Pattern چیست و چگونه وابستگی بین اجزا را کاهش می‌دهد؟
+- [1863. What is the Publish/Subscribe pattern?](topics/12-patterns.md#1863-what-is-the-publishsubscribe-pattern)
+  Publish/Subscribe Pattern چیست و چه تفاوتی با Observer دارد؟
+- [1864. What is the Command design pattern?](topics/12-patterns.md#1864-what-is-the-command-design-pattern)
+  Command Design Pattern چیست و چگونه در NestJS Backend استفاده می‌شود؟
+- [1865. What is the Chain of Responsibility design pattern?](topics/12-patterns.md#1865-what-is-the-chain-of-responsibility-design-pattern)
+  Chain of Responsibility Design Pattern چیست و کجا استفاده می‌شود؟
+- [1867. What is the Mediator design pattern?](topics/12-patterns.md#1867-what-is-the-mediator-design-pattern)
+  Mediator Design Pattern چیست و چه زمانی مفید است؟
+- [1868. What is the Iterator design pattern?](topics/12-patterns.md#1868-what-is-the-iterator-design-pattern)
+  Iterator Design Pattern چیست و چه تفاوتی با Iterator Protocol در JavaScript دارد؟
+- [1869. What is the Memento design pattern?](topics/12-patterns.md#1869-what-is-the-memento-design-pattern)
+  Memento Design Pattern چیست و چه زمانی کاربرد دارد؟
+- [1870. What is the Visitor design pattern?](topics/12-patterns.md#1870-what-is-the-visitor-design-pattern)
+  Visitor Design Pattern چیست و چه زمانی انتخاب خوبی است؟
+- [1871. What is the Interpreter design pattern?](topics/12-patterns.md#1871-what-is-the-interpreter-design-pattern)
+  Interpreter Design Pattern چیست و چه زمانی برای Rule Engine مناسب است؟
 
-### Repository, Unit of Work and Singleton (10)
+### Repository, Unit of Work and Singleton (16)
 
-**Keywords** repository · unit of work · specification · singleton · ریپازیتوری · سینگلتون
+**Keywords** repository · unit of work · specification · singleton · active record · data mapper · DAO · ریپازیتوری · سینگلتون
 
 - [1199. Repository — What should a domain repository expose?](topics/12-patterns.md#1199-repository--what-should-a-domain-repository-expose)
   Repository دامنه چه متدهایی در اختیار برنامه قرار دهد؟
@@ -3320,10 +3390,22 @@
   چطور یکتایی یک عملیات را در کل Cluster تضمین کنیم؟
 - [1208. Singleton — When is sharing a client appropriate?](topics/12-patterns.md#1208-singleton--when-is-sharing-a-client-appropriate)
   چه زمانی به اشتراک گذاشتن Client مناسب است؟
+- [1847. What is the Singleton design pattern?](topics/12-patterns.md#1847-what-is-the-singleton-design-pattern)
+  Singleton Design Pattern چیست و در Node.js چه محدودیتی دارد؟
+- [1872. What is the Repository design pattern?](topics/12-patterns.md#1872-what-is-the-repository-design-pattern)
+  Repository Design Pattern چیست و چرا در DDD استفاده می‌شود؟
+- [1873. What is the Unit of Work design pattern?](topics/12-patterns.md#1873-what-is-the-unit-of-work-design-pattern)
+  Unit of Work Design Pattern چیست و چگونه Transaction را مدیریت می‌کند؟
+- [1874. What is the Specification design pattern?](topics/12-patterns.md#1874-what-is-the-specification-design-pattern)
+  Specification Design Pattern چیست و چگونه قواعد تجاری را ترکیب می‌کند؟
+- [1902. What are the differences between Active Record and Data Mapper?](topics/12-patterns.md#1902-what-are-the-differences-between-active-record-and-data-mapper)
+  تفاوت Active Record و Data Mapper چیست و TypeORM از کدام پشتیبانی می‌کند؟
+- [1903. How do DAO and Repository patterns differ?](topics/12-patterns.md#1903-how-do-dao-and-repository-patterns-differ)
+  تفاوت DAO و Repository چیست و آیا هر Repository همان DAO است؟
 
-### Template and modular design (11)
+### Template and modular design (15)
 
-**Keywords** template method · modular architecture · module boundary · coupling · cohesion · ماژول · وابستگی
+**Keywords** template method · modular architecture · module boundary · ports and adapters · anti corruption layer · coupling · cohesion · ماژول · وابستگی
 
 - [132. How do you enforce module boundaries?](topics/12-patterns.md#132-how-do-you-enforce-module-boundaries) ★
   چگونه مرز ماژول را حفظ می‌کنید؟
@@ -3347,6 +3429,79 @@
   چه زمانی Shared Module را تقسیم کنیم؟
 - [1218. Module API — How do you detect a god service?](topics/12-patterns.md#1218-module-api--how-do-you-detect-a-god-service)
   چطور یک God Service را تشخیص دهیم؟
+- [1866. What is the Template Method design pattern?](topics/12-patterns.md#1866-what-is-the-template-method-design-pattern)
+  Template Method Design Pattern چیست و با Strategy چه تفاوتی دارد؟
+- [1878. What is the Ports and Adapters pattern?](topics/12-patterns.md#1878-what-is-the-ports-and-adapters-pattern)
+  Ports and Adapters چیست و در Architecture چه کاربردی دارد؟
+- [1886. How do you refactor a god service with SOLID and design patterns?](topics/12-patterns.md#1886-how-do-you-refactor-a-god-service-with-solid-and-design-patterns)
+  یک God Service با مسئولیت‌های متعدد دارید؛ چطور با SOLID و Patternها آن را Refactor می‌کنید؟
+- [1897. What is the Anti-Corruption Layer pattern?](topics/12-patterns.md#1897-what-is-the-anti-corruption-layer-pattern)
+  Anti-Corruption Layer چیست و چه مشکلی هنگام Integration حل می‌کند؟
+
+### Design principles and practical decisions (12)
+
+**Keywords** design pattern · GoF · coupling · cohesion · abstraction · encapsulation · composition · inheritance · polymorphism · separation of concerns · DRY · KISS · YAGNI · tradeoff
+
+- [1834. What is a Design Pattern and why do we use it?](topics/12-patterns.md#1834-what-is-a-design-pattern-and-why-do-we-use-it)
+  Design Pattern چیست و چه زمانی در پروژه از آن استفاده می‌کنیم؟
+- [1841. What is Coupling in software design?](topics/12-patterns.md#1841-what-is-coupling-in-software-design)
+  Coupling چیست و Tight Coupling چه مشکلی ایجاد می‌کند؟
+- [1842. What is Cohesion and how does it relate to Coupling?](topics/12-patterns.md#1842-what-is-cohesion-and-how-does-it-relate-to-coupling)
+  Cohesion چیست و تفاوت Cohesion و Coupling چیست؟
+- [1843. How do Abstraction and Encapsulation differ?](topics/12-patterns.md#1843-how-do-abstraction-and-encapsulation-differ)
+  تفاوت Abstraction و Encapsulation در طراحی نرم‌افزار چیست؟
+- [1844. Why do engineers favor Composition over Inheritance?](topics/12-patterns.md#1844-why-do-engineers-favor-composition-over-inheritance)
+  Composition over Inheritance چیست و چه زمانی Composition انتخاب بهتری است؟
+- [1845. What are DRY, KISS and YAGNI principles?](topics/12-patterns.md#1845-what-are-dry-kiss-and-yagni-principles)
+  DRY، KISS و YAGNI چیستند و چه زمانی باید بین آن‌ها تعادل ایجاد کنیم؟
+- [1846. How do Creational, Structural and Behavioral design patterns differ?](topics/12-patterns.md#1846-how-do-creational-structural-and-behavioral-design-patterns-differ)
+  تفاوت Creational، Structural و Behavioral Design Patterns چیست؟
+- [1883. How do you choose the right design pattern without overengineering?](topics/12-patterns.md#1883-how-do-you-choose-the-right-design-pattern-without-overengineering)
+  در یک پروژه واقعی چطور Pattern مناسب را انتخاب می‌کنید و از Overengineering جلوگیری می‌کنید؟
+- [1889. How do you test and verify that a design pattern improves a codebase?](topics/12-patterns.md#1889-how-do-you-test-and-verify-that-a-design-pattern-improves-a-codebase)
+  چطور اطمینان می‌دهید استفاده از یک Design Pattern کیفیت کد را بهتر کرده است؟
+- [1892. How do you decide whether duplicated code should be abstracted?](topics/12-patterns.md#1892-how-do-you-decide-whether-duplicated-code-should-be-abstracted)
+  چه زمانی کد تکراری را به یک Abstraction تبدیل می‌کنید و چه زمانی جدا نگه می‌دارید؟
+- [1899. What is Polymorphism and how does it support design patterns?](topics/12-patterns.md#1899-what-is-polymorphism-and-how-does-it-support-design-patterns)
+  Polymorphism چیست و چه ارتباطی با Design Patternها دارد؟
+- [1900. What is Separation of Concerns?](topics/12-patterns.md#1900-what-is-separation-of-concerns)
+  Separation of Concerns چیست و چه ارتباطی با SRP دارد؟
+
+### Supporting and enterprise patterns (3)
+
+**Keywords** null object · object pool · DTO · data transfer object · resource management
+
+- [1875. What is the Null Object design pattern?](topics/12-patterns.md#1875-what-is-the-null-object-design-pattern)
+  Null Object Design Pattern چیست و چه زمانی مفید است؟
+- [1876. What is the Object Pool pattern?](topics/12-patterns.md#1876-what-is-the-object-pool-pattern)
+  Object Pool Pattern چیست و چه زمانی استفاده از آن ارزش دارد؟
+- [1877. What is a Data Transfer Object (DTO)?](topics/12-patterns.md#1877-what-is-a-data-transfer-object-dto)
+  DTO یا Data Transfer Object چیست و چرا Entity را مستقیماً برنمی‌گردانیم؟
+
+### Distributed and resilience patterns (10)
+
+**Keywords** circuit breaker · bulkhead · retry · transactional outbox · saga · CQRS · event sourcing · payment gateway · notification service
+
+- [1879. What is the Circuit Breaker pattern?](topics/12-patterns.md#1879-what-is-the-circuit-breaker-pattern)
+  Circuit Breaker Pattern چیست و حالت‌های Closed، Open و Half-Open چه معنایی دارند؟
+- [1880. What is the Bulkhead pattern?](topics/12-patterns.md#1880-what-is-the-bulkhead-pattern)
+  Bulkhead Pattern چیست و چگونه جلوی Cascading Failure را می‌گیرد؟
+- [1881. What is the Retry pattern and when is retrying safe?](topics/12-patterns.md#1881-what-is-the-retry-pattern-and-when-is-retrying-safe)
+  Retry Pattern چیست و چه زمانی Retry کردن عملیات امن است؟
+- [1882. What is the Transactional Outbox pattern?](topics/12-patterns.md#1882-what-is-the-transactional-outbox-pattern)
+  Transactional Outbox Pattern چیست و مشکل Dual Write را چگونه حل می‌کند؟
+- [1884. How would you design a multi-gateway payment system with design patterns?](topics/12-patterns.md#1884-how-would-you-design-a-multi-gateway-payment-system-with-design-patterns)
+  برای یک سیستم پرداخت با چند Gateway و امکان اضافه شدن بانک جدید چه Patternهایی انتخاب می‌کنید؟
+- [1885. How would you design an extensible notification service?](topics/12-patterns.md#1885-how-would-you-design-an-extensible-notification-service)
+  اگر سامانه ارسال SMS، Email و Push داشته باشید، چطور با Patternها طراحی می‌کنید؟
+- [1887. How should Timeout, Retry and Circuit Breaker be composed?](topics/12-patterns.md#1887-how-should-timeout-retry-and-circuit-breaker-be-composed)
+  Timeout، Retry و Circuit Breaker را با چه ترتیب و محدودیتی ترکیب می‌کنید؟
+- [1894. What is the Saga design pattern in microservices?](topics/12-patterns.md#1894-what-is-the-saga-design-pattern-in-microservices)
+  Saga Pattern چیست و چطور یک Business Transaction بین چند سرویس را مدیریت می‌کند؟
+- [1895. What is the CQRS pattern?](topics/12-patterns.md#1895-what-is-the-cqrs-pattern)
+  CQRS Pattern چیست و چه زمانی جدا کردن Read و Write ارزش دارد؟
+- [1896. What is the Event Sourcing pattern?](topics/12-patterns.md#1896-what-is-the-event-sourcing-pattern)
+  Event Sourcing چیست و چه تفاوتی با ذخیره State معمولی دارد؟
 
 ## Node.js Performance
 

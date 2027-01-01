@@ -111,13 +111,16 @@ Redis pipelines and transactions|1074-1088|pipeline,MULTI,EXEC,WATCH,Lua,distrib
 Redis persistence and HA|1089-1103|RDB,AOF,Sentinel,replica,Redis Cluster,CROSSSLOT,hash slot,MOVED,ASK,ماندگاری,کلاستر ردیس
 Eviction and diagnostics|127,1104-1113|eviction,LRU,LFU,maxmemory,SLOWLOG,SCAN,hot key,حذف کلید,حافظه ردیس
 HTTP caching|1114-1118|HTTP cache,Cache-Control,no-store,no-cache,max-age,s-maxage,CDN,کش http`,
-`SOLID principles|129,1124-1148|SOLID,SRP,OCP,LSP,ISP,DIP,dependency inversion,composition root,سالید,اصول طراحی
-Strategy and State|1149-1158|strategy,state,state machine,transition,استراتژی,وضعیت
-Factories and Builder|1159-1168|factory method,abstract factory,builder,fluent interface,فکتوری,بیلدر
-Adapter, Decorator and Proxy|130-131,1169-1183|adapter,decorator,proxy,facade,پروکسی,آداپتر,دکوراتور
-Command, Chain and Observer|133,1184-1198|command,chain of responsibility,observer,pub sub,handler,آبزرور,ناظر
-Repository, Unit of Work and Singleton|1199-1208|repository,unit of work,specification,singleton,ریپازیتوری,سینگلتون
-Template and modular design|132,1209-1218|template method,modular architecture,module boundary,coupling,cohesion,ماژول,وابستگی`,
+`SOLID principles|129,1124-1148,1835-1840,1893,1898,1901|SOLID,SRP,OCP,LSP,ISP,DIP,dependency inversion,composition root,service locator,سالید,اصول طراحی
+Strategy and State|1149-1158,1860-1861,1888,1890|strategy,state,state machine,transition,استراتژی,وضعیت
+Factories and Builder|1159-1168,1848-1852|factory method,abstract factory,simple factory,builder,prototype,fluent interface,فکتوری,بیلدر
+Structural design patterns|130-131,1169-1183,1853-1859,1891|adapter,decorator,proxy,facade,bridge,composite,flyweight,پروکسی,آداپتر,دکوراتور
+Command, Chain and Observer|133,1184-1198,1862-1865,1867-1871|command,chain of responsibility,observer,pub sub,mediator,iterator,memento,visitor,interpreter,handler,آبزرور,ناظر
+Repository, Unit of Work and Singleton|1199-1208,1847,1872-1874,1902-1903|repository,unit of work,specification,singleton,active record,data mapper,DAO,ریپازیتوری,سینگلتون
+Template and modular design|132,1209-1218,1866,1878,1886,1897|template method,modular architecture,module boundary,ports and adapters,anti corruption layer,coupling,cohesion,ماژول,وابستگی
+Design principles and practical decisions|1834,1841-1846,1883,1889,1892,1899-1900|design pattern,GoF,coupling,cohesion,abstraction,encapsulation,composition,inheritance,polymorphism,separation of concerns,DRY,KISS,YAGNI,tradeoff
+Supporting and enterprise patterns|1875-1877|null object,object pool,DTO,data transfer object,resource management
+Distributed and resilience patterns|1879-1882,1884-1885,1887,1894-1896|circuit breaker,bulkhead,retry,transactional outbox,saga,CQRS,event sourcing,payment gateway,notification service`,
 `Latency and profiling|134,138,1219-1228|p95,p99,latency,throughput,CPU profile,flame graph,تاخیر,پروفایل
 Event loop and worker pools|135,137,1229-1243|event loop,ELU,libuv,worker thread,cluster,CPU bound,ایونت لوپ,ورکر
 Heap, GC and memory|1244-1253|heap,GC,RSS,heapUsed,heap snapshot,memory leak,buffer,نشت حافظه,مموری لیک

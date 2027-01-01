@@ -8,22 +8,26 @@ const engine = createSearch(bank, topics, subtopics)
 const ids = (query, options) => engine.search(query,options).map(result => result.question.id)
 const first = (query, expected, options) => assert.equal(ids(query,options)[0],expected,query)
 
-assert.equal(bank.length,1833)
-assert.equal(new Set(bank.map(r=>r.id)).size,1833)
-assert.equal(subtopics.reduce((n,s)=>n+s.count,0),1833)
-assert.equal(bank.filter(r=>/[\u0600-\u06ff]/.test(r.question)).length,1833)
+assert.equal(bank.length,1903)
+assert.equal(new Set(bank.map(r=>r.id)).size,1903)
+assert.equal(subtopics.reduce((n,s)=>n+s.count,0),1903)
+assert.equal(bank.filter(r=>/[\u0600-\u06ff]/.test(r.question)).length,1903)
 assert.equal(bank.filter(r=>r.topic===5&&r.followup).length,129)
 assert(bank.every(r=>r.followup||r.related.length))
 assert(bank.every(r=>r.related.every(id=>id!==r.id&&bank.find(other=>other.id===id)?.subtopic===r.subtopic)))
 assert.equal(bank.filter(r=>r.topic===6&&r.followup).length,144)
-assert.equal(ids('',{supplemental:true}).length,233)
+assert.equal(ids('',{supplemental:true}).length,303)
 assert.equal(ids('',{must:true}).length,bank.filter(r=>r.must).length)
-assert(bank.filter(r=>r.id>=1696).every(r=>r.must&&r.followup&&r.d))
+assert.equal(ids('',{must:true}).length,216)
+assert(bank.filter(r=>r.id>=1696&&r.id<=1833).every(r=>r.must&&r.followup&&r.d))
+assert(bank.filter(r=>r.id>=1834).every(r=>r.topic===11&&r.supplemental&&r.followup&&r.d))
+assert.deepEqual(ids('',{patternEssentials:true}),Array.from({length:70},(_,i)=>1834+i))
+assert.equal(ids('',{patternEssentials:true,topic:12}).length,0)
 for(const topic of [11,12,13,14,15]) assert(bank.filter(r=>r.topic===topic).every(r=>r.followup&&r.d))
 assert.deepEqual(ids('',{seniorJavaScript:true}),Array.from({length:30},(_,i)=>1666+i))
 assert.equal(ids('',{seniorJavaScript:true,topic:5}).length,0)
 assert.equal(normalize('تَايپ‌اسكريپت ۱۲٣'),'تایپ اسکریپت 123')
-const chapterCounts=[150,100,100,100,137,129,144,100,100,100,100,100,100,136,110,127]
+const chapterCounts=[150,100,100,100,137,129,144,100,100,100,100,170,100,136,110,127]
 for (let i=0;i<topics.length;i++) {
   assert.equal(ids('',{topic:i}).length,chapterCounts[i])
   assert.equal(ids('',{topic:i,priority:true}).length,10)
@@ -33,7 +37,7 @@ for(const g of subtopics) {
   assert(ids('',{subtopic:g.id}).every(id=>bank.find(r=>r.id===id).topic===g.topic))
 }
 assert.equal(ids('',{review:true}).length,50)
-assert.equal(ids('',{withCode:true}).length,183)
+assert.equal(ids('',{withCode:true}).length,219)
 assert.equal(ids('',{bookmarks:new Set([79])}).length,1)
 assert.deepEqual(ids('#۰۷۹'),[79])
 assert.deepEqual(ids('#1600'),[1600])
@@ -101,12 +105,22 @@ first('partition tolerance',1791)
 first('orchestration',1793)
 first('idempotency key',1795)
 for(const [query,id] of [
-  ['SRP',1124],['OCP',1129],['LSP',1134],['ISP',1139],['DIP',1144],
-  ['strategy pattern',1149],['state machine',1154],['factory method',1160],
-  ['abstract factory',1161],['builder pattern',1164],['adapter pattern',1169],
-  ['decorator pattern',1174],['command pattern',1184],['chain of responsibility',1189],
-  ['repository pattern',1199],['unit of work',1200],['singleton pattern',1204],['template method',1209]
+  ['SRP',1836],['OCP',1837],['LSP',1838],['ISP',1839],['DIP',1840],
+  ['strategy pattern',1860],['state machine',1154],['factory method',1849],
+  ['abstract factory',1850],['builder pattern',1851],['adapter pattern',1853],
+  ['decorator pattern',1855],['command pattern',1864],['chain of responsibility',1865],
+  ['repository pattern',1872],['unit of work',1873],['singleton pattern',1847],['template method',1866],
+  ['bridge pattern',1857],['composite pattern',1858],['flyweight pattern',1859],
+  ['mediator pattern',1867],['visitor pattern',1870],['interpreter pattern',1871],
+  ['null object pattern',1875],['bulkhead pattern',1880],['transactional outbox pattern',1882],
+  ['anti corruption layer',1897]
 ]) first(query,id,{topic:11})
+first('strategy pattern',1860,{patternEssentials:true})
+first('unit of work',1873,{patternEssentials:true})
+first('proxy',1856,{patternEssentials:true})
+first('polymorphism',1899,{patternEssentials:true})
+first('active record',1902,{patternEssentials:true})
+first('DAO',1903,{patternEssentials:true})
 for(const [query,id] of [
   ['CPU profile',1225],['Event Loop Delay',1229],['ELU',1230],['monitorEventLoopDelay',1231],
   ['UV_THREADPOOL_SIZE',1237],['heap snapshot',1247],['highWaterMark',1254],
