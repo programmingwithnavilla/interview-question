@@ -96,15 +96,26 @@ Transactional Outbox مشکل Dual Write رو حل می‌کنه. اگر اول 
 
 چطور در TypeORM یک Migration می‌سازید و اجرا می‌کنید؟
 
-Migration در ORM یک تغییر Version-controlled و قابل بازبینی روی Schema دیتابیس هست. در TypeORM 0.3 ابتدا Entity رو تغییر می‌دم، بعد با DataSource محیط توسعه migration:generate رو اجرا می‌کنم. SQL داخل up و down رو بازبینی و روی DB آزمایشی تست می‌کنم. در Deployment، migration:run رو در یک Job کنترل‌شده اجرا می‌کنم و synchronize در Production خاموش می‌مونه.
+Migration در TypeORM یک روش Version-controlled برای مدیریت تغییرات Schema دیتابیس هست که امکان Review، اجرا و در صورت نیاز Revert کردن تغییرات رو فراهم می‌کنه. در TypeORM 0.3 ابتدا Entityها رو تغییر می‌دم و با استفاده از DataSource محیط توسعه، دستور migration:generate رو اجرا می‌کنم تا TypeORM براساس اختلاف بین Entityها و Schema فعلی دیتابیس، Migration موردنیاز رو تولید کنه. SQL تولیدشده در متدهای up و down رو حتماً بررسی می‌کنم، چون Migration تولیدشده لزوماً بهترین یا امن‌ترین روش اعمال تغییرات نیست. بعد Migration رو روی دیتابیس آزمایشی تست می‌کنم و در Deployment با دستور migration:run از طریق یک Job کنترل‌شده اجرا می‌کنم تا چند Instance برنامه هم‌زمان اقدام به اجرای Migration نکنن. برای بازگردوندن آخرین Migration اجراشده هم از migration:revert استفاده می‌کنم. البته در Production همیشه Revert بهترین انتخاب نیست، چون ممکنه باعث از دست رفتن داده‌ها بشه. به همین دلیل برای تغییرات حساس از الگوی Expand and Contract استفاده می‌کنم و synchronize رو در Production غیرفعال نگه می‌دارم.
 
-**Example** برای افزودن فیلد trackingCode به Order، Migration SQL رو بررسی می‌کنم تا داده‌های قبلی از دست نرن. اگر ستون بزرگ یا الزامی باشه ابتدا Schema سازگار با هر دو نسخه برنامه می‌سازم و بعد Backfill و Constraint رو اعمال می‌کنم.
+**Example** فرض کن قراره فیلد trackingCode رو به Entity سفارش اضافه کنم و در نهایت اجباری باشه. ابتدا ستون رو به‌صورت Nullable اضافه می‌کنم، نسخه جدید برنامه رو منتشر می‌کنم و با Backfill داده‌های قبلی رو تکمیل می‌کنم. بعد از خروج تمام Instanceهای نسخه قدیمی و اطمینان از تکمیل داده‌ها، در یک Migration جداگانه Constraint مربوط به NOT NULL رو اعمال می‌کنم.
 
 ```bash
-npx typeorm-ts-node-commonjs migration:generate ./src/migrations/AddTracking -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:show -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:run -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:revert -d ./src/data-source.ts
+# Generate migration
+npx typeorm-ts-node-commonjs migration:generate \
+  src/migrations/AddTrackingCode -d src/data-source.ts
+
+# Show migration status
+npx typeorm-ts-node-commonjs migration:show \
+  -d src/data-source.ts
+
+# Run pending migrations
+npx typeorm-ts-node-commonjs migration:run \
+  -d src/data-source.ts
+
+# Revert the last executed migration
+npx typeorm-ts-node-commonjs migration:revert \
+  -d src/data-source.ts
 ```
 
 **Follow-up** generate vs create، run vs revert، DataSource، Expand-Contract و Zero-downtime migration.
@@ -113,9 +124,9 @@ npx typeorm-ts-node-commonjs migration:revert -d ./src/data-source.ts
 
 ستون اجباری را روی جدول ۲۰ میلیونی چطور بدون قطع سرویس اضافه کنیم؟
 
-اگر از همان اول ستون رو NOT NULL کنم، نسخهٔ قبلی برنامه ممکنه نتواند سفارش ثبت کند. ابتدا ستون رو nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی رو دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید رو اعمال می‌کنم.
+برای اضافه کردن یک ستون اجباری به جدول بزرگ بدون ایجاد Downtime، از الگوی Expand and Contract استفاده می‌کنم و تغییرات رو در چند مرحله انجام می‌دم. ابتدا ستون رو به‌صورت Nullable اضافه می‌کنم تا نسخه فعلی برنامه همچنان بتونه بدون مشکل عملیات Insert و Update رو انجام بده. بعد نسخه جدید برنامه رو Deploy می‌کنم تا تمام Writerها مقدار ستون جدید رو ثبت کنن. وقتی مطمئن شدم نسخه‌های قدیمی دیگه در حال اجرا نیستن، داده‌های قبلی رو با یک Backfill دسته‌ای و Transactionهای کوتاه تکمیل می‌کنم تا باعث افزایش Database Load، Lock Contention و Replication Lag نشه. فرآیند Backfill رو هم به‌صورت Idempotent و Resumable طراحی می‌کنم تا در صورت توقف، امکان ادامه پردازش وجود داشته باشه. در نهایت بعد از اطمینان از تکمیل داده‌ها، Constraint مربوط به NOT NULL رو اعمال می‌کنم. در PostgreSQL برای جلوگیری از اسکن کامل جدول تحت قفل سنگین، ابتدا یک CHECK Constraint با NOT VALID ایجاد می‌کنم، سپس اون رو با VALIDATE CONSTRAINT اعتبارسنجی می‌کنم و بعد NOT NULL رو اعمال می‌کنم. البته این روش به معنی Zero Lock نیست و برای عملیات DDL همچنان قفل کوتاه‌مدت و تنظیم Lock Timeout رو در نظر می‌گیرم. اگر از همان اول ستون رو NOT NULL کنم، نسخهٔ قبلی برنامه ممکنه نتواند سفارش ثبت کند. ابتدا ستون رو nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی رو دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید رو اعمال می‌کنم.
 
-**Example** در PostgreSQL برای کاهش زمان قفل سنگین از CHECK با NOT VALID و سپس VALIDATE جداگانه استفاده می‌کنم. برای هر batch نرخ lag و مدت قفل رو می‌سنجم. مقدار ارز رو از فاکتور معتبر می‌گیرم. DDL همچنان به قفل کوتاه نیاز دارد.
+**Example** فرض کن جدول Orders حدود ۲۰ میلیون رکورد داره و قراره ستون currency اجباری بشه. ابتدا ستون رو Nullable اضافه می‌کنم و بعد از انتشار نسخه جدید، با Backfill در Batchهای ۵۰۰۰ رکوردی، مقدار ارز رو از فاکتورهای معتبر استخراج می‌کنم و Database Load، Replication Lag و Lock Contention رو مانیتور می‌کنم. در نهایت با CHECK NOT VALID و سپس VALIDATE CONSTRAINT، داده‌ها رو اعتبارسنجی و NOT NULL رو با حداقل زمان قفل سنگین اعمال می‌کنم.
 
 ```sql
 ALTER TABLE orders ADD COLUMN currency varchar(3);
@@ -139,11 +150,12 @@ N+1 وقتی اتفاق می‌افته که برای N رکورد اصلی اب
 **Example** برای نمایش صد سفارش همراه نام مشتری اگر داخل حلقه برای هر سفارش Customer رو بخونم ممکنه ۱۰۱ Query بزنم. با Join یا خواندن یک Batch از شناسه مشتری‌ها و Map کردن نتیجه، تعداد رفت‌وبرگشت‌ها کم می‌شه.
 
 ```ts
-const rows = await orders.createQueryBuilder('o')
-  .leftJoin('o.customer', 'c')
-  .select(['o.id AS id', 'c.name AS customer'])
-  .where('o.status = :s', { s: 'paid' })
-  .getRawMany()
+const rows = await orders
+  .createQueryBuilder("o")
+  .leftJoin("o.customer", "c")
+  .select(["o.id AS id", "c.name AS customer"])
+  .where("o.status = :s", { s: "paid" })
+  .getRawMany();
 ```
 
 **Follow-up** Lazy Loading، QueryBuilder، Join Explosion، DataLoader و Pagination.
@@ -157,13 +169,16 @@ const rows = await orders.createQueryBuilder('o')
 **Example** در PostgreSQL با موجودی ۱ و دو درخواست هم‌زمان، باید یک رزرو و موجودی صفر بماند. اگر درج رزرو شکست خورد، کاهش موجودی هم برمی‌گردد. requestId Unique Constraint دارد تا تکرار همان درخواست دوباره اثر نگذارد.
 
 ```ts
-await ds.transaction(async em => {
-  const r = await em.createQueryBuilder().update(Product)
-    .set({ stock: () => 'stock - 1' })
-    .where('id = :id AND stock > 0', { id }).execute()
-  if (r.affected !== 1) throw new Error('sold out')
-  await em.insert(Reservation, { productId: id, requestId })
-})
+await ds.transaction(async (em) => {
+  const r = await em
+    .createQueryBuilder()
+    .update(Product)
+    .set({ stock: () => "stock - 1" })
+    .where("id = :id AND stock > 0", { id })
+    .execute();
+  if (r.affected !== 1) throw new Error("sold out");
+  await em.insert(Reservation, { productId: id, requestId });
+});
 ```
 
 **Follow-up questions**

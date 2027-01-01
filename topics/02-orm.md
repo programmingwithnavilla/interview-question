@@ -4,15 +4,26 @@
 
 چطور در TypeORM یک Migration می‌سازید و اجرا می‌کنید؟
 
-> Migration در ORM یک تغییر Version-controlled و قابل بازبینی روی Schema دیتابیس هست. در TypeORM 0.3 ابتدا Entity رو تغییر می‌دم، بعد با DataSource محیط توسعه migration:generate رو اجرا می‌کنم. SQL داخل up و down رو بازبینی و روی DB آزمایشی تست می‌کنم. در Deployment، migration:run رو در یک Job کنترل‌شده اجرا می‌کنم و synchronize در Production خاموش می‌مونه.
+> Migration در TypeORM یک روش Version-controlled برای مدیریت تغییرات Schema دیتابیس هست که امکان Review، اجرا و در صورت نیاز Revert کردن تغییرات رو فراهم می‌کنه. در TypeORM 0.3 ابتدا Entityها رو تغییر می‌دم و با استفاده از DataSource محیط توسعه، دستور migration:generate رو اجرا می‌کنم تا TypeORM براساس اختلاف بین Entityها و Schema فعلی دیتابیس، Migration موردنیاز رو تولید کنه. SQL تولیدشده در متدهای up و down رو حتماً بررسی می‌کنم، چون Migration تولیدشده لزوماً بهترین یا امن‌ترین روش اعمال تغییرات نیست. بعد Migration رو روی دیتابیس آزمایشی تست می‌کنم و در Deployment با دستور migration:run از طریق یک Job کنترل‌شده اجرا می‌کنم تا چند Instance برنامه هم‌زمان اقدام به اجرای Migration نکنن. برای بازگردوندن آخرین Migration اجراشده هم از migration:revert استفاده می‌کنم. البته در Production همیشه Revert بهترین انتخاب نیست، چون ممکنه باعث از دست رفتن داده‌ها بشه. به همین دلیل برای تغییرات حساس از الگوی Expand and Contract استفاده می‌کنم و synchronize رو در Production غیرفعال نگه می‌دارم.
 
-**Example** برای افزودن فیلد trackingCode به Order، Migration SQL رو بررسی می‌کنم تا داده‌های قبلی از دست نرن. اگر ستون بزرگ یا الزامی باشه ابتدا Schema سازگار با هر دو نسخه برنامه می‌سازم و بعد Backfill و Constraint رو اعمال می‌کنم.
+**Example** فرض کن قراره فیلد trackingCode رو به Entity سفارش اضافه کنم و در نهایت اجباری باشه. ابتدا ستون رو به‌صورت Nullable اضافه می‌کنم، نسخه جدید برنامه رو منتشر می‌کنم و با Backfill داده‌های قبلی رو تکمیل می‌کنم. بعد از خروج تمام Instanceهای نسخه قدیمی و اطمینان از تکمیل داده‌ها، در یک Migration جداگانه Constraint مربوط به NOT NULL رو اعمال می‌کنم.
 
 ```bash
-npx typeorm-ts-node-commonjs migration:generate ./src/migrations/AddTracking -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:show -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:run -d ./src/data-source.ts
-npx typeorm-ts-node-commonjs migration:revert -d ./src/data-source.ts
+# Generate migration
+npx typeorm-ts-node-commonjs migration:generate \
+  src/migrations/AddTrackingCode -d src/data-source.ts
+
+# Show migration status
+npx typeorm-ts-node-commonjs migration:show \
+  -d src/data-source.ts
+
+# Run pending migrations
+npx typeorm-ts-node-commonjs migration:run \
+  -d src/data-source.ts
+
+# Revert the last executed migration
+npx typeorm-ts-node-commonjs migration:revert \
+  -d src/data-source.ts
 ```
 
 **Follow-up** generate vs create، run vs revert، DataSource، Expand-Contract و Zero-downtime migration.
@@ -23,9 +34,9 @@ npx typeorm-ts-node-commonjs migration:revert -d ./src/data-source.ts
 
 ستون اجباری را روی جدول ۲۰ میلیونی چطور بدون قطع سرویس اضافه کنیم؟
 
-> اگر از همان اول ستون رو NOT NULL کنم، نسخهٔ قبلی برنامه ممکنه نتواند سفارش ثبت کند. ابتدا ستون رو nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی رو دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید رو اعمال می‌کنم.
+> برای اضافه کردن یک ستون اجباری به جدول بزرگ بدون ایجاد Downtime، از الگوی Expand and Contract استفاده می‌کنم و تغییرات رو در چند مرحله انجام می‌دم. ابتدا ستون رو به‌صورت Nullable اضافه می‌کنم تا نسخه فعلی برنامه همچنان بتونه بدون مشکل عملیات Insert و Update رو انجام بده. بعد نسخه جدید برنامه رو Deploy می‌کنم تا تمام Writerها مقدار ستون جدید رو ثبت کنن. وقتی مطمئن شدم نسخه‌های قدیمی دیگه در حال اجرا نیستن، داده‌های قبلی رو با یک Backfill دسته‌ای و Transactionهای کوتاه تکمیل می‌کنم تا باعث افزایش Database Load، Lock Contention و Replication Lag نشه. فرآیند Backfill رو هم به‌صورت Idempotent و Resumable طراحی می‌کنم تا در صورت توقف، امکان ادامه پردازش وجود داشته باشه. در نهایت بعد از اطمینان از تکمیل داده‌ها، Constraint مربوط به NOT NULL رو اعمال می‌کنم. در PostgreSQL برای جلوگیری از اسکن کامل جدول تحت قفل سنگین، ابتدا یک CHECK Constraint با NOT VALID ایجاد می‌کنم، سپس اون رو با VALIDATE CONSTRAINT اعتبارسنجی می‌کنم و بعد NOT NULL رو اعمال می‌کنم. البته این روش به معنی Zero Lock نیست و برای عملیات DDL همچنان قفل کوتاه‌مدت و تنظیم Lock Timeout رو در نظر می‌گیرم. اگر از همان اول ستون رو NOT NULL کنم، نسخهٔ قبلی برنامه ممکنه نتواند سفارش ثبت کند. ابتدا ستون رو nullable اضافه می‌کنم. بعد از به‌روزرسانی نویسنده‌ها، داده‌های قدیمی رو دسته‌ای پر می‌کنم. وقتی هیچ مقدار خالی نماند، قید رو اعمال می‌کنم.
 
-در PostgreSQL برای کاهش زمان قفل سنگین از CHECK با NOT VALID و سپس VALIDATE جداگانه استفاده می‌کنم. برای هر batch نرخ lag و مدت قفل رو می‌سنجم. مقدار ارز رو از فاکتور معتبر می‌گیرم. DDL همچنان به قفل کوتاه نیاز دارد.
+**Example** فرض کن جدول Orders حدود ۲۰ میلیون رکورد داره و قراره ستون currency اجباری بشه. ابتدا ستون رو Nullable اضافه می‌کنم و بعد از انتشار نسخه جدید، با Backfill در Batchهای ۵۰۰۰ رکوردی، مقدار ارز رو از فاکتورهای معتبر استخراج می‌کنم و Database Load، Replication Lag و Lock Contention رو مانیتور می‌کنم. در نهایت با CHECK NOT VALID و سپس VALIDATE CONSTRAINT، داده‌ها رو اعتبارسنجی و NOT NULL رو با حداقل زمان قفل سنگین اعمال می‌کنم.
 
 ```sql
 ALTER TABLE orders ADD COLUMN currency varchar(3);
@@ -48,11 +59,12 @@ ALTER TABLE orders ALTER COLUMN currency SET NOT NULL;
 **Example** برای نمایش صد سفارش همراه نام مشتری اگر داخل حلقه برای هر سفارش Customer رو بخونم ممکنه ۱۰۱ Query بزنم. با Join یا خواندن یک Batch از شناسه مشتری‌ها و Map کردن نتیجه، تعداد رفت‌وبرگشت‌ها کم می‌شه.
 
 ```ts
-const rows = await orders.createQueryBuilder('o')
-  .leftJoin('o.customer', 'c')
-  .select(['o.id AS id', 'c.name AS customer'])
-  .where('o.status = :s', { s: 'paid' })
-  .getRawMany()
+const rows = await orders
+  .createQueryBuilder("o")
+  .leftJoin("o.customer", "c")
+  .select(["o.id AS id", "c.name AS customer"])
+  .where("o.status = :s", { s: "paid" })
+  .getRawMany();
 ```
 
 **Follow-up** Lazy Loading، QueryBuilder، Join Explosion، DataLoader و Pagination.
@@ -68,13 +80,16 @@ const rows = await orders.createQueryBuilder('o')
 در PostgreSQL با موجودی ۱ و دو درخواست هم‌زمان، باید یک رزرو و موجودی صفر بماند. اگر درج رزرو شکست خورد، کاهش موجودی هم برمی‌گردد. requestId Unique Constraint دارد تا تکرار همان درخواست دوباره اثر نگذارد.
 
 ```ts
-await ds.transaction(async em => {
-  const r = await em.createQueryBuilder().update(Product)
-    .set({ stock: () => 'stock - 1' })
-    .where('id = :id AND stock > 0', { id }).execute()
-  if (r.affected !== 1) throw new Error('sold out')
-  await em.insert(Reservation, { productId: id, requestId })
-})
+await ds.transaction(async (em) => {
+  const r = await em
+    .createQueryBuilder()
+    .update(Product)
+    .set({ stock: () => "stock - 1" })
+    .where("id = :id AND stock > 0", { id })
+    .execute();
+  if (r.affected !== 1) throw new Error("sold out");
+  await em.insert(Reservation, { productId: id, requestId });
+});
 ```
 
 **Follow-up questions** #027 چه وقت QueryRunner لازم است؟ · #249 آیا یک تراکنش محلی می‌تواند دو DataSource را پوشش دهد؟
@@ -85,7 +100,7 @@ await ds.transaction(async em => {
 
 در Prisma فرق migrate dev و deploy و db push چیست؟
 
-> در توسعه با migrate dev تغییر مدل رو به فایل migration تبدیل می‌کنم. فایل رو بازبینی و همراه کد commit می‌کنم. در انتشار، migrate deploy فقط تغییرات معوق رو اجرا می‌کنه. db push برای نمونه‌سازی سریع مناسبه چون تاریخچهٔ migration نمی‌سازد.
+> در Prisma برای محیط Development از prisma migrate dev استفاده می‌کنم تا تغییرات Schema به فایل Migration تبدیل و روی دیتابیس توسعه اعمال بشن. فایل Migration رو بازبینی و همراه کد Commit می‌کنم. در محیط Staging و Production از prisma migrate deploy در CI/CD Pipeline استفاده می‌کنم تا فقط Migrationهای Pending اجرا بشن. دستور prisma db push رو برای Prototyping یا محیط‌های آزمایشی موقت استفاده می‌کنم، چون Schema دیتابیس رو مستقیماً تغییر می‌ده و Migration History ایجاد نمی‌کنه.
 
 برای اضافه کردن sku یکتا، ابتدا داده‌های تکراری رو پیدا می‌کنم و SQL تولیدی رو بازبینی می‌کنم. فایل migration رو با کد commit می‌کنم. تولید Prisma Client رو در build جداگانه انجام می‌دم.
 
@@ -123,9 +138,9 @@ WHERE id = $2 AND version = $3 RETURNING version;
 
 فرق migration:create و generate چیست و اگر تغییر اشتباه بود چه می‌کنید؟
 
-> وقتی SQL خاصی مثل اصلاح داده می‌خوام از migration:create برای فایل خالی استفاده می‌کنم. generate خودش از اختلاف مدل و دیتابیس SQL می‌سازد. revert فقط down آخرین migration اجراشده رو صدا می‌زند، پس باید از قبل بدانم برگشت چه بلایی سر داده می‌آورد.
+> در TypeORM تفاوت اصلی migration:create و migration:generate در نحوه تولید Migration هست. دستور migration:create یک فایل Migration خالی با متدهای up و down ایجاد می‌کنه که باید تغییرات موردنظر رو به‌صورت دستی داخل اون بنویسم. اما migration:generate براساس اختلاف بین Entityها و Schema فعلی دیتابیس، دستورات لازم رو به‌صورت خودکار تولید می‌کنه. معمولاً برای تغییرات ساده Schema از generate و برای Data Migration، Backfill یا تغییراتی که نیاز به کنترل دقیق SQL و نحوه Lock شدن جدول دارن، از create استفاده می‌کنم. در هر دو حالت قبل از اجرا، متدهای up و down رو بررسی و تست می‌کنم. اگر Migration اشتباه باشه و هنوز در محیط مشترک اجرا نشده باشه، اون رو اصلاح می‌کنم. اگر اجرا شده باشه، بسته به شرایط می‌تونم با migration:revert متد down آخرین Migration اجراشده رو اجرا کنم. اما در Production، اگر Revert باعث از دست رفتن داده یا ناسازگاری با نسخه فعلی برنامه بشه، ترجیح می‌دم یک Migration اصلاحی جدید ایجاد کنم و از رویکرد Roll Forward استفاده کنم. همچنین Migrationهایی که قبلاً در محیط‌های مشترک اجرا شدن رو تغییر نمی‌دم تا تاریخچه تغییرات دیتابیس بین محیط‌ها سازگار باقی بمونه.
 
-اگر تغییر نام به DROP و ADD تبدیل شده، قبل از اجرا SQL رو اصلاح می‌کنم. بعد از انتشار روی چند محیط، اصلاح رو با migration جدید می‌دم. down دادهٔ حذف‌شده رو خودکار برنمی‌گرداند.
+**Example** فرض کن قراره ستون trackingCode رو به جدول Orders اضافه کنم. برای تغییر ساده Schema از migration:generate و برای انتقال داده از جدول Shipments با منطق اختصاصی از migration:create استفاده می‌کنم. اگر بعد از Deployment نوع داده اشتباه باشه و Revert باعث از دست رفتن اطلاعات بشه، با یک Migration اصلاحی و رویکرد Roll Forward مشکل رو برطرف می‌کنم.
 
 ```bash
 npx typeorm migration:create ./src/migrations/BackfillOrders
@@ -139,7 +154,7 @@ npx typeorm migration:create ./src/migrations/BackfillOrders
 
 چرا synchronize در تولید خطر دارد؟
 
-> نمی‌خوام هر بار که برنامه بالا می‌آید از روی Entity دربارهٔ تغییر جدول تولید تصمیم بگیرد. برای مثال ممکنه تغییر نام ستون، حذف و ایجاد مجدد تشخیص داده شود. با migration می‌تونم SQL و نحوهٔ انتقال داده رو قبل از اجرا بررسی کنم.
+> پراپرتی synchronize در TypeORM هنگام راه‌اندازی برنامه، Schema فعلی دیتابیس رو با Entityها مقایسه می‌کنه و تغییرات لازم رو به‌صورت خودکار اعمال می‌کنه. مشکل اینجاست که TypeORM از هدف تغییرات در سطح Business Logic اطلاعی نداره و ممکنه تغییراتی مثل Rename کردن ستون، تغییر Data Type یا حذف یک Property رو به شکلی اعمال کنه که باعث از دست رفتن داده‌ها بشه. علاوه بر این، تغییر خودکار Schema روی جداول بزرگ ممکنه باعث Database Lock و اختلال در سرویس بشه، مخصوصاً زمانی که چند Instance از برنامه هم‌زمان راه‌اندازی می‌شن. به همین دلیل در Production مقدار synchronize رو روی false قرار می‌دم و تغییرات Schema رو از طریق Migrationهای Version-controlled مدیریت می‌کنم. این کار امکان Code Review، بررسی SQL، تست روی داده‌های مشابه Production و برنامه‌ریزی برای Deployment و Rollback رو فراهم می‌کنه. همچنین برای تغییرات حساس، قبل از اجرا از وجود Backup قابل بازیابی و صحت فرآیند Restore مطمئن می‌شم.
 
 مثلاً در تغییر نام phone به mobile، حذف و ساخت مجدد ستون می‌تونه شماره‌ها رو از بین ببرد. ابتدا snapshot قابل بازیابی و تست ارتقا روی کپی داده لازم است.
 
@@ -156,17 +171,19 @@ npx typeorm migration:create ./src/migrations/BackfillOrders
 برای عملیات ساده callback تراکنش کوتاه‌تر است. در این مثال دو درج باید با هم موفق شوند. فراموشی release می‌تونه pool رو تمام کند.
 
 ```ts
-const qr = ds.createQueryRunner()
-await qr.connect()
+const qr = ds.createQueryRunner();
+await qr.connect();
 try {
-  await qr.startTransaction()
-  await qr.manager.insert(Order, order)
-  await qr.manager.insert(Outbox, event)
-  await qr.commitTransaction()
+  await qr.startTransaction();
+  await qr.manager.insert(Order, order);
+  await qr.manager.insert(Outbox, event);
+  await qr.commitTransaction();
 } catch (err) {
-  if (qr.isTransactionActive) await qr.rollbackTransaction()
-  throw err
-} finally { await qr.release() }
+  if (qr.isTransactionActive) await qr.rollbackTransaction();
+  throw err;
+} finally {
+  await qr.release();
+}
 ```
 
 **Follow-up questions** #022 تراکنش TypeORM برای رزرو آخرین کالا را چطور می‌نویسید؟ · #024 قفل خوش‌بینانه و بدبینانه را کجا به کار می‌برید؟
@@ -230,13 +247,14 @@ TypeORM یا Prisma را برای پروژهٔ Nest چطور انتخاب می�
 اگر موجودی صفر باشه خطا کل عملیات رو برمی‌گرداند. فراخوانی شبکه به درگاه رو داخل تراکنش طولانی نگه نمی‌دارم.
 
 ```ts
-await prisma.$transaction(async tx => {
+await prisma.$transaction(async (tx) => {
   const r = await tx.product.updateMany({
-    where: { id, stock: { gt: 0 } }, data: { stock: { decrement: 1 } }
-  })
-  if (!r.count) throw new Error('sold out')
-  await tx.reservation.create({ data: { productId: id, requestId } })
-})
+    where: { id, stock: { gt: 0 } },
+    data: { stock: { decrement: 1 } },
+  });
+  if (!r.count) throw new Error("sold out");
+  await tx.reservation.create({ data: { productId: id, requestId } });
+});
 ```
 
 **Follow-up questions** #286 چرا Upsert از Find و بعد Insert مناسب‌تر است؟ · #287 آیا Upsert از به‌روزرسانی با داده قدیمی جلوگیری می‌کند؟
@@ -266,7 +284,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 آیا متد create در TypeORM چیزی در دیتابیس ثبت می‌کند؟
 
-> خیر. repository.create نمونهٔ Entity می‌سازد و برای ثبت به عملیات ذخیره نیاز دارد.
+> خیر. در TypeORM متد repository.create() فقط یک Instance از Entity در حافظه ایجاد می‌کنه و هیچ Query به دیتابیس ارسال نمی‌کنه. برای ثبت داده در دیتابیس باید از متدی مثل save() یا insert() استفاده کنم.
 
 **Follow-up questions** #237 متد save چه زمانی ردیف موجود را Update می‌کند؟ · #238 چرا برای واردات داده از insert استفاده می‌کنیم؟
 
@@ -274,7 +292,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 متد save چه زمانی ردیف موجود را Update می‌کند؟
 
-> اگر شناسه به رکورد موجود برسد تغییر رو ذخیره می‌کنه، در غیر این صورت امکان درج دارد.
+> در TypeORM متد save() براساس Primary Key تشخیص می‌ده که Entity باید Insert یا Update بشه. اگر رکوردی با Primary Key مشخص‌شده در دیتابیس وجود داشته باشه، اون رو Update می‌کنه؛ در غیر این صورت تلاش می‌کنه رکورد جدیدی Insert کنه. همچنین فیلدهایی که مقدار undefined دارن در Update نادیده گرفته می‌شن، اما مقدار null صراحتاً در دیتابیس ذخیره می‌شه. اگر هدفم صرفاً به‌روزرسانی یک رکورد موجود باشه، از update() استفاده می‌کنم تا از Insert ناخواسته جلوگیری کنم.
 
 **Follow-up questions** #239 متد update در TypeORM چه چیزی برمی‌گرداند؟ · #236 آیا متد create در TypeORM چیزی در دیتابیس ثبت می‌کند؟
 
@@ -282,7 +300,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 چرا برای واردات داده از insert استفاده می‌کنیم؟
 
-> برای درج مستقیم دسته‌ای، هزینهٔ بررسی وضعیت و ذخیرهٔ گراف کامل رو کم می‌کنه.
+> برای Bulk Import در TypeORM ترجیح می‌دم از insert() استفاده کنم، چون مستقیماً دستور INSERT رو اجرا می‌کنه و برخلاف save() نیازی به بررسی وجود رکورد برای تصمیم‌گیری بین Insert و Update یا پردازش Cascadeها نداره. این کار تعداد Queryها و سربار ORM رو کاهش می‌ده. برای حجم بالای داده هم رکوردها رو به Batchهای کوچک تقسیم می‌کنم تا فشار روی دیتابیس کنترل بشه.
 
 **Follow-up questions** #237 متد save چه زمانی ردیف موجود را Update می‌کند؟ · #239 متد update در TypeORM چه چیزی برمی‌گرداند؟
 
@@ -290,7 +308,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 متد update در TypeORM چه چیزی برمی‌گرداند؟
 
-> نتیجهٔ عملیات مانند تعداد سطر تغییرکرده رو می‌ده. برای دادهٔ کامل از خواندن یا RETURNING پشتیبانی‌شده استفاده می‌کنم.
+> update() در TypeORM یک UpdateResult برمی‌گردونه، نه Entity به‌روزرسانی‌شده. از فیلد affected برای بررسی تعداد سطرهای تحت تأثیر استفاده می‌کنم. اگر به اطلاعات کامل رکورد بعد از Update نیاز داشته باشم، از یک Query جداگانه یا قابلیت RETURNING در دیتابیس‌هایی مثل PostgreSQL استفاده می‌کنم. قابلیت RETURNING کمک می‌کنه بدون اجرای Query اضافه، داده‌های به‌روزرسانی‌شده رو دریافت کنم.
 
 **Follow-up questions** #237 متد save چه زمانی ردیف موجود را Update می‌کند؟ · #238 چرا برای واردات داده از insert استفاده می‌کنیم؟
 
@@ -298,7 +316,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 متد preload چه کاری انجام می‌دهد؟
 
-> با شناسه موجودیت رو می‌خواند و مقادیر ارسالی رو روی آن می‌نشاند. برای شناسهٔ ناموجود undefined می‌ده.
+> در TypeORM متد preload() براساس Primary Key، Entity موجود رو از دیتابیس می‌خونه و مقادیر ورودی رو با اطلاعات فعلی اون Merge می‌کنه. اگر رکورد وجود نداشته باشه، undefined برمی‌گردونه. این متد خودش تغییری در دیتابیس ایجاد نمی‌کنه و برای ذخیره نهایی باید save() رو فراخوانی کنم. معمولاً برای Partial Update و اعمال اطلاعات DTO روی یک Entity موجود ازش استفاده می‌کنم.
 
 **Follow-up questions** #239 متد update در TypeORM چه چیزی برمی‌گرداند؟ · #238 چرا برای واردات داده از insert استفاده می‌کنیم؟
 
@@ -308,7 +326,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 وقتی فیلد undefined باشد save چه رفتاری دارد؟
 
-> در save اگر photo مقدار undefined داشته باشه، TypeORM معمولاً به ستون عکس دست نمی‌زند. برای پاک کردن عکس باید صریحاً null بدهیم و ستون هم آن رو بپذیرد.
+> در TypeORM متد save() هنگام Update، فیلدهایی با مقدار undefined رو نادیده می‌گیره و مقدار فعلی اون‌ها در دیتابیس حفظ می‌شه. اما اگر مقدار فیلد صراحتاً null باشه، مقدار ستون به NULL تغییر می‌کنه، به شرطی که ستون Nullable باشه. این تفاوت در پیاده‌سازی Partial Update و PATCH API اهمیت داره، چون باید بین ارسال نشدن یک فیلد و درخواست صریح برای پاک کردن مقدار اون تمایز قائل بشم.
 
 **Follow-up questions** #243 آیا DTO را مستقیماً به save بدهیم؟ · #242 چطور مقدار ستون Nullable را خالی کنیم؟
 
@@ -316,7 +334,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 چطور مقدار ستون Nullable را خالی کنیم؟
 
-> صریحاً null می‌فرستم و nullable بودن ستون و مجوز تغییر رو بررسی می‌کنم.
+> برای پاک کردن مقدار یک ستون در TypeORM، صراحتاً مقدار null رو ارسال می‌کنم، چون undefined به معنی نادیده گرفتن فیلد در Update هست. قبل از انجام عملیات هم بررسی می‌کنم که ستون Nullable باشه و کاربر براساس Authorization و Business Logic مجوز پاک کردن مقدار اون رو داشته باشه.
 
 **Follow-up questions** #241 وقتی فیلد undefined باشد save چه رفتاری دارد؟ · #243 آیا DTO را مستقیماً به save بدهیم؟
 
@@ -324,7 +342,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 آیا DTO را مستقیماً به save بدهیم؟
 
-> فقط فیلدهای مجاز رو نگاشت می‌کنم تا نقش یا مالکیت با بدنهٔ ورودی تغییر نکند.
+> ترجیح می‌دم DTO رو مستقیماً به save() پاس ندم، چون ممکنه باعث آسیب‌پذیری Mass Assignment بشه و کاربر بتونه فیلدهای حساسی مثل role، ownerId یا isAdmin رو تغییر بده. به‌جای این کار، از DTO Validation، Whitelisting و Explicit Mapping استفاده می‌کنم تا فقط فیلدهای مجاز به Entity منتقل بشن. همچنین Authorization رو مستقل از Validation بررسی می‌کنم، چون معتبر بودن یک فیلد الزاماً به معنی داشتن مجوز تغییر اون نیست.
 
 **Follow-up questions** #241 وقتی فیلد undefined باشد save چه رفتاری دارد؟ · #242 چطور مقدار ستون Nullable را خالی کنیم؟
 
@@ -340,7 +358,7 @@ GROUP BY email HAVING COUNT(*)>1;
 
 چرا باید شناسه خالی در فیلتر را رد کنیم؟
 
-> شرط نامعتبر ممکنه با تنظیمات برخی نسخه‌ها نادیده گرفته شود و دامنهٔ خواندن یا تغییر وسیع شود.
+> در TypeORM اگر مقدار یک فیلد در شرط WHERE برابر undefined یا null باشه، بسته به نسخه و تنظیمات ممکنه اون شرط نادیده گرفته بشه و دامنه Query ناخواسته گسترش پیدا کنه. این موضوع در عملیات Read، Update و Delete می‌تونه باعث افشای اطلاعات یا تغییر رکوردهای اشتباه بشه. به همین دلیل قبل از اجرای Query، شناسه‌های ورودی رو اعتبارسنجی می‌کنم و در نسخه‌های پشتیبانی‌شده، تنظیمات TypeORM رو طوری قرار می‌دم که برای مقادیر نامعتبر خطا بده.
 
 **Follow-up questions** #244 چطور در TypeORM شرط SQL NULL را بنویسیم؟ · #243 آیا DTO را مستقیماً به save بدهیم؟
 
@@ -514,11 +532,13 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 ## 266. Schema migrations — Why inspect generated SQL?
 
-**Scenario** ستون نام خانوادگی به دو فیلد تفکیک شده و تا هفتهٔ بعد دو نسخهٔ API فعال‌اند.
+**Scenario** فرض کن قراره lastName به دو فیلد primaryLastName و secondaryLastName تفکیک بشه. ابتدا ستون‌های جدید رو به‌صورت Nullable اضافه می‌کنم، ستون قبلی رو نگه می‌دارم و سازگاری خواندن و نوشتن هر دو نسخه API رو برقرار می‌کنم. بعد از تکمیل Backfill، اعتبارسنجی داده‌ها و خروج نسخه قدیمی، Constraintهای لازم رو اعمال و ستون قبلی رو در یک Migration جداگانه حذف می‌کنم.
 
 چرا SQL ایجادشده توسط Migration را بررسی می‌کنیم؟
 
-> تغییر نام ممکنه حذف و ایجاد دیده شود و مقادیر قبلی رو از بین ببرد.
+> SQL تولیدشده توسط Migration رو بررسی می‌کنم چون ORM براساس اختلاف بین Entityها و Schema فعلی دیتابیس تصمیم می‌گیره و از هدف Business Logic و شرایط محیط Production اطلاعی نداره. مثلاً ممکنه تغییر نام یک ستون رو به‌صورت Drop و Add تشخیص بده و باعث از دست رفتن داده‌های قبلی بشه. همچنین تغییر Data Type، اضافه کردن Constraint یا ایجاد Index ممکنه باعث Table Rewrite، قفل طولانی جدول یا افزایش فشار روی دیتابیس بشه. به همین دلیل قبل از اجرای Migration، SQL مربوط به متدهای up و down رو از نظر حفظ داده‌ها، نوع و مدت احتمالی Lock، سازگاری با نسخه‌های مختلف برنامه و امکان Rollback بررسی می‌کنم. اگر SQL تولیدشده مناسب شرایط Production نباشه، اون رو به‌صورت دستی اصلاح می‌کنم یا تغییرات رو با استفاده از الگوی Expand and Contract به چند Migration مستقل تقسیم می‌کنم. در نهایت Migration رو روی دیتابیسی با حجم و ساختار داده مشابه Production تست می‌کنم، چون موفقیت اجرای Migration در محیط Development لزوماً به معنی امن بودن اون در Production نیست.
+
+**Example**
 
 **Follow-up questions** #267 چطور نسخه قدیمی و جدید برنامه هم‌زمان با Schema کار کنند؟ · #268 چطور Backfill نیمه‌کاره را ادامه دهیم؟
 
@@ -526,7 +546,9 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چطور نسخه قدیمی و جدید برنامه هم‌زمان با Schema کار کنند؟
 
-> تا پایان گذار هر دو نمایش رو هماهنگ می‌کنم و نتیجه رو با خواندن مقایسه‌ای می‌سنجم.
+> برای اینکه نسخه قدیمی و جدید برنامه در زمان Rolling Deployment بتونن هم‌زمان با Schema دیتابیس کار کنن، از الگوی Expand and Contract استفاده می‌کنم. ابتدا تغییرات Schema رو به‌صورت Backward Compatible اعمال می‌کنم، یعنی ستون‌ها یا ساختار جدید رو اضافه می‌کنم، بدون اینکه ساختار موردنیاز نسخه قبلی حذف یا تغییر ناسازگار داشته باشه. در دوره گذار، بسته به معماری سیستم، از Dual Write یا Database Trigger برای هماهنگ نگه داشتن ساختار قدیمی و جدید استفاده می‌کنم. نکته مهم اینه که Dual Write در نسخه جدید به‌تنهایی کافی نیست، چون نسخه قدیمی همچنان فقط در ساختار قبلی می‌نویسه و ممکنه باعث ناسازگاری داده‌ها بشه. به همین دلیل در هر مرحله Source of Truth رو مشخص می‌کنم و برای جلوگیری از Race Condition، هماهنگ‌سازی تغییرات رو تا حد امکان در یک Transaction انجام می‌دم. بعد داده‌های قبلی رو با Backfill تکمیل می‌کنم و با Shadow Read نتایج خواندن از هر دو ساختار رو مقایسه می‌کنم. وقتی مطمئن شدم تمام Writerها به نسخه جدید منتقل شدن، داده‌ها سازگار هستن و دیگه وابستگی به ساختار قبلی وجود نداره، مسیر قدیمی رو حذف می‌کنم.
+
+**Example** فرض کن قراره ستون phone به mobile تغییر کنه. ابتدا ستون جدید رو اضافه می‌کنم و با حفظ phone به‌عنوان Source of Truth، از Dual Write و Database Trigger برای هماهنگی داده‌های هر دو نسخه API استفاده می‌کنم. بعد از تکمیل Backfill، اعتبارسنجی داده‌ها و خروج نسخه قدیمی، مسیر خواندن و نوشتن رو به mobile منتقل می‌کنم و پس از پایان بازه Rollback، ستون قبلی و Trigger رو حذف می‌کنم.
 
 **Follow-up questions** #266 چرا SQL ایجادشده توسط Migration را بررسی می‌کنیم؟ · #268 چطور Backfill نیمه‌کاره را ادامه دهیم؟
 
@@ -534,7 +556,9 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چطور Backfill نیمه‌کاره را ادامه دهیم؟
 
-> دسته‌های کوچک با ترتیب کلید پایدار، شرط پردازش‌نشده و checkpoint ثبت‌شده می‌گیرم.
+> برای اینکه Backfill بعد از Crash یا توقف Job قابل ادامه باشه، پردازش رو به‌صورت Batch-based، Idempotent و Resumable طراحی می‌کنم. به‌جای پردازش کل جدول در یک Transaction بزرگ، رکوردها رو در دسته‌های کوچک و براساس یک کلید پایدار و Index‌شده مثل Primary Key دریافت می‌کنم. برای Pagination هم ترجیح می‌دم از Keyset Pagination به‌جای OFFSET استفاده کنم تا با افزایش تعداد رکوردها هزینه Query بیشتر نشه. بعد از پردازش موفق هر Batch، آخرین کلید پردازش‌شده رو به‌عنوان Checkpoint در یک Storage پایدار ثبت می‌کنم. اگر Checkpoint و داده‌ها در یک دیتابیس باشن، ترجیح می‌دم هر دو رو در یک Transaction ثبت کنم تا بین وضعیت پردازش و Checkpoint ناسازگاری ایجاد نشه. همچنین شرط پردازش‌نشده بودن رکورد رو در Update بررسی می‌کنم تا اجرای مجدد Job باعث بازنویسی داده‌های معتبر نشه. در طول Backfill هم Database Load، Replication Lag و Lock Contention رو مانیتور می‌کنم و متناسب با شرایط، اندازه Batch و سرعت پردازش رو تنظیم می‌کنم. در پایان صرفاً به Checkpoint اکتفا نمی‌کنم و با یک مرحله Validation مطمئن می‌شم هیچ رکوردی از پردازش جا نمونده.
+
+**Example** فرض کن قراره ستون currency رو برای ۲۰ میلیون سفارش تکمیل کنم. رکوردها رو براساس orderId در Batchهای ۵۰۰۰ رکوردی پردازش می‌کنم و بعد از Commit موفق هر Batch، آخرین orderId رو به‌عنوان Checkpoint ذخیره می‌کنم. در صورت Crash، پردازش از آخرین Checkpoint ادامه پیدا می‌کنه و شرط currency IS NULL از بازنویسی داده‌ها جلوگیری می‌کنه. در نهایت بعد از اعتبارسنجی داده‌ها، Constraint نهایی رو اعمال می‌کنم.
 
 **Follow-up questions** #267 چطور نسخه قدیمی و جدید برنامه هم‌زمان با Schema کار کنند؟ · #269 چه زمانی Migration برگشتی یا down خطرناک است؟
 
@@ -542,17 +566,21 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چه زمانی Migration برگشتی یا down خطرناک است؟
 
-> اگر تبدیل اطلاعات رو از دست بدهد برگشت ساختار به معنی بازیابی داده نیست.
+> یک Down Migration زمانی خطرناکه که تغییرات انجام‌شده در Up Migration به‌طور کامل قابل بازگشت نباشن. مثلاً حذف ستون، تغییر Data Type همراه با کاهش دقت، ادغام چند ستون یا تبدیل داده‌ها به شکلی که اطلاعات اولیه از بین برن، باعث می‌شه بازگردوندن Schema قبلی الزاماً به معنی بازیابی داده‌های قبلی نباشه. علاوه بر این، ممکنه بعد از اجرای Migration، نسخه جدید برنامه داده‌هایی ثبت کرده باشه که با Schema قبلی سازگار نباشن. به همین دلیل قبل از اجرای Down Migration، علاوه بر SQL، وضعیت فعلی داده‌ها، وابستگی نسخه‌های فعال برنامه و تأثیر Rollback روی Business Logic رو بررسی می‌کنم. برای تغییرات حساس از الگوی Expand and Contract استفاده می‌کنم و ساختار قبلی رو تا پایان بازه Rollback نگه می‌دارم. اگر بازگشت به Schema قبلی باعث از دست رفتن اطلاعات بشه، ترجیح می‌دم از Roll Forward و یک Migration اصلاحی استفاده کنم. همچنین برای تغییرات غیرقابل بازگشت، Backup و Recovery Strategy مشخص و تست‌شده در نظر می‌گیرم.
 
 **Follow-up questions** #268 چطور Backfill نیمه‌کاره را ادامه دهیم؟ · #270 چطور مسیر ارتقای Schema را تست کنیم؟
+
+**Example** nothing
 
 ## 270. Schema migrations — How do you test an upgrade path?
 
 چطور مسیر ارتقای Schema را تست کنیم؟
 
-> از schema نسخهٔ قبلی با دادهٔ نماینده شروع و سازگاری هر دو نسخه و تعداد مقادیر منتقل‌شده رو کنترل می‌کنم.
+> برای تست Upgrade Path، فقط اجرای موفق Migration روی یک دیتابیس خالی رو کافی نمی‌دونم. ابتدا یک دیتابیس آزمایشی با Schema نسخه فعلی Production و داده‌های نماینده از شرایط واقعی ایجاد می‌کنم. بعد Migrationهای جدید رو به همون ترتیبی که در Deployment اجرا می‌شن اعمال می‌کنم و علاوه بر موفقیت اجرا، صحت انتقال داده‌ها، Constraintها، Indexها و روابط بین جداول رو بررسی می‌کنم. اگر Deployment به‌صورت Rolling انجام می‌شه، سازگاری نسخه قدیمی و جدید برنامه با Schema دوره گذار رو هم از طریق Integration Test بررسی می‌کنم. برای Data Migration صرفاً تعداد رکوردهای منتقل‌شده رو بررسی نمی‌کنم، بلکه صحت مقادیر و قواعد Business Logic رو هم اعتبارسنجی می‌کنم. روی جداول بزرگ، مدت اجرای Migration، Database Lock و تأثیر اون روی Query Latency رو تحت بار مشابه Production اندازه‌گیری می‌کنم. همچنین سناریوی شکست Migration، توقف Backfill، اجرای مجدد و در صورت امکان Rollback رو تست می‌کنم. ترجیح می‌دم تست‌های عملکردی Upgrade Path بخشی از CI باشن و تست‌های حجمی و Performance قبل از Deployment در محیط مشابه Production انجام بشن.
 
 **Follow-up questions** #269 چه زمانی Migration برگشتی یا down خطرناک است؟ · #268 چطور Backfill نیمه‌کاره را ادامه دهیم؟
+
+**Example** nothing
 
 ## 271. Migration deployment — How do you serialize migration execution?
 
@@ -560,15 +588,19 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چطور جلوی اجرای هم‌زمان Migration توسط چند پردازش را بگیریم؟
 
-> یک مرحلهٔ انتشار با مالک مشخص و قفل هماهنگی دیتابیس می‌ذارم تا دو pipeline هم‌زمان اجرا نشوند.
+> برای جلوگیری از اجرای هم‌زمان Migrationها، اجرای Migration رو از Startup برنامه جدا می‌کنم و به‌عنوان یک مرحله مستقل و کنترل‌شده در CI/CD Pipeline قرار می‌دم. در سطح Pipeline از Concurrency Control استفاده می‌کنم تا دو Deployment مربوط به یک دیتابیس به‌صورت هم‌زمان Migration اجرا نکنن. اما صرفاً به این مکانیزم اکتفا نمی‌کنم، چون ممکنه Migration از Pipeline دیگه یا به‌صورت دستی اجرا بشه. به همین دلیل در سطح دیتابیس هم از Distributed Lock مثل Advisory Lock در PostgreSQL استفاده می‌کنم تا در هر لحظه فقط یک Migration Runner اجازه اجرا داشته باشه. این قفل رو قبل از بررسی Migrationهای Pending دریافت می‌کنم و تا پایان اجرای اون‌ها و ثبت وضعیت در Migration History Table نگه می‌دارم. اگر Runner نتونه قفل رو در زمان مشخص دریافت کنه، منتظر می‌مونه یا Deployment رو متوقف می‌کنه. همچنین برای آزادسازی قفل در صورت خطا یا قطع Connection مکانیزم مشخصی در نظر می‌گیرم. بعد از اجرای موفق Migrationها، Deployment برنامه ادامه پیدا می‌کنه. به این شکل اجرای Migration به تعداد Instanceهای برنامه وابسته نیست و از Race Condition و تغییرات متداخل Schema جلوگیری می‌شه.
 
 **Follow-up questions** #272 چرا بعد از Build ممکن است Migration پیدا نشود؟ · #273 چطور Migrationهای اجرا نشده را ببینیم؟
+
+**Example** nothing
 
 ## 272. Migration deployment — Why can migration discovery fail after build?
 
 چرا بعد از Build ممکن است Migration پیدا نشود؟
 
-> مسیر به src و فایل ts اشاره دارد ولی تصویر تولید فقط dist و js دارد.
+> در TypeORM یکی از دلایل رایج پیدا نشدن Migrationها بعد از Build، تفاوت ساختار فایل‌ها و مسیرهای محیط Development و Production هست. در محیط توسعه معمولاً Migrationها داخل مسیر src و با پسوند .ts قرار دارن، اما بعد از Build، فایل‌های کامپایل‌شده داخل مسیر dist و با پسوند .js اجرا می‌شن. اگر تنظیمات DataSource همچنان به مسیر فایل‌های TypeScript اشاره کنه، TypeORM ممکنه هیچ Migrationای پیدا نکنه، حتی اگر Migrationها به‌درستی نوشته شده باشن. علاوه بر این، تفاوت Working Directory، تنظیمات tsconfig، مسیر DataSource و فایل‌هایی که در Docker Image نهایی کپی می‌شن هم می‌تونه باعث این مشکل بشه. برای جلوگیری از این وضعیت، مسیر Migrationها رو متناسب با محل اجرای DataSource تنظیم می‌کنم و مطمئن می‌شم فایل‌های Migration در Build Artifact نهایی وجود دارن. همچنین قبل از Deployment، دستور migration:show رو روی همون Docker Image نهایی اجرا می‌کنم و بررسی می‌کنم که Migrationهای مورد انتظار واقعاً شناسایی شدن، چون پیدا نشدن Migrationها ممکنه بدون خطای مشخصی به‌عنوان نبود Migration جدید گزارش بشه.
+
+**Example** nothing
 
 **Follow-up questions** #274 چرا CREATE INDEX CONCURRENTLY ممکن است در Migration تِایپ‌اورم خطا بدهد؟ · #271 چطور جلوی اجرای هم‌زمان Migration توسط چند پردازش را بگیریم؟
 
@@ -576,7 +608,11 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چطور Migrationهای اجرا نشده را ببینیم؟
 
-> migration:show رو با DataSource همان محیط اجرا و با تاریخچهٔ ثبت‌شده مقایسه می‌کنم.
+> در TypeORM برای مشاهده Migrationهای اجراشده و Pending از دستور migration:show استفاده می‌کنم. این دستور Migrationهای شناسایی‌شده توسط DataSource رو با Migration History Table دیتابیس مقایسه می‌کنه. Migrationهای اجراشده با [X] و Migrationهای اجرا‌نشده با [ ] نمایش داده می‌شن. نکته مهم اینه که دستور رو با DataSource همون محیط و Build Artifact موردنظر اجرا کنم تا نتیجه با وضعیت واقعی دیتابیس مقصد مطابقت داشته باشه.
+
+```bash
+ npx typeorm migration:show -d dist/data-source.js
+```
 
 **Follow-up questions** #272 چرا بعد از Build ممکن است Migration پیدا نشود؟ · #274 چرا CREATE INDEX CONCURRENTLY ممکن است در Migration تِایپ‌اورم خطا بدهد؟
 
@@ -584,7 +620,7 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 چرا CREATE INDEX CONCURRENTLY ممکن است در Migration تِایپ‌اورم خطا بدهد؟
 
-> در PostgreSQL این دستور داخل بلوک تراکنش مجاز نیست. آن migration رو با حالت تراکنش سازگار جدا می‌کنم.
+> در PostgreSQL دستور CREATE INDEX CONCURRENTLY اجازه اجرا داخل Transaction Block رو نداره، در حالی که TypeORM به‌صورت پیش‌فرض تمام Migrationها رو داخل یک Transaction اجرا می‌کنه. برای حل این مشکل، Migration مربوط به ساخت Index رو جدا می‌کنم، مقدار transaction = false رو برای اون قرار می‌دم و Transaction Mode کلی رو روی each تنظیم می‌کنم. به این شکل سایر Migrationها همچنان داخل Transaction اجرا می‌شن، اما Migration مربوط به ساخت Index خارج از Transaction اجرا می‌شه.
 
 **Follow-up questions** #275 اگر ساخت ایندکس هم‌زمان شکست خورد چه کنیم؟ · #272 چرا بعد از Build ممکن است Migration پیدا نشود؟
 
@@ -592,7 +628,9 @@ DeleteDateColumn چه کاری انجام می‌دهد؟
 
 اگر ساخت ایندکس هم‌زمان شکست خورد چه کنیم؟
 
-> وجود Index نامعتبر، علت شکست و قفل رو بررسی و پس از اصلاح بازسازی کنترل‌شده انجام می‌دم.
+> اگر CREATE INDEX CONCURRENTLY در PostgreSQL شکست بخوره، ممکنه یک Invalid Index در دیتابیس باقی بمونه که Query Planner از اون استفاده نمی‌کنه، اما همچنان می‌تونه روی عملیات Write سربار ایجاد کنه. ابتدا از طریق pg_index وضعیت Index رو بررسی می‌کنم و علت شکست، مثل Deadlock، Lock Timeout یا وجود داده‌های تکراری در Unique Index رو مشخص می‌کنم. بعد از رفع علت اصلی، Index نامعتبر رو با DROP INDEX CONCURRENTLY حذف می‌کنم و ساخت اون رو به‌صورت کنترل‌شده مجدداً انجام می‌دم. قبل از ادامه Deployment هم معتبر بودن Index و وضعیت Migration History رو بررسی می‌کنم.
+
+**Example** ---
 
 **Follow-up questions** #274 چرا CREATE INDEX CONCURRENTLY ممکن است در Migration تِایپ‌اورم خطا بدهد؟ · #273 چطور Migrationهای اجرا نشده را ببینیم؟
 
@@ -752,7 +790,7 @@ include در Prisma چه فیلدهایی را اضافه می‌کند؟
 
 چطور تعداد رکوردهای مرتبط را در Prisma بگیریم؟
 
-> با _count روی رابطه و در صورت نیاز شرط فیلتر شمارش می‌گیرم.
+> با \_count روی رابطه و در صورت نیاز شرط فیلتر شمارش می‌گیرم.
 
 **Follow-up questions** #293 آیا select و include در یک سطح قابل ترکیب‌اند؟ · #295 تفاوت findFirst و findUnique چیست؟
 
@@ -850,11 +888,11 @@ connectOrCreate چیست؟
 
 ## 306. Prisma failures — How do you handle P2002?
 
-**Scenario** در ثبت‌نام هم‌زمان، دو درخواست ایمیل یکسان می‌فرستند و یکی در Unique Constraint شکست می‌خورد.
+**Scenario** فرض کن دو درخواست ثبت‌نام هم‌زمان با ایمیل یکسان ارسال بشن. یکی با موفقیت ثبت می‌شه و دیگری با خطای P2002 مواجه می‌شه. این خطا رو به EmailAlreadyExists تبدیل می‌کنم و در لایه API با وضعیت 409 Conflict و پیام مناسب به کاربر برمی‌گردونم.
 
 با خطای P2002 در Prisma چه کنیم؟
 
-> نام قید رو تشخیص می‌دم و تعارض یکتایی رو به خطای دامنه مثل ایمیل تکراری تبدیل می‌کنم.
+> خطای P2002 در Prisma به معنی نقض Unique Constraint هست. این خطا رو Catch می‌کنم و با بررسی meta.target، فیلد یا Constraint مربوطه رو تشخیص می‌دم و اون رو به یک Domain Error مناسب تبدیل می‌کنم. صرفاً به بررسی وجود رکورد قبل از Insert تکیه نمی‌کنم، چون در درخواست‌های هم‌زمان احتمال Race Condition وجود داره. برای تضمین یکتایی، Unique Constraint دیتابیس رو به‌عنوان مرجع نهایی در نظر می‌گیرم.
 
 **Follow-up questions** #308 خطای P2025 را چطور مدیریت کنیم؟ · #307 خطای P2003 چه معنی دارد؟
 
@@ -862,15 +900,20 @@ connectOrCreate چیست؟
 
 خطای P2003 چه معنی دارد؟
 
-> قید خارجی نقض شده است. وجود والد یا وابستگی مانع حذف رو بررسی می‌کنم.
+> خطای P2003 در Prisma به معنی نقض Foreign Key Constraint هست. این خطا معمولاً زمانی رخ می‌ده که بخوایم رکوردی با ارجاع به یک رکورد والد ناموجود ایجاد کنیم یا رکورد والدی رو حذف کنیم که هنوز رکوردهای وابسته داره. براساس Constraint نقض‌شده و Business Logic، خطا رو به یک Domain Error مناسب تبدیل می‌کنم.
 
+**Example** فرض کن بخوایم مشتری‌ای رو حذف کنیم که هنوز سفارش‌های وابسته داره و Referential Action اجازه حذف نمی‌ده. دیتابیس عملیات رو رد می‌کنه و Prisma خطای P2003 برمی‌گردونه. این خطا رو به CustomerHasOrders تبدیل می‌کنم و با وضعیت 409 Conflict به کاربر برمی‌گردونم.
+
+نکته: مثال ثبت‌نام با ایمیل تکراری مربوط به P2002 و نقض Unique Constraint هست، نه P2003.
 **Follow-up questions** #306 با خطای P2002 در Prisma چه کنیم؟ · #308 خطای P2025 را چطور مدیریت کنیم؟
 
 ## 308. Prisma failures — How do you handle P2025?
 
 خطای P2025 را چطور مدیریت کنیم؟
 
-> رکورد لازم برای عملیات یافت نشده است. بسته به قرارداد خطای نبود منبع یا حذف تکراری موفق می‌دم.
+> خطای P2025 در Prisma زمانی رخ می‌ده که رکورد موردنیاز برای انجام عملیات وجود نداشته باشه، مثلاً هنگام Update یا Delete یک رکورد ناموجود. این خطا رو براساس نوع عملیات و قرارداد API مدیریت می‌کنم. اگر منبع موردنظر وجود نداشته باشه، معمولاً 404 Not Found برمی‌گردونم، اما اگر قرارداد Delete بر موفقیت در صورت نبود منبع باشه، می‌تونم 204 No Content برگردونم.
+
+**Example** فرض کن دو درخواست هم‌زمان برای حذف یک سفارش ارسال بشن. درخواست اول سفارش رو حذف می‌کنه و درخواست دوم با P2025 مواجه می‌شه. اگر هدف API اطمینان از حذف سفارش باشه، درخواست دوم رو هم موفق در نظر می‌گیرم و 204 No Content برمی‌گردونم.
 
 **Follow-up questions** #306 با خطای P2002 در Prisma چه کنیم؟ · #307 خطای P2003 چه معنی دارد؟
 
@@ -878,7 +921,9 @@ connectOrCreate چیست؟
 
 چه زمانی باید تراکنش دارای خطای P2034 را دوباره اجرا کنیم؟
 
-> برای تعارض نوشتن یا Deadlock، کل تراکنش قابل تکرار رو با تأخیر و سقف تلاش اجرا می‌کنم.
+> خطای P2034 در Prisma زمانی رخ می‌ده که تراکنش به دلیل Write Conflict یا Deadlock شکست بخوره. چون این خطا معمولاً موقتیه، کل Transaction رو از ابتدا با Exponential Backoff، Jitter و تعداد تلاش محدود Retry می‌کنم، نه فقط Query شکست‌خورده رو. همچنین مطمئن می‌شم اجرای مجدد تراکنش باعث Side Effect تکراری مثل ارسال پیام یا پرداخت مجدد نشه. اگر بعد از رسیدن به سقف تلاش همچنان خطا وجود داشته باشه، خطا رو ثبت و مدیریت می‌کنم.
+
+**Example** فرض کن دو تراکنش هم‌زمان قصد به‌روزرسانی موجودی یک محصول رو دارن و یکی با P2034 شکست می‌خوره. کل تراکنش شکست‌خورده رو با تأخیر و حداکثر ۳ بار Retry می‌کنم تا موجودی براساس آخرین وضعیت دیتابیس مجدداً بررسی و به‌روزرسانی بشه.
 
 **Follow-up questions** #308 خطای P2025 را چطور مدیریت کنیم؟ · #310 خطای Timeout در Connection Pool چه چیزی نشان می‌دهد؟
 
@@ -886,7 +931,9 @@ connectOrCreate چیست؟
 
 خطای Timeout در Connection Pool چه چیزی نشان می‌دهد؟
 
-> زمان انتظار اتصال زیاد شده است. تعداد clientها، طول تراکنش و بار دیتابیس رو بررسی می‌کنم.
+> خطای Connection Pool Timeout که در Prisma معمولاً با P2024 مشخص می‌شه، یعنی درخواست نتونسته در زمان تعیین‌شده یک Connection آزاد از Pool دریافت کنه. ابتدا تعداد Prisma Clientها، اندازه Connection Pool، تعداد درخواست‌های هم‌زمان، Slow Queryها، تراکنش‌های طولانی و بار دیتابیس رو بررسی می‌کنم. صرفاً Pool Size یا Timeout رو افزایش نمی‌دم، چون ممکنه مشکل اصلی رو پنهان کنه یا فشار بیشتری به دیتابیس وارد کنه. همچنین مطمئن می‌شم در هر Process از یک Prisma Client مشترک استفاده می‌شه و مجموع Connectionهای تمام Replicaها از ظرفیت دیتابیس فراتر نمی‌ره.
+
+**Example** فرض کن با افزایش تعداد Replicaهای سرویس، خطای P2024 بیشتر بشه. ابتدا مجموع Connection Pool تمام Replicaها و مدت اشغال Connectionها رو بررسی می‌کنم و براساس ظرفیت دیتابیس، Pool Size رو تنظیم و Queryهای کند و تراکنش‌های طولانی رو بهینه می‌کنم.
 
 **Follow-up questions** #309 چه زمانی باید تراکنش دارای خطای P2034 را دوباره اجرا کنیم؟ · #308 خطای P2025 را چطور مدیریت کنیم؟
 
