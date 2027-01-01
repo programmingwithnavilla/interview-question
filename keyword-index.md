@@ -1384,6 +1384,95 @@
 - [569. Observability design — When should an alert page a human?](topics/05-system.md#569-observability-design--when-should-an-alert-page-a-human)
   چه زمانی Alert باید تیم پشتیبانی را بیدار کند؟
 
+### Scaling, database and availability essentials (16)
+
+**Keywords** scalability · high availability · fault tolerance · round robin · least connections · caching · replication · sharding · connection pooling · stateless · SLA · SLO · SLI
+
+- [1726. What is Scalability? How do Vertical and Horizontal Scaling differ?](topics/05-system.md#1726-what-is-scalability-how-do-vertical-and-horizontal-scaling-differ)
+  مقیاس‌پذیری چیست و تفاوت مقیاس‌پذیری عمودی و افقی چیست؟
+- [1727. What is High Availability and how do you achieve it?](topics/05-system.md#1727-what-is-high-availability-and-how-do-you-achieve-it)
+  دسترس‌پذیری بالا چیست و چطور آن را در یک سیستم پیاده‌سازی می‌کنید؟
+- [1728. What is Fault Tolerance and how is it different from High Availability?](topics/05-system.md#1728-what-is-fault-tolerance-and-how-is-it-different-from-high-availability)
+  تحمل خطا چیست و چه تفاوتی با دسترس‌پذیری بالا دارد؟
+- [1729. How does Load Balancing work?](topics/05-system.md#1729-how-does-load-balancing-work)
+  Load Balancing چگونه کار می‌کند و چه الگوریتم‌هایی برای توزیع بار وجود دارد؟
+- [1730. What is Caching and which caching strategies do you know?](topics/05-system.md#1730-what-is-caching-and-which-caching-strategies-do-you-know)
+  کش چیست و چه استراتژی‌هایی برای استفاده از آن وجود دارد؟
+- [1731. What is Database Replication and what problems can it introduce?](topics/05-system.md#1731-what-is-database-replication-and-what-problems-can-it-introduce)
+  Database Replication چیست و چه مشکلاتی ممکن است ایجاد کند؟
+- [1732. What is Database Sharding and when should you use it?](topics/05-system.md#1732-what-is-database-sharding-and-when-should-you-use-it)
+  Sharding چیست و چه زمانی باید از آن استفاده کرد؟
+- [1733. What is Database Partitioning?](topics/05-system.md#1733-what-is-database-partitioning)
+  Database Partitioning چیست و چه مزیتی نسبت به نگهداری یک جدول یکپارچه دارد؟
+- [1786. How do Round Robin and Least Connections load balancing differ?](topics/05-system.md#1786-how-do-round-robin-and-least-connections-load-balancing-differ)
+  Round Robin و Least Connections در Load Balancer چه تفاوتی دارند و Instance خراب چه می‌شود؟
+- [1787. How would you scale PostgreSQL for rising reads and writes?](topics/05-system.md#1787-how-would-you-scale-postgresql-for-rising-reads-and-writes)
+  وقتی بار read/write PostgreSQL زیاد می‌شود چگونه Database Scaling را انجام می‌دهید؟
+- [1788. How do Cache Aside, Write Through and Write Behind differ?](topics/05-system.md#1788-how-do-cache-aside-write-through-and-write-behind-differ)
+  Cache Aside، Write Through و Write Behind چه تفاوتی دارند و Cache Invalidation چگونه است؟
+- [1797. What is Read Replication and how do you handle replica lag?](topics/05-system.md#1797-what-is-read-replication-and-how-do-you-handle-replica-lag)
+  Read Replica چیست و Replication Lag را چگونه مدیریت می‌کنید؟
+- [1798. What is Connection Pooling and how do you size it?](topics/05-system.md#1798-what-is-connection-pooling-and-how-do-you-size-it)
+  Connection Pooling چیست و برای چند Pod چگونه اندازه‌گیری می‌شود؟
+- [1800. What is Statelessness in horizontally scaled applications?](topics/05-system.md#1800-what-is-statelessness-in-horizontally-scaled-applications)
+  Stateless Service چیست و چرا برای Horizontal Scaling مهم است؟
+- [1801. What is the difference between SLA, SLO and SLI?](topics/05-system.md#1801-what-is-the-difference-between-sla-slo-and-sli)
+  تفاوت SLA، SLO و SLI چیست؟
+- [1802. What is a Single Point of Failure and how do you remove it?](topics/05-system.md#1802-what-is-a-single-point-of-failure-and-how-do-you-remove-it)
+  Single Point of Failure چیست و چطور آن را حذف می‌کنید؟
+
+### Distributed systems and messaging essentials (17)
+
+**Keywords** CAP · consistency · availability · partition tolerance · eventual consistency · message broker · orchestration · choreography · saga · idempotency · distributed lock · event emitter · DLQ
+
+- [1734. What is the CAP Theorem?](topics/05-system.md#1734-what-is-the-cap-theorem)
+  قضیه CAP چیست و در زمان Network Partition چه محدودیتی برای سیستم ایجاد می‌کند؟
+- [1735. What is Eventual Consistency?](topics/05-system.md#1735-what-is-eventual-consistency)
+  Eventual Consistency چیست و در چه سیستم‌هایی قابل‌قبول است؟
+- [1736. What is a Message Broker and why is it used?](topics/05-system.md#1736-what-is-a-message-broker-and-why-is-it-used)
+  Message Broker چیست و چه مشکلی را در ارتباط بین سرویس‌ها حل می‌کند؟
+- [1737. What is Event-Driven Architecture?](topics/05-system.md#1737-what-is-event-driven-architecture)
+  معماری Event-Driven چیست و چه تفاوتی با ارتباط مستقیم سرویس‌ها دارد؟
+- [1738. What is the Saga Pattern?](topics/05-system.md#1738-what-is-the-saga-pattern)
+  Saga Pattern چیست و چگونه تراکنش بین چند Microservice را مدیریت می‌کند؟
+- [1739. What is Idempotency and how do you implement it?](topics/05-system.md#1739-what-is-idempotency-and-how-do-you-implement-it)
+  Idempotency چیست و چطور از اجرای تکراری یک عملیات جلوگیری می‌کنید؟
+- [1740. What is a Distributed Lock?](topics/05-system.md#1740-what-is-a-distributed-lock)
+  Distributed Lock چیست و چه زمانی به آن نیاز داریم؟
+- [1741. What is Rate Limiting and which algorithms can be used?](topics/05-system.md#1741-what-is-rate-limiting-and-which-algorithms-can-be-used)
+  Rate Limiting چیست و چه الگوریتم‌هایی برای پیاده‌سازی آن وجود دارد؟
+- [1789. What is Availability in the CAP theorem?](topics/05-system.md#1789-what-is-availability-in-the-cap-theorem)
+  Availability در CAP چیست؟
+- [1790. What is Consistency in the CAP theorem?](topics/05-system.md#1790-what-is-consistency-in-the-cap-theorem)
+  Consistency در CAP چیست؟
+- [1791. What is Partition Tolerance in a distributed system?](topics/05-system.md#1791-what-is-partition-tolerance-in-a-distributed-system)
+  Partition Tolerance در CAP چیست؟
+- [1792. How does a message broker handle order events and failed consumers?](topics/05-system.md#1792-how-does-a-message-broker-handle-order-events-and-failed-consumers)
+  در سیستم سفارش چرا Message Broker مناسب است و با Down شدن Consumer و پیام تکراری چه می‌کنید؟
+- [1793. What is orchestration in distributed workflows?](topics/05-system.md#1793-what-is-orchestration-in-distributed-workflows)
+  Orchestration در Distributed System و Saga چیست؟
+- [1794. What is choreography in Event-driven Architecture?](topics/05-system.md#1794-what-is-choreography-in-event-driven-architecture)
+  Choreography در Event-driven Architecture چیست؟
+- [1795. What is an Idempotency Key and which layer should enforce it?](topics/05-system.md#1795-what-is-an-idempotency-key-and-which-layer-should-enforce-it)
+  Idempotency Key چیست و در کدام لایه باید از پرداخت تکراری جلوگیری کرد؟
+- [1796. What is an Event Emitter and how does it differ from a Message Broker?](topics/05-system.md#1796-what-is-an-event-emitter-and-how-does-it-differ-from-a-message-broker)
+  Event Emitter چیست و چه تفاوتی با Message Broker دارد؟
+- [1799. What is a Dead Letter Queue in distributed messaging?](topics/05-system.md#1799-what-is-a-dead-letter-queue-in-distributed-messaging)
+  Dead Letter Queue چیست و چه زمانی پیام به آن منتقل می‌شود؟
+
+### Resilience and observability essentials (4)
+
+**Keywords** rate limiting · circuit breaker · API gateway · observability · backpressure
+
+- [1742. What is a Circuit Breaker?](topics/05-system.md#1742-what-is-a-circuit-breaker)
+  Circuit Breaker چیست و چگونه از انتشار خطا بین سرویس‌ها جلوگیری می‌کند؟
+- [1743. What is the role of an API Gateway?](topics/05-system.md#1743-what-is-the-role-of-an-api-gateway)
+  API Gateway چیست و چه تفاوتی با BFF دارد؟
+- [1744. What is Observability and what are its three pillars?](topics/05-system.md#1744-what-is-observability-and-what-are-its-three-pillars)
+  Observability چیست و سه ستون اصلی آن چه اطلاعاتی در اختیار تیم می‌گذارند؟
+- [1745. What is Backpressure and how do you handle overload?](topics/05-system.md#1745-what-is-backpressure-and-how-do-you-handle-overload)
+  Backpressure چیست و وقتی نرخ ورودی از ظرفیت پردازش بیشتر است چطور آن را مدیریت می‌کنید؟
+
 ## NestJS
 
 ### Dependency injection, modules and scopes (29)
@@ -1670,6 +1759,39 @@
   تفاوت Execution Context و ArgumentsHost در NestJS چیست؟
 - [1665. What happens when a singleton provider depends on a request-scoped provider?](topics/06-nest.md#1665-what-happens-when-a-singleton-provider-depends-on-a-request-scoped-provider)
   اگر Singleton Provider به Request-Scoped Provider وابسته باشد چه می‌شود؟
+
+### NestJS interview scenarios and concepts (14)
+
+**Keywords** performance · scalability · transactions · custom decorator · exception handling · module architecture · imports · providers · exports · EventEmitter · createParamDecorator · scope · middleware · guard · interceptor
+
+- [1746. How would you diagnose rising latency and RAM in a high-traffic NestJS API?](topics/06-nest.md#1746-how-would-you-diagnose-rising-latency-and-ram-in-a-high-traffic-nestjs-api)
+  در شرایط پرترافیک با افزایش Response Time و RAM در NestJS چطور عیب‌یابی و Scaling می‌کنید؟
+- [1747. How do NestJS microservices communicate through RabbitMQ and Kafka?](topics/06-nest.md#1747-how-do-nestjs-microservices-communicate-through-rabbitmq-and-kafka)
+  در NestJS ارتباط Microservice با RabbitMQ یا Kafka چطور انجام می‌شود و Request-Response با Event-based چه تفاوتی دارد؟
+- [1748. How do you coordinate multiple repositories in one TypeORM transaction in NestJS?](topics/06-nest.md#1748-how-do-you-coordinate-multiple-repositories-in-one-typeorm-transaction-in-nestjs)
+  در NestJS چگونه چند Repository را در یک TypeORM Transaction اجرا می‌کنید؟
+- [1749. How do Custom Decorators work in NestJS?](topics/06-nest.md#1749-how-do-custom-decorators-work-in-nestjs)
+  Custom Decorator در NestJS چیست و تفاوت Class، Method و Parameter Decorator چیست؟
+- [1750. How do you design consistent exception handling in NestJS?](topics/06-nest.md#1750-how-do-you-design-consistent-exception-handling-in-nestjs)
+  چطور Exception Handling استاندارد در همه سرویس‌های NestJS طراحی می‌کنید؟
+- [1751. How do you design module boundaries for Users, Payments and Orders?](topics/06-nest.md#1751-how-do-you-design-module-boundaries-for-users-payments-and-orders)
+  در پروژه بزرگ User، Payment و Order چگونه Module Architecture طراحی می‌کنید؟
+- [1752. What does imports do in a NestJS module?](topics/06-nest.md#1752-what-does-imports-do-in-a-nestjs-module)
+  پراپرتی imports در @Module چه کاری انجام می‌دهد؟
+- [1753. What does providers do in a NestJS module?](topics/06-nest.md#1753-what-does-providers-do-in-a-nestjs-module)
+  پراپرتی providers در @Module چیست؟
+- [1754. What does exports do in a NestJS module?](topics/06-nest.md#1754-what-does-exports-do-in-a-nestjs-module)
+  پراپرتی exports در @Module چه کاری انجام می‌دهد؟
+- [1755. What is EventEmitter in NestJS and when should you use it?](topics/06-nest.md#1755-what-is-eventemitter-in-nestjs-and-when-should-you-use-it)
+  EventEmitter در NestJS چیست و چه زمانی استفاده می‌شود؟
+- [1756. What is createParamDecorator in NestJS?](topics/06-nest.md#1756-what-is-createparamdecorator-in-nestjs)
+  createParamDecorator در NestJS چیست و چطور از آن استفاده می‌کنید؟
+- [1757. What is a Provider and how does it differ from a Service and Module?](topics/06-nest.md#1757-what-is-a-provider-and-how-does-it-differ-from-a-service-and-module)
+  تفاوت Provider، Service و Module در NestJS چیست؟
+- [1758. How do DEFAULT, REQUEST and TRANSIENT provider scopes differ?](topics/06-nest.md#1758-how-do-default-request-and-transient-provider-scopes-differ)
+  تفاوت DEFAULT، REQUEST و TRANSIENT Scope در NestJS و اثر Request Scope بر Performance چیست؟
+- [1759. When should you use Middleware, Guard and Interceptor?](topics/06-nest.md#1759-when-should-you-use-middleware-guard-and-interceptor)
+  برای Authentication، Authorization، Logging و Transform Response در NestJS چه زمانی Middleware، Guard یا Interceptor انتخاب می‌کنید؟
 
 ## JavaScript and TypeScript
 
@@ -1982,6 +2104,44 @@
   Event Delegation چیست و چه مزیتی دارد؟
 - [1695. How do Worker Threads and Child Processes differ in Node.js?](topics/07-javascript.md#1695-how-do-worker-threads-and-child-processes-differ-in-nodejs)
   تفاوت Worker Threads و Child Processes در Node.js چیست؟
+
+### JavaScript must-know runtime concepts (9)
+
+**Keywords** call stack · heap · execution context · lexical environment · type coercion · performance · security · concurrency · EventEmitter
+
+- [1760. What is the Call Stack in JavaScript?](topics/07-javascript.md#1760-what-is-the-call-stack-in-javascript)
+  Call Stack در JavaScript چیست؟
+- [1761. What is the Heap in JavaScript?](topics/07-javascript.md#1761-what-is-the-heap-in-javascript)
+  Heap در JavaScript چیست و چه تفاوتی با Call Stack دارد؟
+- [1762. What is an Execution Context in JavaScript?](topics/07-javascript.md#1762-what-is-an-execution-context-in-javascript)
+  Execution Context در JavaScript چیست؟
+- [1763. What is a Lexical Environment in JavaScript?](topics/07-javascript.md#1763-what-is-a-lexical-environment-in-javascript)
+  Lexical Environment در JavaScript چیست؟
+- [1764. What is Type Coercion in JavaScript?](topics/07-javascript.md#1764-what-is-type-coercion-in-javascript)
+  Type Coercion در JavaScript چیست؟
+- [1770. How do you analyze and improve JavaScript application performance?](topics/07-javascript.md#1770-how-do-you-analyze-and-improve-javascript-application-performance)
+  چطور Performance یک اپلیکیشن JavaScript سمت Backend و Frontend را تحلیل می‌کنید؟
+- [1771. How do you secure a JavaScript application against common risks?](topics/07-javascript.md#1771-how-do-you-secure-a-javascript-application-against-common-risks)
+  ریسک‌های امنیتی رایج JavaScript و راهکارهای مقابله با XSS، CSRF، Prototype Pollution و Dependency Risk چیست؟
+- [1772. How does Node.js concurrency work and how do you handle backpressure?](topics/07-javascript.md#1772-how-does-nodejs-concurrency-work-and-how-do-you-handle-backpressure)
+  مدل Concurrency در Node.js و مدیریت Backpressure چگونه است؟
+- [1833. What is Node.js EventEmitter and how do on, once, emit and off work?](topics/07-javascript.md#1833-what-is-nodejs-eventemitter-and-how-do-on-once-emit-and-off-work)
+  EventEmitter در Node.js چیست و متدهای on، once، emit و off چه کاری انجام می‌دهند؟
+
+### Promise methods and callback essentials (5)
+
+**Keywords** Promise.all · Promise.allSettled · Promise.race · Promise.any · callback · async/await · cancellation
+
+- [1765. What does Promise.all do and when does it fail?](topics/07-javascript.md#1765-what-does-promiseall-do-and-when-does-it-fail)
+  Promise.all چیست و در چه شرایطی Reject می‌شود؟
+- [1766. What does Promise.allSettled return?](topics/07-javascript.md#1766-what-does-promiseallsettled-return)
+  Promise.allSettled چیست و چه خروجی می‌دهد؟
+- [1767. What does Promise.race do?](topics/07-javascript.md#1767-what-does-promiserace-do)
+  Promise.race چیست و آیا بازنده را Cancel می‌کند؟
+- [1768. What does Promise.any do?](topics/07-javascript.md#1768-what-does-promiseany-do)
+  Promise.any چیست و چه زمانی AggregateError می‌دهد؟
+- [1769. How do callback, Promise and async/await compare?](topics/07-javascript.md#1769-how-do-callback-promise-and-asyncawait-compare)
+  تفاوت Callback، Promise و async/await از نظر Error Handling، Loop و Cancellation چیست؟
 
 ## Application Architecture
 
@@ -3667,6 +3827,93 @@
 - [1408. Threat modeling — What is residual risk?](topics/14-security.md#1408-threat-modeling--what-is-residual-risk)
   Residual Risk چیست؟
 
+### Identity and authorization essentials (10)
+
+**Keywords** authentication · authorization · JWT · Session · Access Token · Refresh Token · RBAC · ABAC · ACL · least privilege · broken access control
+
+- [1706. What is the difference between Authentication and Authorization?](topics/14-security.md#1706-what-is-the-difference-between-authentication-and-authorization)
+  فرق Authentication و Authorization چیست؟
+- [1711. How does JWT work and how does it differ from Session-based Authentication?](topics/14-security.md#1711-how-does-jwt-work-and-how-does-it-differ-from-session-based-authentication)
+  JWT چگونه کار می‌کند و چه تفاوتی با Session دارد؟
+- [1712. What is the difference between Access Token and Refresh Token?](topics/14-security.md#1712-what-is-the-difference-between-access-token-and-refresh-token)
+  تفاوت Access Token و Refresh Token چیست؟
+- [1713. What is the difference between RBAC, ABAC, and ACL?](topics/14-security.md#1713-what-is-the-difference-between-rbac-abac-and-acl)
+  تفاوت RBAC و ABAC و ACL چیست؟
+- [1714. What is the Principle of Least Privilege?](topics/14-security.md#1714-what-is-the-principle-of-least-privilege)
+  اصل حداقل سطح دسترسی چیست؟
+- [1716. What is Broken Access Control?](topics/14-security.md#1716-what-is-broken-access-control)
+  آسیب‌پذیری Broken Access Control چیست؟
+- [1807. What is Session-based Authentication?](topics/14-security.md#1807-what-is-session-based-authentication)
+  Session-based Authentication چیست و چگونه کار می‌کند؟
+- [1808. What is RBAC?](topics/14-security.md#1808-what-is-rbac)
+  RBAC یا Role-Based Access Control چیست؟
+- [1809. What is ABAC?](topics/14-security.md#1809-what-is-abac)
+  ABAC یا Attribute-Based Access Control چیست؟
+- [1810. What is an Access Control List (ACL)?](topics/14-security.md#1810-what-is-an-access-control-list-acl)
+  ACL یا Access Control List چیست؟
+
+### Cryptography and transport essentials (10)
+
+**Keywords** encryption · hashing · encoding · Base64 · TLS · HTTPS · MITM · certificate
+
+- [1707. What is the difference between Encryption, Hashing, and Encoding?](topics/14-security.md#1707-what-is-the-difference-between-encryption-hashing-and-encoding)
+  فرق Encryption و Hashing و Encoding چیست؟
+- [1715. Why is using SHA256 for password storage insecure?](topics/14-security.md#1715-why-is-using-sha256-for-password-storage-insecure)
+  چرا استفاده از SHA256 برای ذخیره پسورد ناامن است؟
+- [1720. How does TLS protect data in transit?](topics/14-security.md#1720-how-does-tls-protect-data-in-transit)
+  TLS چگونه از اطلاعات در حال انتقال محافظت می‌کند؟
+- [1721. What is a Man-in-the-Middle (MITM) attack?](topics/14-security.md#1721-what-is-a-man-in-the-middle-mitm-attack)
+  حمله MITM چیست؟
+- [1803. What is Encryption and when should you use it?](topics/14-security.md#1803-what-is-encryption-and-when-should-you-use-it)
+  Encryption چیست و چه کاربردی دارد؟
+- [1804. What is Hashing and what does it guarantee?](topics/14-security.md#1804-what-is-hashing-and-what-does-it-guarantee)
+  Hashing چیست و چه کاربردی دارد؟
+- [1805. What is Encoding and how does it differ from Encryption?](topics/14-security.md#1805-what-is-encoding-and-how-does-it-differ-from-encryption)
+  Encoding چیست و با Encryption چه تفاوتی دارد؟
+- [1806. What is Base64 and does it protect secrets?](topics/14-security.md#1806-what-is-base64-and-does-it-protect-secrets)
+  Base64 چیست و آیا اطلاعات محرمانه را محافظت می‌کند؟
+- [1817. What is TLS and how does it differ from HTTPS?](topics/14-security.md#1817-what-is-tls-and-how-does-it-differ-from-https)
+  TLS چیست و TLS با HTTPS چه تفاوتی دارد؟
+- [1832. How do Encryption, Hashing, Encoding and Base64 differ?](topics/14-security.md#1832-how-do-encryption-hashing-encoding-and-base64-differ)
+  تفاوت Encryption، Hashing، Encoding و Base64 چیست و هرکدام کجا کاربرد دارند؟
+
+### Web attacks and security controls (16)
+
+**Keywords** SQL injection · XSS · CSRF · CORS · SSRF · rate limiting · throttling · secrets management · zero trust · defense in depth
+
+- [1708. What is SQL Injection and how can you prevent it?](topics/14-security.md#1708-what-is-sql-injection-and-how-can-you-prevent-it)
+  حمله SQL Injection چیست و چگونه از آن جلوگیری می‌کنید؟
+- [1709. What is Cross-Site Scripting (XSS)?](topics/14-security.md#1709-what-is-cross-site-scripting-xss)
+  حمله XSS چیست و چه انواعی دارد؟
+- [1710. What is Cross-Site Request Forgery (CSRF)?](topics/14-security.md#1710-what-is-cross-site-request-forgery-csrf)
+  حمله CSRF چیست و چگونه از آن جلوگیری می‌کنید؟
+- [1717. What is Rate Limiting and how does it differ from Throttling?](topics/14-security.md#1717-what-is-rate-limiting-and-how-does-it-differ-from-throttling)
+  Rate Limiting چیست و چه تفاوتی با Throttling دارد؟
+- [1718. What is CORS and does it protect against server-side attacks?](topics/14-security.md#1718-what-is-cors-and-does-it-protect-against-server-side-attacks)
+  CORS چیست و آیا جلوی حملات سمت سرور را می‌گیرد؟
+- [1719. What is Server-Side Request Forgery (SSRF)?](topics/14-security.md#1719-what-is-server-side-request-forgery-ssrf)
+  حمله SSRF چیست؟
+- [1722. What is Secrets Management?](topics/14-security.md#1722-what-is-secrets-management)
+  مدیریت اطلاعات محرمانه چیست؟
+- [1723. How do you prevent lateral movement after a Kubernetes service is compromised?](topics/14-security.md#1723-how-do-you-prevent-lateral-movement-after-a-kubernetes-service-is-compromised)
+  اگر یکی از سرویس‌های Kubernetes مورد نفوذ قرار بگیرد، چگونه از گسترش حمله جلوگیری می‌کنید؟
+- [1724. What is the difference between Vulnerability, Threat, and Risk?](topics/14-security.md#1724-what-is-the-difference-between-vulnerability-threat-and-risk)
+  تفاوت Vulnerability و Threat و Risk چیست؟
+- [1725. How would you prevent privilege escalation after an account compromise?](topics/14-security.md#1725-how-would-you-prevent-privilege-escalation-after-an-account-compromise)
+  اگر یک حساب کاربری مورد نفوذ قرار بگیرد، چگونه از گسترش نفوذ جلوگیری می‌کنید؟
+- [1811. What is Rate Limiting?](topics/14-security.md#1811-what-is-rate-limiting)
+  Rate Limiting در API چیست؟
+- [1812. What is Throttling and when should it be used?](topics/14-security.md#1812-what-is-throttling-and-when-should-it-be-used)
+  Throttling چیست و چه تفاوتی با Rate Limiting دارد؟
+- [1813. What are Stored, Reflected and DOM-based XSS?](topics/14-security.md#1813-what-are-stored-reflected-and-dom-based-xss)
+  تفاوت Stored XSS، Reflected XSS و DOM-based XSS چیست؟
+- [1814. What is Same-Origin Policy and how does CORS relate to it?](topics/14-security.md#1814-what-is-same-origin-policy-and-how-does-cors-relate-to-it)
+  Same-Origin Policy چیست و چه ارتباطی با CORS دارد؟
+- [1815. What is Defense in Depth?](topics/14-security.md#1815-what-is-defense-in-depth)
+  Defense in Depth چیست؟
+- [1816. What is Zero Trust in service-to-service security?](topics/14-security.md#1816-what-is-zero-trust-in-service-to-service-security)
+  Zero Trust در معماری Distributed System چیست؟
+
 ## Testing
 
 ### Test strategy and test design (12)
@@ -3909,6 +4156,31 @@
 - [1504. Quality leadership — What should a test review look for?](topics/15-testing.md#1504-quality-leadership--what-should-a-test-review-look-for)
   در بازبینی کد Test به چه چیزهایی توجه کنیم؟
 
+### Testing interview essentials (10)
+
+**Keywords** testing strategy · unit test · integration test · E2E · contract testing · mocking · coverage · regression · test pyramid · authorization
+
+- [1818. How would you design a testing strategy for a large JavaScript backend?](topics/15-testing.md#1818-how-would-you-design-a-testing-strategy-for-a-large-javascript-backend)
+  برای پروژه بزرگ JavaScript و NestJS چه Testing Strategy طراحی می‌کنید؟
+- [1819. What is a Unit Test?](topics/15-testing.md#1819-what-is-a-unit-test)
+  Unit Test چیست و در Backend چه چیزی را پوشش می‌دهد؟
+- [1820. What is an Integration Test?](topics/15-testing.md#1820-what-is-an-integration-test)
+  Integration Test چیست و چه زمانی ضروری است؟
+- [1821. What is an End-to-End Test?](topics/15-testing.md#1821-what-is-an-end-to-end-test)
+  E2E Test چیست و چه محدودیت‌هایی دارد؟
+- [1822. What is Contract Testing?](topics/15-testing.md#1822-what-is-contract-testing)
+  Contract Testing چیست و با Integration چه تفاوتی دارد؟
+- [1823. What is Mocking and how does it differ from Stubbing?](topics/15-testing.md#1823-what-is-mocking-and-how-does-it-differ-from-stubbing)
+  Mocking چیست و با Stub یا Fake چه تفاوتی دارد؟
+- [1824. What does code coverage measure and what does it miss?](topics/15-testing.md#1824-what-does-code-coverage-measure-and-what-does-it-miss)
+  Code Coverage چیست و چرا درصد بالا کافی نیست؟
+- [1825. What is a regression test and when do you add it?](topics/15-testing.md#1825-what-is-a-regression-test-and-when-do-you-add-it)
+  Regression Test چیست و چه زمانی می‌نویسید؟
+- [1826. What is a test pyramid and how do you choose test levels?](topics/15-testing.md#1826-what-is-a-test-pyramid-and-how-do-you-choose-test-levels)
+  Test Pyramid چیست و چطور تعداد انواع Test را تعیین می‌کنید؟
+- [1827. How do you test authentication and authorization in NestJS?](topics/15-testing.md#1827-how-do-you-test-authentication-and-authorization-in-nestjs)
+  در NestJS چگونه Authentication و Authorization را تست می‌کنید؟
+
 ## Git and Version Control
 
 ### Git objects and staging (11)
@@ -4150,3 +4422,67 @@
   چه زمانی Squash Merge مناسب است؟
 - [1600. Pull request workflow — How do you measure review bottlenecks?](topics/16-git.md#1600-pull-request-workflow--how-do-you-measure-review-bottlenecks)
   چطور گلوگاه‌های Code Review را اندازه بگیریم؟
+
+### Git internals and recovery essentials (13)
+
+**Keywords** working directory · staging area · blob · tree · commit · tag · HEAD · branch · git hash · reset · revert · reflog
+
+- [1696. How does Git manage changes internally?](topics/16-git.md#1696-how-does-git-manage-changes-internally)
+  معماری داخلی Git چگونه کار می‌کند؟ تفاوت Working Directory، Staging Area و Repository چیست؟
+- [1697. What are the four main Git objects?](topics/16-git.md#1697-what-are-the-four-main-git-objects)
+  چهار نوع اصلی Git Object یعنی Blob، Tree، Commit و Tag را توضیح دهید.
+- [1698. What are HEAD and Detached HEAD?](topics/16-git.md#1698-what-are-head-and-detached-head)
+  مفهوم HEAD چیست؟ تفاوت HEAD، Branch و Detached HEAD را توضیح دهید.
+- [1699. How does Git identify objects using hashes?](topics/16-git.md#1699-how-does-git-identify-objects-using-hashes)
+  Git چگونه از Hash برای شناسایی Objectها استفاده می‌کند؟ چرا تغییر یک کاراکتر می‌تواند Hash یک Object را تغییر دهد؟
+- [1702. What are the differences between reset, revert and restore?](topics/16-git.md#1702-what-are-the-differences-between-reset-revert-and-restore)
+  تفاوت Reset، Revert و Restore چیست و هرکدام چه کاربردی دارند؟
+- [1703. How can you recover lost commits using reflog?](topics/16-git.md#1703-how-can-you-recover-lost-commits-using-reflog)
+  Git Reflog چیست و چگونه می‌توان Commitهای ازدست‌رفته را بازیابی کرد؟
+- [1773. What is a Git Blob object?](topics/16-git.md#1773-what-is-a-git-blob-object)
+  Blob در Git چیست؟
+- [1774. What is a Git Tree object?](topics/16-git.md#1774-what-is-a-git-tree-object)
+  Tree در Git چیست؟
+- [1775. What is a Git Commit object?](topics/16-git.md#1775-what-is-a-git-commit-object)
+  Commit Object در Git چیست؟
+- [1776. What is a Git Tag object?](topics/16-git.md#1776-what-is-a-git-tag-object)
+  Tag در Git چیست؟
+- [1785. What is a Git hash and how do you inspect an object's content?](topics/16-git.md#1785-what-is-a-git-hash-and-how-do-you-inspect-an-objects-content)
+  Git Hash چیست و چگونه محتوای Object را بررسی می‌کنید؟
+- [1828. What is git reset and how do soft, mixed and hard differ?](topics/16-git.md#1828-what-is-git-reset-and-how-do-soft-mixed-and-hard-differ)
+  Git Reset چیست و Modeهای Soft، Mixed و Hard چه تفاوتی دارند؟
+- [1829. What is git revert and when should a team use it?](topics/16-git.md#1829-what-is-git-revert-and-when-should-a-team-use-it)
+  Git Revert چیست و چه زمانی در تیم استفاده می‌شود؟
+
+### Git collaboration and workflow essentials (14)
+
+**Keywords** merge · rebase · cherry-pick · squash · fixup · drop · force push · Git workflow · commit strategy · hooks · submodule · subtree
+
+- [1700. How do merge and rebase differ in a team workflow?](topics/16-git.md#1700-how-do-merge-and-rebase-differ-in-a-team-workflow)
+  فرق merge و rebase چیست؟
+- [1701. How do you resolve merge conflicts?](topics/16-git.md#1701-how-do-you-resolve-merge-conflicts)
+  Git چگونه Merge Conflict را تشخیص می‌دهد و چطور باید آن را حل کرد؟
+- [1704. How do fetch and pull differ?](topics/16-git.md#1704-how-do-fetch-and-pull-differ)
+  تفاوت Git Fetch و Pull چیست؟ Remote Tracking Branch چه کاربردی دارد؟
+- [1705. What are the risks of force push?](topics/16-git.md#1705-what-are-the-risks-of-force-push)
+  تفاوت `git push --force` و `git push --force-with-lease` چیست و چرا Force Push خطرناک است؟
+- [1777. What does git cherry-pick do?](topics/16-git.md#1777-what-does-git-cherry-pick-do)
+  Cherry-pick در Git چیست و چه زمانی استفاده می‌شود؟
+- [1778. What does squash do during interactive rebase?](topics/16-git.md#1778-what-does-squash-do-during-interactive-rebase)
+  دستور squash در Interactive Rebase چه کاری انجام می‌دهد؟
+- [1779. What does fixup do during interactive rebase?](topics/16-git.md#1779-what-does-fixup-do-during-interactive-rebase)
+  دستور fixup در Interactive Rebase چیست؟
+- [1780. What does drop do during interactive rebase?](topics/16-git.md#1780-what-does-drop-do-during-interactive-rebase)
+  دستور drop در Interactive Rebase چیست؟
+- [1781. How would you choose a Git workflow and commit strategy for a real backend project?](topics/16-git.md#1781-how-would-you-choose-a-git-workflow-and-commit-strategy-for-a-real-backend-project)
+  برای یک پروژه واقعی چندتیمی Backend چه Git Workflow و Commit Strategy انتخاب می‌کنید؟
+- [1782. What are Git Hooks and where should they be enforced?](topics/16-git.md#1782-what-are-git-hooks-and-where-should-they-be-enforced)
+  Git Hooks چیست و چگونه در تیم استفاده می‌شود؟
+- [1783. What is Git Submodule?](topics/16-git.md#1783-what-is-git-submodule)
+  Git Submodule چیست و چه کاربردی دارد؟
+- [1784. What is Git Subtree and how does it differ from Submodule?](topics/16-git.md#1784-what-is-git-subtree-and-how-does-it-differ-from-submodule)
+  Git Subtree چیست و با Submodule چه تفاوتی دارد؟
+- [1830. What is a Git Workflow?](topics/16-git.md#1830-what-is-a-git-workflow)
+  Git Workflow چیست و چه نقشی در همکاری تیم دارد؟
+- [1831. What is a Commit Strategy for a software team?](topics/16-git.md#1831-what-is-a-commit-strategy-for-a-software-team)
+  Commit Strategy چیست و چطور Commitهای قابل Review و Rollback می‌سازید؟

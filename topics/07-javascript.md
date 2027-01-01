@@ -1686,6 +1686,184 @@ child.on('exit', code => console.log('exit', code));
 
 **کلیدواژه‌ها** worker threads child process multiprocessing multithreading CPU bound IPC shared memory node.js spawn
 
+## 1760. What is the Call Stack in JavaScript?
+
+Call Stack در JavaScript چیست؟
+
+> Call Stack ترتیب Functionهای در حال اجرا رو به‌صورت LIFO نگه می‌داره. وقتی Function فراخوانی می‌شه Execution Context به Stack اضافه و بعد از Return خارج می‌شه. یک عملیات Synchronous طولانی مانع اجرای Callback بعدی می‌شه و Recursion بدون توقف ممکنه Stack Overflow ایجاد کنه.
+
+**Example** در HTTP Handler، controller سپس service و repository فراخوانی می‌شن. Error Stack کمک می‌کنه مسیر فراخوانی رو پیدا کنم.
+
+**Follow-up** Execution Context، Stack Frame، Recursion، Event Loop.
+
+**کلیدواژه‌ها** call stack stack frame execution context JavaScript
+
+## 1761. What is the Heap in JavaScript?
+
+Heap در JavaScript چیست و چه تفاوتی با Call Stack دارد؟
+
+> Heap فضای مدیریت‌شده‌ای برای Allocation Objectها و داده‌های Dynamic در Runtime هست. Garbage Collector Objectهای غیرقابل‌دسترسی رو جمع‌آوری می‌کنه. Call Stack ساختار اجرای Functionهاست و Referenceها می‌تونن به Objectهای Heap اشاره کنن. جزئیات محل حافظه به بهینه‌سازی Engine بستگی داره.
+
+**Example** یک Array از Orderهای نگه‌داری‌شده در Cache سراسری می‌تونه heapUsed رو بالا ببره. با Heap Snapshot و ظرفیت Cache بررسیش می‌کنم.
+
+**Follow-up** V8 Heap، GC، RSS، external Memory، Heap Snapshot.
+
+**کلیدواژه‌ها** heap memory stack allocation V8 JavaScript
+
+## 1762. What is an Execution Context in JavaScript?
+
+Execution Context در JavaScript چیست؟
+
+> Execution Context وضعیت لازم برای اجرای کد JavaScript رو نگه می‌داره، از جمله Environment مربوط به Bindingها و Context اجرای Function. اجرای script/module یا Function Context مربوطه رو ایجاد می‌کنه و Active Context در Stack مدیریت می‌شه. this طبق نوع Function و نحوه Call مشخص می‌شه.
+
+**Example** وقتی checkout(order) اجرا می‌شه، پارامترها و Local Bindingهای خودش رو داره و می‌تونه از Lexical Environment بیرونی هم استفاده کنه.
+
+**Follow-up** Call Stack، Lexical Environment، Variable Environment، this و Hoisting.
+
+**کلیدواژه‌ها** Execution Context JavaScript runtime scope call stack
+
+## 1763. What is a Lexical Environment in JavaScript?
+
+Lexical Environment در JavaScript چیست؟
+
+> Lexical Environment مدل نگه‌داری Bindingها و ارتباط با Environment بیرونی هست. Resolution نام از Environment فعلی شروع و به محیط بیرونی ادامه پیدا می‌کنه. Closure می‌تونه به Bindingهای محیط محل تعریفش بعد از پایان Function بیرونی دسترسی داشته باشه.
+
+**Example** Factory ساخت Logger، serviceName رو در Scope بیرونی ثبت می‌کنه و Function برگشتی در هر فراخوانی همون Binding رو می‌بینه.
+
+**Follow-up** Lexical Scope، Environment Record، Closure، TDZ و Shadowing.
+
+**کلیدواژه‌ها** lexical environment lexical scope closure JavaScript
+
+## 1764. What is Type Coercion in JavaScript?
+
+Type Coercion در JavaScript چیست؟
+
+> Type Coercion تبدیل implicit مقدار از یک Type به Type دیگه بر اساس قواعد زبان هست. مثلاً + می‌تونه Concatenation ایجاد کنه و == در بعضی ترکیب‌ها تبدیل انجام می‌ده. Explicit Conversion با Number، String یا Boolean مشخص‌تره. در Backend ورودی‌های API رو قبل از منطق تجاری Validate و Convert می‌کنم.
+
+**Example** '5' + 2 برابر '52' هست ولی '5' - 2 برابر 3. مبلغ ورودی رو صریح تبدیل و Finite بودنش رو بررسی می‌کنم.
+
+**Follow-up** ToPrimitive، Strict Equality، Truthy/Falsy، NaN.
+
+**کلیدواژه‌ها** type coercion implicit conversion JavaScript
+
+## 1765. What does Promise.all do and when does it fail?
+
+Promise.all چیست و در چه شرایطی Reject می‌شود؟
+
+> Promise.all نتیجه همه Promiseهای ورودی رو با ترتیب ورودی برمی‌گردونه. با اولین Rejection، Promise خروجی Reject می‌شه ولی بقیه عملیات‌ها ادامه پیدا می‌کنن مگر اینکه لغو جداگانه پشتیبانی بشه. برای تعداد بسیار زیاد Job باید Concurrency محدود بشه.
+
+**Example** برای محاسبه Checkout، قیمت و موجودی هر دو لازمن. Promise.all هر دو درخواست رو جمع می‌کنه و در صورت شکست یکی خطا رو مدیریت می‌کنم.
+
+**Follow-up** Fail-fast، AbortController، order preservation، Bounded Concurrency.
+
+**کلیدواژه‌ها** Promise.all fail fast all
+
+## 1766. What does Promise.allSettled return?
+
+Promise.allSettled چیست و چه خروجی می‌دهد؟
+
+> این متد منتظر Settle شدن تمام ورودی‌ها می‌مونه و Array از Result با status برابر fulfilled یا rejected و value یا reason برمی‌گردونه. برای کارهایی که موفقیت مستقل دارن مفیده. خطای یک عملیات بقیه نتیجه‌ها رو پنهان نمی‌کنه.
+
+**Example** در ارسال Batch اعلان‌ها، موفق و ناموفق رو جدا ثبت می‌کنم و فقط موارد قابل Retry رو دوباره می‌فرستم.
+
+**Follow-up** Partial failure، Result order، Retry policy و concurrency.
+
+**کلیدواژه‌ها** Promise.allSettled allsettled status value reason
+
+## 1767. What does Promise.race do?
+
+Promise.race چیست و آیا بازنده را Cancel می‌کند؟
+
+> Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه rejected، نتیجه می‌ده. عملیات‌های بازنده خودکار Cancel نمی‌شن. Timeout واقعی نیاز به Cooperation API مثل AbortSignal داره.
+
+**Example** برای deadline یک درخواست HTTP، race فقط زمان انتظار رو محدود می‌کنه. به fetch سیگنال لغو هم می‌دم.
+
+**Follow-up** Timeout، AbortController، Promise.any، cleanup.
+
+**کلیدواژه‌ها** Promise.race race first settle
+
+## 1768. What does Promise.any do?
+
+Promise.any چیست و چه زمانی AggregateError می‌دهد؟
+
+> Promise.any با اولین Fulfillment نتیجه موفق رو برمی‌گردونه، حتی اگر چند Promise زودتر Reject شده باشن. اگر همه ورودی‌ها Reject بشن، Promise خروجی با AggregateError شامل خطاهای ورودی رد می‌شه.
+
+**Example** برای خواندن اطلاعات عمومی از دو Endpoint مستقل، اولین پاسخ موفق رو می‌گیرم. برای عملیات دارای Side Effect مثل Payment موازی‌سازی بدون Idempotency خطرناکه.
+
+**Follow-up** AggregateError، Promise.race، Cancellation و Hedged Request.
+
+**کلیدواژه‌ها** Promise.any first fulfilled AggregateError
+
+## 1769. How do callback, Promise and async/await compare?
+
+تفاوت Callback، Promise و async/await از نظر Error Handling، Loop و Cancellation چیست؟
+
+> Callback نتیجه رو با فراخوانی Function منتقل می‌کنه و در Node معمولاً Error-first هست. Promise وضعیت Pending/Fulfilled/Rejected داره و Chaining و Composition رو ساده می‌کنه. async/await روی Promise جریان کد رو خواناتر و try/catch رو طبیعی می‌کنه. async forEach منتظر کارها نمی‌مونه و برای Cancellation باید API سازگار با AbortSignal داشته باشیم.
+
+**Example** برای چند I/O مستقل از Promise.all و برای مراحل وابسته از await ترتیبی استفاده می‌کنم. Callback قدیمی Node رو با promisify سازگار می‌کنم.
+
+**Follow-up** Error propagation، Microtask، Promise composition، callbacks، AbortSignal.
+
+**کلیدواژه‌ها** callback promise async await promisify cancellation
+
+## 1770. How do you analyze and improve JavaScript application performance?
+
+چطور Performance یک اپلیکیشن JavaScript سمت Backend و Frontend را تحلیل می‌کنید؟
+
+> قبل از تغییر، Baseline می‌گیرم. در Node.js از p95، Event Loop Delay، CPU Profile، Heap Snapshot و Trace استفاده می‌کنم. در Browser با Performance Panel، Long Task، Network و Core Web Vitals مثل LCP، INP و CLS مشکل رو جدا می‌کنم. در Backend Query و Concurrency Limit و Worker Pool، در Frontend Bundle Size، Code Splitting، Virtualization و Web Worker رو بر اساس Bottleneck بهینه می‌کنم.
+
+**Example** اگر Dashboard با لیست بزرگ کند شده، ابتدا Profile می‌گیرم. اگر DOM عامل باشه Virtualization و اگر CPU محاسبه عامل باشه Worker. اگر API کند باشه Trace دیتابیس رو بررسی می‌کنم.
+
+**Follow-up** LCP، INP، CLS، Long Task، Event Loop Lag و profiling.
+
+**کلیدواژه‌ها** JavaScript performance frontend backend core web vitals code splitting virtualization
+
+## 1771. How do you secure a JavaScript application against common risks?
+
+ریسک‌های امنیتی رایج JavaScript و راهکارهای مقابله با XSS، CSRF، Prototype Pollution و Dependency Risk چیست؟
+
+> ورودی خارجی رو Validate می‌کنم و برای نمایش از Context-aware Encoding و Sanitization در HTML مجاز استفاده می‌کنم. برای Auth مبتنی بر Cookie از CSRF Token، SameSite و Origin Check کمک می‌گیرم. Merge کردن Object کنترل‌نشده و Keyهای خطرناک رو محدود می‌کنم. CSP لایه دفاعیه و Dependencyها رو با Lockfile، SCA و Update کنترل می‌کنم. Secretها فقط سمت سرور نگه‌داری می‌شن.
+
+**Example** در React از Render معمول متن استفاده می‌کنم، برای HTML کاربر Sanitizer، و در API فقط Fieldهای مجاز DTO رو می‌پذیرم.
+
+**Follow-up** CSP، SSRF، Prototype Pollution، OWASP، SCA و Secret Manager.
+
+**کلیدواژه‌ها** JavaScript security XSS CSRF prototype pollution dependency CSP
+
+## 1772. How does Node.js concurrency work and how do you handle backpressure?
+
+مدل Concurrency در Node.js و مدیریت Backpressure چگونه است؟
+
+> کد هر Event Loop روی Thread خودش اجرا می‌شه و I/O با سیستم‌عامل یا libuv Thread Pool مدیریت می‌شه. برای CPU سنگین Worker Thread و برای Isolation یا ابزار خارجی Child Process مناسب‌تره. Concurrency زیاد می‌تونه Pool و حافظه رو Saturate کنه؛ با محدودیت In-flight و Stream Backpressure نرخ Producer و Consumer رو هماهنگ می‌کنم.
+
+**Example** در Import CSV به‌جای خواندن کل فایل، Stream و Batchهای محدود می‌سازم و برای Write به دیتابیس ظرفیت Pool رو کنترل می‌کنم.
+
+**Follow-up** libuv، Worker Threads، Child Process، highWaterMark، pipeline و Event Loop Lag.
+
+**کلیدواژه‌ها** Node.js concurrency non blocking IO backpressure worker threads child processes
+
+## 1833. What is Node.js EventEmitter and how do on, once, emit and off work?
+
+EventEmitter در Node.js چیست و متدهای on، once، emit و off چه کاری انجام می‌دهند؟
+
+> EventEmitter یک سازوکار Event-based داخل Process هست. on یک Listener رو ثبت می‌کنه، once اون رو برای یک بار اجرا نگه می‌داره، emit Listenerهای Event رو به ترتیب ثبت به شکل Synchronous فراخوانی می‌کنه و off با همان Function Reference اون رو حذف می‌کنه. اگر Listener async باشه، emit منتظر Promise نمی‌مونه. Event ویژه error بدون Listener می‌تونه خطا ایجاد کنه، پس مدیریت Exception و Lifecycle مهمه.
+
+**Example** در WebSocket یک Listener مشترک برای به‌روزرسانی Order دارم و هنگام Disconnect حذفش می‌کنم. برای انتقال Durable Event بین سرویس‌ها Broker مناسب هست.
+
+```js
+const { EventEmitter } = require('node:events');
+const bus = new EventEmitter();
+const handler = order => console.log(order.id);
+bus.on('order.updated', handler);
+bus.once('ready', () => console.log('ready'));
+bus.emit('order.updated', { id: 42 });
+bus.off('order.updated', handler);
+```
+
+**Follow-up** listenerCount، error Event، captureRejections، MaxListenersExceededWarning، memory leak و EventEmitter2.
+
+**کلیدواژه‌ها** Node.js EventEmitter event emitter event emiter on once emit off listener
+
 ---
 
 برای مطالعهٔ بیشتر · [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Meta_programming) · [Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html) · [Memory](https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot) · [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide) · [Event Loop](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick) · [Worker Pool](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) · [Worker Threads](https://nodejs.org/api/worker_threads.html) · [Child Process](https://nodejs.org/api/child_process.html) · [WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) · [WeakRef](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakRef) · [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) · [Modules](https://nodejs.org/api/esm.html)

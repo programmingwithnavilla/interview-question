@@ -1,4 +1,4 @@
-nestjs:
+------------------------nestjs-------------------------------------
 Performance و Scalability
 
 فرض کنید یک NestJS API در شرایط پرترافیک با افزایش Response Time و مصرف RAM مواجه شده است. چطور مشکل را بررسی می‌کنید؟ چه راهکارهایی برای بهبود Performance، مدیریت Concurrency، Caching و مقیاس‌پذیری ارائه می‌دهید؟
@@ -68,7 +68,9 @@ Custom Decorator در NestJS چیست و چطور کار می‌کند؟ تفا�
 
 ## یه سری مفاهیم در اینجا هست نیاز به صورت تکی در لیست باشد و توضیح داده شود
 
-javascript
+---
+
+---------------------------javascript------------------------------------------
 
 Event loop
 Call stack
@@ -409,7 +411,7 @@ Developer اول تاریخچه محلی را Rebase کرده و سپس Force Pu
 - Force Push روی Branchهای حساس ممنوع می‌شود.
 - برای Branchهای شخصی، Force With Lease را به‌عنوان روش امن‌تر ترجیح می‌دهیم.
 
------system design---
+-------------------------------system design--------------------------------------
 Load Balancing
 سؤال ۲ — Load Balancing
 
@@ -664,7 +666,7 @@ Idempotency جدا باشد
 سطح سوم — مهندسی سیستم‌های پرترافیک
 پیشرفته 13. Distributed Lock 14. Rate Limiting 15. Circuit Breaker 16. API Gateway 17. Backpressure 18. Observability 19. Database Partitioning 20. Fault Tolerance
 
--------------------test----
+-------------------Security------------------------------------
 Encryption
 Hashing
 Encoding
@@ -1022,3 +1024,36 @@ CSRF ارسال درخواست ناخواسته با اعتبار کاربر
 JWT انتقال Claims با امضای قابل اعتبارسنجی
 RBAC دسترسی بر اساس نقش
 ABAC دسترسی بر اساس ویژگی‌ها
+
+----------------------system design-------------------- ----------------------
+
+--------------------------------------------javascript------------------------------
+Event Loop و مدل اجرای جاوااسکریپت را تشریح کنید.
+پاسخ باید شامل call stack، task queue، microtask queue، ترتیب اجرای Promise و setTimeout، و تأثیر آن بر performance و UI blocking باشد.
+
+Closure را توضیح دهید و بگویید چه زمانی باعث memory leak می‌شود.
+پاسخ باید شامل تعریف، مثال کاربردی، نحوه نگهداری scope، تفاوت closure با scope معمولی و راه‌های پیشگیری از نشت حافظه باشد.
+
+تفاوت‌های async/await، Promise و callback را تشریح کنید.
+پاسخ باید شامل خوانایی، مدیریت خطا، رفتار در حلقه‌ها، cancellation، و tradeoffهای هر روش باشد.
+
+Prototype و inheritance در جاوااسکریپت چگونه کار می‌کند؟
+پاسخ باید شامل prototype chain، Object.create، class syntax، تفاوت inheritance شبیه‌سازی‌شده با زبان‌های OOP و کاربردهای عملی باشد.
+
+مدیریت حافظه و Garbage Collection در جاوااسکریپت را توضیح دهید.
+پاسخ باید شامل reachability، reference counting، mark-and-sweep، عوامل ایجاد memory leak و ابزارهای تشخیص مثل Chrome DevTools باشد.
+
+ماژول‌ها در جاوااسکریپت را مقایسه کنید: CommonJS، ES Modules و Dynamic Import.
+پاسخ باید شامل نحوه load، synchronous/asynchronous، tree shaking، circular dependency و انتخاب مناسب در Node.js و frontend باشد.
+
+مدل concurrency در Node.js را تشریح کنید.
+پاسخ باید شامل single-threaded event loop، non-blocking I/O، worker threads، child processes، backpressure و مواردی که باید از blocking code پرهیز کرد باشد.
+
+چگونه performance یک اپلیکیشن جاوااسکریپتی را تحلیل و بهبود می‌دهید؟
+پاسخ باید شامل measurement، long tasks، event loop lag، bundle size، code splitting، virtualization، Web Worker و Core Web Vitals باشد.
+
+ریسک‌های امنیتی رایج در جاوااسکریپت را تشریح کنید.
+پاسخ باید شامل XSS، CSRF، prototype pollution، dependency risk، CSP، sanitization، و مدیریت secrets باشد.
+
+یک استراتژی تست برای یک پروژه بزرگ جاوااسکریپتی طراحی و تشریح کنید.
+پاسخ باید شامل unit، integration، E2E، contract testing، mocking، coverage، CI/CD و tradeoff بین سرعت و اطمینان باشد.

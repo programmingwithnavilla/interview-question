@@ -1265,6 +1265,224 @@ NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می�
 
 **کلیدواژه‌ها** Scope.REQUEST request scope bubbling singleton NestJS
 
+## 1746. How would you diagnose rising latency and RAM in a high-traffic NestJS API?
+
+در شرایط پرترافیک با افزایش Response Time و RAM در NestJS چطور عیب‌یابی و Scaling می‌کنید؟
+
+> اول p95/p99، RPS، Error Rate، CPU، heapUsed، RSS، Event Loop Lag و اتصال‌های دیتابیس رو همزمان بررسی می‌کنم. با Trace مشخص می‌کنم Latency از Query، سرویس بیرونی یا CPU میاد. Heap Snapshot مقایسه‌ای برای Leak، CPU Profile برای کار سنگین و Load Test برای تشخیص Saturation مفیده. بعد Index، Cache، Concurrency Limit، Timeout و Queue رو بر اساس Bottleneck تنظیم می‌کنم. برای Horizontal Scaling سرویس رو Stateless طراحی و Session رو بیرونی می‌کنم و HPA رو بر اساس Metric مناسب می‌ذارم.
+
+**Example** در Checkout اگر Pool دیتابیس پر باشه، زیاد کردن Pod بدون اصلاح Query ممکنه فشار رو بیشتر کنه. N+1 رو حذف و برای عملیات مستقل Pool محدود و Cache با TTL تعریف می‌کنم.
+
+**Follow-up** Profiling، Heap Snapshot، Redis، Backpressure، HPA، p99 و Connection Pool.
+
+**کلیدواژه‌ها** nestjs performance scalability RAM latency event loop lag load test
+
+## 1747. How do NestJS microservices communicate through RabbitMQ and Kafka?
+
+در NestJS ارتباط Microservice با RabbitMQ یا Kafka چطور انجام می‌شود و Request-Response با Event-based چه تفاوتی دارد؟
+
+> NestJS با Transport و ClientProxy ارتباط رو Abstraction می‌کنه. Microservice با Transport.RMQ یا Kafka راه‌اندازی و با MessagePattern برای Request-Response یا EventPattern برای Event ثبت می‌شه. send نتیجه مورد انتظار داره و emit برای انتشار Event استفاده می‌شه. در Delivery حداقل یک‌بار ممکنه پیام تکرار بشه، پس Consumer رو Idempotent طراحی می‌کنم و ثبت eventId و تغییر Domain رو در یک Transaction می‌ذارم. ACK یا Offset Commit بعد از Persist موفق انجام می‌شه.
+
+**Example** OrderCreated بعد از ثبت سفارش از Outbox منتشر می‌شه و Notification Service مستقل مصرفش می‌کنه. برای استعلامی که پاسخ فوری لازمه Request-Response همراه Deadline می‌ذارم.
+
+**Follow-up** ClientProxy، send/emit، noAck، prefetchCount، Offset، Outbox و DLQ.
+
+**کلیدواژه‌ها** NestJS RabbitMQ Kafka MessagePattern EventPattern send emit idempotency
+
+## 1748. How do you coordinate multiple repositories in one TypeORM transaction in NestJS?
+
+در NestJS چگونه چند Repository را در یک TypeORM Transaction اجرا می‌کنید؟
+
+> مرز Transaction رو در Application Service یا Use Case مشخص می‌کنم. با DataSource.transaction(async manager => ...) همه Repositoryهای موردنیاز رو از همون Transactional EntityManager می‌گیرم. Repository تزریق‌شده معمولی لزوماً داخل همون Transaction نیست. برای کنترل دستی از QueryRunner و try/catch/finally با commitTransaction، rollbackTransaction و release استفاده می‌کنم. ارتباط با سرویس بانکی یا Broker رو داخل Transaction طولانی نگه نمی‌دارم.
+
+**Example** در ثبت سفارش باید کم شدن موجودی، Insert سفارش و Outbox همگی Commit یا Rollback بشن. manager.getRepository(Order) و manager.getRepository(Inventory) در همون Callback استفاده می‌شن.
+
+```ts
+await dataSource.transaction(async manager => {
+  const inventory = manager.getRepository(Inventory);
+  const result = await inventory.createQueryBuilder()
+    .update().set({ available: () => 'available - 1' })
+    .where('id = :id AND available > 0', { id: productId })
+    .execute();
+  if (result.affected !== 1) throw new Error('Out of stock');
+  await manager.getRepository(Order).insert(order);
+  await manager.getRepository(OutboxEvent).insert(event);
+});
+```
+
+**Follow-up** Isolation Level، QueryRunner، Transactional EntityManager، Deadlock و Outbox.
+
+**کلیدواژه‌ها** NestJS TypeORM transaction multiple repository EntityManager QueryRunner
+
+## 1749. How do Custom Decorators work in NestJS?
+
+Custom Decorator در NestJS چیست و تفاوت Class، Method و Parameter Decorator چیست؟
+
+> Decorator روی Class یا Method می‌تونه Metadata ثبت کنه؛ مثلاً @Roles روی Handler یا Controller. Guard با Reflector اون Metadata رو می‌خونه و Authorization رو اعمال می‌کنه. Parameter Decorator مثل createParamDecorator مقدار یک پارامتر Handler رو از Execution Context استخراج می‌کنه. Decorator به‌تنهایی مجوز رو اجرا نمی‌کنه؛ این رفتار به Guard و Pipeline مربوطه‌ست.
+
+**Example** @CurrentUser با createParamDecorator از context.switchToHttp().getRequest().user داده می‌گیره و Handler از @CurrentUser() user استفاده می‌کنه. @Roles('admin') فقط Metadata ثبت می‌کنه و RolesGuard نقش رو بررسی می‌کنه.
+
+```ts
+export const CurrentUser = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext) =>
+    ctx.switchToHttp().getRequest().user,
+);
+export const Roles = (...roles: string[]) => SetMetadata('roles', roles);
+
+// Controller handler; guards enforce access.
+@UseGuards(AuthGuard, RolesGuard)
+@Roles('admin')
+@Get('admin/profile')
+profile(@CurrentUser() user: User) { return { id: user.id }; }
+```
+
+**Follow-up** SetMetadata، Reflector، createParamDecorator، ExecutionContext، Guard و ترتیب دکوراتورها.
+
+**کلیدواژه‌ها** custom decorator method class parameter Roles CurrentUser NestJS
+
+## 1750. How do you design consistent exception handling in NestJS?
+
+چطور Exception Handling استاندارد در همه سرویس‌های NestJS طراحی می‌کنید؟
+
+> Nest خطای مدیریت‌نشده رو به Exception Layer می‌سپاره. HttpException حاوی Status و Response تعریف‌شده‌ست و Error معمولی در HTTP معمولاً به پاسخ عمومی 500 تبدیل می‌شه. Exception Filter با @Catch(Type) خطاهای مشخص یا با @Catch() همه خطاها رو مدیریت می‌کنه. Interceptor می‌تونه Error جریان Observable رو Transform کنه. برای ساخت Response واحد، Global Filter با APP_FILTER ثبت و خطاهای Domain رو به Status و Error Code مناسب Map می‌کنم. Stack و جزئیات دیتابیس در Log داخلی با Correlation ID می‌مونن.
+
+**Example** OrderNotFound به 404 با code ثابت تبدیل می‌شه، InsufficientStock به 409 و خطای ناشناخته به 500 عمومی. Log داخلی Stack و requestId داره.
+
+```ts
+@Catch(InsufficientStockError)
+export class StockFilter implements ExceptionFilter {
+  catch(_error: InsufficientStockError, host: ArgumentsHost) {
+    const response = host.switchToHttp().getResponse();
+    response.status(409).json({ code: 'INSUFFICIENT_STOCK' });
+  }
+}
+// providers: [{ provide: APP_FILTER, useClass: StockFilter }]
+```
+
+**Follow-up** @Catch، APP_FILTER، HttpException، ArgumentsHost، Interceptor catchError و Error Contract.
+
+**کلیدواژه‌ها** exception handling global filter APP_FILTER Catch HttpException Error NestJS
+
+## 1751. How do you design module boundaries for Users, Payments and Orders?
+
+در پروژه بزرگ User، Payment و Order چگونه Module Architecture طراحی می‌کنید؟
+
+> Module رو حول Domain و قابلیت تجاری طراحی می‌کنم، نه بر اساس تعداد فایل‌ها. هر Module Providerهای داخلی خودش رو داره و Contract موردنیاز بقیه رو export می‌کنه. imports به Module واردشده دسترسی به Exportهای اون می‌ده. اگر Order و Payment دائماً همدیگه رو صدا می‌زنن، وابستگی رو با Application Orchestrator، Port یا Event بازطراحی می‌کنم. forwardRef برای Resolve چرخه کمک می‌کنه ولی تکرار استفاده ازش نشانه بررسی Boundary و Coupling هست.
+
+**Example** CheckoutModule به OrderModule و PaymentModule وابسته‌ست و Use Case مشترک رو مدیریت می‌کنه. PaymentModule نیازی نداره OrdersService رو مستقیم Inject کنه.
+
+**Follow-up** imports، providers، exports، forwardRef، Public Contract و Modular Monolith.
+
+**کلیدواژه‌ها** NestJS module architecture modular imports providers exports forwardRef
+
+## 1752. What does imports do in a NestJS module?
+
+پراپرتی imports در @Module چه کاری انجام می‌دهد؟
+
+> imports Moduleهایی رو مشخص می‌کنه که Module فعلی به Providerهای Exportشده اون‌ها نیاز داره. Nest موقع ساخت Dependency Graph این رابطه رو Resolve می‌کنه. Provider داخلی Module واردشده تا وقتی export نشه از بیرون قابل Inject نیست.
+
+**Example** CheckoutModule با imports: [PaymentModule] می‌تونه PaymentGateway صادرشده رو Inject کنه.
+
+**Follow-up** Module Encapsulation، exports، Dynamic Module، Global Module.
+
+**کلیدواژه‌ها** imports @Module module dependency NestJS
+
+## 1753. What does providers do in a NestJS module?
+
+پراپرتی providers در @Module چیست؟
+
+> providers به Container می‌گه برای Tokenها چه Providerهایی رو Register کنه و Dependencyها و Scope اون‌ها رو مدیریت کنه. Service یک Class معمولی با مسئولیت تجاریه که می‌تونه Provider باشه، اما Provider می‌تونه Value، Factory یا Alias هم باشه.
+
+**Example** در PaymentModule از {provide: PAYMENT_GATEWAY,useClass: MellatGateway} استفاده می‌کنم.
+
+**Follow-up** Provider Token، useValue، useFactory، useExisting، Scope.
+
+**کلیدواژه‌ها** providers @Module Provider service NestJS
+
+## 1754. What does exports do in a NestJS module?
+
+پراپرتی exports در @Module چه کاری انجام می‌دهد؟
+
+> exports Public API یک Module برای Dependency Injection رو مشخص می‌کنه. Provider ثبت‌شده‌ای که Export بشه برای Moduleهایی که این Module رو import کردن قابل Resolve هست. با Export کردن فقط Contract لازم، Coupling کمتر می‌شه.
+
+**Example** PaymentModule Token پرداخت رو Export می‌کنه ولی Repository خصوصی خودش رو در دسترس همه Moduleها نمی‌ذاره.
+
+**Follow-up** imports، Provider visibility، re-export، Module encapsulation.
+
+**کلیدواژه‌ها** exports @Module public provider NestJS
+
+## 1755. What is EventEmitter in NestJS and when should you use it?
+
+EventEmitter در NestJS چیست و چه زمانی استفاده می‌شود؟
+
+> EventEmitter برای ارتباط Event-based داخل یک Process کاربرد داره. با EventEmitterModule.forRoot و EventEmitter2 Event رو emit می‌کنم و Handler با @OnEvent ثبت می‌شه. این کار Coupling مستقیم Serviceها رو کم می‌کنه ولی Durable Queue یا Delivery بین Podها فراهم نمی‌کنه. برای کار حساس یا بین Microserviceها از Outbox و Broker استفاده می‌کنم.
+
+**Example** بعد از ثبت Order یک رویداد داخلی برای Metrics منتشر می‌کنم. برای ارسال Invoice که نباید با Restart از بین بره، Broker و Idempotent Consumer انتخاب می‌کنم.
+
+```ts
+@Injectable()
+class OrderMetrics {
+  @OnEvent('order.created')
+  record(event: { id: string }) {
+    console.log('order created', event.id);
+  }
+}
+// Register EventEmitterModule.forRoot() and OrderMetrics provider.
+// After commit: eventEmitter.emit('order.created', { id: order.id });
+```
+
+**Follow-up** EventEmitter2، @OnEvent، emitAsync، Synchronization، Outbox و RabbitMQ.
+
+**کلیدواژه‌ها** event emitter EventEmitter EventEmitter2 OnEvent NestJS
+
+## 1756. What is createParamDecorator in NestJS?
+
+createParamDecorator در NestJS چیست و چطور از آن استفاده می‌کنید؟
+
+> createParamDecorator یک Factory برای ساخت Parameter Decorator سفارشی هست. Callback اون data و ExecutionContext رو دریافت می‌کنه و مقدار پارامتر Controller رو برمی‌گردونه. برای استخراج داده مشترک Request مفیده و Authentication و Authorization همچنان باید در Guard انجام بشن.
+
+**Example** @CurrentUser('id') می‌تونه از ctx.switchToHttp().getRequest().user.id مقدار User ID رو به Handler بده.
+
+**Follow-up** ExecutionContext، switchToHttp، data، Pipe و Guard.
+
+**کلیدواژه‌ها** createParamDecorator parameter decorator CurrentUser NestJS
+
+## 1757. What is a Provider and how does it differ from a Service and Module?
+
+تفاوت Provider، Service و Module در NestJS چیست؟
+
+> Provider هر Dependency ثبت‌شده‌ایه که Container می‌تونه با Token Resolve کنه. Service معمولاً یک Class مسئول Domain/Application Logic هست و به‌عنوان Provider ثبت می‌شه. Module مرز سازمان‌دهی Providers، Controllers و imports/exports هست. DI ساخت و Lifecycle Dependencyها رو مدیریت می‌کنه.
+
+**Example** OrdersService رو در OrdersModule Provider می‌کنم و فقط Contract موردنیاز CheckoutModule رو Export می‌کنم.
+
+**Follow-up** Dependency Injection، Token، Provider Scope، Module encapsulation.
+
+**کلیدواژه‌ها** Provider Service Module Dependency Injection NestJS
+
+## 1758. How do DEFAULT, REQUEST and TRANSIENT provider scopes differ?
+
+تفاوت DEFAULT، REQUEST و TRANSIENT Scope در NestJS و اثر Request Scope بر Performance چیست؟
+
+> DEFAULT معمولاً یک Instance برای هر Provider Registration در Container داره. REQUEST یک Instance در Context هر Request می‌سازه و می‌تونه به Consumerهای وابسته سرایت کنه. TRANSIENT برای Consumerهای مختلف Instance اختصاصی فراهم می‌کنه. Request Scope هزینه Allocation و Resolution Dependency Graph رو بالا می‌بره، به‌خصوص در مسیر پرترافیک.
+
+**Example** در Logger بدون State از DEFAULT و برای اطلاعاتی که واقعاً به Request وابسته‌ن از Request Scope یا انتقال صریح Request Context استفاده می‌کنم.
+
+**Follow-up** Scope bubbling، AsyncLocalStorage، Lifecycle، ContextId و Benchmark.
+
+**کلیدواژه‌ها** DEFAULT REQUEST TRANSIENT Provider Scope NestJS performance
+
+## 1759. When should you use Middleware, Guard and Interceptor?
+
+برای Authentication، Authorization، Logging و Transform Response در NestJS چه زمانی Middleware، Guard یا Interceptor انتخاب می‌کنید؟
+
+> Middleware قبل از Guard اجرا می‌شه و برای کارهای عمومی HTTP مثل Correlation ID کاربرد داره. Guard با ExecutionContext و Metadata تصمیم می‌گیره Handler مجازه اجرا بشه؛ Authentication و Authorization رو اونجا اعمال می‌کنم. Interceptor اجرای Handler رو Wrap می‌کنه و برای Logging زمان اجرا، Response Mapping و Observable operators مناسبه. Pipe ورودی رو Validate/Transform می‌کنه.
+
+**Example** AuthGuard JWT رو بررسی می‌کنه، RolesGuard مجوز Role رو می‌سنجه و LoggingInterceptor زمان و نتیجه مسیر رو ثبت می‌کنه.
+
+**Follow-up** Request Lifecycle، APP_GUARD، RxJS، Pipe و Exception Filter.
+
+**کلیدواژه‌ها** middleware guard interceptor authentication authorization logging transform NestJS
+
 ---
 
 مطالعهٔ تکمیلی · [Circular Dependency](https://docs.nestjs.com/fundamentals/circular-dependency) · [ModuleRef](https://docs.nestjs.com/fundamentals/module-ref) · [Custom Providers](https://docs.nestjs.com/fundamentals/custom-providers) · [Injection Scopes](https://docs.nestjs.com/fundamentals/injection-scopes) · [Execution Context](https://docs.nestjs.com/fundamentals/execution-context)

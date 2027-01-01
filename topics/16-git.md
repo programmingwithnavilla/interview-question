@@ -4,11 +4,11 @@
 
 فرق merge و rebase چیست؟
 
-> merge دو تاریخچه رو به هم می‌رساند و ممکنه یک commit ادغام بسازد. rebase تغییرات شاخه رو روی مبنای تازه دوباره اعمال می‌کنه، پس شناسهٔ commitها عوض می‌شه. برای شاخهٔ شخصی قبل از PR از rebase استفاده می‌کنم. بازنویسی شاخهٔ مشترک نیاز به هماهنگی دارد.
+> Merge تاریخچه دو Branch رو با حفظ Commitهای موجود ترکیب می‌کنه و در صورت نیاز Merge Commit می‌سازه. Rebase Commitهای Branch رو مجدداً روی Base جدید اعمال می‌کنه و Hash اون‌ها می‌تونه تغییر کنه. برای Branch شخصی مرتب‌سازی با Rebase و برای History مشترک طبق سیاست تیم Merge رو انتخاب می‌کنم.
 
-برای مرتب کردن شاخهٔ شخصی قبل از PR می‌تونم rebase کنم. بازنویسی شاخه‌ای که دیگران روی آن کار کرده‌اند نیاز به هماهنگی دارد.
+**Example** قبل PR شاخه feature رو روی origin/main Rebase می‌کنم تا Conflictها حل بشن. روی Branch مشترک بدون هماهنگی History Rewrite انجام نمی‌دم.
 
-**Follow-up questions** #1531 Fast-Forward Merge چیست؟ · #1532 Three-way Merge چگونه کار می‌کند؟
+**Follow-up** Fast-forward، Merge Commit، Conflict و force-with-lease.
 
 **کلیدواژه‌ها** گیت ادغام تاریخچه conflict حل تعارض
 
@@ -16,11 +16,11 @@
 
 فرق reset و revert و restore چیست؟
 
-> اگر تغییر اشتباه روی main منتشر شده باشه معمولاً revert می‌کنم تا یک commit معکوس در تاریخچه بماند. reset می‌تونه نوک شاخه و بسته به حالت، index و فایل‌های کاری رو جابه‌جا کند. restore برای برگرداندن محتوای مسیرهای مشخص است.
+> Reset موقعیت Branch/HEAD و بر اساس Mode، Index و Working Tree رو تغییر می‌ده. Revert اثر Commit قبلی رو با Commit جدید معکوس می‌کنه. Restore مسیر فایل یا Index رو به نسخه مشخص برمی‌گردونه. برای تغییر منتشرشده Revert و برای اصلاح Commit محلی Reset مناسب‌تره.
 
-برای خطای منتشرشده روی main معمولاً revert می‌کنم. soft تغییرها رو staged نگه می‌دارد، mixed آن‌ها رو از stage خارج می‌کنه و hard می‌تونه تغییرات محلی رو از بین ببرد.
+**Example** برای حذف اثر Release خراب از git revert <hash> استفاده می‌کنم. برای Unstage فایل بدون حذف Editها از git restore --staged <file> استفاده می‌کنم.
 
-**Follow-up questions** #1557 چطور اثر یک Merge Commit را با revert برگردانیم؟ · #1556 چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟
+**Follow-up** Soft/Mixed/Hard، reflog، revert merge و path-specific reset.
 
 **کلیدواژه‌ها** soft mixed hard undo rollback برگشت تغییرات
 
@@ -28,11 +28,11 @@
 
 چه موقع cherry-pick و چه موقع bisect؟
 
-> اگر می‌دانم کدام commit باگ رو رفع کرده و فقط همان اصلاح رو روی شاخهٔ پشتیبانی می‌خوام، cherry-pick می‌کنم. اگر اصلاً نمی‌دانم کدام تغییر مشکل رو ساخته، با bisect بین نسخهٔ سالم و خراب Binary Search انجام می‌دم.
+> Cherry-pick تغییرات Commit انتخابی رو روی Branch فعلی اعمال می‌کنه و Commit جدید می‌سازه. Bisect با جستجوی دودویی بین Commit سالم و خراب منشأ Regression رو پیدا می‌کنه. هر دو با تست قابل تکرار و Context نسخه بهتر نتیجه می‌دن.
 
-برای بردن یک اصلاح مستقل به نسخهٔ پشتیبانی‌شده cherry-pick مناسبه. برای یافتن افت کارایی بین ۱۰۲۴ تغییر با تست پایدار حدود ۱۰ تقسیم لازم است.
+**Example** Fix امنیتی main رو روی release/2.x backport می‌کنم. اگر Latency API بعد یکی از ۳۰ Commit بالا رفته، Bisect رو با Benchmark پایدار اجرا می‌کنم.
 
-**Follow-up questions** #1581 چرا git bisect سریع است؟ · #1582 good و bad در Bisect چه معنی دارند؟
+**Follow-up** -x، git bisect run، good/bad، Conflict.
 
 **کلیدواژه‌ها** hotfix regression پیدا کردن باگ کامیت
 
@@ -40,1026 +40,1122 @@
 
 برای تیمی با چند انتشار در روز چه راهبردی پیشنهاد می‌دهید؟
 
-> برای چند انتشار در روز شاخه‌های کوتاه، PR کوچک و CI اجباری می‌ذارم تا main همیشه قابل انتشار بماند. قابلیت ناقص رو پشت feature flag نگه می‌دارم. اگر چند نسخهٔ منتشرشده باید جدا پشتیبانی شوند، شاخهٔ release هم لازم می‌شه.
+> برای چند Release در روز Trunk-based Development با Branchهای کوتاه مدت، PR کوچک، CI اجباری و Feature Flag انتخاب مناسبیه. Main باید قابل Release باشه و Deploy با Tag یا Image Digest قابل Trace بمونه. برای چند نسخه تحت پشتیبانی می‌تونیم Release Branch محدود داشته باشیم.
 
-برای محصولی با چند نسخهٔ پشتیبانی‌شده، شاخهٔ release جدا هم ارزش دارد. عمر flag، زمان بازبینی، نرخ شکست انتشار و زمان بازیابی رو می‌سنجم.
+**Example** تیم Orders و Payment هر روز Merge می‌کنن و قابلیت ناقص پشت Flag هست. Hotfix نسخه قبلی با Backport و تست مستقل منتشر می‌شه.
 
-**Follow-up questions** #1526 چرا Hotfix را از آخرین نسخه منتشرشده Branch بزنیم؟ · #1527 چطور یک Branch بسازیم و به آن برویم؟
+**Follow-up** GitFlow، Protected Branch، Merge Queue، Release Strategy.
 
 **کلیدواژه‌ها** branching trunk based gitflow feature flag code review تیم لید
 
 ## 1505. Git data model — What is the working tree?
 
-**Scenario** سه فایل تغییر کرده‌اند ولی فقط اصلاح کوچک یکی از آن‌ها باید وارد commit شود.
-
 Working Tree در Git چیست؟
 
-> فایل‌های قابل ویرایش نسخهٔ فعلی روی دیسک‌اند و ممکنه با آخرین commit فرق داشته باشن.
+> Working Tree همون فایل‌های Checkoutشده و تغییرات فعلی Developer هست. می‌تونه شامل تغییرات Tracked و فایل‌های جدید Untracked باشه. Git وضعیتش رو مقابل Index می‌سنجه.
 
-**Follow-up questions** #1506 Index یا Staging Area در Git چیست؟ · #1507 HEAD به چه چیزی اشاره می‌کند؟
+**Example** git status وضعیت Working Tree، Index و Branch فعلی رو نشون می‌ده. قبل از Commit فایل‌های لازم رو Stage می‌کنم.
+
+**Follow-up** Index، HEAD، Untracked files و git status.
 
 ## 1506. Git data model — What is the index?
 
 Index یا Staging Area در Git چیست؟
 
-> تصویر آمادهٔ commit بعدی است و می‌تونه فقط بخشی از تغییرات محلی رو نگه دارد.
+> Index یا Staging Area Snapshot پیشنهادی Commit بعدیه. با git add محتوای انتخاب‌شده ثبت می‌شه و Commit از Index ساخته می‌شه.
 
-**Follow-up questions** #1505 Working Tree در Git چیست؟ · #1507 HEAD به چه چیزی اشاره می‌کند؟
+**Example** اگر Service و Test تغییر کردن اما Config محلی هم دست خورده، فقط Service و Test رو Stage می‌کنم.
+
+**Follow-up** git add، git diff --cached، Git Object Database.
 
 ## 1507. Git data model — What does HEAD point to?
 
 HEAD به چه چیزی اشاره می‌کند؟
 
-> معمولاً به شاخهٔ جاری و از آن به commit فعلی، یا در حالت detached مستقیم به commit اشاره می‌کنه.
+> HEAD در حالت معمول Symbolic Ref به Branch فعلیه و Branch به Commit Tip اشاره می‌کنه. در Detached HEAD مستقیماً Commit مشخص رو نگه می‌داره.
 
-**Follow-up questions** #1506 Index یا Staging Area در Git چیست؟ · #1508 آیا یک Commit فقط Patch را ذخیره می‌کند؟
+**Example** git symbolic-ref HEAD در حالت معمول Ref Branch رو می‌ده و git rev-parse HEAD شناسه Commit رو.
+
+**Follow-up** Detached HEAD، ref، Branch Tip و Reflog.
 
 ## 1508. Git data model — Does a commit store a patch?
 
 آیا یک Commit فقط Patch را ذخیره می‌کند؟
 
-> مدل منطقی commit تصویری از درخت فایل‌ها با والد و metadata است. diff از مقایسه به دست می‌آید.
+> Commit به Tree مربوط به Snapshot کامل پروژه اشاره می‌کنه و Parentها و Metadata رو نگه می‌داره. Git می‌تونه در Storage داخلی Delta Compression داشته باشه ولی مدل Commit بر پایه Snapshot هست.
 
-**Follow-up questions** #1510 چرا تغییر Parent یک Commit شناسه آن را تغییر می‌دهد؟ · #1507 HEAD به چه چیزی اشاره می‌کند؟
+**Example** git show تغییرات محاسبه‌شده نسبت به Parent رو نمایش می‌ده، درحالی‌که git ls-tree HEAD Snapshot رو معرفی می‌کنه.
+
+**Follow-up** Blob، Tree، Parent و Packfile.
 
 ## 1509. Git data model — What is a branch internally?
 
 Branch در داخل Git چیست؟
 
-> مرجع قابل جابه‌جایی به یک commit است که با ثبت عادی روی همان شاخه جلو می‌رود.
+> Branch یک Reference قابل جابه‌جایی به Commit هست. Commit جدید روی Branch فعلی باعث حرکت Ref می‌شه و ایجاد Branch به معنی کپی Repository نیست.
 
-**Follow-up questions** #1508 آیا یک Commit فقط Patch را ذخیره می‌کند؟ · #1510 چرا تغییر Parent یک Commit شناسه آن را تغییر می‌دهد؟
+**Example** git branch feature/payment فقط Ref جدید به Commit فعلی می‌سازه تا تاریخچه کار مستقل ادامه پیدا کنه.
+
+**Follow-up** HEAD، refs/heads، Commit DAG.
 
 ## 1510. Git data model — Why does changing the parent change commit identity?
 
 چرا تغییر Parent یک Commit شناسه آن را تغییر می‌دهد؟
 
-> والد جزو اطلاعات commit است. بازسازی روی پایهٔ تازه حتی با محتوای برابر شناسهٔ دیگری می‌ده.
+> Commit Hash از محتوای Commit Object شامل Tree، Parentها و Metadata ساخته می‌شه. تغییر Parent حتی با Tree یکسان Hash جدید می‌سازه.
 
-**Follow-up questions** #1508 آیا یک Commit فقط Patch را ذخیره می‌کند؟ · #1509 Branch در داخل Git چیست؟
+**Example** وقتی Branch رو Rebase می‌کنم، Patchهای یکسان Parent جدید می‌گیرن و شناسه Commitهای بازپخش‌شده عوض می‌شه.
+
+**Follow-up** Content addressing، Amend، Rebase، SHA.
 
 ## 1511. Staging — How do you stage only part of a file?
 
-**Scenario** یک فایل هم اصلاح باگ و هم تغییر قالب‌بندی نامرتبط دارد.
-
 چطور فقط بخشی از تغییرات فایل را Stage کنیم؟
 
-> با انتخاب قطعه‌های مرتبط در حالت تعاملی تغییرات یک هدف رو جدا می‌کنم.
+> git add -p تغییرات فایل رو به Hunk تقسیم می‌کنه تا فقط قسمت موردنظر وارد Index بشه. برای Commitهای Atomic وقتی چند اصلاح در یک فایل داریم مفیده.
+
+**Example** تغییر validation و formatting رو در دو Commit با git add -p تفکیک می‌کنم و git diff --cached رو قبل Commit می‌بینم.
 
 ```bash
 git add -p -- src/orders.ts
 ```
 
-**Follow-up questions** #1514 چطور ممکن است یک فایل هم Staged و هم Unstaged باشد؟ · #1512 دستور git diff بدون گزینه چه چیزی نشان می‌دهد؟
+**Follow-up** Hunk، Stage، split، edit و git diff.
 
 ## 1512. Staging — What does plain git diff show?
 
 دستور git diff بدون گزینه چه چیزی نشان می‌دهد؟
 
-> تفاوت فایل کاری با index رو برای تغییرات هنوز آماده‌نشده نشان می‌ده.
+> git diff ساده تفاوت Working Tree با Index رو برای فایل‌های Tracked نشون می‌ده. تغییر Stageشده با git diff --cached و تمام تغییر نسبت به HEAD با git diff HEAD قابل بررسیه.
+
+**Example** اگر قبل Commit خطی رو تغییر دادم، git diff کمک می‌کنه اون Edit جدید رو از تغییر Stageشده جدا ببینم.
 
 ```bash
 git diff
 ```
 
-**Follow-up questions** #1511 چطور فقط بخشی از تغییرات فایل را Stage کنیم؟ · #1513 چطور تغییرات آماده Commit بعدی را بررسی کنیم؟
+**Follow-up** Working Tree، Index، HEAD.
 
 ## 1513. Staging — How do you inspect the next commit?
 
 چطور تغییرات آماده Commit بعدی را بررسی کنیم؟
 
-> محتوای staged رو با نسخهٔ فعلی HEAD مقایسه می‌کنم.
+> git diff --cached یا --staged تغییرات Index نسبت به HEAD رو نشون می‌ده. این بررسی نزدیک‌ترین Preview به محتوای تغییر Commit بعدیه.
+
+**Example** قبل از ثبت Fix پرداخت، git diff --cached --stat و git diff --cached رو مرور می‌کنم تا Secret یا فایل اضافی وارد نشه.
 
 ```bash
 git diff --cached
 ```
 
-**Follow-up questions** #1512 دستور git diff بدون گزینه چه چیزی نشان می‌دهد؟ · #1514 چطور ممکن است یک فایل هم Staged و هم Unstaged باشد؟
+**Follow-up** Atomic commit، git status، staged changes.
 
 ## 1514. Staging — Why can a file be staged and unstaged simultaneously?
 
 چطور ممکن است یک فایل هم Staged و هم Unstaged باشد؟
 
-> پس از آماده‌سازی دوباره ویرایش شده و index نسخهٔ میانی رو دارد.
+> چون Index و Working Tree دو وضعیت مستقلن. بعد از git add، محتوای فایل در Index ثابته و اگر دوباره Edit کنیم نسخه Working Tree متفاوت می‌شه.
 
-**Follow-up questions** #1511 چطور فقط بخشی از تغییرات فایل را Stage کنیم؟ · #1513 چطور تغییرات آماده Commit بعدی را بررسی کنیم؟
+**Example** فایل app.ts رو Stage می‌کنم و بعد یک Debug Log اضافه می‌کنم. Commit فقط نسخه Stageشده رو شامل می‌شه.
+
+**Follow-up** git diff، git diff --cached، Partial Staging.
 
 ## 1515. Staging — How do you unstage without losing edits?
 
 چطور بدون از دست دادن ویرایش‌ها یک فایل را Unstage کنیم؟
 
-> فقط index مسیر رو با HEAD هماهنگ می‌کنم. محتوای فایل کاری باقی می‌مونه.
+> git restore --staged <path> Index رو به نسخه HEAD برمی‌گردونه و Editهای فعلی Working Tree رو حفظ می‌کنه. برای Unstage کردن بدون از بین بردن محتوا کاربرد داره.
+
+**Example** فایل .env نمونه رو اشتباهی Stage کردم. git restore --staged .env.example قبل از Commit اون رو خارج می‌کنه.
 
 ```bash
 git restore --staged -- src/orders.ts
 ```
 
-**Follow-up questions** #1514 چطور ممکن است یک فایل هم Staged و هم Unstaged باشد؟ · #1513 چطور تغییرات آماده Commit بعدی را بررسی کنیم؟
+**Follow-up** git reset HEAD -- path، restore، Index.
 
 ## 1516. Commit quality — What makes a commit atomic?
 
-**Scenario** یک PR شامل تغییر schema، تغییر نام و رفع خطای پرداخت است.
-
 چه چیزی باعث Atomic بودن یک Commit می‌شود؟
 
-> یک هدف قابل فهم، قابل بررسی و تا حد امکان مستقل برای بازگردانی دارد.
+> Commit Atomic یک تغییر منطقی مستقل با پیام روشن و ترجیحاً تست مرتبط هست. Review، Revert و Bisect رو ساده‌تر می‌کنه و از وابستگی پنهان میان اصلاحات جلوگیری می‌کنه.
 
-**Follow-up questions** #1517 چرا Formatting را از تغییر منطق جدا Commit کنیم؟ · #1518 Commit Message چه اطلاعاتی داشته باشد؟
+**Example** اضافه کردن Endpoint سفارش و Fix نامرتبط Login رو دو Commit می‌کنم تا Rollback یکی دیگری رو خراب نکنه.
+
+**Follow-up** Commit message، PR Scope، Bisect و Review.
 
 ## 1517. Commit quality — Why separate formatting from logic?
 
 چرا Formatting را از تغییر منطق جدا Commit کنیم؟
 
-> تغییر ظاهری diff رفتاری رو پنهان و بازبینی و ریشه‌یابی رو دشوار می‌کنه.
+> اگر Formatting و Behavior در یک Diff ترکیب بشن Review منطق سخت و Conflictهای بی‌جهت زیاد می‌شن. Commit جدا باعث می‌شه تغییر عملکردی راحت‌تر قابل ارزیابی باشه.
 
-**Follow-up questions** #1516 چه چیزی باعث Atomic بودن یک Commit می‌شود؟ · #1518 Commit Message چه اطلاعاتی داشته باشد؟
+**Example** سرویس Payment رو ابتدا Formatter می‌کنم و در Commit بعد Retry Policy رو تغییر می‌دم.
+
+**Follow-up** Blame ignore revisions، Review، Merge conflict.
 
 ## 1518. Commit quality — What belongs in a commit message?
 
 Commit Message چه اطلاعاتی داشته باشد؟
 
-> خلاصهٔ هدف و در صورت لزوم دلیل، محدودیت و اثر تغییر رو می‌نویسم.
+> Commit Message باید قصد تغییر رو واضح بیان کنه و در صورت نیاز چرایی و Trade-off یا Issue مرتبط رو توضیح بده. عنوان کوتاه و Body برای Context مهم مفیده.
 
-**Follow-up questions** #1517 چرا Formatting را از تغییر منطق جدا Commit کنیم؟ · #1519 چه زمانی amend کردن Commit مناسب است؟
+**Example** fix(payment): prevent duplicate charge و Body دلیل Retry با Idempotency Key رو ثبت می‌کنه.
+
+**Follow-up** Conventional Commits، Changelog، Atomic commit.
 
 ## 1519. Commit quality — When is amend appropriate?
 
 چه زمانی amend کردن Commit مناسب است؟
 
-> برای اصلاح آخرین commit شخصی پیش از اشتراک تاریخچه. شناسه عوض می‌شه.
+> git commit --amend آخرین Commit رو با Commit جدید جایگزین می‌کنه و Hash تغییر می‌کنه. برای اصلاح Message یا فایل جاافتاده در History شخصی مناسبه.
 
-**Follow-up questions** #1518 Commit Message چه اطلاعاتی داشته باشد؟ · #1520 چرا فایل‌های تولید‌شده نامرتبط را Commit نکنیم؟
+**Example** بعد از Commit محلی متوجه می‌شم Test Stage نشده؛ git add test و amend انجام می‌دم. در Branch منتشرشده اول Policy تیم رو بررسی می‌کنم.
+
+**Follow-up** History rewrite، force-with-lease، Reflog.
 
 ## 1520. Commit quality — Why avoid committing generated noise?
 
 چرا فایل‌های تولید‌شده نامرتبط را Commit نکنیم؟
 
-> تغییر غیرضروری تعارض و حجم بازبینی رو زیاد می‌کنه. artifact لازم طبق قرارداد پروژه نگه داشته می‌شه.
+> Generated Noise مثل Build Outputهای قابل بازتولید Diff رو زیاد و Merge رو سخت می‌کنه. Artifactها رو طبق نیاز پروژه در CI/Registry یا Release نگه می‌دارم و فایل‌های قابل Rebuild رو ignore می‌کنم.
 
-**Follow-up questions** #1519 چه زمانی amend کردن Commit مناسب است؟ · #1518 Commit Message چه اطلاعاتی داشته باشد؟
+**Example** dist و logs رو در Repository TypeScript نگه نمی‌دارم مگر اینکه قرارداد انتشار پکیج نیاز مشخص داشته باشه.
+
+**Follow-up** .gitignore، Reproducible build، Artifact Registry.
 
 ## 1521. Remote tracking — What does fetch update?
 
-**Scenario** همکار روی main تغییر داده ولی در شاخهٔ محلی هنوز دیده نمی‌شه.
-
 دستور git fetch چه چیزی را به‌روز می‌کند؟
 
-> اشیا و مرجع‌های ردیابی remote رو دریافت می‌کنه و معمولاً شاخهٔ کاری رو ادغام نمی‌کنه.
+> git fetch Objectهای جدید و Remote Tracking Refها رو می‌گیره بدون اینکه Branch فعلی رو در Working Tree Merge کنه. برای بررسی وضعیت Remote قبل از ادغام مناسب هست.
+
+**Example** git fetch origin و git log HEAD..origin/main نشان می‌ده چه Commitهایی در Remote جلوترن.
 
 ```bash
 git fetch origin
 ```
 
-**Follow-up questions** #1522 git pull چه کاری انجام می‌دهد؟ · #1523 origin/main چیست؟
+**Follow-up** Remote tracking، refspec، prune، pull.
 
 ## 1522. Remote tracking — What does pull do?
 
 git pull چه کاری انجام می‌دهد؟
 
-> ابتدا دریافت و سپس بر اساس گزینه‌ها merge یا rebase یا فقط حرکت مستقیم انجام می‌ده.
+> git pull معمولاً fetch و بعد Integration با Merge، Rebase یا Fast-forward طبق Argument/Config انجام می‌ده. ممکنه Conflict یا تغییر Working Tree ایجاد بشه.
 
-**Example** برای شاخه‌ای که نباید خودکار merge شود از pull با سیاست ff-only استفاده می‌کنم. اگر شاخه‌ها واگرا باشن ابتدا commitهای دو سمت رو می‌بینم.
+**Example** در Branch شخصی git pull --rebase و روی main با Policy linear history از git pull --ff-only استفاده می‌کنم.
 
-**Follow-up questions** #1521 دستور git fetch چه چیزی را به‌روز می‌کند؟ · #1523 origin/main چیست؟
+**Follow-up** pull.rebase، ff-only، fetch، merge.
 
 ## 1523. Remote tracking — What is origin/main?
 
 origin/main چیست؟
 
-> نمای محلی از وضعیت main در مبدأ طبق آخرین همگام‌سازی است، نه پرس‌وجوی لحظه‌ای سرور.
+> origin/main یک Remote Tracking Reference محلی از آخرین وضعیت شناخته‌شده main در Remote origin هست. خود Branch روی Server جداست و با Fetch/Push مربوطه به‌روزرسانی می‌شه.
 
-**Follow-up questions** #1522 git pull چه کاری انجام می‌دهد؟ · #1524 Upstream Branch یعنی چه؟
+**Example** بعد از git fetch origin، git log main..origin/main Commitهای Remote که محلی ندارم رو نشون می‌ده.
+
+**Follow-up** Remote branch، upstream، refs/remotes.
 
 ## 1524. Remote tracking — What is an upstream branch?
 
 Upstream Branch یعنی چه؟
 
-> مرجع پیش‌فرض مقایسه و دریافت شاخهٔ محلی است. وضعیت آن رو در branch می‌بینم.
+> Upstream رابطه Branch محلی با Ref مقصد برای Pull، Status و در بسیاری تنظیمات Push هست. می‌تونه Remote Tracking Branch یا Branch محلی باشه.
+
+**Example** git push -u origin feature/orders، Branch رو منتشر و upstream تنظیم می‌کنه.
 
 ```bash
 git branch -vv
 ```
 
-**Follow-up questions** #1522 git pull چه کاری انجام می‌دهد؟ · #1523 origin/main چیست؟
+**Follow-up** branch -vv، push.default، remote tracking.
 
 ## 1525. Remote tracking — How do you see local-only commits?
 
 چطور Commitهایی را که فقط روی شاخه محلی‌اند ببینیم؟
 
-> commitهای قابل دسترسی از HEAD و غایب در مبنا رو فهرست می‌کنم.
+> با مقایسه Rangeهای HEAD و Upstream می‌تونم Commitهای هر سمت رو ببینم. HEAD..@{upstream} فقط سمت Upstream و @{upstream}..HEAD فقط سمت محلی رو می‌ده.
+
+**Example** قبل Push بعد از Fetch، git log --oneline @{upstream}..HEAD رو نگاه می‌کنم تا Commitهای ناخواسته وارد PR نشن.
 
 ```bash
 git log --oneline origin/main..HEAD
 ```
 
-**Follow-up questions** #1522 git pull چه کاری انجام می‌دهد؟ · #1524 Upstream Branch یعنی چه؟
+**Follow-up** rev-list --left-right، ahead/behind، fetch.
 
 ## 1526. Branching — Why branch from the release point?
 
-**Scenario** اصلاح اضطراری باید از نسخهٔ پایدار ساخته شود و توسعهٔ قابلیت هم ادامه یابد.
-
 چرا Hotfix را از آخرین نسخه منتشرشده Branch بزنیم؟
 
-> تا تغییرات آزمایشی و منتشرنشدهٔ main وارد اصلاح نسخهٔ پایدار نشوند.
+> Hotfix برای نسخه فعال باید از Tag یا Release Branch مربوط به همون نسخه شروع بشه تا Featureهای جدید ناخواسته وارد Patch نشن.
 
-**Follow-up questions** #1527 چطور یک Branch بسازیم و به آن برویم؟ · #1528 Detached HEAD چیست؟
+**Example** برای Fix v2.3.1 از v2.3.0 Branch می‌سازم، تست سازگاری و Backport به main رو انجام می‌دم.
+
+**Follow-up** Release Branch، tag، cherry-pick و SemVer.
 
 ## 1527. Branching — How do you create and switch to a branch?
 
 چطور یک Branch بسازیم و به آن برویم؟
 
-> با switch و گزینهٔ ساخت، شاخهٔ تازه رو از نقطهٔ شروع مشخص می‌سازم.
+> git switch -c <name> یک Branch جدید از Commit فعلی یا Start Point مشخص می‌سازه و Checkout می‌کنه. git switch برای تغییر Branch هست.
+
+**Example** git switch -c feature/orders origin/main یک Feature Branch از Base به‌روز می‌سازه.
 
 ```bash
 git switch -c fix/order-timeout v2.1.0
 ```
 
-**Follow-up questions** #1526 چرا Hotfix را از آخرین نسخه منتشرشده Branch بزنیم؟ · #1528 Detached HEAD چیست؟
+**Follow-up** git branch، git checkout -b، start point.
 
 ## 1528. Branching — What is detached HEAD?
 
 Detached HEAD چیست؟
 
-> تاریخچه رو بدون اشاره به شاخهٔ محلی فعال می‌بینم. برای حفظ کار تازه شاخه‌ای روی آن می‌سازم.
+> Detached HEAD یعنی HEAD مستقیماً به Commit اشاره می‌کنه و روی Branch نام‌دار نیستیم. Commit ساختن ممکنه ولی Ref دائمی Branch به‌طور خودکار جلو نمی‌ره.
 
-**Follow-up questions** #1527 چطور یک Branch بسازیم و به آن برویم؟ · #1529 چرا Switch کردن Branch ممکن است شکست بخورد؟
+**Example** برای بررسی Bug روی Commit قدیمی git switch --detach <hash> می‌کنم. اگر Fix ساختم git switch -c fix/recovered اجرا می‌کنم.
+
+**Follow-up** Reflog، branch، tag و Checkout.
 
 ## 1529. Branching — Why can switching branches fail?
 
 چرا Switch کردن Branch ممکن است شکست بخورد؟
 
-> اگر تغییر محلی در خطر بازنویسی باشه Git مانع تعویض می‌شه. ابتدا کار رو حفظ می‌کنم.
+> Switch می‌تونه وقتی تغییرات محلی یا فایل Untracked با فایل‌های مقصد تداخل دارن متوقف بشه تا محتوا از بین نره. باید اول وضعیت رو مشخص و کار رو Commit، Stash یا منتقل کنم.
 
-**Follow-up questions** #1530 آیا ساخت Branch کل Repository را کپی می‌کند؟ · #1528 Detached HEAD چیست؟
+**Example** قبل Switch از feature به release، git status رو می‌بینم و تغییر نیمه‌کاره رو در Worktree جدا حفظ می‌کنم.
+
+**Follow-up** stash، commit، worktree و conflict.
 
 ## 1530. Branching — Do branches duplicate the whole repository?
 
 آیا ساخت Branch کل Repository را کپی می‌کند؟
 
-> نه. commitها و محتوای مشترک استفادهٔ مجدد می‌شن و شاخه فقط یک مرجع سبک است.
+> Branch فقط یک Ref به Commit و تاریخچه Reachable هست. Objectهای مشترک بین Branchها Reuse می‌شن، بنابراین ایجاد Branch هزینه ناچیزی داره.
 
-**Follow-up questions** #1529 چرا Switch کردن Branch ممکن است شکست بخورد؟ · #1528 Detached HEAD چیست؟
+**Example** ده Feature Branch روی یک Commit مشترک ده کپی از فایل‌های Repository ایجاد نمی‌کنه.
+
+**Follow-up** Commit graph، Reference، Object Database.
 
 ## 1531. Merge behavior — What is a fast-forward?
 
-**Scenario** دو شاخه از commit مشترک جدا شده‌اند و هر دو بعداً تغییر کرده‌اند.
-
 Fast-Forward Merge چیست؟
 
-> اگر مقصد نیای مستقیم نوک شاخهٔ ورودی باشه تنها مرجع جلو می‌رود.
+> Fast-forward وقتی ممکنه که Tip Branch فعلی Ancestor مقصد باشه. Git Ref رو جلو می‌بره و Merge Commit جدید لازم نیست.
 
-**Example** اگر main روی A و feature در امتداد آن روی C باشه حرکت مستقیم ممکنه. اگر main هم از A به D رفته باشه، ff-only متوقف می‌شه.
+**Example** وقتی main فقط عقب‌تر از feature هست و Commit مستقل جدید نداره، git merge --ff-only feature موفق می‌شه.
 
-**Follow-up questions** #1532 Three-way Merge چگونه کار می‌کند؟ · #1533 گزینه no-ff چه کاربردی دارد؟
+**Follow-up** Ancestor، merge --no-ff، Commit graph.
 
 ## 1532. Merge behavior — What is a three-way merge?
 
 Three-way Merge چگونه کار می‌کند؟
 
-> نسخهٔ پایهٔ مشترک و دو انتهای تاریخچه رو برای ترکیب تغییرات مقایسه می‌کنه.
+> Three-way Merge از Merge Base و وضعیت دو Tip استفاده می‌کنه تا تغییرات هر سمت نسبت به Base رو ترکیب کنه. Conflict زمانی رخ می‌ده که ترکیب خودکار مناسب پیدا نشه.
 
-**Follow-up questions** #1531 Fast-Forward Merge چیست؟ · #1533 گزینه no-ff چه کاربردی دارد؟
+**Example** دو تیم Discount Logic یک فایل رو تغییر دادن؛ Base منطق اولیه، Ours و Theirs تغییرات Branchها رو نشون می‌دن.
+
+**Follow-up** Merge Base، Ours/Theirs، Conflict resolution.
 
 ## 1533. Merge behavior — Why use no-ff?
 
 گزینه no-ff چه کاربردی دارد؟
 
-> با no-ff حتی وقتی حرکت مستقیم ممکنه، یک commit برای ادغام ایجاد می‌شه. بعداً از روی تاریخچه می‌تونم ببینم این قابلیت کجا وارد main شده است.
+> git merge --no-ff حتی در صورت امکان Fast-forward یک Merge Commit می‌سازه. برای ثبت نقطه Integration یک Feature و حفظ Context Branch کاربرد داره.
 
-**Follow-up questions** #1531 Fast-Forward Merge چیست؟ · #1532 Three-way Merge چگونه کار می‌کند؟
+**Example** برای Merge یک Feature دارای چند Commit مرتبط، Merge Commit باعث می‌شه First-parent History خط زمانی ادغام‌ها رو نشون بده.
+
+**Follow-up** Merge commit، first-parent، squash merge.
 
 ## 1534. Merge behavior — What does ff-only protect?
 
 گزینه ff-only از چه چیزی جلوگیری می‌کند؟
 
-> در صورت واگرایی، به‌جای ادغام خودکار متوقف می‌شه.
+> --ff-only Merge رو فقط وقتی انجام می‌ده که بدون Merge Commit بشه Ref رو جلو برد. اگر History Diverged باشه عملیات Fail می‌شه و باید آگاهانه روش ادغام رو انتخاب کرد.
 
-**Follow-up questions** #1531 Fast-Forward Merge چیست؟ · #1533 گزینه no-ff چه کاربردی دارد؟
+**Example** روی Branch محلی main از git pull --ff-only استفاده می‌کنم تا Merge Commit ناخواسته ایجاد نشه.
+
+**Follow-up** Divergence، pull.rebase، fast-forward.
 
 ## 1535. Merge behavior — How do you find the common ancestor?
 
 چطور جد مشترک دو Branch را پیدا کنیم؟
 
-> با merge-base مبنای مشترک مناسب رو پیدا می‌کنم.
+> git merge-base A B یکی از مناسب‌ترین Ancestorهای مشترک دو Commit رو پیدا می‌کنه. Git هنگام Merge از Base برای محاسبه تغییرات دو سمت استفاده می‌کنه.
+
+**Example** git diff $(git merge-base main feature) feature تغییرهای Feature از نقطه مشترک رو نشون می‌ده.
 
 ```bash
 git merge-base main HEAD
 ```
 
-**Follow-up questions** #1531 Fast-Forward Merge چیست؟ · #1534 گزینه ff-only از چه چیزی جلوگیری می‌کند؟
+**Follow-up** Commit DAG، Three-way Merge، criss-cross merge.
 
 ## 1536. Merge conflicts — How do you list unresolved paths?
 
-**Scenario** دو توسعه‌دهنده شرط تخفیف یک تابع رو تغییر داده‌اند و Git ادامه نمی‌ده.
-
 چطور فایل‌های دارای Merge Conflict حل‌نشده را پیدا کنیم؟
 
-> وضعیت index رو برای مسیرهای دارای تعارض می‌خوانم.
+> در وضعیت Conflict با git status و git diff --name-only --diff-filter=U مسیرهای Unmerged رو پیدا می‌کنم. با بررسی Stageهای Index و Diff اختلاف رو تحلیل می‌کنم.
+
+**Example** در app.service.ts conflict دارم؛ اول تغییر هر حریف رو می‌بینم و بعد خروجی درست رو Stage می‌کنم.
 
 ```bash
 git diff --name-only --diff-filter=U
 ```
 
-**Follow-up questions** #1537 چرا هنگام Conflict یک سمت را بدون بررسی قبول نکنیم؟ · #1538 بعد از حل Conflict چطور Merge را کامل کنیم؟
+**Follow-up** git ls-files -u، Ours/Theirs، git add.
 
 ## 1537. Merge conflicts — Why avoid accepting one side blindly?
 
 چرا هنگام Conflict یک سمت را بدون بررسی قبول نکنیم؟
 
-> تغییر معتبر سمت دیگر ممکنه حذف شود. قصد هر دو و رفتار نهایی رو با تست می‌سنجم.
+> انتخاب یک سمت Conflict بدون فهم Domain ممکنه تغییر معتبر سمت دیگه رو حذف کنه. باید Intent هر دو Commit و Invariant تجاری رو بررسی کنم.
 
-**Follow-up questions** #1536 چطور فایل‌های دارای Merge Conflict حل‌نشده را پیدا کنیم؟ · #1538 بعد از حل Conflict چطور Merge را کامل کنیم؟
+**Example** اگر هر Branch بخشی از Validation پرداخت رو اضافه کرده، قبول کامل ours ممکنه کنترل طرف مقابل رو حذف کنه. تست هر دو قاعده می‌نویسم.
+
+**Follow-up** Semantic conflict، Three-way Merge، Test suite.
 
 ## 1538. Merge conflicts — How do you finish a merge after resolution?
 
 بعد از حل Conflict چطور Merge را کامل کنیم؟
 
-> فایل حل‌شده رو بازبینی و stage می‌کنم، تست‌ها رو اجرا و ادغام رو ادامه می‌دم.
+> بعد از رفع Markerهای Conflict، فایل‌های حل‌شده رو Stage می‌کنم، تست و git status رو اجرا و با git merge --continue یا commit عملیات Merge رو کامل می‌کنم.
 
-**Follow-up questions** #1537 چرا هنگام Conflict یک سمت را بدون بررسی قبول نکنیم؟ · #1539 آیا Merge بدون Conflict می‌تواند از نظر منطقی غلط باشد؟
+**Example** برای Conflict DTO، قرارداد صحیح رو با تیم دیگر هماهنگ و تست Integration رو قبل Commit اجرا می‌کنم.
+
+**Follow-up** git add، MERGE_HEAD، merge --abort.
 
 ## 1539. Merge conflicts — Can a clean merge be logically wrong?
 
 آیا Merge بدون Conflict می‌تواند از نظر منطقی غلط باشد؟
 
-> بله. تغییر قرارداد و مصرف‌کننده در دو فایل جدا می‌تونه بدون تعارض متنی ناسازگار شود.
+> Git بیشتر Conflict متنی/ساختاری رو تشخیص می‌ده. Merge بدون Conflict ممکنه از نظر رفتار اشتباه باشه؛ چون دو تغییر مستقل می‌تونن رفتار مشترک رو خراب کنن.
 
-**Follow-up questions** #1538 بعد از حل Conflict چطور Merge را کامل کنیم؟ · #1540 چطور Merge نیمه‌تمام را لغو کنیم؟
+**Example** یک PR نام Event رو تغییر و PR دیگر Consumer جدید رو روی نام قدیمی اضافه کرده. Merge متنی ممکنه سالم ولی Contract خراب باشه.
+
+**Follow-up** Semantic conflict، CI، Contract Test، Merge Queue.
 
 ## 1540. Merge conflicts — How do you abandon an unfinished merge?
 
 چطور Merge نیمه‌تمام را لغو کنیم؟
 
-> پس از حفاظت از تغییرات محلی از سازوکار abort همان merge استفاده می‌کنم. شروع با درخت پاک امن‌تر است.
+> git merge --abort تلاش می‌کنه وضعیت قبل از Merge شروع‌شده رو برگردونه. اگر قبل Merge تغییرات محلی داشتیم باید مراقب بازسازی وضعیت باشیم.
 
-**Follow-up questions** #1539 آیا Merge بدون Conflict می‌تواند از نظر منطقی غلط باشد؟ · #1538 بعد از حل Conflict چطور Merge را کامل کنیم؟
+**Example** وقتی Conflict بزرگه و هنوز آماده حل نیستم، اول git status و تغییرات رو بررسی و بعد merge --abort می‌کنم.
+
+**Follow-up** ORIG_HEAD، Working Tree، conflict recovery.
 
 ## 1541. Interactive rebase — What does pick do?
 
-**Scenario** پیش از PR سه commit شخصی شامل تغییر اصلی، رفع تایپ و بهبود نام‌گذاری دارید.
-
 دستور pick در Interactive Rebase چه کاری انجام می‌دهد؟
 
-> commit رو با تغییر خودش در ترتیب مشخص دوباره اعمال می‌کنه.
+> pick در Interactive Rebase یعنی Commit در همون ترتیب یا ترتیب انتخابی دوباره روی Base اعمال بشه. Hash ممکنه به دلیل Parent جدید عوض بشه.
 
-**Follow-up questions** #1544 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟ · #1542 reword چه چیزی را در Commit تغییر می‌دهد؟
+**Example** در git rebase -i HEAD~3 برای Commit Feature اصلی pick رو نگه می‌دارم.
+
+**Follow-up** reword، edit، squash، fixup و drop.
 
 ## 1542. Interactive rebase — What does reword change?
 
 reword چه چیزی را در Commit تغییر می‌دهد؟
 
-> برای ویرایش متن commit توقف می‌کنه و محتوای تغییر رو نگه می‌دارد.
+> reword تغییرات Commit رو حفظ می‌کنه ولی Message رو برای ویرایش باز می‌کنه. تغییر Message Commit ID و در ادامه Parentهای Commitهای بعدی رو عوض می‌کنه.
 
-**Follow-up questions** #1544 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟ · #1541 دستور pick در Interactive Rebase چه کاری انجام می‌دهد؟
+**Example** Message مبهم WIP رو قبل PR به fix(order): validate quantity تغییر می‌دم.
+
+**Follow-up** Interactive rebase، amend، History Rewrite.
 
 ## 1543. Interactive rebase — Squash or fixup?
 
 تفاوت squash و fixup چیست؟
 
-> هر دو با commit قبلی ترکیب می‌کنن. squash پیام‌ها رو برای ویرایش می‌آورد و fixup عادی پیام اضافه رو کنار می‌گذارد.
+> squash و fixup تغییرات Commit رو با قبلی ترکیب می‌کنن. squash Message ترکیبی برای ویرایش می‌ده، fixup در حالت معمول Message اصلاحی رو حذف می‌کنه.
 
-**Follow-up questions** #1544 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟ · #1542 reword چه چیزی را در Commit تغییر می‌دهد؟
+**Example** Feature اصلی و دو Commit اصلاح Typo رو با fixup ترکیب می‌کنم؛ اگر توضیح هر دو مهمه squash مناسب‌تره.
+
+**Follow-up** autosquash، fixup -c، pick.
 
 ## 1544. Interactive rebase — What does edit allow?
 
 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟
 
-> روی commit موردنظر توقف می‌ده تا محتوا یا تقسیم‌بندی رو اصلاح کنم.
+> edit در Interactive Rebase بعد از اعمال Commit متوقف می‌شه تا فایل‌ها یا Message رو تغییر بدم یا Commit رو Split کنم. بعد amend و rebase --continue اجرا می‌شه.
 
-**Example** اگر اصلاح باگ و تغییر نام در یک commit شخصی مخلوط‌اند، روی آن توقف می‌کنم، هر تغییر رو مستقل آماده و تست و سپس بازپخش رو ادامه می‌دم.
+**Example** Commit بزرگ را برای جدا کردن Migration و Logic در Branch شخصی Split می‌کنم.
 
-**Follow-up questions** #1543 تفاوت squash و fixup چیست؟ · #1545 چرا هنگام تغییر ترتیب Commitها دقت کنیم؟
+**Follow-up** reset، amend، rebase --continue و Reflog.
 
 ## 1545. Interactive rebase — Why reorder carefully?
 
 چرا هنگام تغییر ترتیب Commitها دقت کنیم؟
 
-> تغییری که زودتر از پیش‌نیازش اعمال شود ممکنه تعارض یا commit غیرقابل ساخت بسازد.
+> Reordering ترتیب Dependency بین Patchها رو عوض می‌کنه. Commit بعدی ممکنه فایل یا Contractی که قبلی ایجاد کرده نیاز داشته باشه و Conflict یا Regression بسازه.
 
-**Follow-up questions** #1544 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟ · #1543 تفاوت squash و fixup چیست؟
+**Example** اگر Migration و تغییر Entity وابسته‌ن، ابتدا Schema سازگار رو می‌ذارم و بعد Logic رو Reorder می‌کنم و همه Commitها رو تست می‌کنم.
+
+**Follow-up** Dependency between commits، rebase --exec، range-diff.
 
 ## 1546. Rebase conflicts — Why can the same file conflict repeatedly?
 
-**Scenario** شاخهٔ شخصی روی main بازپخش می‌شه و commit دوم تعارض دارد.
-
 چرا یک فایل ممکن است چندین بار در Rebase Conflict ایجاد کند؟
 
-> هر commit جداگانه روی پایهٔ تازه اعمال می‌شه و ممکنه همان ناحیه دوباره تغییر کند.
+> Rebase هر Commit رو جدا روی Base جدید اعمال می‌کنه، پس تغییر یک فایل در چند Commit ممکنه در هر مرحله Conflict مشابه بسازه. rerere می‌تونه Resolution قبلی مشابه رو Reuse کنه.
 
-**Follow-up questions** #1547 برای اجرای rebase continue چه کاری لازم است؟ · #1548 rebase skip چه معنی دارد؟
+**Example** اگر چند Commit روی Config جدید main تغییر دارن، Conflict رو مرحله‌ای رفع و نتیجه نهایی رو تست می‌کنم.
+
+**Follow-up** rerere، patch replay، rebase continue.
 
 ## 1547. Rebase conflicts — What does rebase continue need?
 
 برای اجرای rebase continue چه کاری لازم است؟
 
-> پس از حل، فایل‌های مربوط رو stage و سپس ادامهٔ بازپخش رو درخواست می‌کنم.
+> بعد از حل Conflict تمام مسیرهای لازم باید Stage بشن تا git rebase --continue Patch فعلی رو کامل کنه و به Commit بعدی بره.
 
-**Follow-up questions** #1546 چرا یک فایل ممکن است چندین بار در Rebase Conflict ایجاد کند؟ · #1548 rebase skip چه معنی دارد؟
+**Example** git status، اصلاح TypeScript، git add file و git rebase --continue رو اجرا می‌کنم.
+
+**Follow-up** --abort، --skip و Resolution.
 
 ## 1548. Rebase conflicts — What does rebase skip mean?
 
 rebase skip چه معنی دارد؟
 
-> تغییر commit جاری از بازپخش حذف می‌شه. فقط پس از اثبات غیرضروری بودن آن مناسبه.
+> rebase --skip Patch فعلی رو کنار می‌ذاره و Rebase رو با Commit بعدی ادامه می‌ده. فقط وقتی منطقیه که اثر اون Commit قبلاً وجود داشته یا عمداً دیگه لازم نباشه.
 
-**Follow-up questions** #1547 برای اجرای rebase continue چه کاری لازم است؟ · #1549 ours و theirs در زمان Rebase چه تفاوتی دارند؟
+**Example** اگر Fix قبلاً از طریق main اعمال شده و Patch جدید چیزی اضافه نمی‌کنه، بعد از بررسی Diff می‌تونم Skip کنم.
+
+**Follow-up** Empty commit، patch-id، range-diff.
 
 ## 1549. Rebase conflicts — How do ours and theirs differ during rebase?
 
 ours و theirs در زمان Rebase چه تفاوتی دارند؟
 
-> در بازپخش معمول، ours تاریخچهٔ ساخته‌شده روی پایهٔ جدید و theirs تغییر commit در حال اعمال است.
+> هنگام Rebase، ours معمولاً History جدید تا این نقطه و theirs Commit در حال Replay هست؛ این تفسیر با Merge معمولی که ours Branch فعلی هست متفاوت به نظر می‌رسه.
 
-**Follow-up questions** #1548 rebase skip چه معنی دارد؟ · #1550 چرا سری Commitهای نهایی Rebase را بررسی کنیم؟
+**Example** به‌جای پذیرفتن برچسب ours/theirs، Base و Patch فعلی رو بررسی و تست Domain رو اجرا می‌کنم.
+
+**Follow-up** git checkout --ours/--theirs، rebase conflict، stages.
 
 ## 1550. Rebase conflicts — Why check the final series?
 
 چرا سری Commitهای نهایی Rebase را بررسی کنیم؟
 
-> حل تعارض می‌تونه اثر یکی از تغییرات رو عوض کند. با range-diff و تست نتیجه رو می‌سنجم.
+> بعد از Rebase باید اثر Patchها و History جدید رو با Series قبلی مقایسه کنیم. git range-diff اختلاف دو سری Commit رو بهتر از صرفاً Hash نمایش می‌ده.
 
-**Follow-up questions** #1549 ours و theirs در زمان Rebase چه تفاوتی دارند؟ · #1548 rebase skip چه معنی دارد؟
+**Example** قبل Push --force-with-lease، Diff نسبت به Base و Unit/Integration Test رو بررسی می‌کنم.
+
+**Follow-up** range-diff، reflog، CI، force-with-lease.
 
 ## 1551. Safe collaboration — What is a non-fast-forward rejection?
 
-**Scenario** همکار هم در شاخهٔ feature تغییر ثبت کرده و push محلی با واگرایی رد شده است.
-
 خطای Non-Fast-Forward هنگام Push چیست؟
 
-> نوک remote در تاریخچهٔ جدید محلی وجود ندارد و حرکت مستقیم می‌تونه کار منتشرشده رو کنار بزند.
+> Non-fast-forward rejection وقتی رخ می‌ده که Remote Ref دارای Commitهایی باشه که Push جدید نمی‌تونه با حفظ History اون‌ها جلو بره. Git معمولاً Push رو رد می‌کنه تا تغییر دیگران حذف نشه.
 
-**Follow-up questions** #1554 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟ · #1552 قبل از تلاش دوباره برای Push چه چیزی را بررسی کنیم؟
+**Example** بعد از Push همکار، Push Branch مشترک رد می‌شه. Fetch و بررسی History انجام می‌دم و ادغام مناسب رو انتخاب می‌کنم.
+
+**Follow-up** fetch، merge/rebase، force-with-lease.
 
 ## 1552. Safe collaboration — What should you inspect before retrying?
 
 قبل از تلاش دوباره برای Push چه چیزی را بررسی کنیم؟
 
-> پس از fetch تفاوت هر دو سمت، مالک شاخه و سیاست تیم رو بررسی می‌کنم.
+> قبل از تکرار Push، Remote رو Fetch و اختلاف History رو بررسی می‌کنم. باید بدونم Commit Remote متعلق به خودمه یا همکار و آیا مجوز Rewrite داریم.
 
-**Follow-up questions** #1554 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟ · #1551 خطای Non-Fast-Forward هنگام Push چیست؟
+**Example** git log --left-right --graph HEAD...origin/feature نشان می‌ده هر سمت چه Commitهایی داره.
+
+**Follow-up** Ahead/behind، divergence، branch protection.
 
 ## 1553. Safe collaboration — What does force-with-lease check?
 
 force-with-lease چه چیزی را بررسی می‌کند؟
 
-> تغییر اجباری رو به تطابق نوک remote با مقدار مورد انتظار مشروط می‌کنه.
+> force-with-lease فقط اگر Remote Ref هنوز به Expected Revision اشاره کنه اجازه Non-fast-forward Push می‌ده. از حذف تغییر غیرمنتظره جلوگیری می‌کنه ولی جای Review و هماهنگی History نیست.
 
-**Follow-up questions** #1554 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟ · #1552 قبل از تلاش دوباره برای Push چه چیزی را بررسی کنیم؟
+**Example** در Branch شخصی Rebaseشده، Push با Lease رد می‌شه اگر همکار بعد از Expected Ref تغییر داده باشه.
+
+**Follow-up** Explicit expected SHA، background fetch، branch protection.
 
 ## 1554. Safe collaboration — Why is an explicit expected revision stronger?
 
 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟
 
-> fetch پس‌زمینه می‌تونه مرجع محلی رو جلو ببرد. نسخهٔ صریح به نقطهٔ بررسی‌شده متکی است.
+> Lease با Expected SHA صریح یک شرط Compare-and-swap روی Tip Remote ایجاد می‌کنه. Lease پیش‌فرض ممکنه تحت تأثیر Fetch پس‌زمینه به‌روز بشه، پس در Rewrite حساس مقدار مورد بررسی رو صریح نگه می‌دارم.
 
-**Example** اگر آخرین نوک بازبینی‌شده A بوده و همکار B رو افزوده، انتظار صریح A باید عملیات رو رد کند. پیش از هر تصمیم تازه B رو بررسی می‌کنم.
+**Example** بعد از Fetch و Review، git push --force-with-lease=refs/heads/feature:<sha> origin feature استفاده می‌شه.
 
-**Follow-up questions** #1553 force-with-lease چه چیزی را بررسی می‌کند؟ · #1555 چرا Branch اصلی main را محافظت می‌کنیم؟
+**Follow-up** Lease، Remote Ref، race condition، Force Push.
 
 ## 1555. Safe collaboration — Why protect main?
 
 چرا Branch اصلی main را محافظت می‌کنیم؟
 
-> وقتی main مستقیم به انتشار وصل است، تغییرش باید از مسیر بازبینی و تست بگذرد. حفاظت شاخه همچنین جلوی بازنویسی ناخواستهٔ تاریخچهٔ تیم رو می‌گیره.
+> main نماینده History قابل اعتماد و معمولاً مبنای Release هست. با Required Checks، Review، جلوگیری از Force Push و Merge Queue ریسک Deploy خراب و حذف History کاهش پیدا می‌کنه.
 
-**Follow-up questions** #1554 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟ · #1553 force-with-lease چه چیزی را بررسی می‌کند؟
+**Example** در Repository پرداخت Push مستقیم مجاز نیست؛ PR با دو Review و تست Migration باید Pass بشه.
+
+**Follow-up** Branch Protection، required checks، merge queue.
 
 ## 1556. Release rollback — Why prefer revert on shared history?
 
-**Scenario** پس از ادغام PR خطا در تولید دیده شده و commitهای دیگری هم روی main هستن.
-
 چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟
 
-> یک تغییر معکوس قابل بازبینی اضافه می‌کنه و commitهای بعدی رو بازنویسی نمی‌کنه.
+> Revert یک Commit جدید برای معکوس‌کردن اثر Commit قبلی می‌سازه و History مشترک رو حفظ می‌کنه. بنابراین همکارها می‌تونن تغییر رو Fetch و Trace کنن.
 
-**Follow-up questions** #1557 چطور اثر یک Merge Commit را با revert برگردانیم؟ · #1558 چرا Merge دوباره شاخه‌ای که Revert شده می‌تواند نتیجه غیرمنتظره داشته باشد؟
+**Example** بعد از Deploy Feature خراب به main، git revert <hash> رو در PR و با تست سازگاری منتشر می‌کنم.
+
+**Follow-up** Reset، revert merge، roll forward.
 
 ## 1557. Release rollback — How do you revert a merge conceptually?
 
 چطور اثر یک Merge Commit را با revert برگردانیم؟
 
-> والد مبنای درست رو از تاریخچه تشخیص و اثر ادغام نسبت به آن رو معکوس می‌کنم.
+> برای Revert کردن Merge Commit باید Mainline Parent رو مشخص کنم چون Git باید بدونه اثر Merge نسبت به کدوم Parent معکوس بشه. git revert -m 1 <merge> در حالت متداول Parent اول رو Base می‌گیره.
 
-**Example** اگر والد اول همان main قبل از ادغام باشه، اثر merge رو نسبت به والد اول محاسبه می‌کنم. شمارهٔ والد رو از تاریخچه تأیید می‌کنم و نتیجه رو روی شاخهٔ بازبینی تست می‌کنم.
+**Example** اول git show --no-patch --pretty=%P <merge> رو بررسی می‌کنم و بعد با Parent صحیح Revert و تست می‌کنم.
 
 ```bash
 git show --no-patch --pretty=raw MERGE_COMMIT
 ```
 
-**Follow-up questions** #1556 چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟ · #1558 چرا Merge دوباره شاخه‌ای که Revert شده می‌تواند نتیجه غیرمنتظره داشته باشد؟
+**Follow-up** Merge parents، mainline، revert of revert.
 
 ## 1558. Release rollback — Why can remerging a reverted branch surprise you?
 
 چرا Merge دوباره شاخه‌ای که Revert شده می‌تواند نتیجه غیرمنتظره داشته باشد؟
 
-> commitهای اصلی هنوز در تاریخچهٔ ادغام‌شده‌اند. برای بازگرداندن اثر باید اصلاح تازه یا برگشت revert بررسی شود.
+> Revert Merge تغییرات رو معکوس می‌کنه ولی Commitهای ادغام‌شده هنوز در History هستن. Merge مجدد همون Branch ممکنه اون Patchها رو دوباره اعمال نکنه. برای بازگرداندن قابلیت باید Revert قبلی رو Revert یا Commitهای جدید مناسب بسازیم.
 
-**Follow-up questions** #1557 چطور اثر یک Merge Commit را با revert برگردانیم؟ · #1559 آیا Rollback در Git تغییرات Migration دیتابیس را هم برمی‌گرداند؟
+**Example** Feature Payment Rollback شده و بعد Fix آماده‌ست؛ اثر Rollback رو طبق Diff و Strategy خنثی می‌کنم.
+
+**Follow-up** Ancestry، revert merge، cherry-pick، reintroducing changes.
 
 ## 1559. Release rollback — Can Git rollback undo a database migration?
 
 آیا Rollback در Git تغییرات Migration دیتابیس را هم برمی‌گرداند؟
 
-> نه. rollback داده و schema به برنامهٔ سازگاری، اصلاح یا بازیابی مجزا نیاز دارد.
+> Git فقط Source و Config نسخه‌بندی‌شده رو برمی‌گردونه. Migration اعمال‌شده روی DB مستقل از Commit هست و باید Plan برگشت داده و Schema داشته باشه.
 
-**Follow-up questions** #1557 چطور اثر یک Merge Commit را با revert برگردانیم؟ · #1558 چرا Merge دوباره شاخه‌ای که Revert شده می‌تواند نتیجه غیرمنتظره داشته باشد؟
+**Example** اگر Column حذف شده، Deploy Image قبلی لزوماً Column و داده رو بازنمی‌گردونه. Expand/Contract و Backup/Recovery لازم می‌شه.
+
+**Follow-up** Migration rollback، PITR، backward compatibility، roll forward.
 
 ## 1560. Release rollback — Rollback or roll forward?
 
 چه زمانی Rollback و چه زمانی Roll Forward کنیم؟
 
-> با توجه به زمان بازیابی، سازگاری نسخهٔ قبلی با داده و ریسک اصلاح فوری تصمیم می‌گیرم.
+> Rollback به Version سالم قبلی سریع‌تره وقتی State و Schema سازگارن. Roll forward با Fix جدید در شرایطی که تغییرات داده برگشت‌پذیر نیستن مناسب‌تره. تصمیم با Impact، RTO و Risk گرفته می‌شه.
 
-**Follow-up questions** #1557 چطور اثر یک Merge Commit را با revert برگردانیم؟ · #1559 آیا Rollback در Git تغییرات Migration دیتابیس را هم برمی‌گرداند؟
+**Example** اگر Feature Flag کافی باشه قابلیت خراب رو خاموش می‌کنم؛ در Migration ناسازگار Fix Forward با سازگاری قبلی بررسی می‌شه.
+
+**Follow-up** Deployment strategy، Feature Flag، Database compatibility.
 
 ## 1561. Recovery — What is the reflog?
 
-**Scenario** پس از rebase نوک پیشین شاخهٔ محلی دیگر در log عادی نیست.
-
 Reflog چیست؟
 
-> تاریخچهٔ محلی حرکت مرجع‌ها و HEAD رو ثبت می‌کنه و برای یافتن نوک قبلی مفید است.
+> Reflog تغییرهای قبلی Refهای محلی مثل HEAD و Branch Tip رو ثبت می‌کنه. برای یافتن Commit قبل از Reset یا Rebase مفیده، حتی وقتی Ref فعلی به اون Commit اشاره نداره.
 
-**Example** ابتدا زمان حرکت مرجع رو در reflog پیدا می‌کنم و پس از بررسی commit، شاخه‌ای جدا برای حفظ آن می‌سازم تا به شاخهٔ فعلی دست نزنم.
+**Example** git reflog و git show HEAD@{2} رو بررسی و با git branch recovery <hash> Commit رو حفظ می‌کنم.
 
 ```bash
 git reflog --date=iso
 ```
 
-**Follow-up questions** #1564 چرا Reflog جای Backup را نمی‌گیرد؟ · #1562 چطور وضعیت قبلی نوک Branch را بدون تغییر داده بررسی کنیم؟
+**Follow-up** Expiry، Garbage Collection، recovery و ORIG_HEAD.
 
 ## 1562. Recovery — How do you inspect a previous tip safely?
 
 چطور وضعیت قبلی نوک Branch را بدون تغییر داده بررسی کنیم؟
 
-> ابتدا تغییر و محتوای شناسهٔ موردنظر رو بدون حرکت شاخه بررسی می‌کنم.
+> قبل از Reset مجدد، با git reflog Tip قبلی رو پیدا می‌کنم و git show یا git log روی Hash می‌زنم. ایجاد Branch recovery اجازه بررسی بدون جابه‌جایی History فعلی رو می‌ده.
+
+**Example** بعد Rebase مشکوک، git branch recovery <old-sha> و git diff recovery..HEAD رو استفاده می‌کنم.
 
 ```bash
 git show --stat 'HEAD@{1}'
 ```
 
-**Follow-up questions** #1561 Reflog چیست؟ · #1563 چطور Commit بازیابی‌شده را حفظ کنیم؟
+**Follow-up** Detached HEAD، Reflog syntax، range-diff.
 
 ## 1563. Recovery — How do you preserve a recovered commit?
 
 چطور Commit بازیابی‌شده را حفظ کنیم؟
 
-> پس از تأیید شناسه، شاخهٔ تازه‌ای روی آن می‌سازم تا دسترسی پایدار بماند.
+> برای اینکه Commit بازیابی‌شده قبل از GC قابل دسترسی بمونه، یک Ref مثل Branch یا Tag ایجاد می‌کنم. بعد می‌تونم با Merge یا Cherry-pick بخش مورد نیاز رو برگردونم.
 
-**Follow-up questions** #1561 Reflog چیست؟ · #1562 چطور وضعیت قبلی نوک Branch را بدون تغییر داده بررسی کنیم؟
+**Example** git branch recovered-work <hash> یک Reference جدید به Commit گم‌شده می‌سازه.
+
+**Follow-up** Reachability، object pruning، cherry-pick.
 
 ## 1564. Recovery — Why is reflog not a backup?
 
 چرا Reflog جای Backup را نمی‌گیرد؟
 
-> محلی و دارای سیاست انقضاست و تغییر هرگز ثبت‌نشده رو لزوماً ندارد.
+> Reflog محلیه و Entryها طبق Policy Expire می‌شن. Clone جدید لزوماً reflog دستگاه قبلی رو نداره و Object غیرقابل دسترسی بعد GC ممکنه حذف بشه.
 
-**Follow-up questions** #1561 Reflog چیست؟ · #1563 چطور Commit بازیابی‌شده را حفظ کنیم؟
+**Example** برای Project حیاتی از Remote Repository، Backup و Artifact Registry استفاده می‌کنم و روی Reflog به عنوان Backup تکیه نمی‌کنم.
+
+**Follow-up** GC، reflog expiry، remote backup.
 
 ## 1565. Recovery — What does ORIG_HEAD help with?
 
 ORIG_HEAD چه کمکی به بازیابی می‌کند؟
 
-> برخی عملیات نوک قبلی رو در آن نگه می‌دارند. قبل از استفاده باید بررسی شود چون ممکنه تغییر کرده باشه.
+> ORIG_HEAD در برخی عملیات‌هایی مثل Merge، Reset و Rebase موقعیت HEAD قبل از تغییر بزرگ رو نگه می‌داره. ممکنه عملیات بعدی اون رو بازنویسی کنه، پس قبل استفاده بررسی می‌کنم.
 
-**Follow-up questions** #1561 Reflog چیست؟ · #1564 چرا Reflog جای Backup را نمی‌گیرد؟
+**Example** بعد از Merge ناموفق git show ORIG_HEAD می‌زنم و در صورت نیاز Branch recovery می‌سازم.
+
+**Follow-up** Reflog، MERGE_HEAD، reset.
 
 ## 1566. Stash — What does stash save by default?
 
-**Scenario** هنگام تغییر نیمه‌تمام، یک اصلاح اضطراری لازم شده است.
-
 git stash به‌طور پیش‌فرض چه چیزی را ذخیره می‌کند؟
 
-> تغییر فایل‌های ردیابی‌شده در index و درخت کاری رو نگه می‌دارد. فایل untracked به‌طور عادی شامل نیست.
+> git stash تغییرهای Tracked در Working Tree و Index رو به شکل Commitهای داخلی نگه می‌داره و معمولاً Working Tree رو به HEAD برمی‌گردونه. فایل‌های Untracked پیش‌فرض شامل نمی‌شن.
 
-**Follow-up questions** #1567 چطور فایل‌های Untracked را هم در Stash ذخیره کنیم؟ · #1568 تفاوت stash apply و stash pop چیست؟
+**Example** قبل از بررسی Hotfix، git stash push -m 'orders work' برای تغییر نیمه‌کاره استفاده می‌کنم.
+
+**Follow-up** --include-untracked، --all، stash apply.
 
 ## 1567. Stash — How do you include untracked work?
 
 چطور فایل‌های Untracked را هم در Stash ذخیره کنیم؟
 
-> پس از بررسی فایل‌ها گزینهٔ include-untracked رو انتخاب می‌کنم و دادهٔ حساس رو وارد تاریخچه نمی‌کنم.
+> git stash push -u فایل‌های Untracked رو هم ذخیره می‌کنه. --all فایل‌های Ignored رو هم شامل می‌شه که باید با دقت استفاده بشه.
 
-**Follow-up questions** #1566 git stash به‌طور پیش‌فرض چه چیزی را ذخیره می‌کند؟ · #1568 تفاوت stash apply و stash pop چیست؟
+**Example** وقتی Test جدید هنوز git add نشده، stash -u می‌زنم تا تغییر همراه فایل جدید حفظ بشه.
+
+**Follow-up** Untracked vs ignored، stash list، restore.
 
 ## 1568. Stash — Stash apply or pop?
 
 تفاوت stash apply و stash pop چیست؟
 
-> apply ورودی ذخیره‌شده رو نگه می‌دارد و pop در صورت موفقیت آن رو حذف می‌کنه.
+> stash apply محتوا رو اعمال می‌کنه ولی Entry رو نگه می‌داره. stash pop پس از اعمال موفق Entry رو حذف می‌کنه؛ اگر Conflict رخ بده معمولاً Entry می‌مونه.
 
-**Follow-up questions** #1567 چطور فایل‌های Untracked را هم در Stash ذخیره کنیم؟ · #1569 چطور محتوای Stash را قبل از اعمال بررسی کنیم؟
+**Example** برای انتقال کار به Branch متفاوت اول apply می‌زنم و بعد از بررسی و تست در صورت نیاز stash drop می‌کنم.
+
+**Follow-up** git stash show، --index، conflict.
 
 ## 1569. Stash — How do you inspect a stash before use?
 
 چطور محتوای Stash را قبل از اعمال بررسی کنیم؟
 
-> فهرست و diff ورودی انتخابی رو پیش از اعمال می‌بینم.
+> git stash list اسم و ترتیب Stashها رو نشون می‌ده و git stash show -p stash@{n} Diff رو نمایش می‌ده. قبل اعمال باید Base و Scope تغییر رو بررسی کنم.
+
+**Example** اگر چند Stash نیمه‌کاره دارم، اول Diff Stash پرداخت رو می‌بینم تا روی Branch اشتباه اعمال نشه.
 
 ```bash
 git stash list
 git stash show -p 'stash@{0}'
 ```
 
-**Follow-up questions** #1568 تفاوت stash apply و stash pop چیست؟ · #1570 چرا اعمال Stash ممکن است Conflict ایجاد کند؟
+**Follow-up** stash refs، stash apply، stash branch.
 
 ## 1570. Stash — Why might stash application conflict?
 
 چرا اعمال Stash ممکن است Conflict ایجاد کند؟
 
-> زمینهٔ فایل مقصد از زمان ذخیره تغییر کرده است. تغییر ذخیره‌شده رو با پایهٔ فعلی دستی تطبیق می‌دم.
+> Stash بر اساس وضعیت قبلی Index و Working Tree ساخته شده. اگر Branch مقصد تغییر کرده باشه، Patch می‌تونه Conflict داشته باشه. مثل Merge باید Intent رو حل و نتیجه رو تست کنیم.
 
-**Follow-up questions** #1569 چطور محتوای Stash را قبل از اعمال بررسی کنیم؟ · #1568 تفاوت stash apply و stash pop چیست؟
+**Example** بعد از تغییر DTO در main، Stash قدیمی Validation ممکنه Conflict بده. git status و Diff رو بررسی می‌کنم.
+
+**Follow-up** stash apply --index، Base commit، conflict resolution.
 
 ## 1571. Worktrees — What is a linked worktree?
 
-**Scenario** باید هم‌زمان نسخهٔ قدیمی رو اشکال‌زدایی و توسعهٔ شاخهٔ فعلی رو حفظ کنید.
-
 Linked Worktree در Git چیست؟
 
-> درخت کاری مستقل با HEAD و index جدا که مخزن اشیا و بیشتر مرجع‌ها رو شریک است.
+> Linked Worktree اجازه می‌ده چند Working Directory با HEAD و Index جدا از یک Repository Object Database مشترک داشته باشیم.
 
-**Follow-up questions** #1572 چرا به‌جای Stash از Worktree استفاده کنیم؟ · #1573 آیا می‌توان یک Branch فعال را در دو Worktree داشت؟
+**Example** git worktree add ../orders-hotfix -b hotfix/order origin/main محیط جدا برای Hotfix می‌سازه.
+
+**Follow-up** worktree list، common Git dir، branch locking.
 
 ## 1572. Worktrees — Why use it instead of stash?
 
 چرا به‌جای Stash از Worktree استفاده کنیم؟
 
-> دو نسخه هم‌زمان قابل اجرا و مقایسه‌اند و تغییر جاری لازم نیست کنار گذاشته شود.
+> Worktree برای چند کار همزمان مناسب هست، چون بدون Stash کردن یا جابه‌جایی Working Tree می‌تونم Branch جدا داشته باشم. Objectها مشترکن ولی فایل‌ها و Index جدا هستن.
 
-**Follow-up questions** #1571 Linked Worktree در Git چیست؟ · #1573 آیا می‌توان یک Branch فعال را در دو Worktree داشت؟
+**Example** Feature بزرگ رو در یک Directory نگه می‌دارم و در Worktree جدید Bug Production رو اصلاح می‌کنم.
+
+**Follow-up** Stash، Worktree lifecycle، resource isolation.
 
 ## 1573. Worktrees — Can two worktrees use the same checked-out branch?
 
 آیا می‌توان یک Branch فعال را در دو Worktree داشت؟
 
-> به‌طور معمول Git برای جلوگیری از تداخل اجازه نمی‌ده. شاخهٔ دیگر یا detached مناسبه.
+> Git در حالت معمول اجازه نمی‌ده یک Branch نام‌دار در دو Worktree همزمان Checkout بشه تا حرکت Ref باعث ناسازگاری کارها نشه. برای بررسی جدا از Detached HEAD یا Branch دیگر استفاده می‌کنم.
 
-**Follow-up questions** #1572 چرا به‌جای Stash از Worktree استفاده کنیم؟ · #1574 چطور Worktreeهای فعال را فهرست کنیم؟
+**Example** برای Benchmark نسخه قدیمی، Worktree با --detach روی Hash مشخص می‌سازم.
+
+**Follow-up** Branch checkout locking، detached worktree.
 
 ## 1574. Worktrees — How do you inspect active worktrees?
 
 چطور Worktreeهای فعال را فهرست کنیم؟
 
-> مسیرها و شناسهٔ checkout هرکدام رو با فهرست رسمی می‌خوانم.
+> git worktree list مسیر، HEAD و Branch هر Worktree رو نشون می‌ده. قبل حذف Branch یا Cleanup بررسی می‌کنم Worktree هنوز در حال استفاده هست یا نه.
+
+**Example** برای پیدا کردن Branch hotfix که Checkoutشده، worktree list رو نگاه می‌کنم.
 
 ```bash
 git worktree list
 ```
 
-**Follow-up questions** #1573 آیا می‌توان یک Branch فعال را در دو Worktree داشت؟ · #1575 در اجرای دو Worktree چه منابع دیگری را باید جدا کنیم؟
+**Follow-up** worktree remove، prune، lock.
 
 ## 1575. Worktrees — What else must be isolated?
 
 در اجرای دو Worktree چه منابع دیگری را باید جدا کنیم؟
 
-> پورت اجرا، فایل محیط، خروجی build و دادهٔ تست تا دو اجرا در هم دخالت نکنند.
+> Worktree فقط Source و Git State رو جدا می‌کنه. Runtime Resource مثل Port، node_modules، Database و Env ممکنه همچنان مشترک باشه. برای اجرای موازی اون‌ها رو جدا تنظیم می‌کنم.
 
-**Follow-up questions** #1574 چطور Worktreeهای فعال را فهرست کنیم؟ · #1573 آیا می‌توان یک Branch فعال را در دو Worktree داشت؟
+**Example** دو NestJS Worktree با Portهای 3001/3002 و Database تست جدا اجرا می‌شن.
+
+**Follow-up** Environment isolation، docker compose project name، shared cache.
 
 ## 1576. History investigation — When does blame help?
 
-**Scenario** باید بدانیم چه تغییری شرط فعال بودن تخفیف رو عوض کرده است.
-
 چه زمانی git blame مفید است؟
 
-> آخرین commit مرتبط با هر خط رو می‌ده. برای فهم دلیل، diff و توضیح تغییر رو هم می‌خوانم.
+> git blame آخرین Commit مرتبط با هر خط رو نشون می‌ده و برای پیدا کردن Context و دلیل تغییر مفیده. می‌تونم با git show Commit مربوطه رو بررسی کنم.
 
-**Follow-up questions** #1577 چطور تاریخچه یک فایل را با وجود Rename دنبال کنیم؟ · #1578 چطور Commitهایی را پیدا کنیم که تعداد یک رشته خاص را تغییر داده‌اند؟
+**Example** برای درک علت شرط Retry در Payment، blame خط و PR/Issue مرتبط رو می‌خونم.
+
+**Follow-up** git log -L، blame -w، ignore-revs-file.
 
 ## 1577. History investigation — How do you follow file renames?
 
 چطور تاریخچه یک فایل را با وجود Rename دنبال کنیم؟
 
-> برای سابقهٔ یک مسیر با تشخیص تغییر نام از log همراه follow استفاده می‌کنم.
+> git log --follow -- <file> تاریخچه یک فایل رو با تشخیص Rename دنبال می‌کنه. برای Mergeها یا Rename پیچیده محدودیت داره و بهتره Diff و Context هم بررسی بشه.
+
+**Example** وقتی user.service.ts به account.service.ts منتقل شده، --follow تغییرات قدیمی رو پیدا می‌کنه.
 
 ```bash
 git log --follow -- src/pricing.ts
 ```
 
-**Follow-up questions** #1576 چه زمانی git blame مفید است؟ · #1578 چطور Commitهایی را پیدا کنیم که تعداد یک رشته خاص را تغییر داده‌اند؟
+**Follow-up** Rename detection، --find-renames، log --name-status.
 
 ## 1578. History investigation — How do you find a changed string count?
 
 چطور Commitهایی را پیدا کنیم که تعداد یک رشته خاص را تغییر داده‌اند؟
 
-> جست‌وجوی pickaxe با گزینهٔ S تغییر تعداد رخداد رشته رو پیدا می‌کنه.
+> git log -S <string> Commitهایی رو پیدا می‌کنه که تعداد Occurrence رشته مشخص تغییر کرده. برای پیدا کردن اضافه/حذف شدن یک Constant یا API مفیده.
+
+**Example** git log -S 'PAYMENT_TIMEOUT' -- src/ بررسی می‌کنه چه Commitی این رفتار رو وارد کرده.
 
 ```bash
 git log -S 'isEligible' -- src
 ```
 
-**Follow-up questions** #1577 چطور تاریخچه یک فایل را با وجود Rename دنبال کنیم؟ · #1579 گزینه G در git log چه چیزی را جست‌وجو می‌کند؟
+**Follow-up** Pickaxe، -G، regex، git show.
 
 ## 1579. History investigation — What does log with G search?
 
 گزینه G در git log چه چیزی را جست‌وجو می‌کند؟
 
-> خطوط اضافه یا حذف‌شدهٔ diff منطبق با الگوی مشخص رو می‌یابد.
+> git log -G <regex> Commitهایی رو جستجو می‌کنه که خطوط اضافه یا حذف‌شده Diff با Regex Match می‌شن. -S روی تغییر تعداد Occurrence تمرکز داره.
 
-**Follow-up questions** #1578 چطور Commitهایی را پیدا کنیم که تعداد یک رشته خاص را تغییر داده‌اند؟ · #1580 چطور تاریخچه First Parent را بررسی کنیم؟
+**Example** برای پیدا کردن تغییر در الگوی validateToken از git log -G 'validateToken' استفاده می‌کنم.
+
+**Follow-up** Pickaxe -S، regex، pathspec.
 
 ## 1580. History investigation — How do you inspect first-parent history?
 
 چطور تاریخچه First Parent را بررسی کنیم؟
 
-> مسیر اصلی ادغام‌ها رو برای دیدن تحویل قابلیت‌ها مرور می‌کنم.
+> --first-parent در git log هنگام Merge فقط Parent اول رو در مسیر History دنبال می‌کنه. برای دیدن تغییرات ادغام‌شده در main و Release Timeline مفیده.
+
+**Example** git log --first-parent --oneline main لیست نقاط Merge رو برای بررسی Release نشون می‌ده.
 
 ```bash
 git log --first-parent --oneline
 ```
 
-**Follow-up questions** #1579 گزینه G در git log چه چیزی را جست‌وجو می‌کند؟ · #1578 چطور Commitهایی را پیدا کنیم که تعداد یک رشته خاص را تغییر داده‌اند؟
+**Follow-up** Merge commit، ancestry، --graph.
 
 ## 1581. Bisect — What makes bisect efficient?
 
-**Scenario** افت کارایی بین دو نسخهٔ مشخص ایجاد شده و تست اندازه‌گیری قابل اجراست.
-
 چرا git bisect سریع است؟
 
-> هر گام بخش بزرگی از commitهای نامزد رو با یک آزمایش کنار می‌گذارد.
+> Bisect فاصله Commit خوب و خراب رو با انتخاب Commit میانی نصف می‌کنه. اگر رفتار Test بین دو نقطه قابل تشخیص باشه، تعداد بررسی‌ها تقریباً Logarithmic می‌شه.
 
-**Follow-up questions** #1582 good و bad در Bisect چه معنی دارند؟ · #1583 اگر Commit میانی Build نشود چه کنیم؟
+**Example** git bisect start، git bisect bad، git bisect good <known-good> و git bisect run npm test ... برای یافتن منشأ Regression.
+
+**Follow-up** Binary search، skip، bisect reset، deterministic test.
 
 ## 1582. Bisect — What do good and bad mean?
 
 good و bad در Bisect چه معنی دارند؟
 
-> نسخهٔ شاهد سالم و نسخه‌ای که خطا رو به شکل قابل تکرار نشان می‌ده.
+> good یعنی در Commit تست موردنظر رفتار قابل قبول داره و bad یعنی Bug بازتولید می‌شه. این برچسب قضاوت درباره کیفیت کل Commit نیست.
 
-**Follow-up questions** #1581 چرا git bisect سریع است؟ · #1583 اگر Commit میانی Build نشود چه کنیم؟
+**Example** در Bisect نشت حافظه، فقط Metric و Threshold ثابت بعد Workload تعیین می‌کنه good یا bad.
+
+**Follow-up** Test reproducibility، bounds، bisect run.
 
 ## 1583. Bisect — What if a midpoint cannot build?
 
 اگر Commit میانی Build نشود چه کنیم؟
 
-> آن commit رو با skip کنار می‌ذارم. نتیجه ممکنه به چند نامزد محدود شود.
+> اگر Commit میانی Build یا Test قابل اجرا نباشه، با git bisect skip به Git اعلام می‌کنم نتیجه نامشخصه. ممکنه چند Commit کاندید باقی بمونه.
 
-**Follow-up questions** #1582 good و bad در Bisect چه معنی دارند؟ · #1584 چرا تست Flaky می‌تواند نتیجه Bisect را اشتباه کند؟
+**Example** Commit مربوط به Migration ناقص روی محیط تست Build نمی‌شه و فعلاً Skip می‌کنم تا Git نقطه بعدی رو انتخاب کنه.
+
+**Follow-up** bisect skip، exit code 125، ambiguous result.
 
 ## 1584. Bisect — Why can a flaky test mislead bisect?
 
 چرا تست Flaky می‌تواند نتیجه Bisect را اشتباه کند؟
 
-> تشخیص اشتباه می‌تونه کل نیمهٔ حاوی علت واقعی رو کنار بگذارد.
+> Bisect به طبقه‌بندی قابل تکرار good/bad نیاز داره. Flaky Test می‌تونه midpoint اشتباه Label کنه و نیمه صحیح History رو حذف کنه.
 
-**Follow-up questions** #1583 اگر Commit میانی Build نشود چه کنیم؟ · #1585 چطور تأیید کنیم Commit پیدا‌شده واقعاً علت باگ است؟
+**Example** قبل Bisect تست Race رو با Barrier و داده مستقل Deterministic می‌کنم یا چند بار با معیار روشن اجرا می‌کنم.
+
+**Follow-up** Flaky tests، deterministic fixtures، bisect run.
 
 ## 1585. Bisect — How do you confirm the culprit?
 
 چطور تأیید کنیم Commit پیدا‌شده واقعاً علت باگ است؟
 
-> آزمون رو روی commit مشکوک و والدش در محیط یکسان تکرار و تفاوت مربوط رو بررسی می‌کنم.
+> Commit پیشنهادی Bisect رو با Parentش مقایسه می‌کنم و Test بازتولید رو روی هر دو اجرا می‌کنم. سپس Diff و Context رفتار رو تحلیل می‌کنم تا Root Cause تأیید بشه.
 
-**Follow-up questions** #1584 چرا تست Flaky می‌تواند نتیجه Bisect را اشتباه کند؟ · #1583 اگر Commit میانی Build نشود چه کنیم؟
+**Example** اگر Commit تغییر Index علت Latency بود، Benchmark کنترل‌شده روی Parent و Commit انجام می‌دم.
+
+**Follow-up** git show، revert experiment، regression test.
 
 ## 1586. Tags and versions — Lightweight or annotated tag?
 
-**Scenario** نسخهٔ ۲٫۴٫۱ باید بعداً دقیقاً با همان کد و artifact قابل شناسایی باشه.
-
 تفاوت Lightweight Tag و Annotated Tag چیست؟
 
-> تگ lightweight یک نام برای اشاره به نسخه است. تگ annotated پیام، هویت ثبت‌کننده و زمان خودش رو دارد و می‌شه آن رو امضا کرد. برای نسخهٔ رسمی معمولاً annotated رو ترجیح می‌دم.
+> Lightweight Tag فقط Ref به Object هست. Annotated Tag یک Git Object با Message، Tagger و در صورت نیاز Signature داره. برای Release رسمی Annotated یا Signed Tag مناسبه.
 
-**Follow-up questions** #1587 چرا Tag منتشرشده را جابه‌جا نکنیم؟ · #1588 Semantic Versioning چه چیزی را بیان می‌کند؟
+**Example** git tag -a v1.4.0 -m 'Release 1.4.0' و Publish Artifact مربوط به همون Commit.
+
+**Follow-up** git tag -s، SemVer، tag object.
 
 ## 1587. Tags and versions — Why avoid moving published tags?
 
 چرا Tag منتشرشده را جابه‌جا نکنیم؟
 
-> یک نام نسخه نباید برای دریافت‌کنندگان مختلف به محتوای متفاوت اشاره کند.
+> جابجایی Tag منتشرشده باعث می‌شه کاربران یا CI نسخه یکسان رو با Commit متفاوت ببینن و Reproducibility از بین بره. برای اصلاح Release نسخه جدید می‌سازم.
 
-**Follow-up questions** #1586 تفاوت Lightweight Tag و Annotated Tag چیست؟ · #1588 Semantic Versioning چه چیزی را بیان می‌کند؟
+**Example** به‌جای حرکت v2.1.0 به Fix، v2.1.1 رو منتشر می‌کنم و Tag قبلی حفظ می‌شه.
+
+**Follow-up** Immutable release، Signed Tag، Artifact digest.
 
 ## 1588. Tags and versions — What does semantic versioning communicate?
 
 Semantic Versioning چه چیزی را بیان می‌کند؟
 
-> در API پایدار، تغییر ناسازگار major، قابلیت سازگار minor و اصلاح سازگار patch است.
+> SemVer با MAJOR.MINOR.PATCH قرارداد سازگاری رو منتقل می‌کنه. MAJOR برای تغییر ناسازگار API عمومی، MINOR برای قابلیت سازگار و PATCH برای Fix سازگار استفاده می‌شه.
 
-**Follow-up questions** #1587 چرا Tag منتشرشده را جابه‌جا نکنیم؟ · #1589 چطور Docker Image را به Release مشخص مرتبط کنیم؟
+**Example** اگر شکل Response اجباری SDK عوض بشه Major، افزودن Method جدید Minor و Fix Validation Patch هست.
+
+**Follow-up** Pre-release، public API، dependency ranges.
 
 ## 1589. Tags and versions — How do you trace an image to a release?
 
 چطور Docker Image را به Release مشخص مرتبط کنیم؟
 
-> شناسهٔ commit، tag و digest تصویر رو در metadata انتشار و گزارش استقرار مرتبط می‌کنم.
+> در CI Source Commit SHA رو در Artifact Metadata و Image Label یا Tag ثبت و Digest تغییرناپذیر رو برای Deploy ذخیره می‌کنم. با Release Tag ارتباط نسخه و Commit قابل ردیابیه.
 
-**Follow-up questions** #1588 Semantic Versioning چه چیزی را بیان می‌کند؟ · #1590 چرا Changelog نگه داریم؟
+**Example** در Incident از Pod Image Digest به Build، Commit و PR می‌رسم تا Diff نسخه خراب رو پیدا کنم.
+
+**Follow-up** OCI labels، git SHA، immutable artifact، CI provenance.
 
 ## 1590. Tags and versions — Why keep a changelog?
 
 چرا Changelog نگه داریم؟
 
-> تغییر قابل مشاهده، ناسازگاری و گام مهاجرت رو فراتر از فهرست commitها بیان می‌کنه.
+> Changelog خلاصه تغییرات قابل مشاهده برای کاربران و عملیات رو ثبت می‌کنه. برای Release، Migration، Breaking Change و Fix امنیتی کمک می‌کنه تیم اثر Deploy رو بفهمه.
 
-**Follow-up questions** #1589 چطور Docker Image را به Release مشخص مرتبط کنیم؟ · #1588 Semantic Versioning چه چیزی را بیان می‌کند؟
+**Example** در v2.4 Migration جدید و تغییر Endpoint قدیمی رو همراه نسخه و اقدام لازم توضیح می‌دم.
+
+**Follow-up** SemVer، Release Notes، Conventional Commits.
 
 ## 1591. Repository hygiene — Why can an ignored file still appear in a diff?
 
-**Scenario** فایل‌های محلی محیط و خروجی build نباید همراه کد منتشر شوند.
-
 چرا فایلی که Ignore شده هنوز در Diff دیده می‌شود؟
 
-> فایل از قبل ردیابی شده است. gitignore عموماً فقط روی مسیر ردیابی‌نشده اثر دارد.
+> .gitignore روی فایل Untracked اثر می‌ذاره؛ اگر فایل از قبل Tracked باشه تغییرش همچنان دیده می‌شه. برای خارج کردن از Index باید تصمیم آگاهانه گرفت.
 
-**Follow-up questions** #1592 چطور بفهمیم کدام قانون gitignore یک فایل را Ignore کرده است؟ · #1593 gitattributes چه رفتاری را کنترل می‌کند؟
+**Example** اگر dist قبلاً Commit شده، اضافه کردن به .gitignore کافی نیست. git rm --cached با بررسی Scope و حفظ فایل محلی لازم می‌شه.
+
+**Follow-up** Tracked files، git rm --cached، ignore rule.
 
 ## 1592. Repository hygiene — How do you learn which rule ignored a path?
 
 چطور بفهمیم کدام قانون gitignore یک فایل را Ignore کرده است؟
 
-> منبع و الگوی منطبق رو با check-ignore بررسی می‌کنم.
+> git check-ignore -v <path> نشون می‌ده چه Patternی و از کدوم فایل باعث Ignore شدن شده. برای فایل Tracked می‌شه با --no-index بررسی کرد.
+
+**Example** وقتی Migration جدید در git status دیده نمی‌شه، check-ignore -v مسیر رو بررسی می‌کنم.
 
 ```bash
 git check-ignore -v -- .env
 ```
 
-**Follow-up questions** #1591 چرا فایلی که Ignore شده هنوز در Diff دیده می‌شود؟ · #1593 gitattributes چه رفتاری را کنترل می‌کند؟
+**Follow-up** .gitignore، global excludes، .git/info/exclude.
 
 ## 1593. Repository hygiene — What does gitattributes control?
 
 gitattributes چه رفتاری را کنترل می‌کند؟
 
-> رفتار مسیرها مثل عادی‌سازی پایان خط، تشخیص متن و تنظیمات diff.
+> .gitattributes ویژگی‌های Pathها مانند Text/Binary، Line Ending، Diff/Merge Driver و Filter رو تنظیم می‌کنه. باعث رفتار سازگارتر بین محیط‌ها می‌شه.
 
-**Follow-up questions** #1592 چطور بفهمیم کدام قانون gitignore یک فایل را Ignore کرده است؟ · #1594 Git LFS چه کاربردی دارد؟
+**Example** برای Shell Scriptها eol=lf و برای فایل Binary diff غیرفعال یا Git LFS Filter تنظیم می‌کنم.
+
+**Follow-up** CRLF/LF، merge driver، Git LFS، text normalization.
 
 ## 1594. Repository hygiene — Why use Git LFS?
 
 Git LFS چه کاربردی دارد؟
 
-> برای فایل باینری بزرگ، اشاره‌گر در Git و محتوای حجیم در فضای جدا نگهداری می‌شه.
+> Git LFS فایل حجیم رو با Pointer کوچک در Git و محتوای واقعی در LFS Storage مدیریت می‌کنه. Clone تاریخچه Git سبک‌تر می‌شه ولی برای Build به دسترسی LFS Object نیاز هست.
 
-**Follow-up questions** #1593 gitattributes چه رفتاری را کنترل می‌کند؟ · #1595 اگر Credential داخل Git Commit شده باشد چه کنیم؟
+**Example** برای Asset مدل بزرگ از LFS Track استفاده و CI رو با Fetch محتوا تنظیم می‌کنم.
+
+**Follow-up** LFS pointer، Storage quota، migration، artifact registry.
 
 ## 1595. Repository hygiene — What if a credential was committed?
 
 اگر Credential داخل Git Commit شده باشد چه کنیم؟
 
-> ابتدا آن رو لغو یا جایگزین و دامنهٔ دسترسی رو بررسی می‌کنم. پاک کردن فایل به‌تنهایی افشا رو رفع نمی‌کنه.
+> اگر Credential وارد Commit شد، اول Key رو Rotate/Revoke می‌کنم چون History ممکنه Clone شده باشه. سپس Scope افشا، Log و History Rewrite هماهنگ در صورت نیاز رو مدیریت می‌کنم. حذف فایل در Commit جدید کافی نیست.
 
-**Follow-up questions** #1594 Git LFS چه کاربردی دارد؟ · #1593 gitattributes چه رفتاری را کنترل می‌کند؟
+**Example** API Key افشاشده رو از Secret Manager ابطال و Secret Scan در CI و Repo فعال می‌کنم.
+
+**Follow-up** git filter-repo، Incident Response، secret scanning و rotation.
 
 ## 1596. Pull request workflow — Why keep PRs small?
 
-**Scenario** تیم هشت‌نفره هر روز چند PR دارد و صف بازبینی کند شده است.
-
 چرا PRها را کوچک نگه داریم؟
 
-> هدف روشن‌تر، بازخورد سریع‌تر و دامنهٔ بازگشت محدودتر می‌شه.
+> PR کوچک بررسی Intent، Risk و Test رو سریع‌تر می‌کنه و احتمال Conflict و خطای Review رو کاهش می‌ده. باید یک تغییر قابل Merge مستقل داشته باشه.
 
-**Follow-up questions** #1597 توضیحات Pull Request چه اطلاعاتی داشته باشد؟ · #1598 Merge Queue چه مشکلی را حل می‌کند؟
+**Example** Refactor بزرگ Payment رو به استخراج Interface، افزودن Implementation و Switch با Feature Flag تقسیم می‌کنم.
+
+**Follow-up** Atomic changes، review latency، stacked PR.
 
 ## 1597. Pull request workflow — What belongs in the PR description?
 
 توضیحات Pull Request چه اطلاعاتی داشته باشد؟
 
-> مسئله، تصمیم، شواهد تست، اثر انتشار و روش بازگشت در تغییر پرریسک.
+> PR Description باید مشکل، دلیل تغییر، Scope، تست انجام‌شده و ریسک Deploy/DB Migration رو توضیح بده. Reviewer باید بدون Chat Context بتونه تغییر رو ارزیابی کنه.
 
-**Follow-up questions** #1596 چرا PRها را کوچک نگه داریم؟ · #1598 Merge Queue چه مشکلی را حل می‌کند؟
+**Example** برای افزودن Index توضیح می‌دم کدوم Query کند بوده، EXPLAIN چه تغییری کرده و Migration/Rollback Plan چیه.
+
+**Follow-up** Issue link، Test evidence، rollout plan.
 
 ## 1598. Pull request workflow — What does a merge queue solve?
 
 Merge Queue چه مشکلی را حل می‌کند؟
 
-> تغییرات رو با پایه و ورودی‌های جلوتر در صف تست می‌کنه تا نتیجهٔ ادغام هم سالم بماند.
+> Merge Queue PRهای آماده رو روی Base به‌روز با ترکیب موردنظر CI تست می‌کنه و به ترتیب ادغام می‌کنه. از سبز بودن PRهای مستقل ولی خراب شدن main بعد ترکیب جلوگیری می‌کنه.
 
-**Follow-up questions** #1599 چه زمانی Squash Merge مناسب است؟ · #1597 توضیحات Pull Request چه اطلاعاتی داشته باشد؟
+**Example** دو PR مستقل روی API Contract پاس شدن؛ Merge Queue روی Base شامل PR قبلی تست می‌گیره تا Conflict معنایی معلوم بشه.
+
+**Follow-up** Required checks، integration CI، branch protection.
 
 ## 1599. Pull request workflow — When is squash merge suitable?
 
 چه زمانی Squash Merge مناسب است؟
 
-> وقتی کل PR یک تغییر منطقی است و commitهای میانی ارزش تاریخی مستقل ندارند.
+> Squash Merge کل تغییرات PR رو در یک Commit روی مقصد ثبت می‌کنه. History مقصد ساده و Revert سطح Feature راحت می‌شه اما Commitهای جزئی PR در Branch مقصد باقی نمی‌مونن.
 
-**Follow-up questions** #1598 Merge Queue چه مشکلی را حل می‌کند؟ · #1600 چطور گلوگاه‌های Code Review را اندازه بگیریم؟
+**Example** برای Feature با WIP Commit زیاد، یک Squash Commit با Message دقیق و لینک PR می‌سازم.
+
+**Follow-up** Merge commit، rebase merge، traceability.
 
 ## 1600. Pull request workflow — How do you measure review bottlenecks?
 
 چطور گلوگاه‌های Code Review را اندازه بگیریم؟
 
-> زمان تا اولین بازخورد، مدت انتظار تصمیم، اندازهٔ تغییر و تعداد دورهای اصلاح رو با هم می‌سنجم.
+> برای سنجش Bottleneck Review زمان از Open PR تا اولین Review، زمان Update تا Merge، اندازه Diff و تعداد رفت‌وبرگشت‌ها رو بررسی می‌کنم. Metric رو برای بهبود فرآیند می‌سنجم و کیفیت Review رو هم لحاظ می‌کنم.
 
-**Follow-up questions** #1599 چه زمانی Squash Merge مناسب است؟ · #1598 Merge Queue چه مشکلی را حل می‌کند؟
+**Example** اگر PRهای بزرگ سه روز منتظر Reviewer می‌مونن، Scope کوچک‌تر، Code Ownership و Review SLA تیمی تعریف می‌کنم.
 
-## 1601. How does Git manage changes internally?
+**Follow-up** Lead time، cycle time، review queue، team metrics.
 
-معماری داخلی Git چگونه کار می‌کند؟ تفاوت Working Directory، Staging Area
-و Repository چیست؟
+## 1696. How does Git manage changes internally?
 
-> Git سه فضای اصلی دارد: Working Directory محل تغییر فایل‌ها، Staging
-> Area محل آماده‌سازی تغییرات برای Commit و Repository محل نگهداری
-> Objectها و تاریخچه است. با `git add` محتوای فایل به‌صورت Blob ذخیره و
-> Index به آن اشاره می‌کند. با `git commit` یک Commit Object ساخته می‌شود
-> که به Tree و Commit والد اشاره دارد.
+معماری داخلی Git چگونه کار می‌کند؟ تفاوت Working Directory، Staging Area و Repository چیست؟
 
-از دید مهندسی، Staging Area امکان ساخت Atomic Commit را فراهم می‌کند و
-باعث می‌شود تغییرات مستقل، قابل بررسی و قابل بازگشت باشند.
+> Git سه فضای اصلی داره: Working Directory محل تغییر فایل‌ها، Staging Area محل آماده‌سازی تغییرات برای Commit و Repository محل نگهداری Objectها و تاریخچه هست. با `git add` محتوای فایل به‌صورت Blob ذخیره و Index به آن اشاره می‌کنه. با `git commit` یک Commit Object ساخته می‌شه که به Tree و Commit والد اشاره داره.
 
-**Follow-up questions** #1602 Git Objects چیست؟ · #1603 تفاوت HEAD و
-Branch چیست؟
+**Example** سه فایل تغییر کردن ولی فقط git add src/user.service.ts رو اجرا می‌کنم و دقیقاً همون تغییر رو با git commit ثبت می‌کنم.
 
-**کلیدواژه‌ها** Working Directory، Staging Area، Index، Repository،
-Atomic Commit
+**Follow-up** Git Objects چیست؟ · تفاوت HEAD و Branch چیست؟
 
----
+**کلیدواژه‌ها** Working Directory، Staging Area، Index، Repository، Atomic Commit
 
-## 1602. What are the four main Git objects?
+## 1697. What are the four main Git objects?
 
 چهار نوع اصلی Git Object یعنی Blob، Tree، Commit و Tag را توضیح دهید.
 
-> Blob محتوای فایل را نگهداری می‌کند. Tree ساختار دایرکتوری و ارجاع به
-> Blobها و Treeهای دیگر را نگهداری می‌کند. Commit به یک Tree، Commitهای
-> والد و اطلاعاتی مانند Author و Message اشاره می‌کند. Tag برای نام‌گذاری
-> یک نسخه یا Object مشخص استفاده می‌شود. Git مبتنی بر Snapshot است، نه
-> ذخیره صرفاً Diff تغییرات؛ البته برای بهینه‌سازی از مکانیزم‌هایی مانند
-> Delta Compression استفاده می‌کند.
+> Blob محتوای فایل رو نگهداری می‌کنه. Tree ساختار دایرکتوری و ارجاع به Blobها و Treeهای دیگر رو نگهداری می‌کنه. Commit به یک Tree، Commitهای والد و اطلاعاتی مانند Author و Message اشاره می‌کنه. Tag برای نام‌گذاری یک نسخه یا Object مشخص استفاده می‌شه. Git مبتنی بر Snapshot است، نه ذخیره صرفاً Diff تغییرات؛ البته برای بهینه‌سازی از مکانیزم‌هایی مانند Delta Compression استفاده می‌کنه.
 
-از دید مهندسی، این ساختار امکان مدیریت نسخه‌ها، استفاده مجدد از داده‌های
-یکسان و بازیابی وضعیت پروژه در هر Commit را فراهم می‌کند.
+**Example** git cat-file -p HEAD به Tree و Parent اشاره می‌کنه. git ls-tree HEAD محتوای Snapshot رو نشون می‌ده. Annotated Tag خودش یک Object هست.
 
-**Follow-up questions** #1603 Lightweight Tag و Annotated Tag چه تفاوتی
-دارند؟ · #1604 Git Hash چگونه تولید می‌شود؟
+**Follow-up** Lightweight Tag و Annotated Tag چه تفاوتی دارند؟ · Git Hash چگونه تولید می‌شود؟
 
 **کلیدواژه‌ها** Blob، Tree، Commit، Tag، Snapshot، Object Database
 
----
-
-## 1603. What are HEAD and Detached HEAD?
+## 1698. What are HEAD and Detached HEAD?
 
 مفهوم HEAD چیست؟ تفاوت HEAD، Branch و Detached HEAD را توضیح دهید.
 
-> HEAD یک Reference است که موقعیت فعلی Checkout را مشخص می‌کند. در حالت
-> معمول به Branch فعلی اشاره دارد و Branch نیز به آخرین Commit خود اشاره
-> می‌کند. در Detached HEAD مستقیماً روی یک Commit قرار می‌گیریم. اگر در این
-> وضعیت Commit جدیدی ایجاد کنیم، Commit ساخته می‌شود اما Branch معمولی
-> به‌صورت خودکار به آن اشاره نمی‌کند.
+> HEAD یک Reference است که موقعیت فعلی Checkout رو مشخص می‌کنه. در حالت معمول به Branch فعلی اشاره داره و Branch نیز به آخرین Commit خود اشاره می‌کنه. در Detached HEAD مستقیماً روی یک Commit قرار می‌گیریم. اگر در این وضعیت Commit جدیدی ایجاد کنیم، Commit ساخته می‌شه اما Branch معمولی به‌صورت خودکار به آن اشاره نمی‌کنه.
 
-برای جلوگیری از گم شدن Reference هنگام ادامه توسعه، بهتر است یک Branch
-جدید ایجاد کنیم:
+**Example** اگر روی git switch --detach <hash> تغییر مفید ساختم، با git switch -c recovered قبل از ترک Detached HEAD یک Ref قابل دسترسی می‌سازم.
 
 ```bash
 git switch -c feature/recovered-work
 ```
 
-**Follow-up questions** #1604 تفاوت SHA-1 و SHA-256 چیست؟ · #1605 چرا
-Rebase شناسه Commitها را تغییر می‌دهد؟
+**Follow-up** تفاوت SHA-1 و SHA-256 چیست؟ · چرا Rebase شناسه Commitها را تغییر می‌دهد؟
 
 **کلیدواژه‌ها** HEAD، Branch، Detached HEAD، Reference، Checkout
 
----
+## 1699. How does Git identify objects using hashes?
 
-## 1604. How does Git identify objects using hashes?
+Git چگونه از Hash برای شناسایی Objectها استفاده می‌کند؟ چرا تغییر یک کاراکتر می‌تواند Hash یک Object را تغییر دهد؟
 
-Git چگونه از Hash برای شناسایی Objectها استفاده می‌کند؟ چرا تغییر یک
-کاراکتر می‌تواند Hash یک Object را تغییر دهد؟
+> Git از Content Addressable Storage استفاده می‌کنه؛ یعنی هر Object براساس محتوای خود شناسه دریافت می‌کنه. در محاسبه Hash، نوع Object، اندازه و محتوای آن دخیل هستن. با تغییر محتوا، Hash جدیدی تولید می‌شه. Git به‌صورت سنتی از SHA-1 استفاده می‌کنه و SHA-256 نیز در Repositoryهای جدید پشتیبانی می‌شه.
 
-> Git از Content Addressable Storage استفاده می‌کند؛ یعنی هر Object
-> براساس محتوای خود شناسه دریافت می‌کند. در محاسبه Hash، نوع Object،
-> اندازه و محتوای آن دخیل هستند. با تغییر محتوا، Hash جدیدی تولید می‌شود.
-> Git به‌صورت سنتی از SHA-1 استفاده می‌کند و SHA-256 نیز در Repositoryهای
-> جدید پشتیبانی می‌شود.
+**Example** git hash-object src/app.ts شناسه Blob رو می‌ده. در Commit تغییر Message یا Parent هم Hash جدید تولید می‌کنه.
 
-از دید مهندسی، Hash امکان شناسایی Objectها، بررسی یکپارچگی داده‌ها و
-جلوگیری از ذخیره‌سازی تکراری محتوا را فراهم می‌کند.
+**Follow-up** Git Merge و Rebase چه تفاوتی دارند؟ · Three-way Merge چگونه کار می‌کند؟
 
-**Follow-up questions** #1605 Git Merge و Rebase چه تفاوتی دارند؟ ·
-#1606 Three-way Merge چگونه کار می‌کند؟
+**کلیدواژه‌ها** Hash، SHA-1، SHA-256، Content Addressable Storage، Integrity
 
-**کلیدواژه‌ها** Hash، SHA-1، SHA-256، Content Addressable Storage،
-Integrity
-
----
-
-## 1605. How do merge and rebase differ?
+## 1700. How do merge and rebase differ in a team workflow?
 
 فرق merge و rebase چیست؟
 
-> Merge دو تاریخچه را به هم می‌رساند و ممکن است یک Commit ادغام بسازد.
-> Rebase تغییرات شاخه را روی مبنای تازه دوباره اعمال می‌کند، پس شناسه
-> Commitهای بازپخش‌شده عوض می‌شود. برای شاخه شخصی قبل از PR از Rebase
-> استفاده می‌کنم. بازنویسی شاخه مشترک نیاز به هماهنگی دارد.
+> Merge دو تاریخچه رو به هم می‌رساند و ممکن است یک Commit ادغام بسازد. Rebase تغییرات شاخه رو روی مبنای تازه دوباره اعمال می‌کنه، پس شناسه Commitهای بازپخش‌شده عوض می‌شه. برای شاخه شخصی قبل از PR از Rebase استفاده می‌کنم. بازنویسی شاخه مشترک نیاز به هماهنگی داره.
 
-برای مرتب کردن شاخه شخصی قبل از PR می‌توانم Rebase کنم. بازنویسی شاخه‌ای
-که دیگران روی آن کار کرده‌اند نیاز به هماهنگی دارد.
+**Example** Feature Branch شخصی رو روی origin/main Rebase می‌کنم و برای Branch مشترک Merge یا Policy تیم رو دنبال می‌کنم.
 
-**Follow-up questions** #1606 Fast-Forward Merge چیست؟ · #1607 Three-way
-Merge چگونه کار می‌کند؟
+**Follow-up** Fast-Forward Merge چیست؟ · Three-way Merge چگونه کار می‌کند؟
 
 **کلیدواژه‌ها** Merge، Rebase، History، Fast-Forward، Merge Commit
 
----
-
-## 1606. How do you resolve merge conflicts?
+## 1701. How do you resolve merge conflicts?
 
 Git چگونه Merge Conflict را تشخیص می‌دهد و چطور باید آن را حل کرد؟
 
-> Git معمولاً از Three-way Merge استفاده می‌کند و سه نسخه Base، Ours و
-> Theirs را بررسی می‌کند. اگر تغییرات دو شاخه ناسازگار باشند و Git نتواند
-> نتیجه نهایی را تشخیص دهد، Conflict ایجاد می‌شود. ابتدا فایل‌های دارای
-> تعارض را شناسایی می‌کنم، منطق هر دو تغییر را بررسی می‌کنم، نتیجه مناسب
-> را پیاده‌سازی می‌کنم و پس از اجرای تست‌ها تغییرات را Stage می‌کنم.
+> Git معمولاً از Three-way Merge استفاده می‌کنه و سه نسخه Base، Ours و Theirs رو بررسی می‌کنه. اگر تغییرات دو شاخه ناسازگار باشند و Git نتواند نتیجه نهایی رو تشخیص دهد، Conflict ایجاد می‌شه. ابتدا فایل‌های دارای تعارض رو شناسایی می‌کنم، منطق هر دو تغییر رو بررسی می‌کنم، نتیجه مناسب رو پیاده‌سازی می‌کنم و پس از اجرای تست‌ها تغییرات رو Stage می‌کنم.
+
+**Example** با git diff --name-only --diff-filter=U فایل‌ها رو پیدا می‌کنم. منطق هر دو تغییر رو با Test بررسی و فایل حل‌شده رو Stage می‌کنم.
 
 ```bash
 git diff --name-only --diff-filter=U
@@ -1067,28 +1163,17 @@ git add src/payment.service.ts
 git commit
 ```
 
-از دید Technical Lead، Conflictهای مکرر ممکن است نشانه وابستگی زیاد
-ماژول‌ها یا ضعف در تقسیم مسئولیت تیم باشند.
-
-**Follow-up questions** #1607 تفاوت Ours و Theirs چیست؟ · #1608 چگونه
-Conflictهای مکرر را کاهش می‌دهیم؟
+**Follow-up** تفاوت Ours و Theirs چیست؟ · چگونه Conflictهای مکرر را کاهش می‌دهیم؟
 
 **کلیدواژه‌ها** Merge Conflict، Three-way Merge، Base، Ours، Theirs
 
----
-
-## 1607. What are the differences between reset, revert and restore?
+## 1702. What are the differences between reset, revert and restore?
 
 تفاوت Reset، Revert و Restore چیست و هرکدام چه کاربردی دارند؟
 
-> Reset برای جابه‌جایی HEAD و تغییر وضعیت Index و Working Directory
-> استفاده می‌شود. در Soft فقط HEAD جابه‌جا می‌شود، در Mixed علاوه بر HEAD،
-> Index هم بازنشانی می‌شود و در Hard هر سه بخش تغییر می‌کنند. Revert یک
-> Commit جدید برای معکوس کردن اثر Commit قبلی می‌سازد. Restore برای
-> بازگرداندن محتوای فایل‌ها استفاده می‌شود.
+> Reset برای جابه‌جایی HEAD و تغییر وضعیت Index و Working Directory استفاده می‌شه. در Soft فقط HEAD جابه‌جا می‌شه، در Mixed علاوه بر HEAD، Index هم بازنشانی می‌شه و در Hard هر سه بخش تغییر می‌کنن. Revert یک Commit جدید برای معکوس کردن اثر Commit قبلی می‌سازد. Restore برای بازگرداندن محتوای فایل‌ها استفاده می‌شه.
 
-برای اصلاح Commit منتشرشده روی Main معمولاً Revert را انتخاب می‌کنم، چون
-تاریخچه مشترک را بازنویسی نمی‌کند.
+**Example** برای Commit اشتباه روی main از git revert <hash> و برای آماده‌سازی دوباره Commit محلی از git reset --soft HEAD~1 استفاده می‌کنم. Hard reset ممکنه تغییرات محلی رو حذف کنه.
 
 ```bash
 git reset --soft HEAD~1
@@ -1096,87 +1181,264 @@ git revert <commit-hash>
 git restore src/app.ts
 ```
 
-**Follow-up questions** #1608 تفاوت Reset Soft و Mixed چیست؟ · #1609 چرا
-Revert برای Main امن‌تر است؟
+**Follow-up** تفاوت Reset Soft و Mixed چیست؟ · چرا Revert برای Main امن‌تر است؟
 
 **کلیدواژه‌ها** Reset، Revert، Restore، HEAD، Index، Working Directory
 
----
-
-## 1608. How can you recover lost commits using reflog?
+## 1703. How can you recover lost commits using reflog?
 
 Git Reflog چیست و چگونه می‌توان Commitهای ازدست‌رفته را بازیابی کرد؟
 
-> Reflog تاریخچه جابه‌جایی Referenceهای محلی را نگهداری می‌کند. برخلاف Git
-> Log که Commitهای قابل دسترس از Referenceهای فعلی را نمایش می‌دهد،
-> Reflog حرکت‌های قبلی HEAD و Referenceها را نیز ثبت می‌کند. اگر اشتباهاً
-> Reset انجام داده باشیم، می‌توانیم شناسه Commit قبلی را پیدا کنیم و یک
-> Branch جدید برای بازیابی آن بسازیم.
+> Reflog تاریخچه جابه‌جایی Referenceهای محلی رو نگهداری می‌کنه. برخلاف Git Log که Commitهای قابل دسترس از Referenceهای فعلی رو نمایش می‌دهد، Reflog حرکت‌های قبلی HEAD و Referenceها رو نیز ثبت می‌کنه. اگر اشتباهاً Reset انجام داده باشیم، می‌تونیم شناسه Commit قبلی رو پیدا کنیم و یک Branch جدید برای بازیابی آن بسازیم.
+
+**Example** با git reflog شناسه Tip قبلی رو پیدا می‌کنم، با git show بررسی و با git branch recovery <hash> حفظ می‌کنم.
 
 ```bash
 git reflog
 git branch recovery <commit-hash>
 ```
 
-Reflog محلی است و جایگزین Backup نیست؛ چون اطلاعات آن ممکن است بعد از
-انقضای دوره نگهداری و Garbage Collection از دسترس خارج شوند.
-
-**Follow-up questions** #1609 تفاوت Git Log و Reflog چیست؟ · #1610
-Garbage Collection در Git چیست؟
+**Follow-up** تفاوت Git Log و Reflog چیست؟ · Garbage Collection در Git چیست؟
 
 **کلیدواژه‌ها** Reflog، Recovery، Reset، Reference، Garbage Collection
 
----
-
-## 1609. How do fetch and pull differ?
+## 1704. How do fetch and pull differ?
 
 تفاوت Git Fetch و Pull چیست؟ Remote Tracking Branch چه کاربردی دارد؟
 
-> Local Branch شاخه موجود در Repository محلی است. Remote Tracking Branch
-> یک Reference محلی است که آخرین وضعیت شناخته‌شده Branch راه دور را
-> نگهداری می‌کند. Fetch اطلاعات جدید را دریافت می‌کند و Remote Tracking
-> Branchها را به‌روزرسانی می‌کند، اما Branch فعلی را ادغام نمی‌کند. Pull
-> معمولاً ابتدا Fetch و سپس Merge یا Rebase انجام می‌دهد.
+> Local Branch شاخه موجود در Repository محلی هست. Remote Tracking Branch یک Reference محلی است که آخرین وضعیت شناخته‌شده Branch راه دور رو نگهداری می‌کنه. Fetch اطلاعات جدید رو دریافت می‌کنه و Remote Tracking Branchها رو به‌روزرسانی می‌کنه، اما Branch فعلی رو ادغام نمی‌کنه. Pull معمولاً ابتدا Fetch و سپس Merge یا Rebase انجام می‌دهد.
 
-در تیم‌های چندنفره، ترجیح می‌دهم ابتدا Fetch انجام دهم و تغییرات Remote را
-بررسی کنم تا قبل از ادغام از وضعیت تاریخچه مطلع باشم.
+**Example** git fetch origin رو اجرا و git log HEAD..origin/main رو بررسی می‌کنم؛ سپس طبق Workflow با merge یا rebase ادغام می‌کنم.
 
 ```bash
 git fetch origin
 git log --oneline --graph --all
 ```
 
-**Follow-up questions** #1610 تفاوت Origin و Upstream چیست؟ · #1611
-تفاوت Pull با Rebase و Pull با Merge چیست؟
+**Follow-up** تفاوت Origin و Upstream چیست؟ · تفاوت Pull با Rebase و Pull با Merge چیست؟
 
 **کلیدواژه‌ها** Fetch، Pull، Remote، Remote Tracking Branch، Origin
 
----
+## 1705. What are the risks of force push?
 
-## 1610. What are the risks of force push?
+تفاوت `git push --force` و `git push --force-with-lease` چیست و چرا Force Push خطرناک است؟
 
-تفاوت `git push --force` و `git push --force-with-lease` چیست و چرا
-Force Push خطرناک است؟
+> Force Push برای بازنویسی Reference راه دور استفاده می‌شه و ممکن است Commitهای جدیدی رو که دیگران Push کرده‌اند از تاریخچه Branch حذف کند. Force With Lease قبل از بازنویسی بررسی می‌کنه که Reference راه دور هنوز با مقدار مورد انتظار مطابقت داشته باشد. در تیم چندنفره برای جلوگیری از حذف تغییرات دیگران، Force With Lease رو به Force Push ترجیح می‌دم.
 
-> Force Push برای بازنویسی Reference راه دور استفاده می‌شود و ممکن است
-> Commitهای جدیدی را که دیگران Push کرده‌اند از تاریخچه Branch حذف کند.
-> Force With Lease قبل از بازنویسی بررسی می‌کند که Reference راه دور هنوز
-> با مقدار مورد انتظار مطابقت داشته باشد. در تیم چندنفره برای جلوگیری از
-> حذف تغییرات دیگران، Force With Lease را به Force Push ترجیح می‌دهم.
+**Example** برای Branch شخصی بعد از Rebase از git push --force-with-lease با Expected Ref معتبر استفاده می‌کنم. main و release Protected هستن.
 
 ```bash
 git push --force-with-lease
 ```
 
-از دید Technical Lead، روی Main و Release Branch باید Branch Protection
-فعال باشد، دسترسی مستقیم Push محدود شود و تغییرات از طریق PR انجام شوند.
+**Follow-up** تفاوت Force With Lease و Force چیست؟ · Branch Protection چه مشکلاتی را حل می‌کند؟
 
-**Follow-up questions** #1611 تفاوت Force With Lease و Force چیست؟ ·
-#1612 Branch Protection چه مشکلاتی را حل می‌کند؟
+**کلیدواژه‌ها** Force Push، Force With Lease، Branch Protection، Remote History
 
-**کلیدواژه‌ها** Force Push، Force With Lease، Branch Protection، Remote
-History
+## 1773. What is a Git Blob object?
+
+Blob در Git چیست؟
+
+> Blob محتوای یک فایل رو به شکل Object ذخیره می‌کنه و نام فایل یا Path رو نداره. شناسه Blob از نوع، اندازه و محتوا محاسبه می‌شه؛ فایل‌های دارای محتوای یکسان می‌تونن به همون Blob اشاره کنن.
+
+**Example** با git hash-object src/app.ts شناسه Blob محتوای فایل رو بررسی می‌کنم. تغییر نام بدون تغییر محتوا لزوماً Blob جدید نمی‌سازه.
+
+**Follow-up** Content-addressable storage، Tree و Git Hash.
+
+**کلیدواژه‌ها** Git blob object
+
+## 1774. What is a Git Tree object?
+
+Tree در Git چیست؟
+
+> Tree ساختار یک دایرکتوری رو ثبت می‌کنه. برای هر Entry نام، Mode و شناسه Blob یا Tree زیرشاخه رو نگه می‌داره. Commit به Tree ریشه Snapshot اشاره می‌کنه.
+
+**Example** git ls-tree HEAD رو برای دیدن Objectهای دایرکتوری ریشه Commit اجرا می‌کنم.
+
+**Follow-up** Blob، Commit، File Mode و Snapshot.
+
+**کلیدواژه‌ها** Git tree object
+
+## 1775. What is a Git Commit object?
+
+Commit Object در Git چیست؟
+
+> Commit به Tree مربوط به Snapshot، Parentهای قبلی، Author، Committer و Message اشاره می‌کنه. چون شناسه از این محتوا ساخته می‌شه، تغییر Parent یا Message شناسه جدید ایجاد می‌کنه.
+
+**Example** git cat-file -p HEAD اطلاعات Commit و Tree رو نشون می‌ده. در Merge Commit معمولاً دو Parent داریم.
+
+**Follow-up** Commit DAG، SHA، Rebase و Amend.
+
+**کلیدواژه‌ها** Git commit object parent tree
+
+## 1776. What is a Git Tag object?
+
+Tag در Git چیست؟
+
+> Tag برای علامت‌گذاری یک Object مشخص مثل نسخه منتشرشده استفاده می‌شه. Lightweight Tag فقط Ref هست ولی Annotated Tag یک Object جدا با Tagger، Message و Target داره و می‌تونه امضاشده باشه.
+
+**Example** برای انتشار v2.3.0 از git tag -a v2.3.0 -m 'Release 2.3.0' استفاده می‌کنم و CI رو به همون Commit/Image وصل می‌کنم.
+
+**Follow-up** Annotated vs Lightweight، signed tag، Release و immutability.
+
+**کلیدواژه‌ها** Git tag object annotated lightweight
+
+## 1777. What does git cherry-pick do?
+
+Cherry-pick در Git چیست و چه زمانی استفاده می‌شود؟
+
+> cherry-pick اثر تغییر Commit مشخص رو روی Branch فعلی اعمال می‌کنه و معمولاً Commit جدید با Parent و Hash جدید می‌سازه. برای Backport مناسب هست و ممکنه Conflict ایجاد کنه.
+
+**Example** برای اصلاح امنیتی روی release/2.x، Commit اصلاحی main رو با git cherry-pick -x <hash> منتقل می‌کنم و تست نسخه قدیمی رو اجرا می‌کنم.
+
+**Follow-up** Conflict، --continue، --abort، -x و Duplicate changes.
+
+**کلیدواژه‌ها** git cherry-pick backport
+
+## 1778. What does squash do during interactive rebase?
+
+دستور squash در Interactive Rebase چه کاری انجام می‌دهد؟
+
+> squash تغییرات Commit فعلی رو با Commit قبلی ترکیب می‌کنه و امکان ویرایش Commit Message ترکیبی رو می‌ده. نتیجه Commit جدید با شناسه جدیده و برای مرتب‌سازی تاریخچه Branch شخصی قبل PR کاربرد داره.
+
+**Example** در git rebase -i HEAD~3، Commit اول pick و دو Commit اصلاحی squash می‌شن تا یک تغییر منطقی باقی بمونه.
+
+**Follow-up** fixup، pick، reword، History Rewrite.
+
+**کلیدواژه‌ها** git rebase interactive squash
+
+## 1779. What does fixup do during interactive rebase?
+
+دستور fixup در Interactive Rebase چیست؟
+
+> fixup مثل squash تغییرات Commit رو با قبلی ترکیب می‌کنه ولی در حالت معمول Message Commit اصلاحی رو کنار می‌ذاره. با git commit --fixup و rebase --autosquash می‌تونم اصلاح کوچک رو به Commit هدف وصل کنم.
+
+**Example** بعد از Review روی Commit افزودن Validation، یک Fixup ایجاد و قبل از Merge تاریخچه شخصی رو Autosquash می‌کنم.
+
+**Follow-up** squash، autosquash، fixup -c، Branch Protection.
+
+**کلیدواژه‌ها** git fixup autosquash rebase
+
+## 1780. What does drop do during interactive rebase?
+
+دستور drop در Interactive Rebase چیست؟
+
+> drop یک Commit رو از فهرست Rebase حذف می‌کنه تا اثر اون در Series جدید دوباره اعمال نشه. چون Commitهای بعدی ممکنه به تغییرش وابسته باشن، نتیجه نهایی رو با Diff و Test بررسی می‌کنم.
+
+**Example** یک Commit موقت Debug Log در Branch شخصی دارم و با drop حذفش می‌کنم. اگر تاریخچه منتشر شده باشه با تیم هماهنگ می‌کنم.
+
+**Follow-up** History Rewrite، Reflog، Revert و rebase --abort.
+
+**کلیدواژه‌ها** git drop interactive rebase
+
+## 1781. How would you choose a Git workflow and commit strategy for a real backend project?
+
+برای یک پروژه واقعی چندتیمی Backend چه Git Workflow و Commit Strategy انتخاب می‌کنید؟
+
+> بر اساس تعداد Release و تیم، Trunk-based Development با Branch کوتاه‌عمر، PR کوچک، Protected Main و CI اجباری انتخاب خوبی برای Release مستمره. Commitها رو Atomic و Message رو معنادار می‌نویسم. برای نسخه‌های پشتیبانی‌شده Release Branch جدا و Hotfix با Backport کنترل‌شده دارم. Tag و Image Digest رو به Deploy وصل می‌کنم.
+
+**Example** در SaaS با سه تیم، Feature Flag برای قابلیت ناتمام و Merge Queue برای جلوگیری از خرابی main می‌ذارم و هر PR شامل تست و Migration Plan هست.
+
+**Follow-up** GitFlow، Trunk-based، Conventional Commits، Squash Merge، Release Branch.
+
+**کلیدواژه‌ها** Git workflow commit strategy technical lead trunk based
+
+## 1782. What are Git Hooks and where should they be enforced?
+
+Git Hooks چیست و چگونه در تیم استفاده می‌شود؟
+
+> Hook Script در نقطه مشخصی از عملیات Git اجرا می‌شه؛ مثلاً pre-commit، commit-msg یا pre-push. برای Feedback محلی سریع مفیده ولی Client-side Hook ممکنه نصب نشده یا Skip بشه. Policy قابل اتکا رو در CI و Branch Protection اجرا می‌کنم.
+
+**Example** pre-commit فقط lint فایل‌های Stageشده رو می‌گیره و CI تست کامل و Secret Scan رو اجرا می‌کنه.
+
+**Follow-up** Husky، core.hooksPath، pre-receive، --no-verify و CI.
+
+**کلیدواژه‌ها** Git hooks pre-commit commit-msg pre-push
+
+## 1783. What is Git Submodule?
+
+Git Submodule چیست و چه کاربردی دارد؟
+
+> Submodule یک Repository مستقل رو در Path مشخص داخل Repository والد نگه می‌داره. Parent فقط Gitlink به Commit مشخص Submodule و تنظیمات .gitmodules رو ثبت می‌کنه؛ تاریخچه داخلی مستقل باقی می‌مونه. Clone و Update باید Submodule رو هم دریافت کنن.
+
+**Example** برای SDK داخلی با نسخه Pinشده از git submodule update --init --recursive استفاده می‌کنم و تغییر Pointer رو جدا Review می‌کنم.
+
+**Follow-up** Gitlink، .gitmodules، detached HEAD، recursion و dependency version.
+
+**کلیدواژه‌ها** git submodule gitlink .gitmodules
+
+## 1784. What is Git Subtree and how does it differ from Submodule?
+
+Git Subtree چیست و با Submodule چه تفاوتی دارد؟
+
+> Git Subtree محتوای Repository دیگه رو در یک Subdirectory داخل تاریخچه والد ادغام می‌کنه. Clone معمولی محتوا رو داره و نیاز به Init جدا نیست. Synchronization upstream با subtree pull/push انجام می‌شه و ممکنه تاریخچه یا Conflict بیشتری داشته باشیم.
+
+**Example** برای ابزار مشترک نسبتاً ثابت که تیم باید بدون Setup اضافی Clone کنه از subtree استفاده می‌کنم؛ اگر Pin مستقل و مالکیت جدا مهم باشه Submodule رو بررسی می‌کنم.
+
+**Follow-up** git subtree add/pull/push، --squash، Submodule و Monorepo.
+
+**کلیدواژه‌ها** git subtree submodule
+
+## 1785. What is a Git hash and how do you inspect an object's content?
+
+Git Hash چیست و چگونه محتوای Object را بررسی می‌کنید؟
+
+> Git Object ID از Header نوع و اندازه و محتوای Object محاسبه می‌شه و در Repositoryهای معمول SHA-1 یا در قالب SHA-256 استفاده می‌شه. Commit با تغییر Parent یا Metadata شناسه جدید می‌گیره. Hash به Integrity و Content Addressing کمک می‌کنه.
+
+**Example** git rev-parse HEAD شناسه Commit و git cat-file -t HEAD نوع Object رو نشون می‌ده. git cat-file -p HEAD محتوا رو نمایش می‌ده.
+
+**Follow-up** SHA-1، SHA-256، Commit ID، Object Database و Signature.
+
+**کلیدواژه‌ها** git hash sha object content addressable
+
+## 1828. What is git reset and how do soft, mixed and hard differ?
+
+Git Reset چیست و Modeهای Soft، Mixed و Hard چه تفاوتی دارند؟
+
+> در Reset روی Commit مقصد، --soft موقعیت HEAD/Branch رو عوض می‌کنه و Index و Working Tree رو دست نمی‌زنه. --mixed (پیش‌فرض) علاوه بر HEAD، Index رو Reset می‌کنه ولی فایل‌های فعلی باقی می‌مونن. --hard هر سه رو با Commit مقصد مطابق می‌کنه و تغییرات Tracked محلی ممکنه از دست برن. برای History عمومی معمولاً Revert استفاده می‌کنم.
+
+**Example** اگر Commit آخر محلی هنوز Push نشده و می‌خوام دوباره Commit Message یا محتوای Stage رو اصلاح کنم از git reset --soft HEAD~1 استفاده می‌کنم. قبل Hard Reset وضعیت Working Tree رو بررسی می‌کنم.
+
+**Follow-up** git restore، reflog، ORIG_HEAD، Reset path-specific و Revert.
+
+**کلیدواژه‌ها** git reset soft mixed hard HEAD index working directory
+
+## 1829. What is git revert and when should a team use it?
+
+Git Revert چیست و چه زمانی در تیم استفاده می‌شود؟
+
+> Revert تغییرات Commit مشخص رو معکوس و یک Commit جدید ایجاد می‌کنه. History مشترک حذف یا بازنویسی نمی‌شه و اثر اصلاح قابل Audit هست. اگر Commitهای بعدی به تغییرات قبلی وابسته باشن ممکنه Conflict یا Regression رخ بده. برای Merge Commit باید Mainline Parent مشخص بشه.
+
+**Example** بعد از ورود Bug به main، با git revert <commit-hash> یک PR Rollback می‌سازم و سازگاری Migration و وضعیت داده رو جدا بررسی می‌کنم.
+
+**Follow-up** Reset، Revert Merge -m، Revert of Revert، Roll forward.
+
+**کلیدواژه‌ها** git revert rollback revert commit history
+
+## 1830. What is a Git Workflow?
+
+Git Workflow چیست و چه نقشی در همکاری تیم دارد؟
+
+> Git Workflow توافق تیم درباره ساخت Branch، Review، Merge، Release و Rollback هست. Trunk-based با Branchهای کوتاه‌عمر و Integration مداوم برای Release پرتکرار مناسبه. GitFlow با Branchهای feature، develop و release می‌تونه در مدل نشر زمان‌بندی‌شده کاربرد داشته باشه ولی هزینه هماهنگی بیشتری داره.
+
+**Example** تیم Backend با PR کوچک به main، Required CI و Feature Flag کار می‌کنه و یک Release Branch فقط برای نسخه‌های تحت پشتیبانی نگه می‌داره.
+
+**Follow-up** GitFlow، Trunk-based، Release Branch، Merge Queue و Branch Protection.
+
+**کلیدواژه‌ها** git workflow gitflow trunk based branching strategy
+
+## 1831. What is a Commit Strategy for a software team?
+
+Commit Strategy چیست و چطور Commitهای قابل Review و Rollback می‌سازید؟
+
+> Commit Strategy یعنی تغییرات رو به واحدهای منطقی، مستقل و قابل بررسی تقسیم کنیم، پیام روشن داشته باشیم و سیاست Merge/Squash متناسب با پروژه رو مشخص کنیم. این کار Revert، Bisect و پیگیری تغییر را آسان‌تر می‌کنه. Code Formatting، Migration و Business Logic رو اگر مستقل هستن جدا نگه می‌دارم.
+
+**Example** در توسعه Payment Endpoint، ابتدا Migration سازگار، بعد Domain Logic و Test مرتبط، سپس Integration تغییر می‌دن. هر PR باید قابل ساخت و تست باشه و CI روی Commit/PR اجرا بشه.
+
+**Follow-up** Atomic Commit، Conventional Commits، Squash Merge، PR Review.
+
+**کلیدواژه‌ها** git commit strategy atomic commit conventional commits project
 
 ---
 
-برای مطالعهٔ بیشتر · [Git](https://git-scm.com/docs) · [Rebase](https://git-scm.com/docs/git-rebase)
+برای مطالعهٔ بیشتر · [Git](https://git-scm.com/docs) · [Rebase](https://git-scm.com/docs/git-rebase) · [Git objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects) · [Git Hooks](https://git-scm.com/docs/githooks) · [Submodule](https://git-scm.com/docs/git-submodule) · [Reset](https://git-scm.com/docs/git-reset)

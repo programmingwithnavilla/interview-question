@@ -4,11 +4,11 @@
 
 Unit و Integration و E2E چه تفاوتی دارند؟
 
-> برای تخفیف، فرمول رو بدون دیتابیس تست می‌کنم. این unit است. وقتی می‌خوام مطمئن شوم خطای درج باعث rollback می‌شه به دیتابیس واقعی نیاز دارم. این integration است. اگر از POST شروع کنم و در آخر وضعیت سفارش رو از API بخوانم، کل مسیر رو E2E تست کرده‌ام.
+> Unit Test یک واحد منطق رو با Dependencyهای کنترل‌شده بررسی می‌کنه. Integration Test همکاری Componentها یا Infrastructure واقعی مثل DB و Broker رو می‌سنجه. E2E از Entry Point واقعی تا نتیجه قابل مشاهده پیش می‌ره. ترکیبشون بر اساس Risk و هزینه اجرای Test انتخاب می‌شه.
 
-برای ثبت سفارش، محاسبهٔ تخفیف واحد، rollback روی PostgreSQL واقعی یکپارچه و درخواست HTTP تا خواندن وضعیت ثبت‌شده انتها به انتهاست.
+**Example** در Checkout، محاسبه Discount رو Unit، Rollback و Lock روی PostgreSQL رو Integration و ثبت سفارش از HTTP تا وضعیت نهایی رو E2E می‌زنم.
 
-**Follow-up questions** #1412 چه زمانی Integration Test از Unit Test مفیدتر است؟ · #1409 چطور تست‌ها را بر اساس ریسک اولویت‌بندی کنیم؟
+**Follow-up** Test Pyramid، Testcontainers، Supertest، Mocking.
 
 **کلیدواژه‌ها** تست واحد یکپارچه انتها به انتها jest supertest test pyramid
 
@@ -16,11 +16,11 @@ Unit و Integration و E2E چه تفاوتی دارند؟
 
 برای مصرف‌کنندهٔ پیام چه تستی می‌نویسید؟
 
-> مهم‌ترین تستم این است که بعد از commit و قبل از ACK مصرف‌کننده رو در محیط تست متوقف کنم. وقتی پیام دوباره رسید باید فقط یک فاکتور وجود داشته باشه. حالت پیام خراب، ترتیب معکوس و شکست قبل از commit رو هم جدا تست می‌کنم.
+> Consumer رو در حالت عادی، Duplicate Delivery، خرابی قبل/بعد Commit، Retry و Poison Message تست می‌کنم. مهم‌ترین Invariant اینه که هر Event منطقی فقط یک اثر تجاری ایجاد کنه، حتی اگر ACK از دست بره.
 
-مصرف‌کننده رو بعد از commit و قبل از ACK متوقف می‌کنم. پس از تحویل مجدد باید هنوز یک سطر فاکتور وجود داشته باشه و پیام از حالت معوق خارج شود.
+**Example** بعد از ثبت Invoice و قبل ACK، Worker رو در محیط تست Stop می‌کنم. با Redelivery باید فقط یک Invoice در DB وجود داشته باشه.
 
-**Follow-up questions** #1465 چطور سازگاری مصرف‌کننده جدید با Event قدیمی را تست کنیم؟ · #1466 چطور به‌هم خوردن ترتیب پیام‌ها را تست کنیم؟
+**Follow-up** At-least-once، Idempotency، DLQ، real broker.
 
 **کلیدواژه‌ها** duplicate retry crash ack integration test idempotency
 
@@ -28,11 +28,11 @@ Unit و Integration و E2E چه تفاوتی دارند؟
 
 Mock و Stub و Fake چه فرقی دارند؟
 
-> اگر فقط جواب از قبل تعیین‌شدهٔ درگاه رو بدهم Stub دارم. اگر بررسی کنم برداشت دقیقاً یک بار صدا زده شده، از Mock برای بررسی تعامل استفاده کرده‌ام. مخزن حافظه‌ای که واقعاً ذخیره و بازیابی می‌کنه یک Fake است.
+> Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بررسی Interaction/Expectation استفاده می‌شه و Fake یک Implementation ساده دارای رفتار واقعی محدوده. برای تست منطق Domain Test Double مناسب انتخاب می‌کنم و رفتار DB را با Fake استنتاج نمی‌کنم.
 
-در تست Checkout پاسخ رد پرداخت رو stub می‌کنم و می‌سنجم ارسال کالا فراخوانی نشده باشه. رفتار قفل و تراکنش رو روی fake حافظه‌ای نتیجه‌گیری نمی‌کنم.
+**Example** بانک Stub خطای رد پرداخت می‌ده و Mock بررسی می‌کنه Shipment فراخوانی نشده. Fake Repository حافظه برای Domain مناسب ولی تست Lock نیاز به DB واقعی داره.
 
-**Follow-up questions** #1427 تفاوت mockReset و mockClear چیست؟ · #1425 چطور خروجی‌های پشت‌سرهم یک Mock را در Jest مدل کنیم؟
+**Follow-up** Spy، Test Double، jest.fn، Integration Test.
 
 **کلیدواژه‌ها** spy jest mock provider override بدل تست
 
@@ -40,259 +40,299 @@ Mock و Stub و Fake چه فرقی دارند؟
 
 تست ناپایدار را چگونه درست می‌کنید؟
 
-> اول همان تست رو تنها، بعد در کنار بقیه و با ترتیب متفاوت اجرا می‌کنم. اگر مشکل از زمان‌بندی صف باشه، به جای sleep ثابت، تا یک مهلت معین منتظر ثبت واقعی نتیجه می‌مانم. برای هر تست هم دادهٔ مستقل می‌سازم.
+> برای Flaky Test اول الگوی Fail، Seed، زمان‌بندی، محیط و Shared State رو ثبت می‌کنم و تست رو تنها و همراه Suite و ترتیب متفاوت اجرا می‌کنم. Sleep ثابت رو با انتظار شرط واقعی و Deadline جایگزین، Clock و Fixture رو مستقل می‌کنم.
 
-به‌جای خواب ثابت برای پردازش صف، با مهلت محدود منتظر شرط ثبت فاکتور می‌مانم و برای هر تست دادهٔ مستقل می‌سازم.
+**Example** در Message Consumer به‌جای sleep(1000)، تا مدت محدود منتظر وجود سطر Invoice می‌مونم و برای هر Test eventId یکتا می‌سازم.
 
-**Follow-up questions** #1503 چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟ · #1490 چرا Timezone تست را ثابت کنیم؟
+**Follow-up** Test isolation، fake timers، race condition، quarantine.
 
 **کلیدواژه‌ها** flaky test ci race condition timer
 
 ## 1409. Test strategy — How do you prioritize tests by risk?
 
-**Scenario** تیم کوچک باید checkout رو با زمان محدود CI و هزینهٔ بالای اشتباه مالی پوشش دهد.
-
 چطور تست‌ها را بر اساس ریسک اولویت‌بندی کنیم؟
 
-> اثر مالی، فراوانی استفاده، احتمال تغییر و سابقهٔ خرابی رو مبنای ترتیب قرار می‌دم.
+> تست‌ها رو بر اساس احتمال شکست و Impact تجاری اولویت‌بندی می‌کنم. منطق مالی، امنیت، Transaction و Contract مسیرهای پرتکرار معمولاً Risk بالاتری دارن. سرعت Feedback و پوشش مسیرهای مرزی هم مهمه.
 
-**Follow-up questions** #1410 چه تست‌هایی باید در Suite سریع Pull Request قرار بگیرند؟ · #1411 چرا فقط به تست E2E متکی نباشیم؟
+**Example** برای Checkout اول Duplicate Payment و Stock Invariant و بعد ظاهر جزئی Response رو پوشش می‌دم.
+
+**Follow-up** Risk-based testing، coverage، critical journey.
 
 ## 1410. Test strategy — What belongs in a fast pull request suite?
 
 چه تست‌هایی باید در Suite سریع Pull Request قرار بگیرند؟
 
-> قواعد واحد، قراردادها و مسیرهای یکپارچهٔ حیاتی باید بازخورد سریع و پایدار بدهند.
+> PR Suite باید سریع و قابل اتکا باشه و خطاهای پرهزینه رو زود پیدا کنه. Unit، Contract و چند Integration حیاتی به همراه Lint/Typecheck مناسبن. Load Testهای طولانی می‌تونن Stage جدا داشته باشن.
 
-**Follow-up questions** #1409 چطور تست‌ها را بر اساس ریسک اولویت‌بندی کنیم؟ · #1411 چرا فقط به تست E2E متکی نباشیم؟
+**Example** هر PR در Payment قواعد حسابداری، Migration compatibility و API Contract رو Validate می‌کنه.
+
+**Follow-up** CI gate، test parallelization، smoke vs full suite.
 
 ## 1411. Test strategy — Why avoid an E2E-only strategy?
 
 چرا فقط به تست E2E متکی نباشیم؟
 
-> راه‌اندازی سنگین، تشخیص علت دشوار و حساسیت به زیرساخت سرعت بازخورد رو کاهش می‌ده.
+> E2E-only هزینه محیط و زمان اجرا رو بالا می‌بره و علت شکست معمولاً دقیق مشخص نیست. ترکیب لایه‌ها کمک می‌کنه Domain Logic با Test سریع و Dependency واقعی در Integration پوشش داده بشه.
 
-**Follow-up questions** #1410 چه تست‌هایی باید در Suite سریع Pull Request قرار بگیرند؟ · #1412 چه زمانی Integration Test از Unit Test مفیدتر است؟
+**Example** به‌جای E2E برای ده‌ها حالت Discount، همه Ruleها Unit و فقط چند Journey سفارش E2E می‌شن.
+
+**Follow-up** Test Pyramid، feedback loop، maintainability.
 
 ## 1412. Test strategy — When is integration more valuable than a unit test?
 
 چه زمانی Integration Test از Unit Test مفیدتر است؟
 
-> وقتی رفتار مورد نظر به SQL، تراکنش، تنظیمات DI یا قرارداد واقعی چند جزء وابسته است.
+> Integration وقتی ارزش بیشتری داره که رفتار وابسته به Wiring یا Infrastructure واقعی باشه؛ مثل Transaction، Constraint، Serialization یا Query semantics. Mock چنین رفتارهایی رو دقیق ثابت نمی‌کنه.
 
-**Follow-up questions** #1411 چرا فقط به تست E2E متکی نباشیم؟ · #1413 چطور مسیرهای حیاتی کاربر را برای تست انتخاب کنیم؟
+**Example** برای Unique Constraint در ثبت Idempotency Key از PostgreSQL واقعی تحت Concurrency استفاده می‌کنم.
+
+**Follow-up** Testcontainers، Transaction isolation، database constraint.
 
 ## 1413. Test strategy — How do you choose critical journeys?
 
 چطور مسیرهای حیاتی کاربر را برای تست انتخاب کنیم؟
 
-> مسیر موفق و شکست‌های مهمی رو انتخاب می‌کنم که مستقیماً به اعتماد و درآمد کاربر مربوط‌اند.
+> Critical Journey مسیرهایی هستن که شکستشون اثر مستقیم تجاری یا امنیتی داره. از Product Flow، داده استفاده و Incidentهای قبلی برای انتخاب اون‌ها کمک می‌گیرم.
 
-**Follow-up questions** #1412 چه زمانی Integration Test از Unit Test مفیدتر است؟ · #1414 چه چیزی یک تست را قابل نگهداری می‌کند؟
+**Example** در فروشگاه Login، رزرو موجودی، Payment و تأیید سفارش چهار مسیر حیاتی E2E هستن.
+
+**Follow-up** User journey، risk، failure paths، acceptance criteria.
 
 ## 1414. Test strategy — What makes a test maintainable?
 
 چه چیزی یک تست را قابل نگهداری می‌کند؟
 
-> یک رفتار قابل نام‌گذاری، ورودی معلوم، نتیجهٔ روشن و وابستگی کم به جزئیات داخلی.
+> تست قابل نگه‌داری یک رفتار روشن و Fixture کوچک داره و روی نتیجه Observable تمرکز می‌کنه. به جزئیات داخلی شکننده وابسته نیست و Failure Message قابل فهمه.
 
-**Follow-up questions** #1413 چطور مسیرهای حیاتی کاربر را برای تست انتخاب کنیم؟ · #1412 چه زمانی Integration Test از Unit Test مفیدتر است؟
+**Example** نام تست when payment declined order remains pending دقیق‌تر از test checkout general هست.
+
+**Follow-up** AAA، assertions، test data builder، behavior testing.
 
 ## 1415. Test case design — What is boundary value analysis?
 
-**Scenario** تخفیف برای مبلغ حداقل ۵۰۰ و حداکثر سه مصرف در ماه مجاز است.
-
 Boundary Value Analysis در تست چیست؟
 
-> یک مقدار قبل، روی مرز و یک مقدار بعد مثل ۴۹۹،۵۰۰ و ۵۰۱ رو می‌سنجم.
+> Boundary Value Analysis ورودی نزدیک مرزهای معتبر و نامعتبر رو تست می‌کنه، چون Off-by-one و اشتباه مقایسه معمولاً اونجا رخ می‌دن.
 
-**Example** در مبلغ ۵۰۰، کاربر با دو مصرف قبلی باید مجاز و کاربر با سه مصرف قبلی غیرمجاز باشه. حالت اول رو روی ۴۹۹ هم اجرا می‌کنم تا مرز مبلغ مستقل تست شود.
+**Example** برای محدودیت quantity بین ۱ و ۱۰۰، مقدارهای ۰،۱،۲،۹۹،۱۰۰ و ۱۰۱ رو تست می‌کنم.
 
-**Follow-up questions** #1416 Equivalence Class چطور تعداد تست‌ها را کم می‌کند؟ · #1417 چه زمانی Decision Table برای تست مفید است؟
+**Follow-up** Equivalence partition، inclusive/exclusive bounds، validation.
 
 ## 1416. Test case design — How do equivalence classes reduce test count?
 
 Equivalence Class چطور تعداد تست‌ها را کم می‌کند؟
 
-> ورودی‌های با رفتار یکسان رو گروه و برای هر گروه نماینده انتخاب می‌کنم.
+> Equivalence Class ورودی‌ها رو به گروه‌هایی تقسیم می‌کنه که انتظار رفتار یکسان دارن. از هر گروه نماینده می‌گیرم و مرزها رو جدا بررسی می‌کنم.
 
-**Follow-up questions** #1415 Boundary Value Analysis در تست چیست؟ · #1417 چه زمانی Decision Table برای تست مفید است؟
+**Example** برای Discount Code کلاس معتبر فعال، منقضی، ناشناخته و ورودی malformed دارم و از هرکدوم نمونه می‌زنم.
+
+**Follow-up** Boundary value، partitioning، negative tests.
 
 ## 1417. Test case design — When is a decision table useful?
 
 چه زمانی Decision Table برای تست مفید است؟
 
-> برای ترکیب نوع مشتری، مبلغ و شمار مصرف، انتظار هر ترکیب مهم رو صریح می‌نویسم.
+> Decision Table برای Ruleهایی با ترکیب چند شرط و نتیجه متفاوت مناسبه. هر Row یک ترکیب معتبر و Action مورد انتظار داره و کمک می‌کنه حالت فراموش‌شده نداشته باشیم.
 
-**Follow-up questions** #1415 Boundary Value Analysis در تست چیست؟ · #1416 Equivalence Class چطور تعداد تست‌ها را کم می‌کند؟
+**Example** قانون Refund بر اساس status، زمان گذشته و نوع Payment جدول تصمیم داره؛ Test هر Row رو پوشش می‌ده.
+
+**Follow-up** Rule precedence، condition/action، combinatorial testing.
 
 ## 1418. Test case design — How do you test rule precedence?
 
 چطور اولویت اجرای چند قانون را تست کنیم؟
 
-> ورودی با دو تخلف هم‌زمان می‌سازم و ترتیب خطای قراردادی یا فهرست خطا رو می‌سنجم.
+> وقتی چند Business Rule همزمان Match می‌شن، باید Priority و خروجی ترکیب مشخص باشه. Testها حالت تداخل Ruleها و رفتار Default رو بررسی می‌کنن.
 
-**Follow-up questions** #1415 Boundary Value Analysis در تست چیست؟ · #1417 چه زمانی Decision Table برای تست مفید است؟
+**Example** اگر Code تخفیف با کمپین VIP هم‌زمان فعال باشه، تست می‌کنم طبق Policy فقط بزرگ‌ترین تخفیف اعمال بشه.
+
+**Follow-up** Decision table، conflict resolution، business invariant.
 
 ## 1419. Test case design — What does a negative test prove?
 
 تست منفی چه چیزی را ثابت می‌کند؟
 
-> درخواست نامعتبر باید رد شود و تغییر ناخواسته مانند مصرف سهمیه رخ ندهد.
+> Negative Test بررسی می‌کنه ورودی یا وضعیت نامعتبر کنترل‌شده Reject بشه و Side Effect ناخواسته نداشته باشه. فقط Exception کافی نیست؛ State نهایی هم مهمه.
 
-**Follow-up questions** #1415 Boundary Value Analysis در تست چیست؟ · #1418 چطور اولویت اجرای چند قانون را تست کنیم؟
+**Example** کاربر Tenant دیگر DELETE سفارش می‌فرسته؛ 403/404 طبق قرارداد و باقی موندن Record رو Assert می‌کنم.
+
+**Follow-up** Authorization، error contract، side effects.
 
 ## 1420. Unit tests — What is Arrange Act Assert?
 
-**Scenario** محاسبهٔ مبلغ نهایی به نرخ مالیات، تخفیف و ساعت وابسته است.
-
 Arrange Act Assert چیست؟
 
-> داده و وابستگی، اجرای رفتار و بررسی نتیجه رو به سه بخش روشن تقسیم می‌کنم.
+> Arrange Act Assert ساختار Test رو به آماده‌سازی داده و Dependency، اجرای رفتار و بررسی خروجی تقسیم می‌کنه. باعث می‌شه هدف Test و علت Failure مشخص‌تر باشه.
 
-**Follow-up questions** #1421 چرا زمان را به شکل Clock تزریق کنیم؟ · #1422 آیا متدهای Private را مستقیماً تست کنیم؟
+**Example** Arrange: PaymentGateway mock reject. Act: checkout. Assert: وضعیت Order تغییر نکنه و Shipment صدا زده نشه.
+
+**Follow-up** Given When Then، assertion scope، setup.
 
 ## 1421. Unit tests — Why inject a clock?
 
 چرا زمان را به شکل Clock تزریق کنیم؟
 
-> زمان مرزی رو بدون تغییر ساعت سیستم یا انتظار واقعی قابل تکرار می‌کنه.
+> Clock Injectشده اجازه می‌ده منطق زمان بدون وابستگی به Date.now واقعی قابل کنترل باشه. Test می‌تونه مرز Expiry و Race زمان رو دقیق بازتولید کنه.
 
-**Follow-up questions** #1420 Arrange Act Assert چیست؟ · #1422 آیا متدهای Private را مستقیماً تست کنیم؟
+**Example** ExpirationService از Clock.now() استفاده می‌کنه و Test زمان ثابت قبل/بعد exp رو می‌ده.
+
+**Follow-up** Dependency Injection، fake clock، jest.setSystemTime.
 
 ## 1422. Unit tests — Should private methods be tested directly?
 
 آیا متدهای Private را مستقیماً تست کنیم؟
 
-> رفتار عمومی رو تست می‌کنم. منطق مستقل پیچیده رو در صورت نیاز به جزء قابل آزمون استخراج می‌کنم.
+> Private Method جزئیات Implementation هست و تغییر Refactor نباید بی‌دلیل Testها رو بشکنه. رفتار Public Contract رو تست می‌کنم و اگر منطق Private مستقل پیچیده‌ست، استخراج Domain Component قابل تست رو بررسی می‌کنم.
 
-**Follow-up questions** #1421 چرا زمان را به شکل Clock تزریق کنیم؟ · #1423 چه زمانی بررسی فراخوانی وابستگی مفید است؟
+**Example** به‌جای فراخوانی private calculateTax، نتیجه Checkout مبلغ نهایی رو Assert می‌کنم.
+
+**Follow-up** Encapsulation، public contract، refactoring.
 
 ## 1423. Unit tests — When is interaction verification useful?
 
 چه زمانی بررسی فراخوانی وابستگی مفید است؟
 
-> وقتی خود ارسال دستور مثل فقط یک درخواست برداشت جزو قرارداد است.
+> Interaction Verification وقتی مناسبه که Call خودش بخشی از قرارداد اثر جانبی باشه، مثل برداشت پرداخت یک بار یا ارسال Event بعد موفقیت. تعداد یا ترتیب Callهای غیرضروری رو تثبیت نمی‌کنم.
 
-**Follow-up questions** #1422 آیا متدهای Private را مستقیماً تست کنیم؟ · #1424 چرا روی فراخوانی‌های داخلی بی‌اهمیت Assertion سخت نگذاریم؟
+**Example** در Duplicate Request می‌سنجم PaymentGateway.charge فقط یک بار صدا زده شده.
+
+**Follow-up** Mock، spy، behavior vs implementation، idempotency.
 
 ## 1424. Unit tests — Why avoid exact assertions on incidental calls?
 
 چرا روی فراخوانی‌های داخلی بی‌اهمیت Assertion سخت نگذاریم؟
 
-> بازآرایی داخلی بدون تغییر رفتار نباید تست‌های نامرتبط رو خراب کند.
+> Assert کردن Callهای داخلی که بخشی از Contract نیستن Test رو به پیاده‌سازی فعلی وابسته می‌کنه. Refactor سالم ممکنه Test رو Fail کنه با اینکه رفتار تغییر نکرده.
 
-**Follow-up questions** #1423 چه زمانی بررسی فراخوانی وابستگی مفید است؟ · #1422 آیا متدهای Private را مستقیماً تست کنیم؟
+**Example** اگر Service دو Repository Call رو به یک Query تبدیل کنه، Test باید نتیجه درست رو بسنجه نه تعداد Call داخلی.
+
+**Follow-up** Behavior testing، brittle mocks، contract.
 
 ## 1425. Jest mocks — How do you model successive outcomes?
 
-**Scenario** درگاه آزمایشی بار اول خطا و بار دوم نتیجهٔ موفق برمی‌گرداند.
-
 چطور خروجی‌های پشت‌سرهم یک Mock را در Jest مدل کنیم؟
 
-> نتیجه‌های یک‌بارمصرف رو به ترتیب تعریف و تعداد تلاش رو بررسی می‌کنم.
+> در Jest با mockResolvedValueOnce/mockRejectedValueOnce یا mockImplementationOnce می‌تونم خروجی Callهای متوالی رو مشخص کنم و بعد Default Implementation داشته باشم.
+
+**Example** PaymentGateway ابتدا Timeout می‌ده و بار دوم Success؛ Retry Policy و تعداد Attempt رو Assert می‌کنم.
 
 ```js
 const pay = jest.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce('ok')
 ```
 
-**Follow-up questions** #1426 mockClear چه چیزی را پاک می‌کند؟ · #1427 تفاوت mockReset و mockClear چیست؟
+**Follow-up** jest.fn، mock results، retry test.
 
 ## 1426. Jest mocks — What does mockClear remove?
 
 mockClear چه چیزی را پاک می‌کند؟
 
-> تاریخچهٔ فراخوانی‌ها و نتایج رو پاک می‌کنه و پیاده‌سازی رو نگه می‌دارد.
+> mockClear تاریخچه استفاده Mock مثل calls، instances، contexts و results رو پاک می‌کنه ولی Implementation فعلی رو حفظ می‌کنه.
 
-**Follow-up questions** #1425 چطور خروجی‌های پشت‌سرهم یک Mock را در Jest مدل کنیم؟ · #1427 تفاوت mockReset و mockClear چیست؟
+**Example** در beforeEach Call Count Mock Logger پاک می‌شه اما رفتار تعریف‌شده Service باقی می‌مونه.
+
+**Follow-up** clearMocks، mockReset، mockRestore.
 
 ## 1427. Jest mocks — How does mockReset differ?
 
 تفاوت mockReset و mockClear چیست؟
 
-> تاریخچه و پیاده‌سازی mock رو به وضعیت خالی بازمی‌گرداند.
+> mockReset علاوه بر Call History، Implementation تنظیم‌شده Mock رو حذف و معمولاً Function خالی با خروجی undefined می‌ذاره. برای شروع Behavior کاملاً تازه کاربرد داره.
 
-**Follow-up questions** #1426 mockClear چه چیزی را پاک می‌کند؟ · #1428 چه زمانی mockRestore کاربرد دارد؟
+**Example** اگر تست قبلی PaymentGateway رو Reject کرده، mockReset و Setup جدید جلوی انتقال Implementation ناخواسته رو می‌گیره.
+
+**Follow-up** resetMocks، mockClear، mockRestore.
 
 ## 1428. Jest mocks — When is mockRestore appropriate?
 
 چه زمانی mockRestore کاربرد دارد؟
 
-> اگر با jest.spyOn موقتاً رفتار یک متد رو عوض کرده‌ام، با mockRestore پیاده‌سازی اصلی رو برمی‌گردانم تا تست بعدی همان بدل قبلی رو نبیند.
+> mockRestore علاوه بر Reset، Implementation اصلی Mock ساخته‌شده با jest.spyOn رو برمی‌گردونه. برای jest.fn که دستی جایگزین شده باید Reference اصلی خودم Restore کنم.
 
-**Follow-up questions** #1427 تفاوت mockReset و mockClear چیست؟ · #1429 آیا spyOn به‌طور پیش‌فرض پیاده‌سازی واقعی را صدا می‌زند؟
+**Example** روی Date.now یا service.send موقتاً spy می‌ذارم و در afterEach mockRestore انجام می‌دم.
+
+**Follow-up** restoreAllMocks، spyOn، property replacement.
 
 ## 1429. Jest mocks — Does spyOn call the original implementation?
 
 آیا spyOn به‌طور پیش‌فرض پیاده‌سازی واقعی را صدا می‌زند؟
 
-> به‌طور پیش‌فرض بله، برای جلوگیری از اثر بیرونی پیاده‌سازی تست رو جایگزین می‌کنم.
+> jest.spyOn به‌طور پیش‌فرض متد اصلی رو فراخوانی می‌کنه و Call رو ثبت می‌کنه. اگر هدف جلوگیری از Side Effect باشه باید mockImplementation یا mockReturnValue مناسب تنظیم کنم.
 
-**Follow-up questions** #1428 چه زمانی mockRestore کاربرد دارد؟ · #1427 تفاوت mockReset و mockClear چیست؟
+**Example** در تست ارسال ایمیل، spyOn(mail,'send').mockResolvedValue(undefined) می‌ذارم تا ارسال واقعی انجام نشه.
+
+**Follow-up** Mock implementation، call-through، restore.
 
 ## 1430. Async tests — Why await an async assertion?
 
-**Scenario** سرویس پس از ۵۰۰ms دوباره تلاش می‌کنه و نهایتاً خطای مشخصی می‌ده.
-
 چرا Assertion ناهم‌زمان را await کنیم؟
 
-> تا runner پیش از تعیین تکلیف Promise تست رو موفق تلقی نکند.
+> Assertion Promise-based باید Await یا Return بشه تا Test Runner منتظر نتیجه بمونه. در غیر این صورت Test ممکنه قبل از Assertion Pass بشه یا Rejection بی‌مدیریت ایجاد کنه.
 
-**Follow-up questions** #1431 چطور Promise ردشده را در Jest تست کنیم؟ · #1432 چرا callback done و Promise برگشتی را با هم ترکیب نکنیم؟
+**Example** await expect(service.create(dto)).resolves.toMatchObject({status:'pending'}) اجرای واقعی Assertion رو تضمین می‌کنه.
+
+**Follow-up** Async test، rejects/resolves، floating promise.
 
 ## 1431. Async tests — How do you test a rejected promise?
 
 چطور Promise ردشده را در Jest تست کنیم؟
 
-> با rejects و انتظار خطای مورد نظر، assertion رو await یا return می‌کنم.
+> برای تست Rejection در Jest از await expect(promise).rejects.toThrow(...) یا Assertion روی Error Contract استفاده می‌کنم. این الگو Fail می‌شه اگر Promise برخلاف انتظار Resolve بشه.
+
+**Example** await expect(checkout(invalidOrder)).rejects.toThrow(InsufficientStockError) و State DB رو جدا بررسی می‌کنم.
 
 ```js
 await expect(service.load('missing')).rejects.toThrow('not found')
 ```
 
-**Follow-up questions** #1430 چرا Assertion ناهم‌زمان را await کنیم؟ · #1432 چرا callback done و Promise برگشتی را با هم ترکیب نکنیم؟
+**Follow-up** Error type، rejected promise، async assertion.
 
 ## 1432. Async tests — Why avoid mixing done and returned promises?
 
 چرا callback done و Promise برگشتی را با هم ترکیب نکنیم؟
 
-> دو مسیر پایان می‌تونن نتیجهٔ متناقض یا پایان چندباره ایجاد کنند.
+> Callback done و Promise Return دو قرارداد پایان Async Test هستن. مخلوط کردنشون باعث ابهام یا خطای Runner می‌شه. یکی رو متناسب با API انتخاب می‌کنم.
 
-**Follow-up questions** #1434 چرا بعد از جلو بردن Timer ممکن است Promiseها هنوز Pending باشند؟ · #1431 چطور Promise ردشده را در Jest تست کنیم؟
+**Example** برای Callback قدیمی از done(error)، برای Nest Service async از await استفاده می‌کنم.
+
+**Follow-up** Jest async test، timeout و unhandled rejection.
 
 ## 1433. Async tests — How do fake timers help?
 
 Fake Timer چه کمکی به تست می‌کند؟
 
-> به‌جای خواب واقعی زمان کنترل‌شده رو جلو می‌برم و تعداد تلاش رو می‌سنجم.
+> Fake Timer اجازه می‌ده زمان منطقی Timerها بدون انتظار واقعی جلو بره و رفتار Timeout، Debounce یا Retry دقیق تست بشه. بعد Test باید real timers Restore بشن.
 
-**Follow-up questions** #1434 چرا بعد از جلو بردن Timer ممکن است Promiseها هنوز Pending باشند؟ · #1432 چرا callback done و Promise برگشتی را با هم ترکیب نکنیم؟
+**Example** jest.useFakeTimers و advanceTimersByTime برای Retry با Backoff، به‌جای sleep چند ثانیه‌ای.
+
+**Follow-up** jest.setSystemTime، advanceTimersByTimeAsync، cleanup.
 
 ## 1434. Async tests — Why can pending promises remain after advancing timers?
 
 چرا بعد از جلو بردن Timer ممکن است Promiseها هنوز Pending باشند؟
 
-> صف microtask و timer یکسان نیستن. از پیشروی async و انتظار تکمیل واقعی کار استفاده می‌کنم.
+> Timer Queue و Promise Microtaskها رفتار جدا دارن. جلو بردن Timer synchronous ممکنه هنوز ادامه Promiseهای Async رو اجرا نکرده باشه. از API async مناسب Timer و await نتیجه استفاده می‌کنم.
 
-**Follow-up questions** #1433 Fake Timer چه کمکی به تست می‌کند؟ · #1432 چرا callback done و Promise برگشتی را با هم ترکیب نکنیم؟
+**Example** Retry callback یک Promise ایجاد می‌کنه؛ await jest.advanceTimersByTimeAsync(delay) و بعد Assertion نتیجه می‌زنم.
+
+**Follow-up** Microtasks، fake timers، pending promises.
 
 ## 1435. Nest testing module — What does compile do?
 
-**Scenario** CheckoutService به یک token پرداخت و یک Repository تزریقی نیاز دارد.
-
 compile در TestingModule نست چه کاری انجام می‌دهد؟
 
-> ماژول تست رو می‌سازد و وابستگی‌های ثبت‌شده رو برای استفاده آماده می‌کنه.
+> TestingModule.compile Dependency Graph Nest و Providerها رو Resolve و Module تست قابل استفاده می‌سازه. برای تست Wiring، DI و Override مناسب هست؛ برای تست Pure Function لازم نیست.
 
-**Follow-up questions** #1436 چطور Payment Provider را در تست Nest جایگزین کنیم؟ · #1437 چطور Repository تایپ‌اورم را در تست Nest جایگزین کنیم؟
+**Example** Test.createTestingModule با OrdersService و Mock Repository کامپایل می‌شه و get(OrdersService) Instance رو می‌ده.
+
+**Follow-up** compile، module.get، module.resolve، overrideProvider.
 
 ## 1436. Nest testing module — How do you replace a payment provider?
 
 چطور Payment Provider را در تست Nest جایگزین کنیم؟
 
-> پیش از compile همان token تزریق رو با overrideProvider و useValue جایگزین می‌کنم.
+> با overrideProvider(Token).useValue(mock) قبل از compile می‌تونم Provider واقعی رو با Test Double جایگزین کنم. Token باید همون Token واقعی DI باشه.
 
-**Example** در تست زیر درگاه واقعی فراخوانی نمی‌شه. درخواست ردشده رو هم با خروجی ناموفق مدل می‌کنم و مطمئن می‌شوم سفارش به paid نرفته است.
+**Example** PAYMENT_GATEWAY را با jest.fn charge که Success/Failure کنترل‌شده می‌ده Override می‌کنم.
 
 ```ts
 const fake = { pay: jest.fn().mockResolvedValue('receipt-42') }
@@ -300,41 +340,55 @@ const mod = await Test.createTestingModule({ imports: [CheckoutModule] })
   .overrideProvider(PAY).useValue(fake).compile()
 ```
 
-**Follow-up questions** #1437 چطور Repository تایپ‌اورم را در تست Nest جایگزین کنیم؟ · #1435 compile در TestingModule نست چه کاری انجام می‌دهد؟
+**Follow-up** Custom provider، Injection Token، Mock factory.
 
 ## 1437. Nest testing module — How do you replace a TypeORM repository?
 
 چطور Repository تایپ‌اورم را در تست Nest جایگزین کنیم؟
 
-> با getRepositoryToken برای همان Entity و اتصال، بدل سازگار ثبت می‌کنم.
+> برای Repository تزریق‌شده با @InjectRepository از Token تولیدشده با getRepositoryToken(Entity) و Mock مناسب استفاده می‌کنم. برای تست Query/Constraint از DB واقعی استفاده می‌کنم.
 
-**Follow-up questions** #1436 چطور Payment Provider را در تست Nest جایگزین کنیم؟ · #1438 چه زمانی به module.resolve نیاز داریم؟
+**Example** در Unit OrdersService، getRepositoryToken(Order) با findOne و save mock ثبت می‌شه.
+
+```ts
+const repo = { findOne: jest.fn(), save: jest.fn() };
+const module = await Test.createTestingModule({
+  providers: [OrdersService, {
+    provide: getRepositoryToken(Order), useValue: repo,
+  }],
+}).compile();
+const service = module.get(OrdersService);
+```
+
+**Follow-up** TypeORM، Nest DI، Repository mock، Testcontainers.
 
 ## 1438. Nest testing module — When is module.resolve needed?
 
 چه زمانی به module.resolve نیاز داریم؟
 
-> برای provider وابسته به request یا transient از resolve با زمینهٔ مناسبهفاده می‌کنم.
+> module.get برای Provider static/Singleton مناسبه. برای Request-scoped یا Transient Provider از module.resolve با Context ID مناسب استفاده می‌کنیم تا Instance Scoped ساخته بشه.
 
-**Follow-up questions** #1436 چطور Payment Provider را در تست Nest جایگزین کنیم؟ · #1437 چطور Repository تایپ‌اورم را در تست Nest جایگزین کنیم؟
+**Example** برای CurrentUserService با Scope.REQUEST Context تست تعریف می‌کنم و resolve می‌زنم.
+
+**Follow-up** ContextIdFactory، Request Scope، Scope bubbling.
 
 ## 1439. Nest testing module — When can a test skip TestingModule?
 
 چه زمانی تست Nest می‌تواند بدون TestingModule انجام شود؟
 
-> اگر فقط رفتار کلاس و سازندهٔ ساده مهمه، نمونه رو با وابستگی‌های کنترل‌شده مستقیم می‌سازم.
+> اگر Class رو با Constructor Dependencyهای ساده می‌تونم بسازم و هدف رفتار Domain هست، ساخت مستقیم Unit Test سریع‌تر و شفاف‌تره. TestingModule برای Wiring یا ویژگی Framework لازم می‌شه.
 
-**Follow-up questions** #1436 چطور Payment Provider را در تست Nest جایگزین کنیم؟ · #1438 چه زمانی به module.resolve نیاز داریم؟
+**Example** new CheckoutService(paymentStub, repositoryFake) بدون Bootstrap Nest برای تست Business Rule کافیه.
+
+**Follow-up** DI، unit isolation، framework integration.
 
 ## 1440. Nest HTTP tests — How do you start a Nest test application?
 
-**Scenario** POST سفارش باید DTO رو بررسی و برای کاربر ناشناس خطای مناسب ایجاد کند.
-
 چطور Nest Application را برای تست راه‌اندازی کنیم؟
 
-> از ماژول compileشده createNestApplication می‌گیرم، تنظیمات مشترک رو اعمال و init رو await می‌کنم.
+> TestingModule رو Compile و createNestApplication می‌کنم، تنظیمات مشترک واقعی مثل Pipeها رو اعمال و app.init رو await می‌کنم. بعد از Test app.close انجام می‌دم.
 
-**Example** پیکربندی مشترک اعتبارسنجی و پیشوند مسیر رو از bootstrap استخراج و هم در تولید و هم در تست اجرا می‌کنم.
+**Example** با Supertest از app.getHttpServer برای درخواست POST /orders استفاده می‌کنم.
 
 ```ts
 const mod = await Test.createTestingModule({ imports: [AppModule] }).compile()
@@ -345,549 +399,807 @@ await app.init()
 await app.close()
 ```
 
-**Follow-up questions** #1441 چرا Global Pipeهای main را در تست HTTP هم اعمال کنیم؟ · #1442 Supertest چه لایه‌هایی را تست می‌کند؟
+**Follow-up** E2E setup، lifecycle، teardown.
 
 ## 1441. Nest HTTP tests — Why mirror global pipes from main?
 
 چرا Global Pipeهای main را در تست HTTP هم اعمال کنیم؟
 
-> تنظیمات تابع bootstrap ممکنه در تست خودکار تکرار نشود و ورودی نامعتبر عبور کند.
+> اگر Global Pipe یا Filter در main.ts تعریف شده باشه ولی Test App اون رو فعال نکنه، نتیجه Test با Production فرق می‌کنه. Bootstrap Config مشترک استخراج می‌کنم.
 
-**Follow-up questions** #1440 چطور Nest Application را برای تست راه‌اندازی کنیم؟ · #1442 Supertest چه لایه‌هایی را تست می‌کند؟
+**Example** ValidationPipe با whitelist و transform در Test App هم فعال می‌شه تا DTO invalid واقعاً Reject بشه.
+
+**Follow-up** APP_PIPE، global filter، test parity.
 
 ## 1442. Nest HTTP tests — What does Supertest exercise?
 
 Supertest چه لایه‌هایی را تست می‌کند؟
 
-> درخواست HTTP روی سرور تست، مسیر، middleware، اعتبارسنجی و پاسخ نهایی.
+> Supertest روی HTTP Server تست‌شده Request می‌فرسته و Routing، Middleware، Guard، Pipe، Controller و Serialization تنظیم‌شده رو پوشش می‌ده. Dependencyهای Overrideشده واقعی نیستن.
 
-**Follow-up questions** #1440 چطور Nest Application را برای تست راه‌اندازی کنیم؟ · #1441 چرا Global Pipeهای main را در تست HTTP هم اعمال کنیم؟
+**Example** POST /orders با Payload نامعتبر باید 400 بده و Repository save فراخوانی نشه.
+
+**Follow-up** HTTP integration، E2E، app.getHttpServer.
 
 ## 1443. Nest HTTP tests — When should you override a guard?
 
 چه زمانی Guard را در تست Override کنیم؟
 
-> برای ایزوله کردن منطق غیرمرتبط با هویت. مسیر اصلی احراز رو جدا با Guard واقعی تست می‌کنم.
+> Guard رو فقط وقتی Override می‌کنم که هدف تست Business Flow مستقل از Auth باشه و Context معتبر کنترل‌شده لازم دارم. برای تست Security Guard واقعی و Tokenهای مختلف باید فعال باشن.
 
-**Follow-up questions** #1440 چطور Nest Application را برای تست راه‌اندازی کنیم؟ · #1442 Supertest چه لایه‌هایی را تست می‌کند؟
+**Example** در تست قیمت‌گذاری User Fake می‌دم، اما E2E Tenant Isolation از AuthGuard واقعی استفاده می‌کنه.
+
+**Follow-up** overrideGuard، authorization test، security boundary.
 
 ## 1444. Nest HTTP tests — How do you prevent open handles?
 
 چطور جلوی باقی‌ماندن Open Handleها در تست را بگیریم؟
 
-> app.close و بستن اتصال‌ها، worker و timerهای ساخته‌شده رو در cleanup منتظر می‌مانم.
+> Open Handle معمولاً از Server، DB Connection، Timer، Socket یا Queue Worker باقی‌مونده میاد. در afterAll منابع ایجادشده رو await close/disconnect می‌کنم و علت رو با Diagnostics پیدا می‌کنم.
 
-**Follow-up questions** #1440 چطور Nest Application را برای تست راه‌اندازی کنیم؟ · #1443 چه زمانی Guard را در تست Override کنیم؟
+**Example** app.close، dataSource.destroy در صورت مالکیت اتصال و broker.close بعد Suite اجرا می‌شن.
+
+**Follow-up** Jest detectOpenHandles، teardown، lifecycle hooks.
 
 ## 1445. Database integration — Why use the production database engine?
 
-**Scenario** پروژهٔ تولید PostgreSQL است و تست محلی با SQLite رفتار متفاوتی نشان داده است.
-
 چرا تست Integration را با همان موتور دیتابیس تولید انجام دهیم؟
 
-> نوع‌ها، قفل، isolation و SQL اختصاصی ممکنه در موتور جایگزین معنای متفاوتی داشته باشن.
+> رفتار DBها در Locking، Isolation، Type، Constraint و SQL فرق داره. برای Integration که به این ویژگی‌ها وابسته‌ست از همان Engine و Version نزدیک Production استفاده می‌کنم.
 
-**Follow-up questions** #1446 Testcontainers چه کمکی می‌کند؟ · #1447 چطور Schema دیتابیس تست را آماده کنیم؟
+**Example** SQLite Fake نمی‌تونه رفتار PostgreSQL SELECT FOR UPDATE یا Type jsonb رو ثابت کنه.
+
+**Follow-up** Testcontainers، database compatibility، SQL semantics.
 
 ## 1446. Database integration — How do test containers help?
 
 Testcontainers چه کمکی می‌کند؟
 
-> نسخهٔ مشخص موتور رو با محیط موقت مستقل و قابل تکرار برای suite اجرا می‌کنن.
+> Testcontainers محیط وابستگی واقعی مثل PostgreSQL/Redis/Broker رو با Lifecycle تست راه‌اندازی می‌کنه. Isolation و تکرارپذیری بهتر می‌ده، به شرط مدیریت Image Version، Startup و Cleanup.
 
-**Follow-up questions** #1445 چرا تست Integration را با همان موتور دیتابیس تولید انجام دهیم؟ · #1447 چطور Schema دیتابیس تست را آماده کنیم؟
+**Example** در beforeAll یک PostgreSQL Container راه می‌ندازم، Migration می‌زنم و پس از Suite Stop می‌کنم.
+
+**Follow-up** Docker، ephemeral DB، readiness، CI.
 
 ## 1447. Database integration — How do you prepare the schema?
 
 چطور Schema دیتابیس تست را آماده کنیم؟
 
-> migration واقعی رو روی دیتابیس خالی اجرا و دادهٔ حداقل موردنیاز رو درج می‌کنم.
+> Schema تست باید از روش معتبر Release یعنی Migrationهای واقعی ساخته بشه تا ناسازگاری Schema پنهان نمونه. Fixtureها بعد از Migration وارد می‌شن.
 
-**Follow-up questions** #1446 Testcontainers چه کمکی می‌کند؟ · #1448 چه زمانی پاک‌سازی تست با Rollback کافی نیست؟
+**Example** برای Integration از DataSource.runMigrations روی DB خالی و تست جدا Upgrade از Schema قبلی استفاده می‌کنم.
+
+**Follow-up** Migration history، seed fixtures، synchronize false.
 
 ## 1448. Database integration — When does rollback-based cleanup fail?
 
 چه زمانی پاک‌سازی تست با Rollback کافی نیست؟
 
-> وقتی کد آزمون روی اتصال دیگری commit می‌کنه، rollback تراکنش تست آن رو پاک نمی‌کنه.
+> Rollback-based Cleanup وقتی کافی نیست که کد تحت تست از Connection/Transaction جدا، Worker async یا Commit واقعی استفاده کنه. Cleanup باید همه اثرهای بیرون Transaction رو هم پوشش بده.
 
-**Follow-up questions** #1447 چطور Schema دیتابیس تست را آماده کنیم؟ · #1449 چطور جلوی برخورد داده بین Workerهای تست موازی را بگیریم؟
+**Example** تست End-to-end Order در Connection دیگری Commit می‌کنه؛ تراکنش Test قادر به Rollback اون نیست و DB/schema جدا لازم می‌شه.
+
+**Follow-up** Transaction boundaries، truncation، test database.
 
 ## 1449. Database integration — How do parallel workers avoid collisions?
 
 چطور جلوی برخورد داده بین Workerهای تست موازی را بگیریم؟
 
-> برای هر worker schema یا دیتابیس جدا و دادهٔ دارای شناسهٔ مستقل می‌سازم.
+> Workerهای موازی نباید داده، Queue، Port یا Resource mutable مشترک با نام یکسان داشته باشن. Namespace یا DB/schema جدا و Fixture یکتا می‌ذارم.
 
-**Follow-up questions** #1448 چه زمانی پاک‌سازی تست با Rollback کافی نیست؟ · #1447 چطور Schema دیتابیس تست را آماده کنیم؟
+**Example** برای هر Jest Worker از database suffix مبتنی بر JEST_WORKER_ID استفاده می‌کنم.
+
+**Follow-up** Parallel tests، data isolation، testcontainers.
 
 ## 1450. Race condition tests — How do you force a reproducible race?
 
-**Scenario** دو خریدار برای آخرین کالا و دو worker برای یک رویداد هم‌زمان اقدام می‌کنن.
-
 چطور یک Race Condition قابل بازتولید ایجاد کنیم؟
 
-> دو اتصال مستقل رو با مانع همگام‌سازی تا نقطهٔ رقابت می‌رسانم و سپس آزاد می‌کنم.
+> برای Race قابل تکرار از Barrier یا Hook کنترل‌شده استفاده می‌کنم تا هر دو عملیات به نقطه حساس قبل Write برسن. سپس همزمان آزادشون می‌کنم و Invariant نهایی رو می‌سنجم.
 
-**Follow-up questions** #1451 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟ · #1452 چرا بعد از Conflict وضعیت ماندگار دیتابیس را هم بررسی کنیم؟
+**Example** دو Transaction برای آخرین موجودی ابتدا Read می‌کنن و سپس تلاش Write همزمان انجام می‌دن.
+
+**Follow-up** Race condition، barrier، locking، deterministic test.
 
 ## 1451. Race condition tests — What should the stock test assert?
 
 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟
 
-> فقط یک رزرو موفق، موجودی صفر و نبود سفارش اضافی رو از وضعیت نهایی می‌خوانم.
+> تست فروش موجودی باید تعداد موفق‌ها، تعداد شکست کنترل‌شده و State نهایی رو بررسی کنه. موجودی نباید منفی و تعداد سفارش موفق نباید بیشتر از ظرفیت بشه.
 
-**Example** با موجودی اولیهٔ ۱ و دو درخواست متفاوت، یک درخواست موفق و یکی باید با تعارض تمام شود. سپس شمار رزرو و مانده رو با یک اتصال مستقل می‌خوانم.
+**Example** با موجودی ۱ و ۱۰ Request concurrent فقط یک Reserve موفق، موجودی صفر و یک Order معتبر باید داشته باشیم.
 
-**Follow-up questions** #1453 چطور Idempotency را تحت هم‌زمانی تست کنیم؟ · #1454 چطور Optimistic Locking را تست کنیم؟
+```ts
+const results = await Promise.allSettled(
+  Array.from({ length: 10 }, () => service.reserve(productId, 1)),
+);
+expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+expect((await inventory.findOneByOrFail({ id: productId })).available).toBe(0);
+expect(await reservations.countBy({ productId })).toBe(1);
+```
+
+**Follow-up** Atomic update، lock، transaction isolation.
 
 ## 1452. Race condition tests — Why inspect persisted state after a conflict?
 
 چرا بعد از Conflict وضعیت ماندگار دیتابیس را هم بررسی کنیم؟
 
-> پاسخ HTTP ناموفق لزوماً نبود اثر نیمه‌کاره در دیتابیس رو ثابت نمی‌کنه.
+> Response conflict نشون‌دهنده رفتار API هست ولی تضمین نمی‌کنه هیچ Side Effect قبلی باقی نمونده. بعد از شکست DB و Outbox و Ledger رو می‌سنجم.
 
-**Follow-up questions** #1451 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟ · #1453 چطور Idempotency را تحت هم‌زمانی تست کنیم؟
+**Example** اگر Duplicate Payment با 409 رد شده، Assert می‌کنم فقط یک Debit و یک Event منطقی ایجاد شده.
+
+**Follow-up** Persistent state، rollback، invariant.
 
 ## 1453. Race condition tests — How do you test idempotency under concurrency?
 
 چطور Idempotency را تحت هم‌زمانی تست کنیم؟
 
-> چند درخواست با کلید و بدنهٔ یکسان می‌فرستم و دقیقاً یک اثر نهایی انتظار دارم.
+> برای Idempotency concurrency چند Request با همان Key و Payload رو همزمان می‌فرستم. نتیجه‌ها باید طبق قرارداد یک Operation منطقی رو نمایش بدن و اثر DB یا Provider یک بار باشه.
 
-**Follow-up questions** #1451 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟ · #1454 چطور Optimistic Locking را تست کنیم؟
+**Example** ۲۰ درخواست پرداخت همزمان با key=k1 می‌فرستم و تعداد Payment Record و Ledger Entry رو بررسی می‌کنم.
+
+**Follow-up** Unique constraint، idempotency key scope، replay.
 
 ## 1454. Race condition tests — How do you test optimistic locking?
 
 چطور Optimistic Locking را تست کنیم؟
 
-> دو نسخهٔ یکسان می‌خوانم. پس از ذخیرهٔ اولی، دومی باید تعارض بدهد و مقدار اول حفظ شود.
+> Optimistic Lock با Version یا شرط تغییر داده Conflict رو تشخیص می‌ده. Test دو خواندن Version یکسان و دو Update وابسته رو ایجاد می‌کنه و انتظار داره فقط یک تغییر موفق بشه.
 
-**Follow-up questions** #1451 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟ · #1453 چطور Idempotency را تحت هم‌زمانی تست کنیم؟
+**Example** Order با version=3 دو Update می‌گیره؛ اول Version 4 می‌شه و دومی Conflict یا Retry کنترل‌شده می‌گیره.
+
+**Follow-up** Version column، compare-and-set، retry.
 
 ## 1455. Migration tests — Why test from a populated schema?
 
-**Scenario** ستون جدید از دادهٔ قدیمی پر می‌شه و نسخهٔ قبلی برنامه در rollout هنوز فعال است.
-
 چرا Migration را روی Schema دارای داده تست کنیم؟
 
-> جدول خالی مشکل دادهٔ ناسازگار، تکراری یا فاقد مقدار لازم رو نشان نمی‌ده.
+> Migration روی Schema خالی ممکنه سالم باشه ولی داده قدیمی، Nullها، Duplicateها یا Lock حجم بالا باعث Failure بشن. تست Upgrade از نسخه واقعی قبلی و Fixture نماینده ضروریه.
 
-**Follow-up questions** #1458 چطور Backward Compatibility تغییر Schema را تست کنیم؟ · #1456 چطور صحت Backfill را بررسی کنیم؟
+**Example** قبل Add Unique Constraint، DB قبلی با Emailهای Duplicate رو مهاجرت و رفتار اصلاح یا خطا رو Assert می‌کنم.
+
+**Follow-up** Backfill، expand-contract، data compatibility.
 
 ## 1456. Migration tests — How do you verify a backfill?
 
 چطور صحت Backfill را بررسی کنیم؟
 
-> تعداد تهی‌ها، تطبیق نمونه‌ها و مجموع‌های مالی قبل و بعد رو می‌سنجم.
+> Backfill رو با بررسی تعداد Record، مقدارهای تبدیل‌شده و Invariantها و امکان Resume تست می‌کنم. فقط موفق بودن SQL کافی نیست.
 
-**Follow-up questions** #1455 چرا Migration را روی Schema دارای داده تست کنیم؟ · #1457 چطور قطع شدن Migration وسط کار را شبیه‌سازی کنیم؟
+**Example** اگر totalAmount جدید از itemها محاسبه می‌شه، برای Orderهای قدیم مقدار، null نبودن و جمع‌ها رو بررسی می‌کنم.
+
+**Follow-up** Idempotent backfill، batch، checksum، migration.
 
 ## 1457. Migration tests — How do you simulate interrupted migration?
 
 چطور قطع شدن Migration وسط کار را شبیه‌سازی کنیم؟
 
-> در محیط آزمایشی اجرا رو بعد از چند دسته قطع و ادامهٔ بدون اثر مضاعف رو بررسی می‌کنم.
+> Migration طولانی ممکنه وسط مسیر قطع بشه. تست باید Failure در مرحله مشخص، State نیمه‌کاره و اجرای Resume/Retry طبق طراحی رو بررسی کنه.
 
-**Follow-up questions** #1456 چطور صحت Backfill را بررسی کنیم؟ · #1458 چطور Backward Compatibility تغییر Schema را تست کنیم؟
+**Example** Backfill چند Batch رو انجام و Process رو Stop می‌کنم؛ اجرای مجدد نباید دوباره اثر غیرصحیح ایجاد کنه.
+
+**Follow-up** Checkpoint، transactions، resumable migration.
 
 ## 1458. Migration tests — How do you test backward compatibility?
 
 چطور Backward Compatibility تغییر Schema را تست کنیم؟
 
-> نسخهٔ قبلی و جدید رو با schema گسترش‌یافته روی مسیرهای خواندن و نوشتن اجرا می‌کنم.
+> برای Zero-downtime Migration نسخه قدیم و جدید Application باید در دوره انتقال با Schema سازگار کار کنن. Contract Test هر دو Version روی Schema میانی اجرا می‌کنم.
 
-**Follow-up questions** #1455 چرا Migration را روی Schema دارای داده تست کنیم؟ · #1457 چطور قطع شدن Migration وسط کار را شبیه‌سازی کنیم؟
+**Example** ابتدا Column جدید Nullable، سپس Dual Write، Backfill و در Release بعد Constraint/حذف Column قدیمی انجام می‌دم.
+
+**Follow-up** Expand-contract، rolling deployment، rollback compatibility.
 
 ## 1459. Migration tests — How do you evaluate lock impact?
 
 چطور تأثیر قفل DDL را بررسی کنیم؟
 
-> همراه داده و بار مشابه تولید، مدت انتظار و قفل و نرخ خطا رو اندازه می‌گیرم.
+> تأثیر Lock Migration رو با حجم داده نزدیک Production، Queryهای concurrent و Monitor Lock/Latency اندازه می‌گیرم. نوع DDL و Transaction behavior مهمه.
 
-**Follow-up questions** #1458 چطور Backward Compatibility تغییر Schema را تست کنیم؟ · #1457 چطور قطع شدن Migration وسط کار را شبیه‌سازی کنیم؟
+**Example** CREATE INDEX CONCURRENTLY را طبق محدودیت Transaction PostgreSQL و زیر Load تست می‌کنم.
+
+**Follow-up** Lock timeout، DDL، migration window، statement timeout.
 
 ## 1460. API contract tests — What is a consumer-driven contract?
 
-**Scenario** اپ قدیمی انتظار دارد مبلغ عددی و تاریخ همیشه دارای timezone باشه.
-
 Consumer-Driven Contract Test چیست؟
 
-> مصرف‌کننده نمونهٔ تعامل و انتظار لازم رو تعریف می‌کنه و ارائه‌دهنده آن رو روی سرویس خود اجرا می‌کنه.
+> Consumer-driven Contract انتظار واقعی Consumer از API/Event رو به صورت تست ذخیره می‌کنه. Provider این Contractها رو Verify می‌کنه تا تغییر ناسازگار قبل Release مشخص بشه.
 
-**Example** مصرف‌کننده برای GET فاکتور نمونهٔ مورد انتظار با مبلغ عددی و تاریخ منطقه‌دار ثبت می‌کنه. خروجی متنی مبلغ باید در CI ارائه‌دهنده شکست بخورد.
+**Example** Checkout انتظار transactionId و status از Payment API داره و Provider در CI Pact مربوطه رو اجرا می‌کنه.
 
-**Follow-up questions** #1461 اعتبارسنجی OpenAPI چه خطاهایی را پیدا می‌کند؟ · #1462 Schema Validation ممکن است چه ایرادهایی را تشخیص ندهد؟
+**Follow-up** Pact، schema registry، provider verification.
 
 ## 1461. API contract tests — What does OpenAPI validation catch?
 
 اعتبارسنجی OpenAPI چه خطاهایی را پیدا می‌کند؟
 
-> اختلاف ساختاری مسیر، نوع درخواست، پاسخ و فیلدهای لازم با قرارداد اعلام‌شده.
+> OpenAPI Validation Method، Path، Status، Header و Shape/Type Request یا Response را با Contract مقایسه می‌کنه. این بررسی Drift ساختاری رو پیدا می‌کنه اما همه معنای تجاری رو نمی‌سنجه.
 
-**Follow-up questions** #1462 Schema Validation ممکن است چه ایرادهایی را تشخیص ندهد؟ · #1460 Consumer-Driven Contract Test چیست؟
+**Example** اگر Response به‌جای amount:number رشته بده Contract Validation Fail می‌شه.
+
+**Follow-up** Schema validation، contract test، semantic invariant.
 
 ## 1462. API contract tests — What can schema validation miss?
 
 Schema Validation ممکن است چه ایرادهایی را تشخیص ندهد؟
 
-> تغییر معنایی مثل تبدیل ریال به تومان با نوع عددی یکسان.
+> Schema ممکنه Type و Fieldها رو درست بدونه ولی Semantics غلط باشه؛ مثلاً مبلغ عددی اما واحد اشتباه. تست Domain و Consumer Expectation برای این موارد لازمه.
 
-**Follow-up questions** #1461 اعتبارسنجی OpenAPI چه خطاهایی را پیدا می‌کند؟ · #1460 Consumer-Driven Contract Test چیست؟
+**Example** amount=1000 با Type number معتبره ولی اگر واحد از ریال به تومان عوض بشه رفتار پرداخت خراب می‌شه.
+
+**Follow-up** Semantic compatibility، business rules، consumer contract.
 
 ## 1463. API contract tests — How do you test optional fields?
 
 چطور فیلدهای Optional قرارداد API را تست کنیم؟
 
-> نمونهٔ غایب، null در صورت مجاز بودن و مقدار معتبر رو جدا اجرا می‌کنم.
+> Optional Field باید در حالت absent، null در صورت مجاز، و مقدار معتبر تست بشه. Consumer نباید به حضور Field optional فرض اضافه داشته باشه.
 
-**Follow-up questions** #1460 Consumer-Driven Contract Test چیست؟ · #1462 Schema Validation ممکن است چه ایرادهایی را تشخیص ندهد؟
+**Example** shippingAddress برای سفارش دیجیتال ارسال نمی‌شه و Client باید بدون Crash پاسخ رو پردازش کنه.
+
+**Follow-up** JSON schema، nullable vs optional، backward compatibility.
 
 ## 1464. API contract tests — When should a provider change be blocked?
 
 چه زمانی باید تغییر Provider در CI متوقف شود؟
 
-> وقتی نسخهٔ مصرف‌کنندهٔ هنوز فعال طبق قرارداد معتبر دیگر کار نمی‌کنه.
+> اگر تغییر Provider Contract منتشرشده یا انتظار Consumer رو می‌شکنه باید CI Release رو متوقف کنه. تغییر Breaking نیاز به Versioning، Coordination یا دوره Migration داره.
 
-**Follow-up questions** #1460 Consumer-Driven Contract Test چیست؟ · #1463 چطور فیلدهای Optional قرارداد API را تست کنیم؟
+**Example** حذف status از Payment Response تا وقتی Consumerها به نسخه جدید منتقل نشدن Block می‌شه.
+
+**Follow-up** Contract gate، schema evolution، compatibility policy.
 
 ## 1465. Message tests — How do you test backward event compatibility?
 
-**Scenario** یک سرویس OrderPaid رو دریافت و رسید صادر می‌کنه.
-
 چطور سازگاری مصرف‌کننده جدید با Event قدیمی را تست کنیم؟
 
-> payload نسخهٔ قبلی رو از fixture معتبر به مصرف‌کنندهٔ جدید می‌دم.
+> Consumer جدید رو با نمونه Event نسخه‌های قدیمی و Fieldهای جدید Optional اجرا می‌کنم. Compatibility باید بر اساس Contract و Schema Registry Policy مشخص باشه.
 
-**Follow-up questions** #1466 چطور به‌هم خوردن ترتیب پیام‌ها را تست کنیم؟ · #1467 تست Poison Message چه چیزهایی را بررسی کند؟
+**Example** OrderCreated v1 بدون currency به مسیر Migration/Default معتبر می‌ره و v2 با currency پردازش می‌شه.
+
+**Follow-up** Backward compatibility، schema version، upcasting.
 
 ## 1466. Message tests — How do you test message reordering?
 
 چطور به‌هم خوردن ترتیب پیام‌ها را تست کنیم؟
 
-> نسخهٔ بالاتر رو زودتر می‌فرستم و کنترل می‌کنم وضعیت نهایی به عقب برنگردد.
+> برای Reordering Eventها توالی‌های مختلف رو با Version یا Sequence Number بازپخش می‌کنم و Invariant نهایی رو بررسی می‌کنم. نباید صرفاً ترتیب تحویل Broker رو ابدی فرض کنم.
 
-**Follow-up questions** #1465 چطور سازگاری مصرف‌کننده جدید با Event قدیمی را تست کنیم؟ · #1467 تست Poison Message چه چیزهایی را بررسی کند؟
+**Example** OrderPaid قبل OrderCreated می‌رسه؛ Consumer طبق قرارداد Deferred Processing یا State Version معتبر عمل می‌کنه.
+
+**Follow-up** Ordering، partition key، deduplication، version.
 
 ## 1467. Message tests — What should a poison-message test check?
 
 تست Poison Message چه چیزهایی را بررسی کند؟
 
-> تعداد تلاش محدود، ثبت علت و رسیدن به مسیر خطا بدون توقف پیام‌های سالم.
+> Poison Message باید بعد از Retry محدود به DLQ/Failure State قابل مشاهده منتقل بشه و بقیه Queue رو Block نکنه. Test تعداد Retry، Metadata و عدم اثر تجاری نامعتبر رو بررسی می‌کنه.
 
-**Follow-up questions** #1466 چطور به‌هم خوردن ترتیب پیام‌ها را تست کنیم؟ · #1468 چطور Outbox Relay را تست کنیم؟
+**Example** Payload خراب OrderCreated باعث ثبت Error Reason و DLQ می‌شه و Consumer پیام بعدی سالم رو پردازش می‌کنه.
+
+**Follow-up** DLQ، backoff، dead-lettering، poison message.
 
 ## 1468. Message tests — How do you test an outbox relay?
 
 چطور Outbox Relay را تست کنیم؟
 
-> در محیط تست ارسال موفق رو از ثبت موفقیت جدا می‌کنم و تحمل انتشار مجدد رو می‌سنجم.
+> Outbox Relay باید پس از Commit DB Event رو Publish کنه و Crash قبل/بعد Publish رو تحمل کنه. Duplicate ممکنه رخ بده، پس Consumer idempotent تست می‌شه.
 
-**Follow-up questions** #1467 تست Poison Message چه چیزهایی را بررسی کند؟ · #1469 چرا با Broker واقعی تست بگیریم؟
+**Example** بعد Publish و قبل Mark sent Relay رو Stop می‌کنم؛ با Restart Event دوباره میاد ولی اثر تجاری یکیه.
+
+**Follow-up** Transactional Outbox، polling، CDC، ACK.
 
 ## 1469. Message tests — Why test with an actual broker?
 
 چرا با Broker واقعی تست بگیریم؟
 
-> binding، prefetch، بازتحویل و گروه مصرف در mock ساده ممکنه بازنمایی نشوند.
+> Broker واقعی رفتار ACK، Redelivery، Ordering، Offset و Retry رو مشخص می‌کنه که Mock ساده بازتولید نمی‌کنه. برای Integration سناریوهای Failure از Broker واقعی Isolated استفاده می‌کنم.
 
-**Follow-up questions** #1468 چطور Outbox Relay را تست کنیم؟ · #1467 تست Poison Message چه چیزهایی را بررسی کند؟
+**Example** RabbitMQ Testcontainer با manual ACK می‌ذارم و قطع Consumer قبل ACK رو تست می‌کنم.
+
+**Follow-up** Testcontainers، Kafka offsets، RabbitMQ DLX.
 
 ## 1470. Property-based testing — What is a property?
 
-**Scenario** تابع مرتب‌سازی باید روی آرایه‌های خالی، تکراری و اعداد منفی درست عمل کند.
-
 Property در Property-Based Testing چیست؟
 
-> قاعده‌ای که برای تمام ورودی‌های معتبر باید صادق باشه، مثل نزولی نبودن زوج‌های مجاور در خروجی صعودی.
+> Property-based Test به‌جای تعداد محدود مثال، یک Invariant رو برای ورودی‌های تولیدشده بررسی می‌کنه. Generator باید Domain معتبر و مرزهای لازم رو پوشش بده.
 
-**Follow-up questions** #1471 چرا حفظ تعداد تکرار عناصر در مرتب‌سازی را تست کنیم؟ · #1472 Shrinking در Property-Based Testing چیست؟
+**Example** برای Sort بررسی می‌کنم خروجی مرتب باشه و Multiset عناصر ورودی رو حفظ کنه.
+
+**Follow-up** fast-check، arbitrary generator، shrinking.
 
 ## 1471. Property-based testing — Why test permutation preservation?
 
 چرا حفظ تعداد تکرار عناصر در مرتب‌سازی را تست کنیم؟
 
-> خروجی می‌تونه مرتب ولی ناقص باشه. تعداد تکرار هر مقدار باید حفظ شود.
+> مرتب بودن به‌تنهایی کافی نیست؛ الگوریتمی که Array خالی برمی‌گردونه هم ممکنه شرط Sort رو Pass کنه. Permutation Preservation تضمین می‌کنه عناصر و تعداد تکرارها حفظ بشن.
 
-**Follow-up questions** #1474 Metamorphic Test چیست؟ · #1470 Property در Property-Based Testing چیست؟
+**Example** برای [3,1,3] خروجی باید [1,3,3] باشه و هیچ عنصر حذف یا اضافه نشه.
+
+**Follow-up** Multiset، sorting invariant، property-based tests.
 
 ## 1472. Property-based testing — What is shrinking?
 
 Shrinking در Property-Based Testing چیست؟
 
-> ابزار ورودی شکست‌خورده رو تا نمونهٔ ساده‌تری که هنوز خطا رو نشان می‌ده کوچک می‌کنه.
+> Shrinking بعد از Finding Failure ورودی بزرگ رو به نمونه کوچک‌تر و همچنان Fail تبدیل می‌کنه تا Root Cause راحت‌تر پیدا بشه.
 
-**Follow-up questions** #1471 چرا حفظ تعداد تکرار عناصر در مرتب‌سازی را تست کنیم؟ · #1473 چرا Random Seed تست را نگه داریم؟
+**Example** Array تصادفی ۱۰۰تایی که Sort رو خراب کرده به [2,1] کوچک می‌شه و Off-by-one روشن‌تره.
+
+**Follow-up** Counterexample، generator، fast-check.
 
 ## 1473. Property-based testing — Why keep the random seed?
 
 چرا Random Seed تست را نگه داریم؟
 
-> اگر تست روی یکی از داده‌های تصادفی شکست بخورد، با seed می‌تونم همان ورودی رو دوباره تولید کنم و نمونهٔ خطادار رو برای تست رگرسیون نگه دارم.
+> Seed ورودی Generator تصادفی رو قابل تکرار می‌کنه. همراه Counterexample و Version Test ثبتش می‌کنم تا Failure در CI محلی هم بازتولید بشه.
 
-**Follow-up questions** #1472 Shrinking در Property-Based Testing چیست؟ · #1474 Metamorphic Test چیست؟
+**Example** fast-check Seed شکستخورده رو در CI Artifact نگه می‌دارم و با همون Seed دوباره اجرا می‌کنم.
+
+**Follow-up** Reproducibility، shrinking، randomized testing.
 
 ## 1474. Property-based testing — What is a metamorphic test?
 
 Metamorphic Test چیست؟
 
-> رابطهٔ نتایج تحت تغییر ورودی رو می‌سنجم. مرتب‌سازی مجدد خروجی نباید آن رو تغییر دهد.
+> Metamorphic Testing رابطه شناخته‌شده بین خروجی چند اجرای مرتبط رو بررسی می‌کنه، حتی اگر Oracle خروجی دقیق سخت باشه.
 
-**Follow-up questions** #1471 چرا حفظ تعداد تکرار عناصر در مرتب‌سازی را تست کنیم؟ · #1473 چرا Random Seed تست را نگه داریم؟
+**Example** در Search، اضافه کردن فیلتر محدودکننده نباید تعداد Matchها رو بیشتر کنه.
+
+**Follow-up** Property-based testing، oracle problem، invariants.
 
 ## 1475. Coverage — Line or branch coverage?
 
-**Scenario** پروژه پوشش خط ۹۵٪ دارد اما مسیر برگشت پرداخت خطا داشته است.
-
 تفاوت Line Coverage و Branch Coverage چیست؟
 
-> اجرای خط نشان نمی‌ده هر دو مسیر شرط یا تمام گزینه‌های تصمیم آزموده شده‌اند.
+> Line Coverage اجرای خط‌ها رو می‌سنجه و Branch Coverage مسیرهای تصمیم مثل true/false رو. برای Business Rule چندشاخه، Branch داده بهتری درباره مسیرهای جاافتاده می‌ده.
 
-**Follow-up questions** #1476 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟ · #1477 Mutation Testing چیست؟
+**Example** در شرط اعتبار Discount هر دو حالت expired و valid باید تست بشن، حتی اگر فقط یک خط باشن.
+
+**Follow-up** Statement، function، branch، path coverage.
 
 ## 1476. Coverage — Why can high coverage mislead?
 
 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟
 
-> اجرای مسیر بدون assertion درست، صحت نتیجه رو ثابت نمی‌کنه.
+> Coverage بالا فقط اجرای کد رو نشان می‌ده. اگر Assertion ضعیف باشه یا ورودی‌ها مرزهای مهم رو پوشش ندن تست همچنان می‌تونه باگ رو از دست بده.
 
-**Example** اگر assert فقط وجود پاسخ رو بسنجد، حذف کنترل مبلغ ممکنه با وجود پوشش کامل خطوط کشف نشود. حالت مبلغ متفاوت و بررسی ماندهٔ واقعی لازم است.
+**Example** تست Checkout تمام خط‌ها رو اجرا می‌کنه ولی مبلغ واقعی رو Assert نکرده. Mutation Testing این شکاف رو آشکار می‌کنه.
 
-**Follow-up questions** #1475 تفاوت Line Coverage و Branch Coverage چیست؟ · #1477 Mutation Testing چیست؟
+**Follow-up** Mutation score، assertion quality، risk.
 
 ## 1477. Coverage — What is mutation testing?
 
 Mutation Testing چیست؟
 
-> تغییر کوچک کنترل‌شده در منطق ایجاد و بررسی می‌شه که آیا تست اشتباه رو کشف می‌کنه.
+> Mutation Testing تغییرهای کوچک مصنوعی در کد مثل عوض کردن > به >= ایجاد و Suite رو اجرا می‌کنه. اگر تست‌ها Fail بشن Mutant کشته شده و اگر Pass بشن ممکنه شکاف یا Mutant هم‌ارز داشته باشیم.
 
-**Follow-up questions** #1476 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟ · #1478 باقی ماندن یک Mutant چه چیزی را نشان می‌دهد؟
+**Example** تغییر threshold تخفیف از >100 به >=100 باید با تست Boundary شکست بخوره.
+
+**Follow-up** Stryker، killed/survived mutant، equivalent mutant.
 
 ## 1478. Coverage — What does a surviving mutant suggest?
 
 باقی ماندن یک Mutant چه چیزی را نشان می‌دهد؟
 
-> ممکنه انتظار تست ناکافی، ورودی ناقص یا تغییر از نظر رفتاری معادل باشه.
+> Surviving Mutant ممکنه یعنی تست روی رفتار تغییرکرده Assertion نداره یا Mutation از نظر رفتار واقعی Equivalent هست. مورد رو بررسی و فقط تست معنی‌دار اضافه می‌کنم.
 
-**Follow-up questions** #1476 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟ · #1477 Mutation Testing چیست؟
+**Example** اگر تغییر + به - در مبلغ Order از Test عبور کرد، Assertion محاسبه مبلغ و شرایط مرزی رو بررسی می‌کنم.
+
+**Follow-up** Equivalent mutant، mutation score، test oracle.
 
 ## 1479. Coverage — Which coverage gate matters most?
 
 کدام معیار Coverage اهمیت بیشتری دارد؟
 
-> مسیرهای پرریسک و شاخه‌های تغییرکرده رو کنار کیفیت assertion و سابقهٔ خطا می‌سنجم.
+> Coverage Gate رو با Risk Module و وضعیت فعلی Suite تنظیم می‌کنم. برای مسیر مالی یا امنیتی Branchهای مهم و Regression اولویت دارن. Threshold صرفاً عددی نباید باعث تست‌های بی‌معنا بشه.
 
-**Follow-up questions** #1476 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟ · #1478 باقی ماندن یک Mutant چه چیزی را نشان می‌دهد؟
+**Example** در Payment Domain پوشش Branch و Test Invariant سخت‌گیرانه‌تر و در Wiring trivial معیار متفاوت می‌ذارم.
+
+**Follow-up** Coverage trend، changed lines، mutation testing.
 
 ## 1480. Load tests — What does a smoke load test validate?
 
-**Scenario** پیش از فروش ویژه، بار عادی ۵۰۰ و پیک ۴هزار درخواست در ثانیه انتظار می‌رود.
-
 Smoke Load Test چه چیزی را اعتبارسنجی می‌کند؟
 
-> در نرخ کم، درستی سناریو، داده و ابزار اندازه‌گیری رو قبل از اجرای بزرگ بررسی می‌کنه.
+> Smoke Load Test با بار کوچک بررسی می‌کنه سناریو، Authentication، Dataset و ابزار Load Test درست کار می‌کنن. قبل اجرای بار سنگین خطای تنظیمات رو مشخص می‌کنه.
 
-**Follow-up questions** #1481 Stress Test چه چیزی را مشخص می‌کند؟ · #1482 چرا Spike Test انجام دهیم؟
+**Example** ۱۰ Virtual User سفارش ثبت می‌کنن و Error Rate و Response correctness رو قبل Stress Test بررسی می‌کنم.
+
+**Follow-up** k6، workload model، smoke test، baseline.
 
 ## 1481. Load tests — What does a stress test find?
 
 Stress Test چه چیزی را مشخص می‌کند؟
 
-> نقطهٔ اشباع و نحوهٔ شکست و بازیابی پس از فشار بالاتر از ظرفیت.
+> Stress Test بار را بالاتر از ظرفیت معمول می‌بره تا نقطه Saturation، رفتار Failure و Recovery معلوم بشه. Metricهای Throughput، Latency و منابع رو کنار هم می‌سنجم.
 
-**Follow-up questions** #1480 Smoke Load Test چه چیزی را اعتبارسنجی می‌کند؟ · #1482 چرا Spike Test انجام دهیم؟
+**Example** RPS Checkout رو تدریجی زیاد می‌کنم تا Pool DB یا CPU پر بشه و Load Shedding و Alert رو بررسی می‌کنم.
+
+**Follow-up** Capacity، p95/p99، saturation، recovery.
 
 ## 1482. Load tests — Why run a spike test?
 
 چرا Spike Test انجام دهیم؟
 
-> در فروش ویژه ظرف چند ثانیه بار از ۵۰۰ به ۴۰۰۰ درخواست می‌رسد. با spike test می‌بینم قبل از آماده شدن Podهای جدید چند درخواست خطا می‌گیرن و صف چقدر رشد می‌کنه.
+> Spike Test افزایش ناگهانی و افت سریع بار رو شبیه‌سازی می‌کنه تا Cold Start، Autoscaling delay، Queue و Burst Policy رو بسنجیم.
 
-**Follow-up questions** #1481 Stress Test چه چیزی را مشخص می‌کند؟ · #1483 Soak Test چه مشکلاتی را آشکار می‌کند؟
+**Example** فروش فلش از ۱۰۰ RPS به ۵۰۰۰ RPS می‌رسه؛ Error Rate و زمان بازگشت به ظرفیت سالم رو ثبت می‌کنم.
+
+**Follow-up** HPA، burst traffic، Queue lag، backpressure.
 
 ## 1483. Load tests — What does a soak test reveal?
 
 Soak Test چه مشکلاتی را آشکار می‌کند؟
 
-> Memory Leak، رشد تدریجی صف و خستگی منابع در اجرای طولانی.
+> Soak Test بار نسبتاً ثابت رو برای مدت طولانی اجرا می‌کنه تا Memory Leak، Connection Leak، رشد Queue یا تغییر تدریجی Latency مشخص بشه.
 
-**Follow-up questions** #1482 چرا Spike Test انجام دهیم؟ · #1481 Stress Test چه چیزی را مشخص می‌کند؟
+**Example** API WebSocket رو چند ساعت با Connect/Disconnect تکراری اجرا می‌کنم و heapUsed و Listener count رو اندازه می‌گیرم.
+
+**Follow-up** Endurance، resource leak، GC، steady state.
 
 ## 1484. Load tests — How do you define pass criteria?
 
 چطور معیار قبولی Load Test را تعریف کنیم؟
 
-> نرخ پاسخ موفق، صدک تأخیر و صحت نهایی سفارش‌ها رو در بار و بازهٔ مشخص الزام می‌کنم.
+> Pass Criteria باید قبل Test از SLO و هدف تجاری تعریف بشن؛ مثلاً RPS هدف، p95/p99، Error Rate، CPU/Memory و Queue Lag. فقط میانگین Latency کافی نیست.
 
-**Follow-up questions** #1483 Soak Test چه مشکلاتی را آشکار می‌کند؟ · #1482 چرا Spike Test انجام دهیم؟
+**Example** در ۱۰۰۰ RPS انتظار p95 زیر Budget و خطای کنترل‌شده طبق SLO دارم و Pool DB Saturate نشه.
+
+**Follow-up** Thresholds، SLO، load model، coordinated omission.
 
 ## 1485. Resilience tests — How do you validate timeout handling?
 
-**Scenario** در محیط آزمایش، درگاه گاهی کند می‌شه یا بعد از ثبت پاسخ رو قطع می‌کنه.
-
 چطور مدیریت Timeout را تست کنیم؟
 
-> تأخیر کنترل‌شدهٔ بیشتر از مهلت می‌دم و پایان درخواست و آزاد شدن منابع رو می‌سنجم.
+> برای Timeout رفتار Dependency کند یا بدون پاسخ رو با Test Double یا Fault Proxy می‌سازم و Deadline، Cancellation و پاسخ کنترل‌شده رو Assert می‌کنم.
 
-**Follow-up questions** #1486 چطور Circuit Breaker را تست کنیم؟ · #1487 تست Retry Budget چه چیزی را بررسی کند؟
+**Example** Payment Provider پاسخ نمی‌ده؛ Checkout باید در Budget مشخص با وضعیت قابل بازیابی خارج بشه و Connection آزاد بشه.
+
+**Follow-up** AbortSignal، timeout budget، retry، resource cleanup.
 
 ## 1486. Resilience tests — How do you test a circuit breaker?
 
 چطور Circuit Breaker را تست کنیم؟
 
-> توالی خطا، رد سریع، عبور آزمایشی و بازگشت به سلامت رو با ساعت کنترل‌شده اجرا می‌کنم.
+> Circuit Breaker رو با خطای واقعی کنترل‌شده از Closed به Open می‌برم و Fail-fast، Fallback و Half-open بعد Cooldown رو تست می‌کنم.
 
-**Follow-up questions** #1487 تست Retry Budget چه چیزی را بررسی کند؟ · #1485 چطور مدیریت Timeout را تست کنیم؟
+**Example** ۵ خطای Provider باعث Open می‌شه؛ در بازه Open تماس شبکه جدید انجام نمی‌شه و Probe موفق Circuit رو می‌بنده.
+
+**Follow-up** Closed/Open/Half-open، fake clock، failure threshold.
 
 ## 1487. Resilience tests — What does a retry budget test assert?
 
 تست Retry Budget چه چیزی را بررسی کند؟
 
-> تعداد تلاش و مدت کل نباید از سقف عبور کند یا اثر قبلی رو تکرار کند.
+> Retry Budget مشخص می‌کنه حداکثر چند بار و با چه Deadline/Backoff تلاش می‌کنیم. تست باید Attempt count، جلوگیری از Retry خطای Permanent و Idempotency رو بررسی کنه.
 
-**Follow-up questions** #1486 چطور Circuit Breaker را تست کنیم؟ · #1488 چطور Graceful Degradation را بررسی کنیم؟
+**Example** Timeout شبکه دو بار Retry می‌شه ولی 400 Validation Error Retry نمی‌شه؛ کل زمان در Budget می‌مونه.
+
+**Follow-up** Exponential backoff، jitter، retry storm، idempotency.
 
 ## 1488. Resilience tests — How do you verify graceful degradation?
 
 چطور Graceful Degradation را بررسی کنیم؟
 
-> وابستگی اختیاری رو در تست خارج و سلامت قابلیت اصلی و صداقت دادهٔ جایگزین رو می‌سنجم.
+> Graceful Degradation یعنی بخش غیرحیاتی در صورت Failure حذف یا Fallback بشه تا قابلیت اصلی باقی بمونه. تست باید کیفیت پاسخ ناقص و وضعیت Error قابل مشاهده رو بررسی کنه.
 
-**Follow-up questions** #1487 تست Retry Budget چه چیزی را بررسی کند؟ · #1489 چطور تأثیر آزمایش خرابی را محدود کنیم؟
+**Example** اگر Recommendation Service Down باشه، خرید همچنان ممکنه و بخش پیشنهاد با Flag unavailable نمایش داده می‌شه.
+
+**Follow-up** Fallback، optional dependency، partial response، SLO.
 
 ## 1489. Resilience tests — How do you limit experiment impact?
 
 چطور تأثیر آزمایش خرابی را محدود کنیم؟
 
-> محیط ایزوله، دامنهٔ کوچک، معیار توقف و بازگردانی مشخص پیش از آزمایش تعیین می‌کنم.
+> Resilience Experiment رو با Scope محدود، Hypothesis و Stop Condition مشخص اجرا می‌کنم. محیط تست یا Canary و Monitoring امکان مشاهده رفتار و توقف کنترل‌شده رو می‌ده.
 
-**Follow-up questions** #1488 چطور Graceful Degradation را بررسی کنیم؟ · #1487 تست Retry Budget چه چیزی را بررسی کند؟
+**Example** در Staging فقط یک Worker رو قطع می‌کنم و Queue Lag و از دست نرفتن پیام رو می‌سنجم.
+
+**Follow-up** Chaos engineering، blast radius، rollback، observability.
 
 ## 1490. Time and locale tests — Why fix the test timezone?
 
-**Scenario** اشتراک در پایان ماه محلی منقضی می‌شه و گزارش به UTC ذخیره می‌شه.
-
 چرا Timezone تست را ثابت کنیم؟
 
-> اگر تاریخ رو بر اساس ساعت محلی ماشین بسازیم، تستی که روی لپ‌تاپ قبول شده ممکنه نزدیک نیمه‌شب روی CI رد شود. منطقهٔ زمانی تست رو صریح تعیین می‌کنم.
+> Timezone ثابت Test جلوی نتیجه متفاوت در دستگاه Developer و CI رو می‌گیره. در منطق وابسته به Local Time، Zoneهای مهم و DST رو جدا تست می‌کنم.
 
-**Follow-up questions** #1492 چطور لحظه دقیق Expiration را تست کنیم؟ · #1493 چرا Unicode Normalization را تست کنیم؟
+**Example** CI با TZ=UTC اجرا می‌شه و Billing Cutoff تهران با IANA Zone مشخص تست می‌شه.
+
+**Follow-up** IANA time zones، UTC، DST، fake clock.
 
 ## 1491. Time and locale tests — Which date boundaries matter?
 
 کدام مرزهای زمانی و تقویمی در تست مهم‌اند؟
 
-> آغاز و پایان ماه، سال کبیسه و تغییر ساعت منطقه رو در صورت کاربرد جدا بررسی می‌کنم.
+> مرزهای آخر ماه/سال، Leap Day، تغییر DST، نیمه‌شب و Expiry دقیق اهمیت دارن. از Clock و Date Library مناسب به جای Date.now غیرقابل کنترل استفاده می‌کنم.
 
-**Follow-up questions** #1490 چرا Timezone تست را ثابت کنیم؟ · #1492 چطور لحظه دقیق Expiration را تست کنیم؟
+**Example** Subscription ماهانه از ۳۱ ژانویه باید طبق قرارداد در فوریه Expire/renew بشه.
+
+**Follow-up** Calendar arithmetic، timezone، leap year.
 
 ## 1492. Time and locale tests — How do you test exact expiration?
 
 چطور لحظه دقیق Expiration را تست کنیم؟
 
-> یک لحظه قبل، دقیقاً روی زمان انقضا و بلافاصله بعد رو با قاعدهٔ قرارداد می‌سنجم.
+> Expiration Test شامل قبل، دقیقاً در مرز و بعد از زمان Expiry باید باشه. Contract مشخص می‌کنه Comparison inclusive یا exclusive هست.
 
-**Follow-up questions** #1493 چرا Unicode Normalization را تست کنیم؟ · #1490 چرا Timezone تست را ثابت کنیم؟
+**Example** Token با exp=1000 در زمان 999 معتبر و در 1000 طبق Policy expired می‌شه.
+
+**Follow-up** Fake Clock، clock skew، boundary values.
 
 ## 1493. Time and locale tests — Why test Unicode normalization?
 
 چرا Unicode Normalization را تست کنیم؟
 
-> ی و ک عربی و فارسی و نیم‌فاصله ممکنه کلید جست‌وجو و نتیجه رو تغییر دهند.
+> Unicode یک متن ظاهراً مشابه رو می‌تونه با Code Pointهای متفاوت نمایش بده. Normalization روی Search/Identity طبق قرارداد لازم می‌شه و باید موارد معادل و غیرمعادل رو تست کنم.
 
-**Follow-up questions** #1492 چطور لحظه دقیق Expiration را تست کنیم؟ · #1494 چطور گرد کردن مبلغ را تست کنیم؟
+**Example** در نام کاربری، ی/ي و ک/ك را طبق Policy Normalize و Unique Constraint سازگار بررسی می‌کنم.
+
+**Follow-up** NFC/NFKC، collation، canonicalization.
 
 ## 1494. Time and locale tests — How do you test currency rounding?
 
 چطور گرد کردن مبلغ را تست کنیم؟
 
-> مقادیر مرزی رو با واحد و سیاست گردکردن توافق‌شده و نوع دقیق مالی مقایسه می‌کنم.
+> محاسبه Money رو با واحد کوچک پول یا Decimal و Rounding Policy صریح انجام می‌دم. Test مبالغ کوچک، نیمه مرز و مجموع چند Item رو می‌سنجه.
 
-**Follow-up questions** #1493 چرا Unicode Normalization را تست کنیم؟ · #1492 چطور لحظه دقیق Expiration را تست کنیم؟
+**Example** در تخفیف ۱۰ درصد روی چند مبلغ، Rounding per-line و per-invoice نتایج متفاوت می‌ده؛ Contract رو Assert می‌کنم.
+
+**Follow-up** Rounding mode، decimal، financial invariants.
 
 ## 1495. Test isolation — What is a shared fixture hazard?
 
-**Scenario** تست‌ها تنها اجرا می‌شن ولی در suite یا با تغییر ترتیب گاهی می‌شکنند.
-
 خطر Fixture مشترک در تست چیست؟
 
-> تغییر دادهٔ مشترک توسط یک تست انتظار تست بعد رو بدون وابستگی آشکار عوض می‌کنه.
+> Fixture مشترک mutable ممکنه یک Test وضعیت دیگری رو تغییر بده و ترتیب اجرا مهم بشه. داده مستقل یا Cleanup قابل اعتماد باعث Test قابل تکرار می‌شه.
 
-**Follow-up questions** #1496 تفاوت beforeEach و beforeAll چیست؟ · #1497 چرا گاهی ترتیب تست‌ها را تصادفی کنیم؟
+**Example** هر Test Order ID جدا و Session تازه داره، پس حذف سفارش تست قبلی روی مورد بعد اثر نمی‌ذاره.
+
+**Follow-up** Test isolation، beforeEach، data builder.
 
 ## 1496. Test isolation — beforeEach or beforeAll?
 
 تفاوت beforeEach و beforeAll چیست؟
 
-> با beforeEach برای هر تست وضعیت تازه می‌سازم. beforeAll رو برای راه‌اندازی پرهزینه‌ای مثل بالا آوردن دیتابیس تست به کار می‌برم، به شرطی که دادهٔ هر تست از بقیه جدا باشه.
+> beforeAll برای Resource گران و بدون State مشکل‌ساز مثل Container مناسب هست. beforeEach برای داده و Mock reset مستقل هر Test. Resource مشترک باید Cleanup مناسب و Isolation داشته باشه.
 
-**Follow-up questions** #1495 خطر Fixture مشترک در تست چیست؟ · #1497 چرا گاهی ترتیب تست‌ها را تصادفی کنیم؟
+**Example** DB Container قبل Suite بالا میاد ولی Fixture سفارش پیش از هر Test از نو ساخته می‌شه.
+
+**Follow-up** Teardown، fixture isolation، parallel workers.
 
 ## 1497. Test isolation — Why randomize test order occasionally?
 
 چرا گاهی ترتیب تست‌ها را تصادفی کنیم؟
 
-> وابستگی ناخواسته به ترتیب و مقدار باقی‌مانده از تست دیگر رو نمایان می‌کنه.
+> ترتیب تصادفی Testها وابستگی پنهان به State باقی‌مونده رو آشکار می‌کنه. Seed باید ذخیره بشه تا Failure بازتولیدپذیر بمونه.
 
-**Follow-up questions** #1496 تفاوت beforeEach و beforeAll چیست؟ · #1498 چطور Environment Variableها را در تست ایزوله کنیم؟
+**Example** اگر Test B فقط بعد A پاس می‌شه، ترتیب تصادفی مشکل Fixture یا Global State رو نشان می‌ده.
+
+**Follow-up** Order dependence، seed، isolation.
 
 ## 1498. Test isolation — How do you isolate environment variables?
 
 چطور Environment Variableها را در تست ایزوله کنیم؟
 
-> مقدار اصلی رو ذخیره و بعد از تست حتی در مسیر خطا بازمی‌گردانم.
+> متغیر محیطی Global mutable هست و Test می‌تونه روی Test بعدی اثر بذاره. مقدار قبلی رو ذخیره و بعد Restore یا Config Injection جدا تعریف می‌کنم.
 
-**Follow-up questions** #1497 چرا گاهی ترتیب تست‌ها را تصادفی کنیم؟ · #1499 چرا اجرای مجدد تست را تنها راه‌حل ناپایداری ندانیم؟
+**Example** PAYMENT_MODE برای یک تست sandbox تنظیم و بعد از Test به مقدار قبلی یا حذف برمی‌گرده.
+
+**Follow-up** process.env، ConfigService، module cache، cleanup.
 
 ## 1499. Test isolation — Why avoid retry as the only fix?
 
 چرا اجرای مجدد تست را تنها راه‌حل ناپایداری ندانیم؟
 
-> اجرای دوباره علت ناپایداری رو پنهان می‌کنه. نرخ و شرایط شکست رو ثبت و علت رو رفع می‌کنم.
+> Retry Test ممکنه Flaky Failure رو موقتاً پنهان کنه و کیفیت Feedback رو پایین بیاره. Root Cause و وضعیت Flaky باید قابل مشاهده و با مالک اصلاح بشه.
 
-**Follow-up questions** #1498 چطور Environment Variableها را در تست ایزوله کنیم؟ · #1497 چرا گاهی ترتیب تست‌ها را تصادفی کنیم؟
+**Example** به‌جای سه Retry برای تست Queue، Await شرط Persist و Fixture مستقل رو اصلاح می‌کنم.
+
+**Follow-up** Flaky test، deterministic wait، quarantine.
 
 ## 1500. Quality leadership — What is the first regression test?
 
-**Scenario** یک خطای تولید از درخواست تکراری ایجاد شده است و تیم به برنامهٔ پیشگیری نیاز دارد.
-
 بعد از یک باگ Production اولین Regression Test چه باشد؟
 
-> کمترین سناریوی بازتولید رو در سطحی می‌نویسم که اثر اشتباه رو واقعاً نشان دهد.
+> اول Test بازتولید باگ Production رو بر اساس رفتار Observable و Risk می‌نویسم. باید قبل Fix Fail و بعد از Fix Pass بشه و علت واقعی رو پوشش بده.
 
-**Follow-up questions** #1503 چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟ · #1504 در بازبینی کد Test به چه چیزهایی توجه کنیم؟
+**Example** برای پرداخت دوباره بعد Timeout تست با دو Request همان Key می‌نویسم و فقط یک Debit رو Assert می‌کنم.
+
+**Follow-up** Regression، failure reproduction، root cause.
 
 ## 1501. Quality leadership — How do you validate the fix itself?
 
 چطور مطمئن شویم اصلاح باگ واقعاً کار کرده؟
 
-> همان تست باید روی نسخهٔ معیوب شکست و روی اصلاح موفق شود.
+> برای Validate Fix تست بازتولید رو روی نسخه قبل و بعد اجرا می‌کنم. علاوه بر مسیر باگ، اثرهای جانبی و حالت‌های همسایه رو بررسی می‌کنم تا Fix فقط ورودی نمونه رو حل نکرده باشه.
 
-**Follow-up questions** #1500 بعد از یک باگ Production اولین Regression Test چه باشد؟ · #1502 چطور Suite کند تست را سریع‌تر کنیم؟
+**Example** بعد رفع Overselling هم Concurrency موجودی صفر و هم فروش عادی با چند واحد رو تست می‌کنم.
+
+**Follow-up** Red-green، regression test، boundary conditions.
 
 ## 1502. Quality leadership — How do you reduce a slow suite?
 
 چطور Suite کند تست را سریع‌تر کنیم؟
 
-> زمان هر گروه رو اندازه می‌گیرم، setup اضافی رو کم و تست‌های مستقل رو موازی می‌کنم.
+> Suite کند رو با زمان هر گروه Profile می‌کنم و Bottleneck مثل Startup مکرر، I/O و Fixture سنگین رو پیدا می‌کنم. Setup امن مشترک یا Parallelism محدود و Mock در Boundary مناسب کمک می‌کنه.
 
-**Follow-up questions** #1501 چطور مطمئن شویم اصلاح باگ واقعاً کار کرده؟ · #1503 چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟
+**Example** به‌جای راه‌اندازی PostgreSQL برای هر Unit Test، Domain رو Unit و Integrationها رو با Container مشترک Isolated اجرا می‌کنم.
+
+**Follow-up** Test profiling، sharding، caching، parallel execution.
 
 ## 1503. Quality leadership — When should a flaky test be quarantined?
 
 چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟
 
-> موقت، با مالک و مهلت اصلاح و پوشش جایگزین برای رفتار حیاتی.
+> Quarantine فقط برای Flaky Testی مناسبه که CI رو غیرقابل اتکا کرده و اصلاح فوری ممکن نیست. باید مالک، Issue، Deadline و پوشش جایگزین مسیر حیاتی داشته باشه. Failure همچنان قابل مشاهده بمونه.
 
-**Follow-up questions** #1504 در بازبینی کد Test به چه چیزهایی توجه کنیم؟ · #1500 بعد از یک باگ Production اولین Regression Test چه باشد؟
+**Example** تست خارجی ناپایدار رو موقتاً Gate نمی‌کنم ولی گزارش Run جدا و Contract Test پایدار رو حفظ می‌کنم.
+
+**Follow-up** Flaky test policy، ownership، CI reporting.
 
 ## 1504. Quality leadership — What should a test review look for?
 
 در بازبینی کد Test به چه چیزهایی توجه کنیم؟
 
-> رفتار روشن، شکست قابل تشخیص، استقلال، ورودی مرزی و ارتباط با خطر واقعی رو می‌سنجم.
+> در Review Test بررسی می‌کنم سناریو به Risk واقعی مربوطه، Assertion نتیجه و State صحیح رو می‌سنجه، Fixture مستقل و Failure قابل فهمه. Test Mock پیچیده یا Sleep بی‌دلیل رو بازبینی می‌کنم.
 
-**Follow-up questions** #1503 چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟ · #1500 بعد از یک باگ Production اولین Regression Test چه باشد؟
+**Example** برای Test پرداخت فقط assert called کافی نیست؛ تعداد Debit، وضعیت Order و رفتار Duplicate رو بررسی می‌کنم.
+
+**Follow-up** Test maintainability، negative case، assertions و coverage.
+
+## 1818. How would you design a testing strategy for a large JavaScript backend?
+
+برای پروژه بزرگ JavaScript و NestJS چه Testing Strategy طراحی می‌کنید؟
+
+> Testها رو بر اساس Risk و Boundary می‌چینم. Unit Test برای Domain Logic سریع و مستقل، Integration با دیتابیس و Broker واقعی برای Transaction و قرارداد، E2E برای Critical Journey و Contract Test برای Dependencyهای تیمی. Mock در Boundary بیرونی مفیده ولی رفتار DB واقعی رو با Mock نمی‌سنجم. در CI تست‌های سریع و حیاتی PR رو Block می‌کنن و Load/Chaos در Pipeline جدا اجرا می‌شن. Coverage ابزار تشخیص شکافه و Quality Assertion اهمیت بیشتری داره.
+
+**Example** Checkout رو با Unit برای Discount، Integration برای Rollback و Idempotency، E2E برای ثبت سفارش و Contract Test برای Payment Provider پوشش می‌دم.
+
+**Follow-up** Test Pyramid، Testcontainers، Jest، Supertest، CI/CD، Coverage و Flaky Tests.
+
+**کلیدواژه‌ها** testing strategy technical lead test pyramid unit integration e2e contract CI CD
+
+## 1819. What is a Unit Test?
+
+Unit Test چیست و در Backend چه چیزی را پوشش می‌دهد؟
+
+> Unit Test رفتار یک واحد قابل آزمون مثل Domain Function یا Service رو سریع بررسی می‌کنه. Dependencyهای بیرونی رو با Fake/Stub کنترل می‌کنم تا Business Rule در حالت موفق و خطا قابل تکرار باشه. از Mock بیش از اندازه برای جزئیات Implementation پرهیز می‌کنم.
+
+**Example** محاسبه تخفیف و رد مبلغ نامعتبر Checkout رو بدون اتصال واقعی بانک یا دیتابیس تست می‌کنم.
+
+```ts
+describe('discount', () => {
+  it('applies the eligible 10 percent discount', () => {
+    expect(calculateTotal({ amount: 1000, eligible: true })).toBe(900);
+  });
+  it('rejects negative amounts', () => {
+    expect(() => calculateTotal({ amount: -1, eligible: true })).toThrow();
+  });
+});
+```
+
+**Follow-up** Arrange Act Assert، Test Double، Pure Function، Boundary Value.
+
+**کلیدواژه‌ها** unit test jest
+
+## 1820. What is an Integration Test?
+
+Integration Test چیست و چه زمانی ضروری است؟
+
+> Integration Test همکاری چند Component یا Infrastructure واقعی رو بررسی می‌کنه. با دیتابیس، Framework DI یا Broker واقعی می‌تونم رفتارهایی مثل Constraint، Transaction و Serialization رو بسنجیم که Unit Test پوشش نمی‌ده.
+
+**Example** برای رزرو موجودی تحت Concurrency از PostgreSQL واقعی در Testcontainer و دو Transaction همزمان استفاده می‌کنم.
+
+**Follow-up** Testcontainers، Transaction isolation، Fixtures و Cleanup.
+
+**کلیدواژه‌ها** integration test database broker
+
+## 1821. What is an End-to-End Test?
+
+E2E Test چیست و چه محدودیت‌هایی دارد؟
+
+> E2E مسیر قابل مشاهده کاربر یا Client رو از Entry Point تا خروجی نهایی با Wiring واقعی سیستم بررسی می‌کنه. Coverage عمودی بالایی داره ولی اجرای آهسته‌تر و عیب‌یابی پیچیده‌تره، پس برای مسیرهای Critical نگهش می‌دارم.
+
+**Example** با Supertest از HTTP POST /orders وارد می‌شم و با GET وضعیت Order و Persist شدنش رو بررسی می‌کنم.
+
+```ts
+const response = await request(app.getHttpServer())
+  .post('/orders').set('Authorization', 'Bearer ' + token)
+  .send({ productId: 10, quantity: 1 }).expect(201);
+await request(app.getHttpServer())
+  .get('/orders/' + response.body.id)
+  .set('Authorization', 'Bearer ' + token)
+  .expect(200).expect(res => expect(res.body.id).toBe(response.body.id));
+```
+
+**Follow-up** Test Pyramid، Test Environment، E2E vs Integration، Flaky Test.
+
+**کلیدواژه‌ها** E2E end to end test supertest
+
+## 1822. What is Contract Testing?
+
+Contract Testing چیست و با Integration چه تفاوتی دارد؟
+
+> Contract Test بررسی می‌کنه Consumer و Provider روی ساختار و رفتار قابل مشاهده API یا Event توافق دارن. Consumer-driven Contract انتظار واقعی Consumer رو ثبت می‌کنه و Provider در CI Verify می‌کنه. برای تضمین عملکرد کل سیستم Integration/E2E هم لازمه.
+
+**Example** Payment Service تضمین می‌کنه Response فیلد transactionId و status مورد انتظار Checkout رو ارائه می‌ده و تغییر ناسازگار CI رو Fail می‌کنه.
+
+**Follow-up** Pact، OpenAPI، Schema evolution، Consumer-driven contract.
+
+**کلیدواژه‌ها** contract testing consumer provider Pact
+
+## 1823. What is Mocking and how does it differ from Stubbing?
+
+Mocking چیست و با Stub یا Fake چه تفاوتی دارد؟
+
+> Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بررسی تعامل و Call expectation کاربرد داره و Fake یک Implementation ساده اما دارای رفتار واقعی محدوده. Test Double مناسب رو بر اساس رفتار مورد آزمون انتخاب می‌کنم.
+
+**Example** برای Checkout، بانک Stub خطای مشخص می‌ده، Mock بررسی می‌کنه Charge یک بار صدا زده شده و Fake Repository داده رو در حافظه نگه می‌داره.
+
+**Follow-up** Spy، jest.fn، mockResolvedValue، Mock vs Integration.
+
+**کلیدواژه‌ها** mock mocking stub fake spy Jest
+
+## 1824. What does code coverage measure and what does it miss?
+
+Code Coverage چیست و چرا درصد بالا کافی نیست؟
+
+> Coverage نشون می‌ده چه Line، Branch، Function یا Statement اجرا شده. اجرای کد الزاماً Assertion درست یا بررسی همه حالت‌های خطرناک رو تضمین نمی‌کنه. Branch Coverage و Mutation Testing کمک می‌کنن شکاف‌ها رو بهتر ببینم و Coverage Gate رو متناسب با Risk بذارم.
+
+**Example** ممکنه تمام خط‌های محاسبه تخفیف اجرا شده باشن ولی هیچ Assert روی مقدار نهایی نداشته باشیم. Boundary و نتیجه واقعی رو تست می‌کنم.
+
+**Follow-up** Line/Branch Coverage، Mutation Testing، Risk-based testing و CI.
+
+**کلیدواژه‌ها** code coverage line branch mutation test
+
+## 1825. What is a regression test and when do you add it?
+
+Regression Test چیست و چه زمانی می‌نویسید؟
+
+> Regression Test سناریوی باگ قبلی رو بازتولید می‌کنه و رفتار صحیح پس از Fix رو Assert می‌کنه. ترجیح می‌دم نزدیک‌ترین لایه‌ای رو انتخاب کنم که علت باگ رو واقعی نشون می‌ده و قابل تکراره.
+
+**Example** برای پرداخت تکراری بعد Timeout تست می‌نویسم که با دو Request همون Key فقط یک Transaction ثبت بشه. قبل Fix باید Fail و بعدش Pass کنه.
+
+**Follow-up** Reproduction، Test isolation، Bug fix، Idempotency.
+
+**کلیدواژه‌ها** regression test bug reproduction
+
+## 1826. What is a test pyramid and how do you choose test levels?
+
+Test Pyramid چیست و چطور تعداد انواع Test را تعیین می‌کنید؟
+
+> Test Pyramid توصیه می‌کنه تعداد زیادی تست سریع Unit، تعداد متناسب Integration و تعداد محدود E2E برای مسیرهای مهم داشته باشیم. توزیع ثابت جهانی نداریم؛ سرویسی که بیشترش I/O و Contract هست ممکنه Integration بیشتری نیاز داشته باشه.
+
+**Example** در Banking API قوانین مبلغ رو Unit تست می‌کنم، Transaction و Lock رو Integration و ورود تا پرداخت رو با چند E2E پوشش می‌دم.
+
+**Follow-up** Testing Trophy، Risk-based testing، Pipeline speed و Test maintainability.
+
+**کلیدواژه‌ها** test pyramid testing strategy
+
+## 1827. How do you test authentication and authorization in NestJS?
+
+در NestJS چگونه Authentication و Authorization را تست می‌کنید؟
+
+> Guard و Policy رو در Unit با Context کنترل‌شده تست می‌کنم و Integration/E2E برای Token معتبر، expired، نبود Token، Role نامجاز و دسترسی به Resource Tenant دیگر می‌ذارم. Guard واقعی در تست امنیتی باید فعال باشه و رفتار 401/403 و نبود Side Effect بررسی بشه.
+
+**Example** کاربر Tenant A حتی با ID معتبر سند Tenant B نباید بتونه اون رو بخونه یا تغییر بده. هم Response و هم State دیتابیس رو Assert می‌کنم.
+
+```ts
+await request(app.getHttpServer())
+  .patch('/documents/' + tenantBDocument.id)
+  .set('Authorization', 'Bearer ' + tenantAToken)
+  .send({ title: 'unauthorized change' })
+  .expect(404); // resource-concealment policy
+const after = await repository.findOneByOrFail({ id: tenantBDocument.id });
+expect(after.title).toBe(tenantBDocument.title);
+```
+
+**Follow-up** JWT، RolesGuard، BOLA، Supertest، Global Guards.
+
+**کلیدواژه‌ها** security testing auth guard authorization NestJS
 
 ---
 

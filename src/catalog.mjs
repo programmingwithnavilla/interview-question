@@ -51,7 +51,10 @@ URL shortener, feed and search|69,525-534|URL shortener,feed,fanout,autocomplete
 Chat, notifications and geolocation|74-75,545-549|chat,notification,push,WebSocket,geolocation,چت,نوتیفیکیشن,اعلان,مکان یابی
 Storage and job scheduling|535-544|object storage,CDN,thumbnail,job scheduler,distributed jobs,ذخیره فایل,زمان بندی
 Rate limiting and resilience|70,76,550-554,560-564|rate limiter,token bucket,consistent hashing,circuit breaker,bulkhead,backpressure,rate limit,محدودیت نرخ,کش توزیع شده
-Observability|565-569|observability,monitoring,trace,metrics,alert,logging,پایش,مانیتورینگ,ردیابی`,
+Observability|565-569|observability,monitoring,trace,metrics,alert,logging,پایش,مانیتورینگ,ردیابی
+Scaling, database and availability essentials|1726-1733,1786-1788,1797-1798,1800-1802|scalability,high availability,fault tolerance,round robin,least connections,caching,replication,sharding,connection pooling,stateless,SLA,SLO,SLI
+Distributed systems and messaging essentials|1734-1741,1789-1796,1799|CAP,consistency,availability,partition tolerance,eventual consistency,message broker,orchestration,choreography,saga,idempotency,distributed lock,event emitter,DLQ
+Resilience and observability essentials|1742-1745|rate limiting,circuit breaker,API gateway,observability,backpressure`,
 `Dependency injection, modules and scopes|78,82-84,575-599|DI,dependency injection,provider,token,Injectable,useFactory,useValue,useClass,useExisting,ModuleRef,scope,تزریق وابستگی,ماژول
 Request lifecycle and middleware|79-81,600-604|request lifecycle,execution order,middleware,guard,interceptor,pipe,filter,ترتیب اجرا,ترتیب گارد,میان افزار
 Guards and authorization|605-614|guard,authorization,ExecutionContext,Reflector,APP_GUARD,Passport,roles,گارد,احراز هویت,نقش
@@ -62,7 +65,8 @@ NestJS with TypeORM|645-649|TypeORM,InjectRepository,forFeature,DataSource,repos
 Microservices and WebSocket gateways|86,650-659|microservices,MessagePattern,EventPattern,ClientProxy,SubscribeMessage,WebSocketGateway,سوکت,میکروسرویس
 Queues and scheduled jobs|660-664|queue,worker,Cron,background job,event emitter,صف,تسک زمان بندی
 Circular dependencies and refactoring|1651-1658|circular dependency,circular dependecy,forwardRef,ModuleRef,barrel file,refactoring,provider cycle,module cycle,وابستگی حلقوی,وابستگی دوری
-DI, scopes and execution context|1659-1665|IoC,DIP,DI,Dependency Injection,Dependency Inversion,Inject,Injection Token,useExisting,useClass,metadata,ExecutionContext,ArgumentsHost,Scope.REQUEST`,
+DI, scopes and execution context|1659-1665|IoC,DIP,DI,Dependency Injection,Dependency Inversion,Inject,Injection Token,useExisting,useClass,metadata,ExecutionContext,ArgumentsHost,Scope.REQUEST
+NestJS interview scenarios and concepts|1746-1759|performance,scalability,transactions,custom decorator,exception handling,module architecture,imports,providers,exports,EventEmitter,createParamDecorator,scope,middleware,guard,interceptor`,
 `JavaScript scope and closures|93-94,665-670,1667,1670-1671,1680|scope,closure,this,var,let,const,hoisting,TDZ,call,apply,bind,کلوژر,اسکوپ
 Equality, objects and prototypes|95,671-685,1669,1672,1676-1677,1683-1686|prototype,Object.is,strict equality,shallow copy,deep copy,structuredClone,descriptor,Symbol,Immutability,کپی,پروتوتایپ
 Proxy and collections|88,686-694,1678-1679|Proxy,Reflect,trap,Map,Set,WeakMap,WeakSet,پروکسی,پراکسی,مپ
@@ -72,7 +76,9 @@ Memory management|89,710-714,1674,1690|memory leak,GC,garbage collection,heap sn
 TypeScript generics and type narrowing|90,96,725-732|TypeScript,generic,keyof,type guard,unknown,any,never,discriminated union,جنریک,تایپ اسکریپت
 Utility types and type safety|97,733-743|TypeScript,utility types,Partial,Record,Pick,Omit,Readonly,strictNullChecks,satisfies,interface,تایپ,اینترفیس
 Modules and builds|744-748,1694|CommonJS,ESM,import,export,module,tsconfig,path alias,ماژول
-Node.js runtime and event handling|1675,1692,1695|event delegation,event bubbling,EventEmitter,libuv,thread pool,worker threads,child process,non blocking I/O,IPC,همزمانی`,
+Node.js runtime and event handling|1675,1692,1695|event delegation,event bubbling,EventEmitter,libuv,thread pool,worker threads,child process,non blocking I/O,IPC,همزمانی
+JavaScript must-know runtime concepts|1760-1764,1770-1772,1833|call stack,heap,execution context,lexical environment,type coercion,performance,security,concurrency,EventEmitter
+Promise methods and callback essentials|1765-1769|Promise.all,Promise.allSettled,Promise.race,Promise.any,callback,async/await,cancellation`,
 `DDD strategic design|99,754-764|DDD,domain driven design,bounded context,ubiquitous language,context map,anti corruption layer,دامنه محور,زبان مشترک
 Aggregates and domain behavior|103,765-779|aggregate,entity,value object,domain service,domain event,invariant,اگریکیت,موجودیت,شی ارزش
 Layered, clean and hexagonal architecture|102,104,780-789|layered architecture,layer architecture,clean architecture,hexagonal,ports and adapters,معماری لایه ای,معماری تمیز
@@ -126,7 +132,10 @@ JWT and OAuth|140,1334-1348|JWT,access token,refresh token,OAuth,OIDC,PKCE,تو�
 Authorization and tenancy|1349-1358|authorization,RBAC,ABAC,least privilege,BOLA,IDOR,tenant isolation,مجوز,سطح دسترسی
 CORS, CSRF and XSS|141,1359-1373|CORS,CSRF,XSS,origin,preflight,CSP,امنیت مرورگر
 Validation, SQL and file safety|143,1374-1388|SQL injection,validation,upload,SSRF,input,allowlist,تزریق اس کیو ال,اعتبارسنجی,آپلود
-Secrets, auditing and threat modeling|1389-1408|secret rotation,audit log,SBOM,supply chain,threat model,مدیریت اسرار,حسابرسی`,
+Secrets, auditing and threat modeling|1389-1408|secret rotation,audit log,SBOM,supply chain,threat model,مدیریت اسرار,حسابرسی
+Identity and authorization essentials|1706,1711-1714,1716,1807-1810|authentication,authorization,JWT,Session,Access Token,Refresh Token,RBAC,ABAC,ACL,least privilege,broken access control
+Cryptography and transport essentials|1707,1715,1720-1721,1803-1806,1817,1832|encryption,hashing,encoding,Base64,TLS,HTTPS,MITM,certificate
+Web attacks and security controls|1708-1710,1717-1719,1722-1725,1811-1816|SQL injection,XSS,CSRF,CORS,SSRF,rate limiting,throttling,secrets management,zero trust,defense in depth`,
 `Test strategy and test design|144,1409-1419|unit test,integration test,E2E,test pyramid,boundary value,تست واحد,تست یکپارچه
 Unit tests and Jest mocks|146,1420-1434|Jest,mock,stub,fake,spyOn,mockClear,mockReset,mockRestore,fake timer,ماک,موک
 NestJS and HTTP integration tests|1435-1449|TestingModule,overrideProvider,Supertest,Testcontainers,repository,NestJS,تست نست,تست API
@@ -134,7 +143,8 @@ Race conditions and migrations|1450-1459|race condition,concurrency,transaction,
 API and event contract tests|145,1460-1469|contract test,consumer driven,OpenAPI,broker,retry,outbox,تست قرارداد,تست پیام
 Property-based tests and coverage|1470-1479|property based,coverage,mutation testing,branch coverage,پوشش تست,تست ویژگی
 Load and resilience testing|1480-1489|load test,stress test,spike test,soak test,chaos,تست فشار,تست بار
-Time, isolation and quality leadership|147,1490-1504|flaky test,test isolation,timezone,fixture,regression,تست ناپایدار,رگرسیون`,
+Time, isolation and quality leadership|147,1490-1504|flaky test,test isolation,timezone,fixture,regression,تست ناپایدار,رگرسیون
+Testing interview essentials|1818-1827|testing strategy,unit test,integration test,E2E,contract testing,mocking,coverage,regression,test pyramid,authorization`,
 `Git objects and staging|1505-1515|HEAD,index,working tree,git add,git diff,staging,استیج,گیت
 Commits, branches and remotes|151,1516-1530|commit,branch,remote,fetch,pull,upstream,amend,کامیت,برنچ
 Merge and conflicts|148,1531-1540|merge,fast forward,merge conflict,merge-base,مرج,ادغام,تعارض
@@ -142,7 +152,9 @@ Interactive rebase and force push|1541-1555|rebase,squash,fixup,force-with-lease
 Rollback, reset and recovery|149,1556-1565|revert,reset,restore,reflog,ORIG_HEAD,ریورت,ریست,بازگردانی
 Stash, worktrees and history|1566-1580|stash,worktree,blame,git log,pickaxe,استش,ورک تری,تاریخچه
 Bisect, cherry-pick and versions|150,1581-1590|bisect,cherry-pick,tag,SemVer,release,بای سکت,چری پیک,تگ
-Repository and pull request workflow|1591-1600|gitignore,gitattributes,Git LFS,pull request,PR,merge queue,پول ریکوئست,بازبینی`
+Repository and pull request workflow|1591-1600|gitignore,gitattributes,Git LFS,pull request,PR,merge queue,پول ریکوئست,بازبینی
+Git internals and recovery essentials|1696-1699,1702-1703,1773-1776,1785,1828-1829|working directory,staging area,blob,tree,commit,tag,HEAD,branch,git hash,reset,revert,reflog
+Git collaboration and workflow essentials|1700-1701,1704-1705,1777-1784,1830-1831|merge,rebase,cherry-pick,squash,fixup,drop,force push,Git workflow,commit strategy,hooks,submodule,subtree`
 ]
 
 export function createCatalog(topics, bank) {

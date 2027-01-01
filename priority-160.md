@@ -1939,139 +1939,125 @@ Open Workload Model در تست بار چیست؟
 
 Authentication و Authorization چه فرقی دارند؟
 
-ورود درست فقط مشخص می‌کنه کاربر کیست. اینکه همین کاربر حق دیدن فاکتور شمارهٔ ۴۲ رو دارد تصمیم جداگانه‌ای است. اولی احراز هویت و دومی کنترل دسترسی است.
+Authentication مشخص می‌کنه Caller کیه، مثلاً با Password، MFA یا Token معتبر. Authorization بعد از شناخت هویت تصمیم می‌گیره اون Identity برای Action روی Resource مشخص چه مجوزی داره. حتی کاربر Authenticateشده ممکنه اجازه دسترسی نداشته باشه.
 
-**Example** در GET سفارش، شناسهٔ کاربر و tenant رو از هویت معتبر می‌گیرم و دسترسی به همان سفارش رو می‌سنجم. برای کاربر دیگر تست عدم دسترسی می‌نویسم.
+**Example** در NestJS AuthGuard هویت رو Validate می‌کنه و Policy/Guard مالکیت Order و Tenant رو بررسی می‌کنه. نبود هویت معمولاً 401 و نبود مجوز 403 هست.
 
-**Follow-up questions**
-
-- [1314. Authentication design — When should you require step-up authentication?](topics/14-security.md#1314-authentication-design--when-should-you-require-step-up-authentication) · چه زمانی احراز هویت مجدد و قوی‌تر لازم است؟
-- [1315. Authentication design — What makes factors independent?](topics/14-security.md#1315-authentication-design--what-makes-factors-independent) · چه چیزی عامل‌های احراز هویت را مستقل می‌کند؟
+**Follow-up** RBAC، ABAC، ACL، 401/403 و BOLA.
 
 ### 140. What should you validate in a JWT?
 
 در اعتبارسنجی JWT چه چیزهایی مهم‌اند؟
 
-صرف اینکه payload رو می‌تونم بخوانم دلیل معتبر بودن JWT نیست. با کتابخانهٔ استاندارد امضا، الگوریتم مجاز، صادرکننده، مخاطب و زمان اعتبار رو بررسی می‌کنم. دادهٔ محرمانه رو هم داخل payload معمولی نمی‌ذارم.
+JWT رو فقط Decode نمی‌کنم؛ Signature با Key و Algorithm مورداعتماد، issuer، audience، exp و nbf طبق Policy بررسی می‌شن. Token باید برای همون API و نوع دسترسی صادر شده باشه. برای Revocation فوری Access Token کوتاه‌عمر یا کنترل Server-side در نظر می‌گیرم.
 
-**Example** برای خروج کاربر، نشست تمدید رو باطل می‌کنم. اگر لغو آنی access لازم است، بررسی وضعیت نشست یا فهرست ابطال هم نیاز است. فقط decode کردن اعتبارسنجی نیست.
+**Example** API پرداخت فقط Token صادرشده از IdP معتبر و Audience payment-api رو می‌پذیره. Payload حساس هم داخل JWT معمولی نمی‌ذارم.
 
-**Follow-up questions**
-
-- [1339. JWT validation — Why validate audience?](topics/14-security.md#1339-jwt-validation--why-validate-audience) · چرا Claim مربوط به audience در JWT را بررسی کنیم؟
-- [1340. JWT validation — What does issuer validation establish?](topics/14-security.md#1340-jwt-validation--what-does-issuer-validation-establish) · بررسی issuer در JWT چه چیزی را مشخص می‌کند؟
+**Follow-up** JWS/JWE، JWKS، Key Rotation، Clock Skew، OAuth/OIDC.
 
 ### 141. How do CORS, CSRF and XSS differ?
 
 تفاوت CORS و CSRF و XSS چیست؟
 
-CORS مشخص می‌کنه کد مرورگر از کدام مبدأ اجازهٔ خواندن پاسخ رو دارد. در CSRF مرورگر کاربر بدون قصد او درخواست معتبر می‌فرستد. در XSS کد ناخواسته در خود صفحه اجرا می‌شه. این سه مسئله کنترل‌های متفاوتی می‌خواهند.
+CORS تعیین می‌کنه مرورگر اجازه خواندن Response Cross-origin رو داره. CSRF سوءاستفاده از Credential خودکار مرورگر برای درخواست ناخواسته‌ست. XSS اجرای محتوای Script مخرب در Context سایت قربانیه. هرکدوم کنترل متفاوت داره.
 
-**Example** برای نشست کوکی‌محور از Secure و HttpOnly، SameSite متناسب و کنترل CSRF استفاده می‌کنم. برای XSS رمزگذاری متناسب خروجی و سیاست CSP لایهٔ دفاعی‌اند. CORS جای کنترل دسترسی API نیست.
+**Example** در Cookie Session از CSRF Token و SameSite، برای XSS از Context-aware Encoding و Sanitization، و برای CORS از Origin Allowlist استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [1362. Browser boundaries — Does CORS authenticate API clients?](topics/14-security.md#1362-browser-boundaries--does-cors-authenticate-api-clients) · آیا CORS هویت Client API را احراز می‌کند؟
-- [1364. CSRF protection — When is CSRF relevant?](topics/14-security.md#1364-csrf-protection--when-is-csrf-relevant) · CSRF چه زمانی یک خطر محسوب می‌شود؟
+**Follow-up** SOP، preflight، CSP، HttpOnly، Origin Check.
 
 ### 142. How should an application store passwords?
 
 رمز عبور کاربر را چگونه ذخیره کنیم؟
 
-برای بررسی رمز نیازی ندارم متن اصلی رو پس بگیرم. با کتابخانهٔ معتبر مخصوص گذرواژه مثل Argon2id و salt تصادفی جدا برای هر ثبت، هش رو نگه می‌دارم. هزینهٔ محاسبه رو روی سخت‌افزار سرویس تنظیم می‌کنم.
+پسورد رو با Password Hashing اختصاصی مثل Argon2id و Salt تصادفی منحصر به‌فرد ذخیره می‌کنم. Work Factor رو با Benchmark انتخاب می‌کنم تا Brute Force پرهزینه و Login قابل تحمل باشه. SHA256 سریع برای این کار کافی نیست. در صورت نیاز Pepper جدا از DB در Secret Manager می‌مونه.
 
-**Example** اگر هزینهٔ مناسب با زمان تغییر کرد، در ورود موفق بعدی rehash می‌کنم. رمز خام، توکن و اطلاعات حساس رو لاگ نمی‌کنم.
+**Example** در Login Hash رو با Library معتبر Verify می‌کنم و در صورت قدیمی بودن پارامترها بعد Login موفق Rehash انجام می‌دم.
 
-**Follow-up questions**
+```ts
+import * as argon2 from 'argon2';
+const hash = await argon2.hash(password, { type: argon2.argon2id });
+const valid = await argon2.verify(hash, submittedPassword);
+// Store hash; benchmark memory/time cost under expected login load.
+```
 
-- [1329. Session cookies — What does HttpOnly protect?](topics/14-security.md#1329-session-cookies--what-does-httponly-protect) · پراپرتی HttpOnly کوکی از چه چیزی محافظت می‌کند؟
-- [1319. Password handling — Why hash instead of reversible storage?](topics/14-security.md#1319-password-handling--why-hash-instead-of-reversible-storage) · چرا Password را Hash کنیم و قابل رمزگشایی ذخیره نکنیم؟
+**Follow-up** Argon2id، bcrypt، Salt، Pepper، Rate Limit و Credential Stuffing.
 
 ### 143. How do you prevent SQL injection in QueryBuilder?
 
 چطور از SQL Injection در QueryBuilder پیشگیری می‌کنید؟
 
-مقدار فیلترها رو با پارامتر به Query می‌دم. برای نام ستون sort از قبل مشخص می‌کنم مثلاً فقط date و amount به کدام ستون‌ها نگاشت شوند. اگر رشتهٔ SQL رو از ورودی خام بسازیم، داشتن ORM به‌تنهایی محافظت نمی‌کنه.
+برای SQL Injection باید ساختار Query از Value ورودی جدا باشه. از Parameterized Query یا QueryBuilder با Placeholder استفاده می‌کنم و برای نام Column/Sort که Parameter Value نیست از Allowlist. ORM در صورت Raw String Concatenation همچنان ممکنه آسیب‌پذیر باشه.
 
-**Example** در گزارش سفارش‌ها فقط گزینه‌های زمان و مبلغ رو به نام ستون‌های ثابت نگاشت می‌کنم. استفاده از ORM با رشتهٔ SQL ساخته‌شده از ورودی خام همچنان خطرناک است.
+**Example** repository.createQueryBuilder('u').where('u.email = :email',{email}) مقدار رو پارامتری می‌فرسته و Database User مجوز محدود داره.
 
-**Follow-up questions**
+```ts
+const columns = { name: 'u.name', created: 'u.createdAt' } as const;
+const sort = input.sort === 'name' ? columns.name : columns.created;
+return repository.createQueryBuilder('u')
+  .where('u.email = :email', { email: input.email })
+  .orderBy(sort, input.direction === 'ASC' ? 'ASC' : 'DESC')
+  .getMany();
+```
 
-- [1376. Input validation — Why allowlist writable properties?](topics/14-security.md#1376-input-validation--why-allowlist-writable-properties) · چرا فقط فیلدهای مجاز برای ویرایش را قبول کنیم؟
-- [1374. Input validation — Validation or sanitization?](topics/14-security.md#1374-input-validation--validation-or-sanitization) · تفاوت Validation و Sanitization چیست؟
+**Follow-up** Prepared Statements، dynamic identifiers، Least Privilege و Validation.
 
 ### 1329. Session cookies — What does HttpOnly protect?
 
 پراپرتی HttpOnly کوکی از چه چیزی محافظت می‌کند؟
 
-دسترسی مستقیم اسکریپت صفحه به مقدار کوکی رو محدود می‌کنه. جلوی تمام اثرهای XSS رو نمی‌گیره.
+HttpOnly مانع دسترسی مستقیم JavaScript مرورگر به Cookie از document.cookie می‌شه. Cookie همچنان همراه Request ارسال می‌شه، پس XSS می‌تونه Action انجام بده و CSRF هم باید کنترل بشه.
 
-**Example** سامانهٔ وب روی HTTPS نشست خود رو در کوکی نگه می‌دارد. مثلاً برای نشست وب با سیاست متناسب می‌شه کوکی زیر رو تنظیم کرد. HttpOnly مانع ارسال خودکار کوکی همراه درخواست نیست.
+**Example** Session Cookie رو HttpOnly و Secure می‌ذارم و برای تغییر State CSRF Token بررسی می‌کنم.
 
 ```http
 Set-Cookie: session=OPAQUE_VALUE; Secure; HttpOnly; SameSite=Lax; Path=/
 ```
 
-**Follow-up questions**
-
-- [1330. Session cookies — What does Secure enforce?](topics/14-security.md#1330-session-cookies--what-does-secure-enforce) · پراپرتی Secure کوکی چه چیزی را الزام می‌کند؟
-- [1331. Session cookies — What does SameSite control?](topics/14-security.md#1331-session-cookies--what-does-samesite-control) · SameSite چه رفتاری را کنترل می‌کند؟
+**Follow-up** Cookie flags، XSS، CSRF، SameSite.
 
 ### 1335. Token lifecycle — What is refresh rotation?
 
 Refresh Token Rotation چیست؟
 
-پس از تمدید، اعتبار تازه صادر و قبلی در ذخیره‌سازی کنترل‌شده از اعتبار خارج می‌شه.
+Refresh Rotation یعنی با هر استفاده موفق یک Refresh Token جدید صادر و قبلی نامعتبر بشه. State Token Family سمت Server برای تشخیص Reuse و Revoke نگه‌داری می‌شه.
 
-**Example** برنامهٔ موبایل access کوتاه و refresh بلندتر دارد. برای دو درخواست هم‌زمان موبایل فقط یک تمدید انجام می‌دم و نتیجه رو به هر دو درخواست می‌رسانم تا تلاش مجدد با اعتبار قدیمی باعث خروج اشتباهی کاربر نشود.
+**Example** در Transaction، tokenHash قبلی با usedAt علامت‌گذاری و Refresh جدید ایجاد می‌شه.
 
-**Follow-up questions**
-
-- [1334. Token lifecycle — Why separate access and refresh tokens?](topics/14-security.md#1334-token-lifecycle--why-separate-access-and-refresh-tokens) · چرا Access Token و Refresh Token را جدا کنیم؟
-- [1337. Token lifecycle — How do concurrent refresh requests interact?](topics/14-security.md#1337-token-lifecycle--how-do-concurrent-refresh-requests-interact) · چطور درخواست‌های هم‌زمان Refresh را مدیریت کنیم؟
+**Follow-up** Token family، concurrency، reuse detection.
 
 ### 1344. OAuth and OIDC — OAuth or OpenID Connect?
 
 تفاوت OAuth و OpenID Connect چیست؟
 
-OAuth برای تفویض دسترسی و OIDC برای لایهٔ هویت و ورود روی آن است.
+OAuth 2.0 چارچوب Authorization برای دسترسی Delegated به Resource هست. OIDC لایه Identity روی OAuth اضافه می‌کنه و ID Token برای شناخت هویت Client ارائه می‌ده.
 
-**Example** یک وب‌اپ می‌خواد ورود سازمانی و دسترسی محدود به تقویم داشته باشه. شناسهٔ کارمند رو با نتیجهٔ اعتبارسنجی OIDC می‌گیرم. برای خواندن تقویم از access token مخصوص API با مجوز محدود خواندن استفاده می‌کنم.
+**Example** برای ورود با IdP از OIDC استفاده می‌کنم و Access Token جدا API سفارش رو می‌خونه.
 
-**Follow-up questions**
-
-- [1345. OAuth and OIDC — ID token or access token?](topics/14-security.md#1345-oauth-and-oidc--id-token-or-access-token) · تفاوت ID Token و Access Token چیست؟
-- [1346. OAuth and OIDC — Why use authorization code with PKCE?](topics/14-security.md#1346-oauth-and-oidc--why-use-authorization-code-with-pkce) · چرا Authorization Code Flow همراه PKCE استفاده کنیم؟
+**Follow-up** Authorization Code، ID Token، scopes، PKCE.
 
 ### 1355. Object authorization — Where do you enforce tenant isolation?
 
 Tenant Isolation را کجای سیستم بررسی کنیم؟
 
-در تمام مسیرهای خواندن و نوشتن از جمله query، کش، job و دریافت فایل.
+Tenant Isolation رو در API/Service و Data Access با Scope قطعی tenantId بررسی می‌کنم و در صورت نیاز DB Row-level Security لایه اضافه می‌ده. tenantId ورودی کاربر به‌تنهایی Trust نمی‌شه.
 
-**Example** کاربر در چند سازمان عضو است و امکان دریافت فاکتور PDF دارد. در پرس‌وجوی فاکتور، سازمان تأییدشده هم جزو شرط است. فایل خصوصی و کلید cache نیز به همان سازمان محدود می‌شن.
+**Example** Repository سفارش فقط با tenantId استخراج‌شده از هویت معتبر Query می‌زنه.
 
 ```sql
 SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 ```
 
-**Follow-up questions**
-
-- [1354. Object authorization — Why is an opaque ID insufficient?](topics/14-security.md#1354-object-authorization--why-is-an-opaque-id-insufficient) · چرا شناسه غیرقابل‌حدس برای محافظت از Resource کافی نیست؟
-- [1356. Object authorization — How do you scope list endpoints?](topics/14-security.md#1356-object-authorization--how-do-you-scope-list-endpoints) · چطور List Endpoint را به داده‌های مجاز کاربر محدود کنیم؟
+**Follow-up** RLS، claims، multi-tenancy، Authorization.
 
 ### 1376. Input validation — Why allowlist writable properties?
 
 چرا فقط فیلدهای مجاز برای ویرایش را قبول کنیم؟
 
-تا فیلدهای مدیریتی و مالکیت از ورودی عمومی به مدل ذخیره‌شونده راه نیابند.
+Writable Property Allowlist برای جلوگیری از Mass Assignment لازمه، چون Entity ممکنه فیلد role، ownerId یا status داخلی داشته باشه. فقط Fieldهای مجاز را از DTO به Domain Command Map می‌کنم.
 
-**Example** API ساخت محصول قیمت، نام، نوع و ویژگی‌های اختیاری می‌گیره. در فرم ویرایش نام و عکس، نقش فعلی باید حتی با وجود فیلد اضافهٔ role دست‌نخورده بماند. تست رو با مقایسهٔ مقدار ذخیره‌شده می‌نویسم.
+**Example** PATCH profile فقط name و avatar می‌گیره و حتی اگر role=admin ارسال شد اعمال نمی‌شه.
 
-**Follow-up questions**
-
-- [1375. Input validation — Where should size limits apply?](topics/14-security.md#1375-input-validation--where-should-size-limits-apply) · محدودیت حجم ورودی در کدام لایه اعمال شود؟
-- [1377. Input validation — How should dynamic sort fields work?](topics/14-security.md#1377-input-validation--how-should-dynamic-sort-fields-work) · چطور نام ستون Sort پویا را مدیریت کنیم؟
+**Follow-up** Mass assignment، DTO whitelist، BOPLA.
 
 ## [Testing](topics/15-testing.md)
 
@@ -2079,74 +2065,59 @@ SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 
 Unit و Integration و E2E چه تفاوتی دارند؟
 
-برای تخفیف، فرمول رو بدون دیتابیس تست می‌کنم. این unit است. وقتی می‌خوام مطمئن شوم خطای درج باعث rollback می‌شه به دیتابیس واقعی نیاز دارم. این integration است. اگر از POST شروع کنم و در آخر وضعیت سفارش رو از API بخوانم، کل مسیر رو E2E تست کرده‌ام.
+Unit Test یک واحد منطق رو با Dependencyهای کنترل‌شده بررسی می‌کنه. Integration Test همکاری Componentها یا Infrastructure واقعی مثل DB و Broker رو می‌سنجه. E2E از Entry Point واقعی تا نتیجه قابل مشاهده پیش می‌ره. ترکیبشون بر اساس Risk و هزینه اجرای Test انتخاب می‌شه.
 
-**Example** برای ثبت سفارش، محاسبهٔ تخفیف واحد، rollback روی PostgreSQL واقعی یکپارچه و درخواست HTTP تا خواندن وضعیت ثبت‌شده انتها به انتهاست.
+**Example** در Checkout، محاسبه Discount رو Unit، Rollback و Lock روی PostgreSQL رو Integration و ثبت سفارش از HTTP تا وضعیت نهایی رو E2E می‌زنم.
 
-**Follow-up questions**
-
-- [1412. Test strategy — When is integration more valuable than a unit test?](topics/15-testing.md#1412-test-strategy--when-is-integration-more-valuable-than-a-unit-test) · چه زمانی Integration Test از Unit Test مفیدتر است؟
-- [1409. Test strategy — How do you prioritize tests by risk?](topics/15-testing.md#1409-test-strategy--how-do-you-prioritize-tests-by-risk) · چطور تست‌ها را بر اساس ریسک اولویت‌بندی کنیم؟
+**Follow-up** Test Pyramid، Testcontainers، Supertest، Mocking.
 
 ### 145. How do you test a message consumer under failure?
 
 برای مصرف‌کنندهٔ پیام چه تستی می‌نویسید؟
 
-مهم‌ترین تستم این است که بعد از commit و قبل از ACK مصرف‌کننده رو در محیط تست متوقف کنم. وقتی پیام دوباره رسید باید فقط یک فاکتور وجود داشته باشه. حالت پیام خراب، ترتیب معکوس و شکست قبل از commit رو هم جدا تست می‌کنم.
+Consumer رو در حالت عادی، Duplicate Delivery، خرابی قبل/بعد Commit، Retry و Poison Message تست می‌کنم. مهم‌ترین Invariant اینه که هر Event منطقی فقط یک اثر تجاری ایجاد کنه، حتی اگر ACK از دست بره.
 
-**Example** مصرف‌کننده رو بعد از commit و قبل از ACK متوقف می‌کنم. پس از تحویل مجدد باید هنوز یک سطر فاکتور وجود داشته باشه و پیام از حالت معوق خارج شود.
+**Example** بعد از ثبت Invoice و قبل ACK، Worker رو در محیط تست Stop می‌کنم. با Redelivery باید فقط یک Invoice در DB وجود داشته باشه.
 
-**Follow-up questions**
-
-- [1465. Message tests — How do you test backward event compatibility?](topics/15-testing.md#1465-message-tests--how-do-you-test-backward-event-compatibility) · چطور سازگاری مصرف‌کننده جدید با Event قدیمی را تست کنیم؟
-- [1466. Message tests — How do you test message reordering?](topics/15-testing.md#1466-message-tests--how-do-you-test-message-reordering) · چطور به‌هم خوردن ترتیب پیام‌ها را تست کنیم؟
+**Follow-up** At-least-once، Idempotency، DLQ، real broker.
 
 ### 146. How do mocks, stubs and fakes differ?
 
 Mock و Stub و Fake چه فرقی دارند؟
 
-اگر فقط جواب از قبل تعیین‌شدهٔ درگاه رو بدهم Stub دارم. اگر بررسی کنم برداشت دقیقاً یک بار صدا زده شده، از Mock برای بررسی تعامل استفاده کرده‌ام. مخزن حافظه‌ای که واقعاً ذخیره و بازیابی می‌کنه یک Fake است.
+Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بررسی Interaction/Expectation استفاده می‌شه و Fake یک Implementation ساده دارای رفتار واقعی محدوده. برای تست منطق Domain Test Double مناسب انتخاب می‌کنم و رفتار DB را با Fake استنتاج نمی‌کنم.
 
-**Example** در تست Checkout پاسخ رد پرداخت رو stub می‌کنم و می‌سنجم ارسال کالا فراخوانی نشده باشه. رفتار قفل و تراکنش رو روی fake حافظه‌ای نتیجه‌گیری نمی‌کنم.
+**Example** بانک Stub خطای رد پرداخت می‌ده و Mock بررسی می‌کنه Shipment فراخوانی نشده. Fake Repository حافظه برای Domain مناسب ولی تست Lock نیاز به DB واقعی داره.
 
-**Follow-up questions**
-
-- [1427. Jest mocks — How does mockReset differ?](topics/15-testing.md#1427-jest-mocks--how-does-mockreset-differ) · تفاوت mockReset و mockClear چیست؟
-- [1425. Jest mocks — How do you model successive outcomes?](topics/15-testing.md#1425-jest-mocks--how-do-you-model-successive-outcomes) · چطور خروجی‌های پشت‌سرهم یک Mock را در Jest مدل کنیم؟
+**Follow-up** Spy، Test Double، jest.fn، Integration Test.
 
 ### 147. How do you diagnose a flaky test?
 
 تست ناپایدار را چگونه درست می‌کنید؟
 
-اول همان تست رو تنها، بعد در کنار بقیه و با ترتیب متفاوت اجرا می‌کنم. اگر مشکل از زمان‌بندی صف باشه، به جای sleep ثابت، تا یک مهلت معین منتظر ثبت واقعی نتیجه می‌مانم. برای هر تست هم دادهٔ مستقل می‌سازم.
+برای Flaky Test اول الگوی Fail، Seed، زمان‌بندی، محیط و Shared State رو ثبت می‌کنم و تست رو تنها و همراه Suite و ترتیب متفاوت اجرا می‌کنم. Sleep ثابت رو با انتظار شرط واقعی و Deadline جایگزین، Clock و Fixture رو مستقل می‌کنم.
 
-**Example** به‌جای خواب ثابت برای پردازش صف، با مهلت محدود منتظر شرط ثبت فاکتور می‌مانم و برای هر تست دادهٔ مستقل می‌سازم.
+**Example** در Message Consumer به‌جای sleep(1000)، تا مدت محدود منتظر وجود سطر Invoice می‌مونم و برای هر Test eventId یکتا می‌سازم.
 
-**Follow-up questions**
-
-- [1503. Quality leadership — When should a flaky test be quarantined?](topics/15-testing.md#1503-quality-leadership--when-should-a-flaky-test-be-quarantined) · چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟
-- [1490. Time and locale tests — Why fix the test timezone?](topics/15-testing.md#1490-time-and-locale-tests--why-fix-the-test-timezone) · چرا Timezone تست را ثابت کنیم؟
+**Follow-up** Test isolation، fake timers، race condition، quarantine.
 
 ### 1415. Test case design — What is boundary value analysis?
 
 Boundary Value Analysis در تست چیست؟
 
-یک مقدار قبل، روی مرز و یک مقدار بعد مثل ۴۹۹،۵۰۰ و ۵۰۱ رو می‌سنجم.
+Boundary Value Analysis ورودی نزدیک مرزهای معتبر و نامعتبر رو تست می‌کنه، چون Off-by-one و اشتباه مقایسه معمولاً اونجا رخ می‌دن.
 
-**Example** تخفیف برای مبلغ حداقل ۵۰۰ و حداکثر سه مصرف در ماه مجاز است. در مبلغ ۵۰۰، کاربر با دو مصرف قبلی باید مجاز و کاربر با سه مصرف قبلی غیرمجاز باشه. حالت اول رو روی ۴۹۹ هم اجرا می‌کنم تا مرز مبلغ مستقل تست شود.
+**Example** برای محدودیت quantity بین ۱ و ۱۰۰، مقدارهای ۰،۱،۲،۹۹،۱۰۰ و ۱۰۱ رو تست می‌کنم.
 
-**Follow-up questions**
-
-- [1416. Test case design — How do equivalence classes reduce test count?](topics/15-testing.md#1416-test-case-design--how-do-equivalence-classes-reduce-test-count) · Equivalence Class چطور تعداد تست‌ها را کم می‌کند؟
-- [1417. Test case design — When is a decision table useful?](topics/15-testing.md#1417-test-case-design--when-is-a-decision-table-useful) · چه زمانی Decision Table برای تست مفید است؟
+**Follow-up** Equivalence partition، inclusive/exclusive bounds، validation.
 
 ### 1436. Nest testing module — How do you replace a payment provider?
 
 چطور Payment Provider را در تست Nest جایگزین کنیم؟
 
-پیش از compile همان token تزریق رو با overrideProvider و useValue جایگزین می‌کنم.
+با overrideProvider(Token).useValue(mock) قبل از compile می‌تونم Provider واقعی رو با Test Double جایگزین کنم. Token باید همون Token واقعی DI باشه.
 
-**Example** CheckoutService به یک token پرداخت و یک Repository تزریقی نیاز دارد. در تست زیر درگاه واقعی فراخوانی نمی‌شه. درخواست ردشده رو هم با خروجی ناموفق مدل می‌کنم و مطمئن می‌شوم سفارش به paid نرفته است.
+**Example** PAYMENT_GATEWAY را با jest.fn charge که Success/Failure کنترل‌شده می‌ده Override می‌کنم.
 
 ```ts
 const fake = { pay: jest.fn().mockResolvedValue('receipt-42') }
@@ -2154,18 +2125,15 @@ const mod = await Test.createTestingModule({ imports: [CheckoutModule] })
   .overrideProvider(PAY).useValue(fake).compile()
 ```
 
-**Follow-up questions**
-
-- [1437. Nest testing module — How do you replace a TypeORM repository?](topics/15-testing.md#1437-nest-testing-module--how-do-you-replace-a-typeorm-repository) · چطور Repository تایپ‌اورم را در تست Nest جایگزین کنیم؟
-- [1435. Nest testing module — What does compile do?](topics/15-testing.md#1435-nest-testing-module--what-does-compile-do) · compile در TestingModule نست چه کاری انجام می‌دهد؟
+**Follow-up** Custom provider، Injection Token، Mock factory.
 
 ### 1440. Nest HTTP tests — How do you start a Nest test application?
 
 چطور Nest Application را برای تست راه‌اندازی کنیم؟
 
-از ماژول compileشده createNestApplication می‌گیرم، تنظیمات مشترک رو اعمال و init رو await می‌کنم.
+TestingModule رو Compile و createNestApplication می‌کنم، تنظیمات مشترک واقعی مثل Pipeها رو اعمال و app.init رو await می‌کنم. بعد از Test app.close انجام می‌دم.
 
-**Example** POST سفارش باید DTO رو بررسی و برای کاربر ناشناس خطای مناسب ایجاد کند. پیکربندی مشترک اعتبارسنجی و پیشوند مسیر رو از bootstrap استخراج و هم در تولید و هم در تست اجرا می‌کنم.
+**Example** با Supertest از app.getHttpServer برای درخواست POST /orders استفاده می‌کنم.
 
 ```ts
 const mod = await Test.createTestingModule({ imports: [AppModule] }).compile()
@@ -2176,49 +2144,46 @@ await app.init()
 await app.close()
 ```
 
-**Follow-up questions**
-
-- [1441. Nest HTTP tests — Why mirror global pipes from main?](topics/15-testing.md#1441-nest-http-tests--why-mirror-global-pipes-from-main) · چرا Global Pipeهای main را در تست HTTP هم اعمال کنیم؟
-- [1442. Nest HTTP tests — What does Supertest exercise?](topics/15-testing.md#1442-nest-http-tests--what-does-supertest-exercise) · Supertest چه لایه‌هایی را تست می‌کند؟
+**Follow-up** E2E setup، lifecycle، teardown.
 
 ### 1451. Race condition tests — What should the stock test assert?
 
 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟
 
-فقط یک رزرو موفق، موجودی صفر و نبود سفارش اضافی رو از وضعیت نهایی می‌خوانم.
+تست فروش موجودی باید تعداد موفق‌ها، تعداد شکست کنترل‌شده و State نهایی رو بررسی کنه. موجودی نباید منفی و تعداد سفارش موفق نباید بیشتر از ظرفیت بشه.
 
-**Example** دو خریدار برای آخرین کالا و دو worker برای یک رویداد هم‌زمان اقدام می‌کنن. با موجودی اولیهٔ ۱ و دو درخواست متفاوت، یک درخواست موفق و یکی باید با تعارض تمام شود. سپس شمار رزرو و مانده رو با یک اتصال مستقل می‌خوانم.
+**Example** با موجودی ۱ و ۱۰ Request concurrent فقط یک Reserve موفق، موجودی صفر و یک Order معتبر باید داشته باشیم.
 
-**Follow-up questions**
+```ts
+const results = await Promise.allSettled(
+  Array.from({ length: 10 }, () => service.reserve(productId, 1)),
+);
+expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+expect((await inventory.findOneByOrFail({ id: productId })).available).toBe(0);
+expect(await reservations.countBy({ productId })).toBe(1);
+```
 
-- [1453. Race condition tests — How do you test idempotency under concurrency?](topics/15-testing.md#1453-race-condition-tests--how-do-you-test-idempotency-under-concurrency) · چطور Idempotency را تحت هم‌زمانی تست کنیم؟
-- [1454. Race condition tests — How do you test optimistic locking?](topics/15-testing.md#1454-race-condition-tests--how-do-you-test-optimistic-locking) · چطور Optimistic Locking را تست کنیم؟
+**Follow-up** Atomic update، lock، transaction isolation.
 
 ### 1460. API contract tests — What is a consumer-driven contract?
 
 Consumer-Driven Contract Test چیست؟
 
-مصرف‌کننده نمونهٔ تعامل و انتظار لازم رو تعریف می‌کنه و ارائه‌دهنده آن رو روی سرویس خود اجرا می‌کنه.
+Consumer-driven Contract انتظار واقعی Consumer از API/Event رو به صورت تست ذخیره می‌کنه. Provider این Contractها رو Verify می‌کنه تا تغییر ناسازگار قبل Release مشخص بشه.
 
-**Example** اپ قدیمی انتظار دارد مبلغ عددی و تاریخ همیشه دارای timezone باشه. مصرف‌کننده برای GET فاکتور نمونهٔ مورد انتظار با مبلغ عددی و تاریخ منطقه‌دار ثبت می‌کنه. خروجی متنی مبلغ باید در CI ارائه‌دهنده شکست بخورد.
+**Example** Checkout انتظار transactionId و status از Payment API داره و Provider در CI Pact مربوطه رو اجرا می‌کنه.
 
-**Follow-up questions**
-
-- [1461. API contract tests — What does OpenAPI validation catch?](topics/15-testing.md#1461-api-contract-tests--what-does-openapi-validation-catch) · اعتبارسنجی OpenAPI چه خطاهایی را پیدا می‌کند؟
-- [1462. API contract tests — What can schema validation miss?](topics/15-testing.md#1462-api-contract-tests--what-can-schema-validation-miss) · Schema Validation ممکن است چه ایرادهایی را تشخیص ندهد؟
+**Follow-up** Pact، schema registry، provider verification.
 
 ### 1476. Coverage — Why can high coverage mislead?
 
 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟
 
-اجرای مسیر بدون assertion درست، صحت نتیجه رو ثابت نمی‌کنه.
+Coverage بالا فقط اجرای کد رو نشان می‌ده. اگر Assertion ضعیف باشه یا ورودی‌ها مرزهای مهم رو پوشش ندن تست همچنان می‌تونه باگ رو از دست بده.
 
-**Example** پروژه پوشش خط ۹۵٪ دارد اما مسیر برگشت پرداخت خطا داشته است. اگر assert فقط وجود پاسخ رو بسنجد، حذف کنترل مبلغ ممکنه با وجود پوشش کامل خطوط کشف نشود. حالت مبلغ متفاوت و بررسی ماندهٔ واقعی لازم است.
+**Example** تست Checkout تمام خط‌ها رو اجرا می‌کنه ولی مبلغ واقعی رو Assert نکرده. Mutation Testing این شکاف رو آشکار می‌کنه.
 
-**Follow-up questions**
-
-- [1475. Coverage — Line or branch coverage?](topics/15-testing.md#1475-coverage--line-or-branch-coverage) · تفاوت Line Coverage و Branch Coverage چیست؟
-- [1477. Coverage — What is mutation testing?](topics/15-testing.md#1477-coverage--what-is-mutation-testing) · Mutation Testing چیست؟
+**Follow-up** Mutation score، assertion quality، risk.
 
 ## [Git and Version Control](topics/16-git.md)
 
@@ -2226,136 +2191,106 @@ Consumer-Driven Contract Test چیست؟
 
 فرق merge و rebase چیست؟
 
-merge دو تاریخچه رو به هم می‌رساند و ممکنه یک commit ادغام بسازد. rebase تغییرات شاخه رو روی مبنای تازه دوباره اعمال می‌کنه، پس شناسهٔ commitها عوض می‌شه. برای شاخهٔ شخصی قبل از PR از rebase استفاده می‌کنم. بازنویسی شاخهٔ مشترک نیاز به هماهنگی دارد.
+Merge تاریخچه دو Branch رو با حفظ Commitهای موجود ترکیب می‌کنه و در صورت نیاز Merge Commit می‌سازه. Rebase Commitهای Branch رو مجدداً روی Base جدید اعمال می‌کنه و Hash اون‌ها می‌تونه تغییر کنه. برای Branch شخصی مرتب‌سازی با Rebase و برای History مشترک طبق سیاست تیم Merge رو انتخاب می‌کنم.
 
-**Example** برای مرتب کردن شاخهٔ شخصی قبل از PR می‌تونم rebase کنم. بازنویسی شاخه‌ای که دیگران روی آن کار کرده‌اند نیاز به هماهنگی دارد.
+**Example** قبل PR شاخه feature رو روی origin/main Rebase می‌کنم تا Conflictها حل بشن. روی Branch مشترک بدون هماهنگی History Rewrite انجام نمی‌دم.
 
-**Follow-up questions**
-
-- [1531. Merge behavior — What is a fast-forward?](topics/16-git.md#1531-merge-behavior--what-is-a-fast-forward) · Fast-Forward Merge چیست؟
-- [1532. Merge behavior — What is a three-way merge?](topics/16-git.md#1532-merge-behavior--what-is-a-three-way-merge) · Three-way Merge چگونه کار می‌کند؟
+**Follow-up** Fast-forward، Merge Commit، Conflict و force-with-lease.
 
 ### 149. How do reset, revert and restore differ?
 
 فرق reset و revert و restore چیست؟
 
-اگر تغییر اشتباه روی main منتشر شده باشه معمولاً revert می‌کنم تا یک commit معکوس در تاریخچه بماند. reset می‌تونه نوک شاخه و بسته به حالت، index و فایل‌های کاری رو جابه‌جا کند. restore برای برگرداندن محتوای مسیرهای مشخص است.
+Reset موقعیت Branch/HEAD و بر اساس Mode، Index و Working Tree رو تغییر می‌ده. Revert اثر Commit قبلی رو با Commit جدید معکوس می‌کنه. Restore مسیر فایل یا Index رو به نسخه مشخص برمی‌گردونه. برای تغییر منتشرشده Revert و برای اصلاح Commit محلی Reset مناسب‌تره.
 
-**Example** برای خطای منتشرشده روی main معمولاً revert می‌کنم. soft تغییرها رو staged نگه می‌دارد، mixed آن‌ها رو از stage خارج می‌کنه و hard می‌تونه تغییرات محلی رو از بین ببرد.
+**Example** برای حذف اثر Release خراب از git revert <hash> استفاده می‌کنم. برای Unstage فایل بدون حذف Editها از git restore --staged <file> استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [1557. Release rollback — How do you revert a merge conceptually?](topics/16-git.md#1557-release-rollback--how-do-you-revert-a-merge-conceptually) · چطور اثر یک Merge Commit را با revert برگردانیم؟
-- [1556. Release rollback — Why prefer revert on shared history?](topics/16-git.md#1556-release-rollback--why-prefer-revert-on-shared-history) · چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟
+**Follow-up** Soft/Mixed/Hard، reflog، revert merge و path-specific reset.
 
 ### 150. When should you use cherry-pick or bisect?
 
 چه موقع cherry-pick و چه موقع bisect؟
 
-اگر می‌دانم کدام commit باگ رو رفع کرده و فقط همان اصلاح رو روی شاخهٔ پشتیبانی می‌خوام، cherry-pick می‌کنم. اگر اصلاً نمی‌دانم کدام تغییر مشکل رو ساخته، با bisect بین نسخهٔ سالم و خراب Binary Search انجام می‌دم.
+Cherry-pick تغییرات Commit انتخابی رو روی Branch فعلی اعمال می‌کنه و Commit جدید می‌سازه. Bisect با جستجوی دودویی بین Commit سالم و خراب منشأ Regression رو پیدا می‌کنه. هر دو با تست قابل تکرار و Context نسخه بهتر نتیجه می‌دن.
 
-**Example** برای بردن یک اصلاح مستقل به نسخهٔ پشتیبانی‌شده cherry-pick مناسبه. برای یافتن افت کارایی بین ۱۰۲۴ تغییر با تست پایدار حدود ۱۰ تقسیم لازم است.
+**Example** Fix امنیتی main رو روی release/2.x backport می‌کنم. اگر Latency API بعد یکی از ۳۰ Commit بالا رفته، Bisect رو با Benchmark پایدار اجرا می‌کنم.
 
-**Follow-up questions**
-
-- [1581. Bisect — What makes bisect efficient?](topics/16-git.md#1581-bisect--what-makes-bisect-efficient) · چرا git bisect سریع است؟
-- [1582. Bisect — What do good and bad mean?](topics/16-git.md#1582-bisect--what-do-good-and-bad-mean) · good و bad در Bisect چه معنی دارند؟
+**Follow-up** -x، git bisect run، good/bad، Conflict.
 
 ### 151. Which branching strategy supports multiple releases per day?
 
 برای تیمی با چند انتشار در روز چه راهبردی پیشنهاد می‌دهید؟
 
-برای چند انتشار در روز شاخه‌های کوتاه، PR کوچک و CI اجباری می‌ذارم تا main همیشه قابل انتشار بماند. قابلیت ناقص رو پشت feature flag نگه می‌دارم. اگر چند نسخهٔ منتشرشده باید جدا پشتیبانی شوند، شاخهٔ release هم لازم می‌شه.
+برای چند Release در روز Trunk-based Development با Branchهای کوتاه مدت، PR کوچک، CI اجباری و Feature Flag انتخاب مناسبیه. Main باید قابل Release باشه و Deploy با Tag یا Image Digest قابل Trace بمونه. برای چند نسخه تحت پشتیبانی می‌تونیم Release Branch محدود داشته باشیم.
 
-**Example** برای محصولی با چند نسخهٔ پشتیبانی‌شده، شاخهٔ release جدا هم ارزش دارد. عمر flag، زمان بازبینی، نرخ شکست انتشار و زمان بازیابی رو می‌سنجم.
+**Example** تیم Orders و Payment هر روز Merge می‌کنن و قابلیت ناقص پشت Flag هست. Hotfix نسخه قبلی با Backport و تست مستقل منتشر می‌شه.
 
-**Follow-up questions**
-
-- [1526. Branching — Why branch from the release point?](topics/16-git.md#1526-branching--why-branch-from-the-release-point) · چرا Hotfix را از آخرین نسخه منتشرشده Branch بزنیم؟
-- [1527. Branching — How do you create and switch to a branch?](topics/16-git.md#1527-branching--how-do-you-create-and-switch-to-a-branch) · چطور یک Branch بسازیم و به آن برویم؟
+**Follow-up** GitFlow، Protected Branch، Merge Queue، Release Strategy.
 
 ### 1522. Remote tracking — What does pull do?
 
 git pull چه کاری انجام می‌دهد؟
 
-ابتدا دریافت و سپس بر اساس گزینه‌ها merge یا rebase یا فقط حرکت مستقیم انجام می‌ده.
+git pull معمولاً fetch و بعد Integration با Merge، Rebase یا Fast-forward طبق Argument/Config انجام می‌ده. ممکنه Conflict یا تغییر Working Tree ایجاد بشه.
 
-**Example** همکار روی main تغییر داده ولی در شاخهٔ محلی هنوز دیده نمی‌شه. برای شاخه‌ای که نباید خودکار merge شود از pull با سیاست ff-only استفاده می‌کنم. اگر شاخه‌ها واگرا باشن ابتدا commitهای دو سمت رو می‌بینم.
+**Example** در Branch شخصی git pull --rebase و روی main با Policy linear history از git pull --ff-only استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [1521. Remote tracking — What does fetch update?](topics/16-git.md#1521-remote-tracking--what-does-fetch-update) · دستور git fetch چه چیزی را به‌روز می‌کند؟
-- [1523. Remote tracking — What is origin/main?](topics/16-git.md#1523-remote-tracking--what-is-originmain) · origin/main چیست؟
+**Follow-up** pull.rebase، ff-only، fetch، merge.
 
 ### 1531. Merge behavior — What is a fast-forward?
 
 Fast-Forward Merge چیست؟
 
-اگر مقصد نیای مستقیم نوک شاخهٔ ورودی باشه تنها مرجع جلو می‌رود.
+Fast-forward وقتی ممکنه که Tip Branch فعلی Ancestor مقصد باشه. Git Ref رو جلو می‌بره و Merge Commit جدید لازم نیست.
 
-**Example** دو شاخه از commit مشترک جدا شده‌اند و هر دو بعداً تغییر کرده‌اند. اگر main روی A و feature در امتداد آن روی C باشه حرکت مستقیم ممکنه. اگر main هم از A به D رفته باشه، ff-only متوقف می‌شه.
+**Example** وقتی main فقط عقب‌تر از feature هست و Commit مستقل جدید نداره، git merge --ff-only feature موفق می‌شه.
 
-**Follow-up questions**
-
-- [1532. Merge behavior — What is a three-way merge?](topics/16-git.md#1532-merge-behavior--what-is-a-three-way-merge) · Three-way Merge چگونه کار می‌کند؟
-- [1533. Merge behavior — Why use no-ff?](topics/16-git.md#1533-merge-behavior--why-use-no-ff) · گزینه no-ff چه کاربردی دارد؟
+**Follow-up** Ancestor، merge --no-ff، Commit graph.
 
 ### 1544. Interactive rebase — What does edit allow?
 
 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟
 
-روی commit موردنظر توقف می‌ده تا محتوا یا تقسیم‌بندی رو اصلاح کنم.
+edit در Interactive Rebase بعد از اعمال Commit متوقف می‌شه تا فایل‌ها یا Message رو تغییر بدم یا Commit رو Split کنم. بعد amend و rebase --continue اجرا می‌شه.
 
-**Example** پیش از PR سه commit شخصی شامل تغییر اصلی، رفع تایپ و بهبود نام‌گذاری دارید. اگر اصلاح باگ و تغییر نام در یک commit شخصی مخلوط‌اند، روی آن توقف می‌کنم، هر تغییر رو مستقل آماده و تست و سپس بازپخش رو ادامه می‌دم.
+**Example** Commit بزرگ را برای جدا کردن Migration و Logic در Branch شخصی Split می‌کنم.
 
-**Follow-up questions**
-
-- [1543. Interactive rebase — Squash or fixup?](topics/16-git.md#1543-interactive-rebase--squash-or-fixup) · تفاوت squash و fixup چیست؟
-- [1545. Interactive rebase — Why reorder carefully?](topics/16-git.md#1545-interactive-rebase--why-reorder-carefully) · چرا هنگام تغییر ترتیب Commitها دقت کنیم؟
+**Follow-up** reset، amend، rebase --continue و Reflog.
 
 ### 1554. Safe collaboration — Why is an explicit expected revision stronger?
 
 چرا Expected Revision صریح در Force-with-Lease مطمئن‌تر است؟
 
-fetch پس‌زمینه می‌تونه مرجع محلی رو جلو ببرد. نسخهٔ صریح به نقطهٔ بررسی‌شده متکی است.
+Lease با Expected SHA صریح یک شرط Compare-and-swap روی Tip Remote ایجاد می‌کنه. Lease پیش‌فرض ممکنه تحت تأثیر Fetch پس‌زمینه به‌روز بشه، پس در Rewrite حساس مقدار مورد بررسی رو صریح نگه می‌دارم.
 
-**Example** همکار هم در شاخهٔ feature تغییر ثبت کرده و push محلی با واگرایی رد شده است. اگر آخرین نوک بازبینی‌شده A بوده و همکار B رو افزوده، انتظار صریح A باید عملیات رو رد کند. پیش از هر تصمیم تازه B رو بررسی می‌کنم.
+**Example** بعد از Fetch و Review، git push --force-with-lease=refs/heads/feature:<sha> origin feature استفاده می‌شه.
 
-**Follow-up questions**
-
-- [1553. Safe collaboration — What does force-with-lease check?](topics/16-git.md#1553-safe-collaboration--what-does-force-with-lease-check) · force-with-lease چه چیزی را بررسی می‌کند؟
-- [1555. Safe collaboration — Why protect main?](topics/16-git.md#1555-safe-collaboration--why-protect-main) · چرا Branch اصلی main را محافظت می‌کنیم؟
+**Follow-up** Lease، Remote Ref، race condition، Force Push.
 
 ### 1557. Release rollback — How do you revert a merge conceptually?
 
 چطور اثر یک Merge Commit را با revert برگردانیم؟
 
-والد مبنای درست رو از تاریخچه تشخیص و اثر ادغام نسبت به آن رو معکوس می‌کنم.
+برای Revert کردن Merge Commit باید Mainline Parent رو مشخص کنم چون Git باید بدونه اثر Merge نسبت به کدوم Parent معکوس بشه. git revert -m 1 <merge> در حالت متداول Parent اول رو Base می‌گیره.
 
-**Example** پس از ادغام PR خطا در تولید دیده شده و commitهای دیگری هم روی main هستن. اگر والد اول همان main قبل از ادغام باشه، اثر merge رو نسبت به والد اول محاسبه می‌کنم. شمارهٔ والد رو از تاریخچه تأیید می‌کنم و نتیجه رو روی شاخهٔ بازبینی تست می‌کنم.
+**Example** اول git show --no-patch --pretty=%P <merge> رو بررسی می‌کنم و بعد با Parent صحیح Revert و تست می‌کنم.
 
 ```bash
 git show --no-patch --pretty=raw MERGE_COMMIT
 ```
 
-**Follow-up questions**
-
-- [1556. Release rollback — Why prefer revert on shared history?](topics/16-git.md#1556-release-rollback--why-prefer-revert-on-shared-history) · چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟
-- [1558. Release rollback — Why can remerging a reverted branch surprise you?](topics/16-git.md#1558-release-rollback--why-can-remerging-a-reverted-branch-surprise-you) · چرا Merge دوباره شاخه‌ای که Revert شده می‌تواند نتیجه غیرمنتظره داشته باشد؟
+**Follow-up** Merge parents، mainline، revert of revert.
 
 ### 1561. Recovery — What is the reflog?
 
 Reflog چیست؟
 
-تاریخچهٔ محلی حرکت مرجع‌ها و HEAD رو ثبت می‌کنه و برای یافتن نوک قبلی مفید است.
+Reflog تغییرهای قبلی Refهای محلی مثل HEAD و Branch Tip رو ثبت می‌کنه. برای یافتن Commit قبل از Reset یا Rebase مفیده، حتی وقتی Ref فعلی به اون Commit اشاره نداره.
 
-**Example** پس از rebase نوک پیشین شاخهٔ محلی دیگر در log عادی نیست. ابتدا زمان حرکت مرجع رو در reflog پیدا می‌کنم و پس از بررسی commit، شاخه‌ای جدا برای حفظ آن می‌سازم تا به شاخهٔ فعلی دست نزنم.
+**Example** git reflog و git show HEAD@{2} رو بررسی و با git branch recovery <hash> Commit رو حفظ می‌کنم.
 
 ```bash
 git reflog --date=iso
 ```
 
-**Follow-up questions**
-
-- [1564. Recovery — Why is reflog not a backup?](topics/16-git.md#1564-recovery--why-is-reflog-not-a-backup) · چرا Reflog جای Backup را نمی‌گیرد؟
-- [1562. Recovery — How do you inspect a previous tip safely?](topics/16-git.md#1562-recovery--how-do-you-inspect-a-previous-tip-safely) · چطور وضعیت قبلی نوک Branch را بدون تغییر داده بررسی کنیم؟
+**Follow-up** Expiry، Garbage Collection، recovery و ORIG_HEAD.

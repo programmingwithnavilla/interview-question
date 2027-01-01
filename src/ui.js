@@ -38,13 +38,14 @@ const collectionLabels = {
   all: 'All questions',
   priority: 'Top 10 per topic',
   review: 'Quick review',
+  must: 'Must Review',
   javascript: 'JavaScript 30',
   drills: 'Interview drills',
   saved: 'Bookmarks',
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', javascript:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
 const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
@@ -67,7 +68,8 @@ function collectionIncludes(question, collection=state.collection) {
   switch(collection) {
     case 'priority': return question.priority
     case 'review': return question.starred
-    case 'javascript': return question.topic===6&&question.supplemental
+    case 'must': return question.must
+    case 'javascript': return question.id>=1666&&question.id<=1695
     case 'drills': return question.supplemental
     case 'saved': return saved.has(question.id)
     case 'recent': return recent.includes(question.id)
@@ -84,6 +86,7 @@ function filterOptions() {
     review: state.collection==='review',
     supplemental: state.collection==='drills',
     seniorJavaScript: state.collection==='javascript',
+    must: state.collection==='must',
     bookmarks: state.collection==='saved' ? saved : state.collection==='recent' ? new Set(recent) : null,
     documented: state.collection==='cases',
     withCode: state.withCode

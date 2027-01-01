@@ -66,6 +66,9 @@ closure|closures|کلوژر|کلوزر|بستار
 memory leak|memory leaks|مموری لیک|میموری لیک|نشت حافظه
 garbage collection|gc|گاربج کالکشن|جمع اوری زباله|garbage collector
 event loop|ایونت لوپ|حلقه رویداد|حلقه رخداد
+event emitter|eventemitter|event emiter|eventemiter
+lexical environment|lexcical environment
+least privilege|least privileg|principle of least privilege
 promise|promises|پرامیس|پرومیس
 concurrency|همزمانی|هم زمانی
 parallel|پردازش موازی|موازی
@@ -284,21 +287,35 @@ export function createSearch(bank, topics, subtopics) {
     'message broker':1602, 'circular dependency':1651, 'forwardref':1653,
     'prefetchcount':1647, 'noack':1646, 'produceronlymode':1648,
     'acks':1628, 'durable':1611, 'x message ttl':1615,
-    'event loop':1666, 'closure':1667, 'promise all':1668, 'promise allsettled':1668,
-    'promise any':1668, 'shallow copy':1669, 'deep copy':1669,
+    'event loop':1666, 'closure':1667, 'promise all':1765, 'promise allsettled':1766,
+    'promise race':1767, 'promise any':1768, 'shallow copy':1669, 'deep copy':1669,
     'temporal dead zone':1670, 'prototype chain':1672, 'async await':1673,
     'garbage collection':1674, 'loose equality strict equality':1676, 'weakmap':1678, 'call apply bind':1680,
     'object freeze object seal':1683, 'symbol':1684, 'immutability':1685,
     'forin forof':1687, 'debounce throttle':1688, 'currying':1689,
     'weak reference':1690, 'generator function':1691, 'event delegation':1692,
-    'abortcontroller promise race':1693, 'commonjs esm':1694, 'worker thread child process':1695
+    'abortcontroller promise race':1693, 'commonjs esm':1694, 'worker thread child process':1695,
+    'call stack':1760, 'execution context javascript':1762, 'lexical environment':1763,
+    'type coercion':1764, 'event emitter':1833, 'nestjs event emitter':1755,
+    'custom decorator':1749, 'createparamdecorator':1756, 'exception handling':1750,
+    'imports':1752, 'provider':1753, 'exports':1754,
+    'nestjs imports':1752, 'nestjs provider':1753, 'nestjs exports':1754,
+    'git blob':1773, 'git tree':1774, 'git commit object':1775, 'git tag object':1776,
+    'git hash':1785, 'git reset':1828, 'git revert':1829, 'git workflow':1830,
+    'commit strategy':1831, 'git hooks':1782, 'git submodule':1783, 'git subtree':1784,
+    'git cherry pick':1777, 'round robin least connections':1786, 'database scaling':1787,
+    'partition tolerance':1791, 'orchestration':1793, 'choreography':1794,
+    'idempotency key':1795, 'encryption':1803, 'hashing':1804, 'encoding':1805,
+    'base64':1806, 'rbac':1808, 'abac':1809, 'acl':1810, 'throttling':1812,
+    'defense in depth':1815, 'zero trust':1816, 'testing strategy':1818, 'test strategy':1818,
+    'contract testing':1822, 'test pyramid':1826
   }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, must=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.topic===6&&r.supplemental)) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!must||r.must) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null

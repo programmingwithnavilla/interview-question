@@ -892,364 +892,449 @@ Trace یک درخواست چه چیزهایی را نشان دهد؟
 
 **Follow-up questions** #573 چرا DNS Failover گاهی کند است؟ · #572 چطور هنگام قطع ارتباط Regionها فروش موجودی را ادامه دهیم؟
 
-## 1629. What is Scalability? How do Vertical and Horizontal Scaling differ?
+## 1726. What is Scalability? How do Vertical and Horizontal Scaling differ?
 
 مقیاس‌پذیری چیست و تفاوت مقیاس‌پذیری عمودی و افقی چیست؟
 
-> Scalability توانایی سیستم برای مدیریت افزایش بار با حفظ سطح قابل‌قبولی
-> از کارایی است. در Vertical Scaling منابع یک ماشین مثل CPU و RAM را
-> افزایش می‌دهیم؛ در Horizontal Scaling تعداد Instanceها یا Nodeها را
-> بیشتر می‌کنیم. مقیاس‌پذیری افقی ظرفیت و تحمل خرابی بهتری می‌دهد، اما به
-> Stateless بودن سرویس، توزیع بار، هماهنگی داده و مدیریت خطا نیاز دارد.
-> انتخاب بین این دو به الگوی بار، محدودیت زیرساخت و هزینه پیچیدگی بستگی
-> دارد.
+> Scalability توانایی سیستم برای مدیریت افزایش بار با حفظ سطح قابل‌قبولی از کارایی هست. در Vertical Scaling منابع یک ماشین مثل CPU و RAM رو افزایش می‌دهیم؛ در Horizontal Scaling تعداد Instanceها یا Nodeها رو بیشتر می‌کنیم. مقیاس‌پذیری افقی ظرفیت و تحمل خرابی بهتری می‌دهد، اما به Stateless بودن سرویس، توزیع بار، هماهنگی داده و مدیریت خطا نیاز داره. انتخاب بین این دو به الگوی بار، محدودیت زیرساخت و هزینه پیچیدگی بستگی داره.
 
-**Follow-up questions** #1649 What is a stateless service? · #1650 Why
-is horizontal scaling not always the best choice?
+**Example** برای خواندن محصول اول API Stateless رو با چند Pod Scale می‌کنم و ظرفیت Database و Cache رو جدا اندازه می‌گیرم.
 
-**کلیدواژه‌ها** Scalability Vertical Scaling Horizontal Scaling Stateless
-Stateful
+**Follow-up** What is a stateless service? · Why is horizontal scaling not always the best choice?
 
-## 1630. What is High Availability and how do you achieve it?
+**کلیدواژه‌ها** Scalability Vertical Scaling Horizontal Scaling Stateless Stateful
+
+## 1727. What is High Availability and how do you achieve it?
 
 دسترس‌پذیری بالا چیست و چطور آن را در یک سیستم پیاده‌سازی می‌کنید؟
 
-> High Availability یعنی سیستم در بازه زمانی مورد انتظار، با حداقل قطعی
-> در دسترس باشد. برای رسیدن به آن از چند Instance، Load Balancer، Health
-> Check، افزونگی در لایه‌های حیاتی و Failover استفاده می‌کنم. باید Single
-> Point of Failureها را شناسایی کرد و Availability را با معیارهایی مثل
-> SLA و SLO سنجید. افزونگی به‌تنهایی کافی نیست؛ مسیرهای بازیابی و
-> وابستگی‌های مشترک هم باید بررسی شوند.
+> High Availability یعنی سیستم در بازه زمانی مورد انتظار، با حداقل قطعی در دسترس باشد. برای رسیدن به آن از چند Instance، Load Balancer، Health Check، افزونگی در لایه‌های حیاتی و Failover استفاده می‌کنم. باید Single Point of Failureها رو شناسایی کرد و Availability رو با معیارهایی مثل SLA و SLO سنجید. افزونگی به‌تنهایی کافی نیست؛ مسیرهای بازیابی و وابستگی‌های مشترک هم باید بررسی شوند.
 
-**Follow-up questions** #1651 What is the difference between SLA, SLO
-and SLI? · #1652 What is a Single Point of Failure?
+**Example** در Checkout سه Instance در Zoneهای متفاوت و دیتابیس با Failover دارم و خرابی Primary رو آزمایش می‌کنم.
 
-**کلیدواژه‌ها** High Availability Redundancy Failover SLA SLO Health
-Check
+**Follow-up** What is the difference between SLA, SLO and SLI? · What is a Single Point of Failure?
 
-## 1631. What is Fault Tolerance and how is it different from High Availability?
+**کلیدواژه‌ها** High Availability Redundancy Failover SLA SLO Health Check
+
+## 1728. What is Fault Tolerance and how is it different from High Availability?
 
 تحمل خطا چیست و چه تفاوتی با دسترس‌پذیری بالا دارد؟
 
-> Fault Tolerance توانایی سیستم برای ادامه ارائه عملکرد موردنیاز هنگام
-> خرابی یک یا چند جزء است. High Availability بیشتر بر کاهش زمان قطعی
-> تمرکز دارد، درحالی‌که Fault Tolerance می‌تواند به ادامه بی‌وقفه یا با افت
-> کنترل‌شده عملکرد اشاره کند. برای طراحی آن از افزونگی، ایزوله‌سازی خطا،
-> Retry کنترل‌شده، Timeout و مسیر جایگزین استفاده می‌کنم. سطح تحمل خطا
-> باید متناسب با اهمیت قابلیت و هزینه پیاده‌سازی باشد.
+> Fault Tolerance توانایی سیستم برای ادامه ارائه عملکرد موردنیاز هنگام خرابی یک یا چند جزء هست. High Availability بیشتر بر کاهش زمان قطعی تمرکز داره، درحالی‌که Fault Tolerance می‌شهد به ادامه بی‌وقفه یا با افت کنترل‌شده عملکرد اشاره کند. برای طراحی آن از افزونگی، ایزوله‌سازی خطا، Retry کنترل‌شده، Timeout و مسیر جایگزین استفاده می‌کنم. سطح تحمل خطا باید متناسب با اهمیت قابلیت و هزینه پیاده‌سازی باشد.
 
-**Follow-up questions** #1653 What is graceful degradation? · #1654 How
-do bulkheads isolate failures?
+**Example** اگر Notification Service قطع شد، ثبت Order ادامه پیدا می‌کنه و پیام در Queue باقی می‌مونه تا Worker بازیابی بشه.
 
-**کلیدواژه‌ها** Fault Tolerance Resilience Graceful Degradation
-Redundancy Bulkhead
+**Follow-up** What is graceful degradation? · How do bulkheads isolate failures?
 
-## 1632. How does Load Balancing work?
+**کلیدواژه‌ها** Fault Tolerance Resilience Graceful Degradation Redundancy Bulkhead
 
-Load Balancing چگونه کار می‌کند و چه الگوریتم‌هایی برای توزیع بار وجود
-دارد؟
+## 1729. How does Load Balancing work?
 
-> Load Balancer درخواست‌ها یا اتصال‌ها را بین چند مقصد سالم توزیع می‌کند تا
-> بار متعادل شود و خرابی یک Instance کل سرویس را از دسترس خارج نکند.
-> Round Robin مقصدها را به‌ترتیب انتخاب می‌کند؛ Least Connections مقصدی با
-> اتصال فعال کمتر را ترجیح می‌دهد؛ Weighted Round Robin ظرفیت متفاوت
-> سرورها را لحاظ می‌کند. انتخاب الگوریتم به نوع ترافیک، طول اتصال‌ها و
-> تفاوت ظرفیت Instanceها بستگی دارد. Health Check نیز باید مقصد ناسالم
-> را از چرخه خارج کند.
+Load Balancing چگونه کار می‌کند و چه الگوریتم‌هایی برای توزیع بار وجود دارد؟
 
-**Follow-up questions** #1655 What is the difference between L4 and L7
-Load Balancing? · #1656 What is Session Persistence?
+> Load Balancer درخواست‌ها یا اتصال‌ها رو بین چند مقصد سالم توزیع می‌کنه تا بار متعادل شود و خرابی یک Instance کل سرویس رو از دسترس خارج نکند. Round Robin مقصدها رو به‌ترتیب انتخاب می‌کنه؛ Least Connections مقصدی با اتصال فعال کمتر رو ترجیح می‌دهد؛ Weighted Round Robin ظرفیت متفاوت سرورها رو لحاظ می‌کنه. انتخاب الگوریتم به نوع ترافیک، طول اتصال‌ها و تفاوت ظرفیت Instanceها بستگی داره. Health Check نیز باید مقصد ناسالم رو از چرخه خارج کند.
 
-**کلیدواژه‌ها** Load Balancer Round Robin Least Connections L4 L7 Health
-Check
+**Example** برای WebSocketهای طولانی Least Connections و Session affinity متناسب رو بررسی می‌کنم؛ Readiness Probe مقصد ناسالم رو خارج می‌کنه.
 
-## 1633. What is Caching and which caching strategies do you know?
+**Follow-up** What is the difference between L4 and L7 Load Balancing? · What is Session Persistence?
+
+**کلیدواژه‌ها** Load Balancer Round Robin Least Connections L4 L7 Health Check
+
+## 1730. What is Caching and which caching strategies do you know?
 
 کش چیست و چه استراتژی‌هایی برای استفاده از آن وجود دارد؟
 
-> Caching نگهداری موقت داده‌های پرتکرار یا پرهزینه برای کاهش Latency و
-> فشار روی منبع اصلی است. در Cache Aside برنامه ابتدا Cache را می‌خواند و
-> در صورت نبود داده، آن را از دیتابیس گرفته و ذخیره می‌کند. در Write
-> Through نوشتن هم‌زمان در Cache و منبع اصلی انجام می‌شود؛ در Write Behind
-> نوشتن در Cache انجام شده و انتقال به منبع اصلی با تأخیر صورت می‌گیرد.
-> TTL، Invalidation و مدیریت داده قدیمی باید از ابتدا طراحی شوند.
+> Caching نگهداری موقت داده‌های پرتکرار یا پرهزینه برای کاهش Latency و فشار روی منبع اصلی هست. در Cache Aside برنامه ابتدا Cache رو می‌خواند و در صورت نبود داده، آن رو از دیتابیس گرفته و ذخیره می‌کنه. در Write Through نوشتن هم‌زمان در Cache و منبع اصلی انجام می‌شه؛ در Write Behind نوشتن در Cache انجام شده و انتقال به منبع اصلی با تأخیر صورت می‌گیره. TTL، Invalidation و مدیریت داده قدیمی باید از ابتدا طراحی شوند.
 
-**Follow-up questions** #1657 What is Cache Stampede and how do you
-prevent it? · #1658 How do you handle Cache Invalidation?
+**Example** اطلاعات Product رو با Redis Cache Aside و TTL می‌خونم؛ بعد از تغییر قیمت Key رو Invalidate می‌کنم.
 
-**کلیدواژه‌ها** Cache Aside Write Through Write Behind TTL Cache
-Invalidation
+**Follow-up** What is Cache Stampede and how do you prevent it? · How do you handle Cache Invalidation?
 
-## 1634. What is Database Replication and what problems can it introduce?
+**کلیدواژه‌ها** Cache Aside Write Through Write Behind TTL Cache Invalidation
+
+## 1731. What is Database Replication and what problems can it introduce?
 
 Database Replication چیست و چه مشکلاتی ممکن است ایجاد کند؟
 
-> Replication یعنی نگهداری نسخه‌هایی از داده در چند Node. در معماری
-> Primary-Replica معمولاً نوشتن روی Primary انجام می‌شود و Replicaها
-> می‌توانند بار خواندن را کاهش دهند یا برای بازیابی استفاده شوند. در
-> Replication ناهمگام ممکن است Replica از Primary عقب بماند و
-> Replication Lag باعث خواندن داده قدیمی شود. برای خواندن حساس به تازگی،
-> می‌توان موقتاً از Primary خواند یا تا رسیدن Replica به نسخه موردنظر صبر
-> کرد.
+> Replication یعنی نگهداری نسخه‌هایی از داده در چند Node. در معماری Primary-Replica معمولاً نوشتن روی Primary انجام می‌شه و Replicaها می‌شهند بار خواندن رو کاهش دهند یا برای بازیابی استفاده شوند. در Replication ناهمگام ممکن است Replica از Primary عقب بماند و Replication Lag باعث خواندن داده قدیمی شود. برای خواندن حساس به تازگی، می‌شه موقتاً از Primary خواند یا تا رسیدن Replica به نسخه موردنظر صبر کرد.
 
-**Follow-up questions** #1659 What is the difference between synchronous
-and asynchronous replication? · #1660 How do you handle replication lag?
+**Example** بعد از POST سفارش اطلاعات فوری رو از Primary و گزارش تاریخی رو از Replica می‌خونم.
 
-**کلیدواژه‌ها** Replication Primary Replica Replication Lag Synchronous
-Asynchronous
+**Follow-up** What is the difference between synchronous and asynchronous replication? · How do you handle replication lag?
 
-## 1635. What is Database Sharding and when should you use it?
+**کلیدواژه‌ها** Replication Primary Replica Replication Lag Synchronous Asynchronous
+
+## 1732. What is Database Sharding and when should you use it?
 
 Sharding چیست و چه زمانی باید از آن استفاده کرد؟
 
-> Sharding تقسیم داده‌ها بین چند دیتابیس یا Node مستقل است تا ظرفیت
-> ذخیره‌سازی و بار پردازش، به‌ویژه بار نوشتن، توزیع شود. انتخاب Shard Key
-> بسیار مهم است؛ کلیدی نامناسب می‌تواند Hot Shard ایجاد کند یا Queryهای
-> پرتکرار را به چند Shard بفرستد. Sharding پیچیدگی‌هایی مثل Cross-Shard
-> Query، تراکنش توزیع‌شده و Rebalancing ایجاد می‌کند؛ بنابراین معمولاً پس
-> از بهینه‌سازی Query، Index و استفاده از Replica آن را بررسی می‌کنم.
+> Sharding تقسیم داده‌ها بین چند دیتابیس یا Node مستقل است تا ظرفیت ذخیره‌سازی و بار پردازش، به‌ویژه بار نوشتن، توزیع شود. انتخاب Shard Key بسیار مهم است؛ کلیدی نامناسب می‌شهد Hot Shard ایجاد کند یا Queryهای پرتکرار رو به چند Shard بفرستد. Sharding پیچیدگی‌هایی مثل Cross-Shard Query، تراکنش توزیع‌شده و Rebalancing ایجاد می‌کنه؛ بنابراین معمولاً پس از بهینه‌سازی Query، Index و استفاده از Replica آن رو بررسی می‌کنم.
 
-**Follow-up questions** #1661 What makes a good Shard Key? · #1662 What
-is the difference between Sharding and Partitioning?
+**Example** برای میلیون‌ها Tenant، قبل از Sharding tenant_id distribution و Queryهای Cross-shard رو اندازه می‌گیرم.
 
-**کلیدواژه‌ها** Sharding Shard Key Hot Shard Rebalancing Cross-Shard
-Query
+**Follow-up** What makes a good Shard Key? · What is the difference between Sharding and Partitioning?
 
-## 1636. What is Database Partitioning?
+**کلیدواژه‌ها** Sharding Shard Key Hot Shard Rebalancing Cross-Shard Query
 
-Database Partitioning چیست و چه مزیتی نسبت به نگهداری یک جدول یکپارچه
-دارد؟
+## 1733. What is Database Partitioning?
 
-> Partitioning یک جدول منطقی را به بخش‌های کوچک‌تر تقسیم می‌کند، درحالی‌که
-> از دید برنامه همچنان می‌تواند یک جدول واحد باشد. در Range Partitioning
-> داده‌ها بر اساس بازه‌ای مثل تاریخ، در List Partitioning بر اساس مقادیر
-> مشخص و در Hash Partitioning بر اساس خروجی Hash تقسیم می‌شوند. Partition
-> Pruning به دیتابیس اجازه می‌دهد فقط بخش‌های مرتبط را بررسی کند.
-> Partitioning مدیریت داده حجیم و حذف یا آرشیو بازه‌ها را ساده‌تر می‌کند،
-> اما جایگزین Index مناسب نیست.
+Database Partitioning چیست و چه مزیتی نسبت به نگهداری یک جدول یکپارچه دارد؟
 
-**Follow-up questions** #1663 What is Partition Pruning? · #1664 When
-can partitioning make query performance worse?
+> Partitioning یک جدول منطقی رو به بخش‌های کوچک‌تر تقسیم می‌کنه، درحالی‌که از دید برنامه همچنان می‌شهد یک جدول واحد باشد. در Range Partitioning داده‌ها بر اساس بازه‌ای مثل تاریخ، در List Partitioning بر اساس مقادیر مشخص و در Hash Partitioning بر اساس خروجی Hash تقسیم می‌شوند. Partition Pruning به دیتابیس اجازه می‌دهد فقط بخش‌های مرتبط رو بررسی کند. Partitioning مدیریت داده حجیم و حذف یا آرشیو بازه‌ها رو ساده‌تر می‌کنه، اما جایگزین Index مناسب نیست.
+
+**Example** جدول Events رو ماهانه Range Partition می‌کنم تا حذف داده قدیمی با Drop Partition انجام بشه.
+
+**Follow-up** What is Partition Pruning? · When can partitioning make query performance worse?
 
 **کلیدواژه‌ها** Partitioning Range List Hash Partition Pruning Index
 
-## 1637. What is the CAP Theorem?
+## 1734. What is the CAP Theorem?
 
-قضیه CAP چیست و در زمان Network Partition چه محدودیتی برای سیستم ایجاد
-می‌کند؟
+قضیه CAP چیست و در زمان Network Partition چه محدودیتی برای سیستم ایجاد می‌کند؟
 
-> CAP می‌گوید هنگام وقوع Network Partition، یک سیستم توزیع‌شده نمی‌تواند
-> هم‌زمان تضمین کامل Consistency و Availability را حفظ کند. Consistency
-> در این مدل یعنی هر خواندن، آخرین نوشتن موفق را ببیند؛ Availability
-> یعنی هر درخواست به یک پاسخ معتبر، هرچند احتمالاً قدیمی، برسد. Partition
-> Tolerance یعنی سیستم بتواند با قطع ارتباط بین بخش‌های شبکه مواجه شود.
-> چون Partition در سیستم توزیع‌شده ممکن است رخ دهد، هنگام آن باید بین رد
-> یا معطل کردن برخی درخواست‌ها و پاسخ‌گویی با داده احتمالاً قدیمی تصمیم
-> گرفت.
+> CAP می‌گوید هنگام وقوع Network Partition، یک سیستم توزیع‌شده نمی‌شهد هم‌زمان تضمین کامل Consistency و Availability رو حفظ کند. Consistency در این مدل یعنی هر خواندن، آخرین نوشتن موفق رو ببیند؛ Availability یعنی هر درخواست به یک پاسخ معتبر، هرچند احتمالاً قدیمی، برسد. Partition Tolerance یعنی سیستم بتواند با قطع ارتباط بین بخش‌های شبکه مواجه شود. چون Partition در سیستم توزیع‌شده ممکن است رخ دهد، هنگام آن باید بین رد یا معطل کردن برخی درخواست‌ها و پاسخ‌گویی با داده احتمالاً قدیمی تصمیم گرفت.
 
-**Follow-up questions** #1665 Does CAP mean choosing only two out of
-three in normal operation? · #1666 How does CAP differ from PACELC?
+**Example** برای آخرین بلیت در Partition درخواست Region بدون Quorum رو رد می‌کنم، ولی نمایش Catalog می‌تونه AP باشه.
 
-**کلیدواژه‌ها** CAP Consistency Availability Partition Tolerance Network
-Partition
+**Follow-up** Does CAP mean choosing only two out of three in normal operation? · How does CAP differ from PACELC?
 
-## 1638. What is Eventual Consistency?
+**کلیدواژه‌ها** CAP Consistency Availability Partition Tolerance Network Partition
+
+## 1735. What is Eventual Consistency?
 
 Eventual Consistency چیست و در چه سیستم‌هایی قابل‌قبول است؟
 
-> Eventual Consistency مدلی است که در آن تغییر داده ممکن است بلافاصله در
-> تمام Replicaها دیده نشود، اما اگر نوشتن‌های جدید متوقف شوند و ارتباط
-> برقرار بماند، نسخه‌ها در نهایت همگرا می‌شوند. این مدل می‌تواند دسترس‌پذیری
-> و مقیاس‌پذیری را در بعضی سیستم‌ها بهتر کند، اما برنامه باید نمایش موقت
-> داده قدیمی و تعارض‌ها را مدیریت کند. برای عملیات حساس مانند موجودی حساب
-> یا تأیید پرداخت، باید تضمین سازگاری مناسب‌تری انتخاب کرد.
+> Eventual Consistency مدلی است که در آن تغییر داده ممکن است بلافاصله در تمام Replicaها دیده نشود، اما اگر نوشتن‌های جدید متوقف شوند و ارتباط برقرار بماند، نسخه‌ها در نهایت همگرا می‌شوند. این مدل می‌شهد دسترس‌پذیری و مقیاس‌پذیری رو در بعضی سیستم‌ها بهتر کند، اما برنامه باید نمایش موقت داده قدیمی و تعارض‌ها رو مدیریت کند. برای عملیات حساس مانند موجودی حساب یا تأیید پرداخت، باید تضمین سازگاری مناسب‌تری انتخاب کرد.
 
-**Follow-up questions** #1667 What is Read-Your-Writes Consistency? ·
-#1668 How can conflicting updates be resolved?
+**Example** بعد از Payment موفق، صفحه گزارش ممکنه چند ثانیه بعد از Event به‌روز بشه؛ Pending رو به Client نشون می‌دم.
 
-**کلیدواژه‌ها** Eventual Consistency Strong Consistency Replica
-Convergence Conflict Resolution
+**Follow-up** What is Read-Your-Writes Consistency? · How can conflicting updates be resolved?
 
-## 1639. What is a Message Broker and why is it used?
+**کلیدواژه‌ها** Eventual Consistency Strong Consistency Replica Convergence Conflict Resolution
+
+## 1736. What is a Message Broker and why is it used?
 
 Message Broker چیست و چه مشکلی را در ارتباط بین سرویس‌ها حل می‌کند؟
 
-> Message Broker پیام را از Producer دریافت می‌کند و آن را برای Consumer
-> یا Consumerها نگه می‌دارد و تحویل می‌دهد. این واسط وابستگی زمانی بین
-> سرویس‌ها را کاهش می‌دهد، امکان Buffer کردن بار و Retry را فراهم می‌کند و
-> پردازش ناهمگام را ممکن می‌سازد. باید درباره تضمین تحویل،
-> Acknowledgment، ترتیب پیام، تعداد دفعات پردازش و Dead Letter Queue
-> تصمیم گرفت. RabbitMQ بیشتر برای الگوهای صف و مسیریابی پیام و Kafka
-> برای Event Streaming و نگهداری جریان رویدادها شناخته می‌شوند.
+> Message Broker پیام رو از Producer دریافت می‌کنه و آن رو برای Consumer یا Consumerها نگه می‌داره و تحویل می‌دهد. این واسط وابستگی زمانی بین سرویس‌ها رو کاهش می‌دهد، امکان Buffer کردن بار و Retry رو فراهم می‌کنه و پردازش ناهمگام رو ممکن می‌سازد. باید درباره تضمین تحویل، Acknowledgment، ترتیب پیام، تعداد دفعات پردازش و Dead Letter Queue تصمیم گرفت. RabbitMQ بیشتر برای الگوهای صف و مسیریابی پیام و Kafka برای Event Streaming و نگهداری جریان رویدادها شناخته می‌شوند.
 
-**Follow-up questions** #1669 What is the difference between a Queue and
-a Topic? · #1670 What is a Dead Letter Queue?
+**Example** OrderCreated رو در RabbitMQ یا Kafka منتشر می‌کنم و Notification Service با Retry مستقل مصرف می‌کنه.
+
+**Follow-up** What is the difference between a Queue and a Topic? · What is a Dead Letter Queue?
 
 **کلیدواژه‌ها** Message Broker Producer Consumer Acknowledgment Retry DLQ
 
-## 1640. What is Event-Driven Architecture?
+## 1737. What is Event-Driven Architecture?
 
 معماری Event-Driven چیست و چه تفاوتی با ارتباط مستقیم سرویس‌ها دارد؟
 
-> در Event-Driven Architecture سرویس‌ها رویدادهای رخ‌داده را منتشر می‌کنند
-> و مصرف‌کنندگان مستقل به آن‌ها واکنش نشان می‌دهند. برای مثال پس از ثبت
-> سفارش، OrderCreated منتشر می‌شود و سرویس‌های انبار و اعلان آن را مصرف
-> می‌کنند. این معماری Coupling زمانی را کاهش می‌دهد و توسعه مستقل را
-> آسان‌تر می‌کند، اما ردیابی جریان، مدیریت ترتیب، تکرار پیام و سازگاری
-> داده را دشوارتر می‌کند. Event باید معنای تجاری مشخص و قرارداد نسخه‌پذیر
-> داشته باشد.
+> در Event-Driven Architecture سرویس‌ها رویدادهای رخ‌داده رو منتشر می‌کنن و مصرف‌کنندگان مستقل به آن‌ها واکنش نشان می‌دن. برای مثال پس از ثبت سفارش، OrderCreated منتشر می‌شه و سرویس‌های انبار و اعلان آن رو مصرف می‌کنن. این معماری Coupling زمانی رو کاهش می‌دهد و توسعه مستقل رو آسان‌تر می‌کنه، اما ردیابی جریان، مدیریت ترتیب، تکرار پیام و سازگاری داده رو دشوارتر می‌کنه. Event باید معنای تجاری مشخص و قرارداد نسخه‌پذیر داشته باشد.
 
-**Follow-up questions** #1671 What is the difference between Command and
-Event? · #1672 How do you version event schemas?
+**Example** PaymentCaptured یک Event با eventId و schemaVersion هست و Consumerهای Billing و Analytics مستقل عمل می‌کنن.
 
-**کلیدواژه‌ها** Event-Driven Architecture Event Producer Consumer Loose
-Coupling Schema Versioning
+**Follow-up** What is the difference between Command and Event? · How do you version event schemas?
 
-## 1641. What is the Saga Pattern?
+**کلیدواژه‌ها** Event-Driven Architecture Event Producer Consumer Loose Coupling Schema Versioning
+
+## 1738. What is the Saga Pattern?
 
 Saga Pattern چیست و چگونه تراکنش بین چند Microservice را مدیریت می‌کند؟
 
-> Saga یک تراکنش تجاری را به چند Local Transaction در سرویس‌های مستقل
-> تقسیم می‌کند. اگر مرحله‌ای شکست بخورد، بسته به وضعیت فرایند، عملیات
-> جبرانی برای خنثی یا اصلاح اثر مراحل قبلی اجرا می‌شود. در Choreography
-> سرویس‌ها با Event به یکدیگر واکنش نشان می‌دهند؛ در Orchestration یک
-> هماهنگ‌کننده مراحل را هدایت می‌کند. Compensation الزاماً Rollback
-> دیتابیسی نیست، بلکه می‌تواند یک عملیات تجاری جدید باشد. Timeout، Retry
-> و Idempotency باید در طراحی لحاظ شوند.
+> Saga یک تراکنش تجاری رو به چند Local Transaction در سرویس‌های مستقل تقسیم می‌کنه. اگر مرحله‌ای شکست بخورد، بسته به وضعیت فرایند، عملیات جبرانی برای خنثی یا اصلاح اثر مراحل قبلی اجرا می‌شه. در Choreography سرویس‌ها با Event به یکدیگر واکنش نشان می‌دن؛ در Orchestration یک هماهنگ‌کننده مراحل رو هدایت می‌کنه. Compensation الزاماً Rollback دیتابیسی نیست، بلکه می‌شهد یک عملیات تجاری جدید باشد. Timeout، Retry و Idempotency باید در طراحی لحاظ شوند.
 
-**Follow-up questions** #1673 What is the difference between
-Choreography and Orchestration? · #1674 Why is compensation not always a
-true rollback?
+**Example** اگر رزرو موجودی موفق و پرداخت شکست خورد، Saga دستور ReleaseStock رو صادر می‌کنه و وضعیت رو ثبت می‌کنه.
 
-**کلیدواژه‌ها** Saga Local Transaction Compensation Choreography
-Orchestration
+**Follow-up** What is the difference between Choreography and Orchestration? · Why is compensation not always a true rollback?
 
-## 1642. What is Idempotency and how do you implement it?
+**کلیدواژه‌ها** Saga Local Transaction Compensation Choreography Orchestration
+
+## 1739. What is Idempotency and how do you implement it?
 
 Idempotency چیست و چطور از اجرای تکراری یک عملیات جلوگیری می‌کنید؟
 
-> Idempotency یعنی تکرار یک درخواست با همان هویت منطقی، اثر نهایی تکراری
-> ایجاد نکند. برای مثال اگر پاسخ درخواست پرداخت به‌علت Timeout به کلاینت
-> نرسد، ارسال مجدد نباید پرداخت دوم بسازد. کلاینت یک Idempotency Key
-> می‌فرستد و سرور آن را با نتیجه یا وضعیت درخواست در Storage پایدار ثبت
-> می‌کند. ثبت کلید و ایجاد اثر تجاری باید به‌شکل اتمیک یا با سازوکار
-> قابل‌بازیابی انجام شود و محدوده اعتبار کلید نیز مشخص باشد.
+> Idempotency یعنی تکرار یک درخواست با همان هویت منطقی، اثر نهایی تکراری ایجاد نکند. برای مثال اگر پاسخ درخواست پرداخت به‌علت Timeout به کلاینت نرسد، ارسال مجدد نباید پرداخت دوم بسازد. کلاینت یک Idempotency Key می‌فرستد و سرور آن رو با نتیجه یا وضعیت درخواست در Storage پایدار ثبت می‌کنه. ثبت کلید و ایجاد اثر تجاری باید به‌شکل اتمیک یا با سازوکار قابل‌بازیابی انجام شود و محدوده اعتبار کلید نیز مشخص باشد.
 
-**Follow-up questions** #1675 How do you handle two concurrent requests
-with the same idempotency key? · #1676 Where should idempotency state be
-stored?
+**Example** Retry پرداخت با همان Idempotency Key باید به همان وضعیت و نتیجه برسه و یک Charge جدید نسازه.
 
-**کلیدواژه‌ها** Idempotency Idempotency Key Duplicate Request Atomicity
-Payment
+**Follow-up** How do you handle two concurrent requests with the same idempotency key? · Where should idempotency state be stored?
 
-## 1643. What is a Distributed Lock?
+**کلیدواژه‌ها** Idempotency Idempotency Key Duplicate Request Atomicity Payment
+
+## 1740. What is a Distributed Lock?
 
 Distributed Lock چیست و چه زمانی به آن نیاز داریم؟
 
-> Distributed Lock برای هماهنگ کردن دسترسی چند Process یا Instance به یک
-> منبع مشترک استفاده می‌شود. برخلاف قفل حافظه‌ای، قفل باید بین Nodeها قابل
-> مشاهده باشد. پیاده‌سازی معمولاً به Lease یا زمان انقضا نیاز دارد تا قفل
-> رهاشده برای همیشه باقی نماند. باید انقضای قفل، تمدید Lease، مالکیت قفل
-> و احتمال اجرای هم‌زمان پس از توقف طولانی یک Client بررسی شود. برای
-> حفاظت از داده حیاتی، Fencing Token یا کنترل اتمیک در خود دیتابیس
-> می‌تواند لازم باشد.
+> Distributed Lock برای هماهنگ کردن دسترسی چند Process یا Instance به یک منبع مشترک استفاده می‌شه. برخلاف قفل حافظه‌ای، قفل باید بین Nodeها قابل مشاهده باشد. پیاده‌سازی معمولاً به Lease یا زمان انقضا نیاز داره تا قفل رهاشده برای همیشه باقی نماند. باید انقضای قفل، تمدید Lease، مالکیت قفل و احتمال اجرای هم‌زمان پس از توقف طولانی یک Client بررسی شود. برای حفاظت از داده حیاتی، Fencing Token یا کنترل اتمیک در خود دیتابیس می‌شهد لازم باشد.
 
-**Follow-up questions** #1677 What is a Fencing Token? · #1678 Why can a
-Redis lock be unsafe in some failure scenarios?
+**Example** برای Job انحصاری از Lease و Fencing Token استفاده می‌کنم و Storage فقط Token جدیدتر رو می‌پذیره.
+
+**Follow-up** What is a Fencing Token? · Why can a Redis lock be unsafe in some failure scenarios?
 
 **کلیدواژه‌ها** Distributed Lock Lease Fencing Token Race Condition Redis
 
-## 1644. What is Rate Limiting and which algorithms can be used?
+## 1741. What is Rate Limiting and which algorithms can be used?
 
 Rate Limiting چیست و چه الگوریتم‌هایی برای پیاده‌سازی آن وجود دارد؟
 
-> Rate Limiting تعداد درخواست‌های مجاز یک کاربر، کلید یا منبع را در یک
-> بازه محدود می‌کند تا از سوءاستفاده و اشباع سرویس جلوگیری شود. Fixed
-> Window ساده است اما در مرز پنجره می‌تواند Burst ایجاد کند؛ Sliding
-> Window محدودیت را دقیق‌تر اعمال می‌کند؛ Token Bucket امکان Burst
-> کنترل‌شده می‌دهد و Leaky Bucket نرخ خروجی را هموار می‌کند. در معماری چند
-> Instance باید شمارنده و تصمیم‌گیری به‌شکل هماهنگ، مثلاً با Redis، انجام
-> شود.
+> Rate Limiting تعداد درخواست‌های مجاز یک کاربر، کلید یا منبع رو در یک بازه محدود می‌کنه تا از سوءاستفاده و اشباع سرویس جلوگیری شود. Fixed Window ساده است اما در مرز پنجره می‌شهد Burst ایجاد کند؛ Sliding Window محدودیت رو دقیق‌تر اعمال می‌کنه؛ Token Bucket امکان Burst کنترل‌شده می‌دهد و Leaky Bucket نرخ خروجی رو هموار می‌کنه. در معماری چند Instance باید شمارنده و تصمیم‌گیری به‌شکل هماهنگ، مثلاً با Redis، انجام شود.
 
-**Follow-up questions** #1679 What is the difference between Token
-Bucket and Leaky Bucket? · #1680 How do you design distributed rate
-limiting?
+**Example** برای API قیمت Token Bucket به ازای Tenant با عملیات اتمیک Redis می‌ذارم و پاسخ 429 می‌دم.
 
-**کلیدواژه‌ها** Rate Limiting Fixed Window Sliding Window Token Bucket
-Leaky Bucket
+**Follow-up** What is the difference between Token Bucket and Leaky Bucket? · How do you design distributed rate limiting?
 
-## 1645. What is a Circuit Breaker?
+**کلیدواژه‌ها** Rate Limiting Fixed Window Sliding Window Token Bucket Leaky Bucket
+
+## 1742. What is a Circuit Breaker?
 
 Circuit Breaker چیست و چگونه از انتشار خطا بین سرویس‌ها جلوگیری می‌کند؟
 
-> Circuit Breaker درخواست به سرویسی را که پیوسته شکست می‌خورد موقتاً متوقف
-> می‌کند تا از مصرف بی‌فایده منابع و زنجیره‌ای شدن خطاها جلوگیری شود. در
-> حالت Closed درخواست‌ها عبور می‌کنند؛ در Open درخواست‌ها سریع رد یا به
-> مسیر جایگزین هدایت می‌شوند؛ در Half-Open تعداد محدودی درخواست آزمایشی
-> برای بررسی بازیابی ارسال می‌شود. آستانه خطا، پنجره زمانی، Timeout و
-> رفتار Fallback باید متناسب با سرویس تنظیم شوند.
+> Circuit Breaker درخواست به سرویسی رو که پیوسته شکست می‌خورد موقتاً متوقف می‌کنه تا از مصرف بی‌فایده منابع و زنجیره‌ای شدن خطاها جلوگیری شود. در حالت Closed درخواست‌ها عبور می‌کنن؛ در Open درخواست‌ها سریع رد یا به مسیر جایگزین هدایت می‌شوند؛ در Half-Open تعداد محدودی درخواست آزمایشی برای بررسی بازیابی ارسال می‌شه. آستانه خطا، پنجره زمانی، Timeout و رفتار Fallback باید متناسب با سرویس تنظیم شوند.
 
-**Follow-up questions** #1681 What is the difference between Circuit
-Breaker and Retry? · #1682 Why can aggressive retries make an outage
-worse?
+**Example** اگر Payment Provider پشت سر هم Timeout داد Circuit باز می‌شه و درخواست‌های جدید با رفتار کنترل‌شده سریع Fail می‌شن.
 
-**کلیدواژه‌ها** Circuit Breaker Closed Open Half-Open Retry Timeout
-Fallback
+**Follow-up** What is the difference between Circuit Breaker and Retry? · Why can aggressive retries make an outage worse?
 
-## 1646. What is the role of an API Gateway?
+**کلیدواژه‌ها** Circuit Breaker Closed Open Half-Open Retry Timeout Fallback
+
+## 1743. What is the role of an API Gateway?
 
 API Gateway چیست و چه تفاوتی با BFF دارد؟
 
-> API Gateway نقطه ورودی مشترک برای درخواست‌های کلاینت است و می‌تواند
-> Routing، احراز هویت، Rate Limiting، TLS Termination و سیاست‌های عمومی
-> را اجرا کند. BFF برای نیازهای یک نوع کلاینت، مثل وب یا موبایل، API
-> متناسب فراهم می‌کند و ممکن است چند Backend را ترکیب کند. Gateway نباید
-> به محل انباشته شدن منطق دامنه تبدیل شود؛ منطق کسب‌وکار باید در سرویس
-> مالک آن باقی بماند. در بعضی معماری‌ها BFF پشت Gateway قرار می‌گیرد.
+> API Gateway نقطه ورودی مشترک برای درخواست‌های کلاینت است و می‌شهد Routing، احراز هویت، Rate Limiting، TLS Termination و سیاست‌های عمومی رو اجرا کند. BFF برای نیازهای یک نوع کلاینت، مثل وب یا موبایل، API متناسب فراهم می‌کنه و ممکن است چند Backend رو ترکیب کند. Gateway نباید به محل انباشته شدن منطق دامنه تبدیل شود؛ منطق کسب‌وکار باید در سرویس مالک آن باقی بماند. در بعضی معماری‌ها BFF پشت Gateway قرار می‌گیره.
 
-**Follow-up questions** #1683 When should you use a BFF instead of a
-generic API Gateway? · #1684 What are the risks of putting business
-logic in an API Gateway?
+**Example** Gateway درخواست /orders رو Route و Token رو بررسی می‌کنه؛ قواعد ثبت سفارش در OrdersService باقی می‌مونن.
+
+**Follow-up** When should you use a BFF instead of a generic API Gateway? · What are the risks of putting business logic in an API Gateway?
 
 **کلیدواژه‌ها** API Gateway BFF Routing Authentication Aggregation TLS
 
-## 1647. What is Observability and what are its three pillars?
+## 1744. What is Observability and what are its three pillars?
 
 Observability چیست و سه ستون اصلی آن چه اطلاعاتی در اختیار تیم می‌گذارند؟
 
-> Observability توانایی استنباط وضعیت داخلی سیستم از خروجی‌های قابل
-> مشاهده آن است. Logs جزئیات رویدادها را ثبت می‌کنند؛ Metrics مقادیر عددی
-> و روندهایی مثل نرخ خطا و Latency را نشان می‌دهند؛ Traces مسیر یک
-> درخواست را در چند سرویس دنبال می‌کنند. برای ارتباط این داده‌ها باید از
-> شناسه‌هایی مثل Trace ID و ساختارهای استاندارد استفاده کرد. داشبورد و
-> Alert مناسب باید به تشخیص و اقدام منجر شود، نه صرفاً تولید حجم زیادی از
-> داده.
+> Observability توانایی استنباط وضعیت داخلی سیستم از خروجی‌های قابل مشاهده آن هست. Logs جزئیات رویدادها رو ثبت می‌کنن؛ Metrics مقادیر عددی و روندهایی مثل نرخ خطا و Latency رو نشان می‌دن؛ Traces مسیر یک درخواست رو در چند سرویس دنبال می‌کنن. برای ارتباط این داده‌ها باید از شناسه‌هایی مثل Trace ID و ساختارهای استانداره استفاده کرد. داشبورد و Alert مناسب باید به تشخیص و اقدام منجر شود، نه صرفاً تولید حجم زیادی از داده.
 
-**Follow-up questions** #1685 What is the difference between monitoring
-and observability? · #1686 What are RED and USE metrics?
+**Example** Trace ID از Gateway تا Database و Broker منتقل می‌شه و با Histogram p95 و Error Log علت Latency رو پیدا می‌کنم.
 
-**کلیدواژه‌ها** Observability Logging Metrics Distributed Tracing Trace
-ID RED USE
+**Follow-up** What is the difference between monitoring and observability? · What are RED and USE metrics?
 
-## 1648. What is Backpressure and how do you handle overload?
+**کلیدواژه‌ها** Observability Logging Metrics Distributed Tracing Trace ID RED USE
 
-Backpressure چیست و وقتی نرخ ورودی از ظرفیت پردازش بیشتر است چطور آن را
-مدیریت می‌کنید؟
+## 1745. What is Backpressure and how do you handle overload?
 
-> Backpressure سازوکاری برای هماهنگ کردن نرخ تولید درخواست یا پیام با
-> ظرفیت مصرف‌کننده است. اگر Producer سریع‌تر از Consumer پیام تولید کند،
-> صف می‌تواند رشد کند و باعث افزایش تأخیر یا تمام شدن حافظه شود. راهکارها
-> شامل محدود کردن ورودی، کنترل تعداد پیامهای در حال پردازش، محدودیت
-> اندازه صف، مقیاس‌دادن Consumer و Load Shedding است. صرفاً افزایش ظرفیت
-> Queue مشکل را حل نمی‌کند؛ باید نرخ ورود، نرخ پردازش و زمان انتظار را
-> پایش کرد.
+Backpressure چیست و وقتی نرخ ورودی از ظرفیت پردازش بیشتر است چطور آن را مدیریت می‌کنید؟
 
-**Follow-up questions** #1687 What is the difference between
-Backpressure and Rate Limiting? · #1688 What is Load Shedding and when
-should it be used?
+> Backpressure سازوکاری برای هماهنگ کردن نرخ تولید درخواست یا پیام با ظرفیت مصرف‌کننده هست. اگر Producer سریع‌تر از Consumer پیام تولید کند، صف می‌شهد رشد کند و باعث افزایش تأخیر یا تمام شدن حافظه شود. راهکارها شامل محدود کردن ورودی، کنترل تعداد پیامهای در حال پردازش، محدودیت اندازه صف، مقیاس‌دادن Consumer و Load Shedding هست. صرفاً افزایش ظرفیت Queue مشکل رو حل نمی‌کنه؛ باید نرخ ورود، نرخ پردازش و زمان انتظار رو پایش کرد.
 
-**کلیدواژه‌ها** Backpressure Queue Depth Consumer Throughput Load
-Shedding Overload
+**Example** اگر Queue Lag رشد کنه، Concurrency مصرف‌کننده رو با ظرفیت DB هماهنگ و ورودی رو کنترل می‌کنم.
+
+**Follow-up** What is the difference between Backpressure and Rate Limiting? · What is Load Shedding and when should it be used?
+
+**کلیدواژه‌ها** Backpressure Queue Depth Consumer Throughput Load Shedding Overload
+
+## 1786. How do Round Robin and Least Connections load balancing differ?
+
+Round Robin و Least Connections در Load Balancer چه تفاوتی دارند و Instance خراب چه می‌شود؟
+
+> Round Robin درخواست‌ها رو به نوبت بین Instanceهای سالم پخش می‌کنه. Least Connections به Instance با اتصال فعال کمتر می‌فرسته و برای Requestهای مدت‌دار مفیدتره. Health Check Instance ناسالم رو از Pool خارج می‌کنه. برای HTTP Keep-alive و ظرفیت متفاوت باید Metric و Weight مناسب رو انتخاب کنم.
+
+**Example** در API کوتاه Round Robin کافیه، ولی برای Streaming با اتصال‌های طولانی Least Connections رو بررسی می‌کنم. Readiness Probe مانع ارسال ترافیک به Pod ناآماده می‌شه.
+
+**Follow-up** L4/L7، Weighted Round Robin، Health Check، Connection Draining.
+
+**کلیدواژه‌ها** load balancer round robin least connections instance
+
+## 1787. How would you scale PostgreSQL for rising reads and writes?
+
+وقتی بار read/write PostgreSQL زیاد می‌شود چگونه Database Scaling را انجام می‌دهید؟
+
+> اول Slow Query و EXPLAIN ANALYZE و Lockها رو بررسی می‌کنم. Index مناسب و Connection Pooling معمولاً قبل از افزایش ماشین کمک می‌کنن. Read Replica بار Read رو تقسیم می‌کنه و برای Read-after-write باید Lag رو مدیریت کرد. Partitioning حجم و Maintenance جدول رو بهتر می‌کنه. Sharding وقتی ظرفیت یک Primary واقعاً کمه داده و Write رو بین Nodeها تقسیم می‌کنه و پیچیدگی Query و Transaction رو بالا می‌بره.
+
+**Example** در جدول سفارش ابتدا Index tenant_id و created_at و Pool مناسب می‌ذارم. گزارش‌های سنگین رو از Replica می‌گیرم و فقط با رشد واقعی Write به Sharding فکر می‌کنم.
+
+**Follow-up** Indexing، Replication Lag، Shard Key، Partition Pruning، PgBouncer.
+
+**کلیدواژه‌ها** database scaling PostgreSQL indexing read replica sharding partitioning connection pooling
+
+## 1788. How do Cache Aside, Write Through and Write Behind differ?
+
+Cache Aside، Write Through و Write Behind چه تفاوتی دارند و Cache Invalidation چگونه است؟
+
+> در Cache Aside برنامه اول Cache رو می‌خونه و در Miss از دیتابیس می‌گیره و Cache می‌کنه. Write Through معمولاً Write رو همزمان به Cache و Storage معتبر منتقل می‌کنه. Write Behind ابتدا Write در Cache/Buffer پذیرفته و بعد Persist می‌شه که ریسک از دست رفتن داده داره. برای Data Staleness، TTL و Invalidation بعد Commit یا Event Version استفاده می‌کنم.
+
+**Example** برای مشخصات کالا Redis Cache Aside با TTL و حذف Key بعد Update مناسب هست. برای موجودی و پرداخت دیتابیس Source of Truth باقی می‌مونه.
+
+**Follow-up** TTL Jitter، Cache Stampede، Outbox، Consistency و Stale Read.
+
+**کلیدواژه‌ها** cache aside write through write behind cache invalidation Redis
+
+## 1789. What is Availability in the CAP theorem?
+
+Availability در CAP چیست؟
+
+> در CAP، Availability یعنی هر Request به یک Node غیرخراب در نهایت پاسخ معتبر دریافت کنه. این تعریف از SLO دسترس‌پذیری عملیاتی متفاوته. در زمان Network Partition، اگر هر دو سمت همچنان Read/Write بپذیرن ممکنه Strong Consistency رو از دست بدن.
+
+**Example** در سرویس پیشنهاد محصول می‌تونم داده کمی قدیمی نمایش بدم تا هنگام قطع ارتباط Regionها سرویس در دسترس بمونه.
+
+**Follow-up** CAP، Network Partition، AP و Eventual Consistency.
+
+**کلیدواژه‌ها** availability CAP AP
+
+## 1790. What is Consistency in the CAP theorem?
+
+Consistency در CAP چیست؟
+
+> Consistency در CAP معمولاً به Linearizability اشاره داره؛ عملیات‌ها طوری دیده می‌شن که انگار روی یک Copy واحد با ترتیب زمانی سازگار اجرا شدن. در Partition برای حفظ این رفتار ممکنه بعضی Requestها Reject یا منتظر بمونن.
+
+**Example** در تخصیص آخرین بلیت، دو Region نباید هر کدوم فروش موفق مستقل ثبت کنن. Writer/Quorum معتبر رو انتخاب می‌کنم.
+
+**Follow-up** Linearizability، CP، Quorum و تفاوت با ACID Consistency.
+
+**کلیدواژه‌ها** consistency CAP strong consistency linearizability CP
+
+## 1791. What is Partition Tolerance in a distributed system?
+
+Partition Tolerance در CAP چیست؟
+
+> Partition Tolerance یعنی سیستم بتونه با قطع یا تأخیر شدید ارتباط بین بخش‌های شبکه رفتار از پیش تعریف‌شده داشته باشه. چون شبکه ممکنه Partition بشه، در اون وضعیت باید بین تضمین Consistency و Availability تصمیم بگیریم.
+
+**Example** اگر دو Data Center نتونن با هم ارتباط برقرار کنن، سیستم Inventory یا درخواست بخش اقلیت رو متوقف می‌کنه یا با قبول ریسک ناسازگاری ادامه می‌ده.
+
+**Follow-up** CAP، Split Brain، Quorum، Network Timeout.
+
+**کلیدواژه‌ها** partition tolerance CAP network partition
+
+## 1792. How does a message broker handle order events and failed consumers?
+
+در سیستم سفارش چرا Message Broker مناسب است و با Down شدن Consumer و پیام تکراری چه می‌کنید؟
+
+> Broker پردازش‌های غیرهمزمان رو از مسیر ثبت سفارش جدا می‌کنه. RabbitMQ معمولاً Queue و ACK، Kafka Log پارتیشن‌بندی‌شده و Offset داره. اگر Consumer Down بشه پیام طبق Durability/Retention باقی می‌مونه و بعد دوباره مصرف می‌شه. برای Duplicate از eventId و Transactional Deduplication استفاده و بعد از Retry محدود پیام ناموفق رو به DLQ یا Error Topic منتقل می‌کنم.
+
+**Example** OrderCreated برای ارسال SMS و Email منتشر می‌شه و پرداخت با قرارداد Saga مدیریت می‌شه تا شکست یا تکرار پیام اثر تجاری دو بار ایجاد نکنه.
+
+**Follow-up** Queue vs Stream، ACK، Offset، DLQ، Outbox و Idempotency.
+
+**کلیدواژه‌ها** message broker RabbitMQ Kafka consumer failure message queue event streaming
+
+## 1793. What is orchestration in distributed workflows?
+
+Orchestration در Distributed System و Saga چیست؟
+
+> در Orchestration یک Coordinating Service مراحل Workflow رو مشخص می‌کنه، Command می‌فرسته، نتیجه رو ثبت می‌کنه و در صورت شکست Compensation رو آغاز می‌کنه. کنترل جریان واضح‌تره ولی Coordinator باید Durable و قابل بازیابی باشه.
+
+**Example** Checkout Saga ابتدا ReserveStock، سپس ChargePayment و بعد ConfirmOrder رو اجرا می‌کنه. شکست پرداخت باعث ReleaseStock می‌شه.
+
+**Follow-up** Saga State Machine، Compensation، Timeout، Idempotency.
+
+**کلیدواژه‌ها** orchestration saga workflow coordinator
+
+## 1794. What is choreography in Event-driven Architecture?
+
+Choreography در Event-driven Architecture چیست؟
+
+> در Choreography سرویس‌ها با Publish/Subscribe به Eventها واکنش می‌دن و Coordinator مرکزی برای ترتیب همه مراحل وجود نداره. Coupling مستقیم کمتر می‌شه، ولی Tracking فرآیند، Loop و مدیریت خطا پیچیده‌تره. Correlation ID و قرارداد Event مهمن.
+
+**Example** OrderCreated باعث ReserveStock می‌شه و StockReserved موجب آغاز پرداخت. PaymentFailed باعث آزادسازی موجودی می‌شه.
+
+**Follow-up** Saga، Event Contracts، Observability، Eventual Consistency.
+
+**کلیدواژه‌ها** choreography event driven saga
+
+## 1795. What is an Idempotency Key and which layer should enforce it?
+
+Idempotency Key چیست و در کدام لایه باید از پرداخت تکراری جلوگیری کرد؟
+
+> Idempotency Key شناسه ثابت یک Intent تجاریه که Client یا Caller همراه Retry می‌فرسته. در Boundary API Key و Fingerprint ورودی رو می‌گیرم و در Application/Persistence با Unique Constraint روی tenant، operation و key ثبت می‌کنم. نتیجه و State رو Transactional ذخیره می‌کنم. اگر همون Key با Payload متفاوت رسید Reject می‌کنم. برای Payment Provider هم Key معتبر و Status reconciliation لازمه.
+
+**Example** اگر پاسخ بانک Timeout شد، Retry همون Key به نتیجه قبلی یا وضعیت pending می‌رسه و Charge جدید بدون بررسی ایجاد نمی‌شه.
+
+**Follow-up** Unique Constraint، In-flight request، TTL، Outbox، Provider reconciliation.
+
+**کلیدواژه‌ها** idempotency key payment retry duplicate layer
+
+## 1796. What is an Event Emitter and how does it differ from a Message Broker?
+
+Event Emitter چیست و چه تفاوتی با Message Broker دارد؟
+
+> Event Emitter یک Pub/Sub داخل Process فراهم می‌کنه که به Listenerهای ثبت‌شده Event می‌فرسته. Broker بین Processها و سرویس‌ها حمل پیام، Buffer، Delivery و گاهی Persistence فراهم می‌کنه. Event Emitter عادی هنگام Restart داده رو حفظ نمی‌کنه.
+
+**Example** در Node برای Log یک تغییر Local از EventEmitter استفاده می‌کنم. برای SendInvoice بعد از سفارش از Kafka/RabbitMQ و Consumer قابل Retry استفاده می‌کنم.
+
+**Follow-up** EventEmitter.on/emit/off، durability، ACK و event-driven.
+
+**کلیدواژه‌ها** event emitter message broker Node.js EventEmitter
+
+## 1797. What is Read Replication and how do you handle replica lag?
+
+Read Replica چیست و Replication Lag را چگونه مدیریت می‌کنید؟
+
+> Replica نسخه‌ای از داده Primary هست که تغییرات رو از Log یا Stream دریافت می‌کنه و می‌تونه بخشی از بار Read رو پاسخ بده. در Asynchronous Replication ممکنه عقب باشه. برای Read-after-write حساس از Primary یا Consistency Token استفاده می‌کنم.
+
+**Example** بعد از ثبت سفارش صفحه تأیید رو از Primary می‌خونم، ولی گزارش‌های تاریخی رو به Replica می‌فرستم.
+
+**Follow-up** Replication Lag، Synchronous replication، Read-your-writes و Failover.
+
+**کلیدواژه‌ها** read replica replication lag primary
+
+## 1798. What is Connection Pooling and how do you size it?
+
+Connection Pooling چیست و برای چند Pod چگونه اندازه‌گیری می‌شود؟
+
+> Pool اتصال‌های آماده رو بین Requestها Reuse می‌کنه تا Handshake و تعداد Connection کنترل بشه. ظرفیت کل برابر مجموع Poolهای Instanceها و کارهای Background هست. اندازه زیاد می‌تونه دیتابیس رو Saturate کنه، اندازه کم Queue Wait ایجاد می‌کنه. بر اساس Metrics و محدودیت دیتابیس تنظیم می‌کنم.
+
+**Example** اگر دیتابیس فقط ۱۰۰ Connection قابل استفاده داره و ۵ Pod داریم، بودجه Workerها و Admin رو جدا می‌کنم و مثلاً Pool کوچک‌تر از ۲۰ برای هر Pod می‌ذارم.
+
+**Follow-up** PgBouncer، Max Connections، Pool Timeout، Saturation.
+
+**کلیدواژه‌ها** connection pooling database pod
+
+## 1799. What is a Dead Letter Queue in distributed messaging?
+
+Dead Letter Queue چیست و چه زمانی پیام به آن منتقل می‌شود؟
+
+> DLQ جایی برای پیام‌هایی هست که بعد از Retry محدود، Reject یا خطای غیرقابل بازیابی نیاز به بررسی دارن. پیام رو با شناسه، علت و تعداد تلاش قابل مشاهده نگه می‌دارم و بعد از رفع مشکل Redrive کنترل‌شده انجام می‌دم. DLQ به‌تنهایی پیام رو اصلاح نمی‌کنه.
+
+**Example** اگر Address یک سفارش نامعتبر باشه بعد از خطای Permanent به DLQ می‌ره تا بقیه سفارش‌ها معطل نشن.
+
+**Follow-up** Poison Message، Retry Backoff، Redrive، DLX، Error topic.
+
+**کلیدواژه‌ها** dead letter queue DLQ messaging retry
+
+## 1800. What is Statelessness in horizontally scaled applications?
+
+Stateless Service چیست و چرا برای Horizontal Scaling مهم است؟
+
+> Stateless یعنی اطلاعات لازم برای پردازش Request به حافظه محلی یک Instance وابسته نباشه. Session و داده پایدار رو در Storage مشترک نگه می‌دارم و برای Cache محلی محدودیت Consistency در نظر می‌گیرم. Load Balancer می‌تونه Request بعدی رو به Instance دیگه بده.
+
+**Example** در API سفارش Session کاربر در Redis یا Token معتبر قرار داره و Restart یک Pod باعث از دست رفتن سفارش نمی‌شه.
+
+**Follow-up** Session Store، Sticky Sessions، Stateful workloads و Horizontal Scaling.
+
+**کلیدواژه‌ها** stateless service horizontal scaling
+
+## 1801. What is the difference between SLA, SLO and SLI?
+
+تفاوت SLA، SLO و SLI چیست؟
+
+> SLI Metric اندازه‌گیری‌شده کیفیت سرویسه، مثل درصد پاسخ‌های موفق. SLO هدف داخلی اون Metric در بازه مشخصه. SLA تعهد قراردادی با مشتریه که ممکنه پیامد نقض داشته باشه. Error Budget اختلاف هدف SLO با ۱۰۰ درصد رو مدیریت می‌کنه.
+
+**Example** برای Checkout SLI درصد Request موفق زیر ۵۰۰ms، SLO برابر 99.9% در ماه و SLA طبق قرارداد تعریف می‌شه.
+
+**Follow-up** Error Budget، Availability، Alert burn rate و Latency.
+
+**کلیدواژه‌ها** SLA SLO SLI availability error budget
+
+## 1802. What is a Single Point of Failure and how do you remove it?
+
+Single Point of Failure چیست و چطور آن را حذف می‌کنید؟
+
+> SPOF جزئیه که خرابی اون کل مسیر حیاتی رو از دسترس خارج می‌کنه. Dependency Graph رو بررسی و Replication، Redundancy، Failover و Isolation رو متناسب با RTO/RPO طراحی می‌کنم. چند Replica که همه به یک Storage یا Zone مشترک وابسته باشن هنوز ممکنه Failure Domain مشترک داشته باشن.
+
+**Example** سه API Pod با یک Redis بدون Failover همچنان SPOF دارن اگر همه Auth به Redis وابسته باشه. Failover و Recovery رو در محیط کنترل‌شده تست می‌کنم.
+
+**Follow-up** Failure Domain، Redundancy، Quorum، Disaster Recovery و Chaos Test.
+
+**کلیدواژه‌ها** single point of failure SPOF redundancy failover
 
 ---
 
