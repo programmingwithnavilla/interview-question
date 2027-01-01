@@ -1,6 +1,30 @@
 # Database — Interview Essentials
 
-۳۷ سؤال مفهومی و سناریومحور در Index، EXPLAIN، Transaction، ACID، Isolation، Lock، Deadlock، MVCC، Replication، Sharding و Partitioning با مثال PostgreSQL. در [HTML](index.html) از Database Essentials استفاده کن.
+40 سؤال مفهومی و سناریومحور در Index، EXPLAIN، Transaction، ACID، Isolation، Lock، Deadlock، MVCC، Replication، Sharding و Partitioning با مثال PostgreSQL. در [HTML](index.html) از Database Essentials استفاده کن.
+
+## Constraints and normalization
+
+### 1989. How do primary keys and foreign keys differ?
+
+تفاوت کلید اصلی (Primary Key) و کلید خارجی (Foreign Key) چیست؟
+
+کلید اصلی هر رکورد جدول را به‌صورت یکتا مشخص می‌کند. کلید خارجی ارتباط معتبر میان جدول‌ها ایجاد می‌کند؛ مثلاً `orders.user_id` به `users.id` اشاره می‌کند. وجود کلید خارجی مانع ثبت ارجاع نامعتبر می‌شود، مگر طبق رفتار صریح تعریف‌شده در طرح داده. Index ساختاری برای سریع‌تر کردن خواندن و جست‌وجو است؛ می‌تواند روی کلید یا ستون دیگر ایجاد شود و هزینه ذخیره و Write دارد.
+
+**Example** orders.id کلید اصلی است و order_items.order_id به آن ارجاع می‌دهد. حذف والد با سیاست ON DELETE مشخص کنترل می‌شود.
+
+**Follow-up** primary key، foreign key، referential integrity، index.
+
+## Partitioning, replicas and recovery
+
+### 2017. How do you design retention, archival and deletion of sensitive data?
+
+چطور برای دادهٔ حساس سیاست نگهداری، آرشیو و حذف طراحی می‌کنی؟
+
+نوع داده، نیاز کسب‌وکار، الزامات حریم خصوصی و نگهداری قانونی را با مالکان مربوطه مشخص می‌کنم. حذف یا آرشیو به‌صورت کنترل‌شده با وضعیت Legal Hold، Audit، دسترسی و Restore تعریف می‌شود. Batch یا Partition مناسب فشار قفل و WAL را کاهش می‌دهد. اجرای دوره‌ای و صحت حذف در کش، Projection و نسخه‌های پشتیبان نیز طبق سیاست بررسی می‌شود.
+
+**Example** داده قدیمی را طبق Policy به Archive مجاز منتقل می‌کنم، Retention را در Partition اعمال می‌کنم و حذف نسخه‌های مشتق‌شده را ثبت می‌کنم.
+
+**Follow-up** data retention، archival، deletion، partitioning، legal hold، audit.
 
 ## Index and EXPLAIN essentials
 
@@ -563,3 +587,13 @@ FROM pg_stat_replication;
 **Example** جدول TransactionHistory با میلیاردها رکورد بیشتر بر اساس بازه تاریخ Query می‌شه و Retention ماهانه داره. Range Partition ماهانه با Index مناسب روی tenant_id و created_at و ساخت Partitionهای آینده را بررسی می‌کنم. برای Queryهایی که فقط tenantId دارن ممکنه Pruning کافی نباشه.
 
 **Follow-up** Range/List/Hash، Partition Pruning، Default Partition، Retention، Unique Constraint و Partitioned Index.
+
+### 2049. How do you partition a multi-billion-row table by time or tenant?
+
+برای یک جدول چندمیلیاردی، partitioning را بر اساس زمان یا tenant بررسی کنید. partition pruning، local/global index، hot partition، retention و هزینه migration را تحلیل کنید.
+
+ابتدا الگوی Filter، Retention، skew و عملیات Cross-Tenant را بررسی می‌کنم. Range Partition بر اساس زمان برای حذف داده قدیمی و Pruning بازه مناسب است؛ Hash/List بر اساس Tenant می‌تواند توزیع یا جداسازی را بهبود دهد ولی Hot Tenant همچنان مشکل‌ساز است. در PostgreSQL Indexهای جدول Partition شده روی Partitionها پیاده می‌شوند و Unique Constraint سراسری محدودیت کلید Partition دارد؛ بعضی DBMSها Global Index مستقل دارند. تعداد Partition، Lock مهاجرت، Query Plan و اندازه Index را باید اندازه‌گیری کرد. مهاجرت را با ساخت جدول جدید، Backfill نرخ‌دار، Synced Change و Cutover کنترل‌شده انجام می‌دهم.
+
+**Example** برای Log چندمیلیاردی، Partition ماهانه برای Retention و Index متناسب با Tenant و زمان می‌سازم. Query بدون شرط زمان ممکن است چندین Partition را بخواند.
+
+**Follow-up** partition pruning، local index، global index، hot partition، retention، PostgreSQL.

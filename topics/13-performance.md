@@ -16,13 +16,13 @@
 
 فرق Worker Threads و Cluster و libuv چیست؟
 
-> در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن.
+> در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن. در Vertical Scaling منابع CPU و RAM یک Instance رو افزایش می‌دم و برای استفاده از Coreهای بیشتر باید از Process یا Worker مناسب استفاده کنم. در Horizontal Scaling تعداد Instanceها رو زیاد می‌کنم و ترافیک رو با Load Balancer بین آن‌ها توزیع می‌کنم. برای API Stateless، Session و داده پایدار رو خارج از حافظه محلی نگه می‌دارم تا هر Instance بتونه درخواست بعدی رو پاسخ بده. برای سرویس Stateful، مالکیت و جابه‌جایی State، Replication و Consistency باید جدا طراحی بشه. ظرفیت DB، Cache، Broker و Poolها رو هم بررسی می‌کنم، چون افزایش Instanceهای API ممکنه Bottleneck رو به Dependency منتقل کنه.
 
 **Example** برای گزارش‌گیری CPU-bound از Worker Pool محدود استفاده می‌کنم، اما برای سرویس HTTP پرترافیک چند Pod قرار می‌دم و Pool دیتابیس رو با تعداد Replicaها تنظیم می‌کنم. برای Query یا HTTP معمولی معمولاً Worker Thread اضافه لازم نیست.
 
-**Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC و Horizontal Scaling.
+**Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC، Vertical Scaling، Horizontal Scaling، Stateless و Stateful.
 
-**کلیدواژه‌ها** multi thread process thread pool nodejs تک نخی کلاستر
+**کلیدواژه‌ها** multi thread process thread pool nodejs تک نخی کلاستر scalability horizontal scaling vertical scaling scale out scale up stateless stateful load balancer
 
 ## 136. How do you stream multi-gigabyte files with bounded memory?
 
@@ -880,11 +880,13 @@ Critical Path چیست؟
 
 چه زمانی ارسال درخواست اضافه به Replica کمک می‌کند؟
 
-> Hedged Request یعنی وقتی یک Read بیشتر از Threshold مشخص طول کشید، همان درخواست رو به Replica دیگری هم ارسال کنم و اولین پاسخ معتبر رو استفاده کنم. این روش ممکنه Tail Latency رو کم کنه ولی بار اضافی روی Dependency ایجاد می‌کنه. فقط برای عملیات امن یا کاملاً Idempotent و با Budget، Deadline و Cancellation مناسب به کار می‌برم. Consistency پاسخ Replicaها هم باید با نیاز محصول سازگار باشه.
+> Hedged Request یعنی وقتی یک Read بیشتر از Threshold مشخص طول کشید، همان درخواست رو به Replica دیگری هم ارسال کنم و اولین پاسخ معتبر رو استفاده کنم. این روش ممکنه Tail Latency رو کم کنه ولی بار اضافی روی Dependency ایجاد می‌کنه. فقط برای عملیات امن یا کاملاً Idempotent و با Budget، Deadline و Cancellation مناسب به کار می‌برم. Consistency پاسخ Replicaها هم باید با نیاز محصول سازگار باشه. در Asynchronous Replication، یک Replica سریع ممکنه داده قدیمی داشته باشه، پس برای Read پس از Write حساس، Primary یا Replicaای که Version لازم رو دریافت کرده انتخاب می‌کنم. برای Catalog یا گزارش که Eventual Consistency قابل قبوله می‌تونم ترافیک Read رو بین Replicaها توزیع کنم. برای Strong Consistency مسیر خواندن و هماهنگی موردنیاز باید طبق تضمین Database تعیین بشه، حتی اگر هزینه شبکه و Latency بالاتری داشته باشه. علاوه بر p99، Replication Lag، Stale Read و بار اضافه ناشی از درخواست‌های تکراری رو اندازه می‌گیرم.
 
 **Example** برای Search Read کند پس از p95 Probe به Replica دیگر ارسال می‌کنم؛ بازنده رو در صورت پشتیبانی Cancel می‌کنم. برای Charge Payment بدون تضمین Idempotency استفاده نمی‌کنم.
 
-**Follow-up** Hedging، tail latency، request cancellation، retry budget.
+**Follow-up** Hedging، tail latency، request cancellation، retry budget، Strong Consistency، Eventual Consistency و Read-Your-Writes.
+
+**کلیدواژه‌ها** hedged requests consistency strong consistency eventual consistency replication lag read replica read your writes stale read tail latency read scaling
 
 ## 1284. Load testing — What is an open workload model?
 
@@ -954,11 +956,13 @@ Coordinated Omission چیست؟
 
 چرا Headroom یا ظرفیت ذخیره داشته باشیم؟
 
-> Headroom بخشی از ظرفیت رزرو سیستم برای Burst، GC، Rolling Deployment و خرابی Replica هست. اگر همه Podها نزدیک Saturation باشن، از دست رفتن یک Pod بار بقیه رو بیشتر و Queue Wait رو شدیدتر می‌کنه. مقدار Headroom رو بر اساس p99 در بار عادی و سناریوی N-1 Capacity می‌سنجم و HPA رو طوری تنظیم می‌کنم که Scale-up قبل از تمام شدن ظرفیت اتفاق بیفته.
+> Headroom بخشی از ظرفیت رزرو سیستم برای Burst، GC، Rolling Deployment و خرابی Replica هست. اگر همه Podها نزدیک Saturation باشن، از دست رفتن یک Pod بار بقیه رو بیشتر و Queue Wait رو شدیدتر می‌کنه. مقدار Headroom رو بر اساس p99 در بار عادی و سناریوی N-1 Capacity می‌سنجم و HPA رو طوری تنظیم می‌کنم که Scale-out قبل از تمام شدن ظرفیت اتفاق بیفته. برای High Availability باید Instanceهای مستقل در Failure Domainهای متفاوت داشته باشم، Health Check و Load Balancer روی حذف Instance ناسالم درست عمل کنن و Dependencyهای Stateful مثل Database هم Failover داشته باشن. ظرفیت سرویس رو در حالت خرابی یک Pod یا Zone با توجه به SLO، Error Rate، Throughput و زمان بازیابی آزمایش می‌کنم. Autoscaling برای بار افزایشی مناسبه، اما به دلیل زمان راه‌اندازی Instance جدید باید ظرفیت رزرو، Backpressure و Load Shedding هم در نظر گرفته شوند.
 
-**Example** اگر هر Pod حداکثر ۵۰۰RPS قبل از p99 بد داره، بار هدف رو پایین‌تر می‌ذارم تا در Rolling Deploy یا Spike ظرفیت باقی بمونه.
+**Example** فرض کن چهار Pod داریم و ظرفیت امن هر Pod زیر SLO برابر ۵۰۰RPS است. با بار ۱۴۰۰RPS، اگر یک Pod از دست بره، سه Pod سالم مجموعاً ۱۵۰۰RPS ظرفیت امن دارن. اگر خرابی یک Zone ممکنه هم‌زمان دو Pod رو خارج کنه، این ظرفیت کافی نیست و باید توزیع Replica یا تعداد آن‌ها رو تغییر بدم.
 
-**Follow-up** Utilization، queueing delay، autoscaling، N+1 redundancy.
+**Follow-up** Utilization، queueing delay، autoscaling، N+1 redundancy، High Availability، Failover، SLO و Failure Domain.
+
+**کلیدواژه‌ها** high availability HA scalability headroom autoscaling horizontal scaling failover redundancy SLO fault tolerance load balancer capacity planning
 
 ## 1291. Capacity limits — What is the saturation knee?
 
@@ -1287,6 +1291,41 @@ Memory Leak چه تفاوتی با مصرف بالای RAM و Memory Pressure د
 
 **کلیدواژه‌ها** memory leak memory pressure memory bloat heap growth retained objects نشت حافظه رشد رم
 
----
+## 1998. How do you benchmark a NestJS migration from Express to Fastify?
 
+چطور ثابت می‌کنی مهاجرت NestJS از Express به Fastify واقعاً مفید است؟
+
+> دو نسخه را با مسیرها، Middleware، اعتبارسنجی، Payload و وابستگی‌های مشابه تحت بار نماینده مقایسه می‌کنم. p50، p95، p99، نرخ خطا، CPU، حافظه، توان پاسخ‌دهی و سازگاری قابلیت‌ها را می‌سنجم. Benchmark یک Hello World برای تصمیم معماری کافی نیست؛ هزینهٔ مهاجرت و مسیر برگشت را نیز بررسی می‌کنم.
+
+**Example** هر دو Adapter را با همان Queryها و Validation، Payload و نرخ درخواست تست می‌کنم و p99، مصرف CPU و Compatibility را کنار هم مقایسه می‌کنم.
+
+**Follow-up** Express، Fastify، benchmark، latency، throughput، migration.
+
+**کلیدواژه‌ها** Express، Fastify، benchmark، latency، throughput، migration
+
+## 2012. How do you balance theoretical complexity and real data-structure performance?
+
+در مقیاس بزرگ چگونه انتخاب ساختمان داده را میان پیچیدگی نظری و کارایی واقعی متعادل می‌کنی؟
+
+> ابتدا عملیات پرتکرار، اندازه و توزیع داده و محدودیت حافظه را مشخص می‌کنم. Big-O نامزدها را محدود می‌کند ولی Locality حافظه، هزینهٔ تخصیص، I/O و مقدار ثابت‌ها نیز اثر دارند. Benchmark نماینده و آزمون بدترین حالت را اجرا می‌کنم. معیار انتخاب باید هزینهٔ کل، صحت و قابلیت نگهداری باشد، نه فقط زمان اجرای یک Microbenchmark.
+
+**Example** بعضی جست‌وجوهای آرایه کوچک به‌دلیل locality از Map سریع‌ترند. با Dataset و الگوی دسترسی واقعی مقایسه می‌کنم.
+
+**Follow-up** Big O، memory locality، allocation، benchmarking، data structures.
+
+**کلیدواژه‌ها** Big O، memory locality، allocation، benchmarking، data structures
+
+## 2013. When is moving a CPU-bound Node.js workload to Go or Rust justified?
+
+چه زمانی انتقال یک قابلیت CPU-bound از Node به Go یا Rust منطقی است؟
+
+> ابتدا Profile تعیین می‌کند محاسبه واقعاً گلوگاه است و بهینه‌سازی الگوریتم یا Worker کافی است یا نه. اگر هدف ظرفیت و تأخیر با گزینه‌های ساده تأمین نشود، نمونهٔ پیاده‌سازی جایگزین را با هزینهٔ انتقال داده، ارتباط، استقرار و نگهداری مقایسه می‌کنم. مهاجرت باید مرز پایدار، قرارداد، آزمون برابری خروجی، Canary و معیار بازگشت روشن داشته باشد.
+
+**Example** اگر Worker Pool برای تبدیل تصویر هنوز SLO را برآورده نکند، نسخه Rust را با هزینه IPC، حافظه، Throughput و هزینه عملیات مقایسه می‌کنم.
+
+**Follow-up** CPU bound، Node.js، Go، Rust، worker threads، profiling.
+
+**کلیدواژه‌ها** CPU bound، Node.js، Go، Rust، worker threads، profiling
+
+---
 برای مطالعهٔ بیشتر · [Event Loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) · [Worker Threads](https://nodejs.org/api/worker_threads.html) · [Node performance](https://nodejs.org/api/perf_hooks.html) · [Stream API](https://nodejs.org/api/stream.html) · [Heap snapshots](https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot) · [HTTP Agent](https://nodejs.org/api/http.html) · [Buffer](https://nodejs.org/api/buffer.html)

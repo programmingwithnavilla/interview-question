@@ -9,12 +9,16 @@ Dependency Injection در NestJS چیست و چه مشکلی را حل می‌ک
 **Example** فرض کن CheckoutService به PaymentGateway نیاز داره. اگر خودش با new بانک مشخصی رو بسازه، عوض کردن بانک یا تست Checkout سخت می‌شه. با DI برای Production یک Real Gateway و برای تست یک Mock Provider به همون Token می‌دیم، بدون تغییر منطق CheckoutService.
 
 ```ts
-const PAY = Symbol('PAY')
-interface Gateway { pay(amount: number): Promise<string> }
+const PAY = Symbol("PAY");
+interface Gateway {
+  pay(amount: number): Promise<string>;
+}
 @Injectable()
 class Checkout {
   constructor(@Inject(PAY) private readonly gateway: Gateway) {}
-  run(n: number) { return this.gateway.pay(n) }
+  run(n: number) {
+    return this.gateway.pay(n);
+  }
 }
 // Module providers: [Checkout, { provide: PAY, useClass: BankGateway }]
 // Test override: overrideProvider(PAY).useValue(fakeGateway)
@@ -90,10 +94,11 @@ Scope پیش‌فرض، Request و Transient چه تفاوتی دارند؟
 const storageProvider = {
   provide: STORAGE_CLIENT,
   inject: [ConfigService],
-  useFactory: (config: ConfigService) => new StorageClient({
-    endpoint: config.getOrThrow<string>('STORAGE_ENDPOINT'),
-    timeoutMs: config.getOrThrow<number>('STORAGE_TIMEOUT_MS'),
-  }),
+  useFactory: (config: ConfigService) =>
+    new StorageClient({
+      endpoint: config.getOrThrow<string>("STORAGE_ENDPOINT"),
+      timeoutMs: config.getOrThrow<number>("STORAGE_TIMEOUT_MS"),
+    }),
 };
 // Register provider and inject it with @Inject(STORAGE_CLIENT).
 ```
@@ -127,9 +132,13 @@ class CreateUserDto {
   @IsEmail() email!: string;
   @IsString() name!: string;
 }
-app.useGlobalPipes(new ValidationPipe({
-  transform: true, whitelist: true, forbidNonWhitelisted: true
-}))
+app.useGlobalPipes(
+  new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  }),
+);
 ```
 
 **Follow-up** DTO باید Class زمان اجرا باشه، IsOptional و null، ValidateNested و Type، کنترل فیلدهای خروجی با Serialization.
@@ -194,7 +203,7 @@ app.useGlobalPipes(new ValidationPipe({
 
 exports در Module نست چه چیزی را در اختیار دیگران می‌گذارد؟
 
-> exports مشخص می‌کنه کدوم Provider یا Module از مرز Module قابل استفاده برای Moduleهای واردکننده باشه. با این کار می‌تونیم Implementation داخلی رو مخفی و فقط قرارداد عمومی رو ارائه کنیم.
+> exports مشخص می‌کنه کدوم Provider یا Module از مرز Module قابل استفاده برای Moduleهای واردکننده باشه. با این کار می‌تونیم Implementation داخلی رو مخفی و فقط قرارداد عمومی رو ارائه کنیم. exports provider یا moduleهایی را مشخص می‌کند که module واردکننده می‌تواند از طریق DI استفاده کند. Provider خصوصی همچنان فقط در module مالک قابل inject است.
 
 **Example** PaymentsModule یک Gateway Token رو Export می‌کنه؛ Client خصوصی بانک و Repository داخلیش همچنان فقط در همون Module قابل استفاده‌ان.
 
@@ -444,7 +453,7 @@ forFeature چه کاربردی دارد؟
 
 اگر Middleware متد next را صدا نزند چه اتفاقی می‌افتد؟
 
-> Middleware وظیفه داره یا next رو صدا بزنه تا Request ادامه پیدا کنه، یا خودش Response رو کامل کنه. اگر هیچ‌کدوم رو انجام نده، درخواست معلق می‌مونه تا Client یا Server با Timeout اون رو قطع کنه.
+> Middleware وظیفه داره یا next رو صدا بزنه تا Request ادامه پیدا کنه، یا خودش Response رو کامل کنه. اگر هیچ‌کدوم رو انجام نده، درخواست معلق می‌مونه تا Client یا Server با Timeout اون رو قطع کنه. Middleware باید پاسخ را کامل کند یا next را فراخوانی کند. در غیر این صورت request در pipeline متوقف می‌ماند و معمولاً timeout رخ می‌دهد.
 
 **Example** در Middleware رهگیری اگر بعد از ثبت requestId فراموش کنم next() رو صدا بزنم، حتی Guard و Controller هم اجرا نمی‌شن و API ظاهرا بدون پاسخ می‌مونه.
 
@@ -474,7 +483,7 @@ forFeature چه کاربردی دارد؟
 
 getHandler از ExecutionContext چه چیزی برمی‌گرداند؟
 
-> ExecutionContext.getHandler مرجع تابع Handler فعلی رو برمی‌گردونه. از اون برای خواندن Metadata سطح متد، مثلا Role، Policy یا Public بودن Route با Reflector استفاده می‌کنم.
+> ExecutionContext.getHandler مرجع تابع Handler فعلی رو برمی‌گردونه. از اون برای خواندن Metadata سطح متد، مثلا Role، Policy یا Public بودن Route با Reflector استفاده می‌کنم. getHandler مرجع method مربوط به route جاری را از ExecutionContext می‌گیرد. Guard و Interceptor می‌توانند metadata تعریف‌شده روی همان method را بررسی کنند.
 
 **Example** برای Route با @Roles('admin') متد getHandler رو به Reflector.get می‌دم تا قانون همون متد رو بخونم.
 
@@ -484,7 +493,7 @@ getHandler از ExecutionContext چه چیزی برمی‌گرداند؟
 
 getClass از ExecutionContext چه چیزی می‌دهد؟
 
-> ExecutionContext.getClass مرجع کلاس Controller یا نوع Handler مرتبط رو می‌ده. با اون می‌شه Metadata تعریف‌شده روی سطح Class رو خواند، مثلا نقش پیش‌فرض همه Routeهای یک Controller.
+> ExecutionContext.getClass مرجع کلاس Controller یا نوع Handler مرتبط رو می‌ده. با اون می‌شه Metadata تعریف‌شده روی سطح Class رو خواند، مثلا نقش پیش‌فرض همه Routeهای یک Controller. getClass مرجع class مربوط به handler جاری را برمی‌گرداند و برای metadata سطح controller مفید است. ترتیب override یا merge با metadata method باید تعیین شود.
 
 **Example** اگر روی OrdersController نقش employee تعیین شده باشه، Guard با getClass اون رو می‌خونه. اگر متد Role جداگانه‌ای داشته باشه اولویت رو با ترتیب Reflector مشخص می‌کنم.
 
@@ -764,7 +773,7 @@ ArgumentsHost چطور اطلاعات درخواست HTTP را در اختیار
 
 پیشوندهای Route در NestJS چطور ترکیب می‌شوند؟
 
-> مسیر نهایی HTTP از Global Prefix، Prefix تعریف‌شده در @Controller و Path متد مثل @Get یا @Post تشکیل می‌شه. این ترکیب رو در طراحی نسخه‌بندی و مستندسازی API در نظر می‌گیرم.
+> مسیر نهایی HTTP از Global Prefix، Prefix تعریف‌شده در @Controller و Path متد مثل @Get یا @Post تشکیل می‌شه. این ترکیب رو در طراحی نسخه‌بندی و مستندسازی API در نظر می‌گیرم. Prefix controller و path decorator method با global prefix یا versioning حسب تنظیمات ترکیب می‌شوند. ترتیب routeهای خاص و parametric باید واضح باشد.
 
 **Example** اگر Global Prefix برابر api، Controller برابر orders و Route برابر ':id' باشه، مسیر عمومی /api/orders/42 هست. نسخه API هم در صورت فعال بودن Versioning طبق تنظیم جدا اعمال می‌شه.
 
@@ -814,7 +823,7 @@ ArgumentsHost چطور اطلاعات درخواست HTTP را در اختیار
 
 onModuleInit چه زمانی اجرا می‌شود؟
 
-> onModuleInit بعد از Resolve شدن Dependencyهای Module اجرا می‌شه. می‌تونم برای کاری که به آماده شدن همین Providerها وابسته است ازش استفاده کنم. اگر Promise برگردونم، Nest منتظر تکمیل Hook می‌مونه.
+> onModuleInit بعد از Resolve شدن Dependencyهای Module اجرا می‌شه. می‌تونم برای کاری که به آماده شدن همین Providerها وابسته است ازش استفاده کنم. اگر Promise برگردونم، Nest منتظر تکمیل Hook می‌مونه. onModuleInit بعد از resolve شدن dependencyهای host module فراخوانی می‌شود. برای async initialization می‌تواند Promise بازگرداند و lifecycle providerهای request-scoped متفاوت است.
 
 **Example** یک ConfigCache بعد از آماده بودن ConfigService اطلاعات اولیه رو می‌خونه. برای دیتای ضروری در صورت عدم موفقیت Bootstrap رو با خطا متوقف می‌کنم.
 
@@ -1064,9 +1073,9 @@ Payload یک Job چه اطلاعاتی داشته باشد؟
 
 Circular Dependency در NestJS چیست؟
 
-> Circular Dependency وقتی ایجاد می‌شه که دو یا چند Dependency به شکل حلقه‌ای به هم نیاز داشته باشن. مثلا OrdersService برای ساخت به PaymentService نیاز داره و PaymentService هم برای ساخت به OrdersService وابسته است. Container موقع Resolve کردن Object Graph با چرخه روبه‌رو می‌شه. این موضوع علاوه بر خطای DI، Coupling بین Serviceها رو زیاد می‌کنه.
+> Circular Dependency یا وابستگی حلقوی زمانی ایجاد می‌شه که دو یا چند Component به‌صورت مستقیم یا غیرمستقیم به هم وابسته باشن و مسیر وابستگی دوباره به نقطه شروع برگرده. در NestJS اگر OrdersService برای ساخته شدن به PaymentService نیاز داشته باشه و PaymentService هم در Constructor به OrdersService وابسته باشه، DI Container برای Resolve کردن اولین Provider دوباره به همان Provider می‌رسه. چنین چرخه‌ای می‌تونه در Providerها، imports مربوط به Moduleها یا حتی Importهای فایل‌های TypeScript اتفاق بیفته و باعث خطای Resolve شدن Dependency یا undefined شدن Reference در Runtime بشه. این وضعیت Coupling رو افزایش می‌ده و تست مستقل، تغییر و نگهداری Serviceها رو سخت‌تر می‌کنه. ابتدا بررسی می‌کنم که مسئولیت‌های دو Service به‌درستی جدا شده باشند. معمولاً با استخراج یک Application Service هماهنگ‌کننده، تعریف قرارداد محدود یا انتشار Event می‌تونم چرخه رو حذف کنم. اگر Refactor فوری ممکن نباشه، در مواردی که Nest پشتیبانی می‌کنه از forwardRef برای ارجاع حلقوی Providerها یا Moduleها استفاده می‌کنم. forwardRef ارزیابی Reference رو به تأخیر می‌اندازه و وابستگی معماری رو همچنان حفظ می‌کنه.
 
-**Example** اگر پرداخت به تغییر وضعیت سفارش نیاز داره و سفارش مستقیماً سرویس پرداخت رو صدا می‌زنه، می‌تونم هماهنگی Checkout رو به یک CheckoutService مستقل منتقل کنم. هر دو Service مسئولیت و API مشخص خودشان رو حفظ می‌کنن.
+**Example** فرض کن OrdersService برای پرداخت سفارش، PaymentService رو Inject کرده و PaymentService هم برای تغییر وضعیت سفارش به OrdersService نیاز داره. این وابستگی به‌صورت OrdersService → PaymentService → OrdersService یک چرخه می‌سازه. برای حذف چرخه، CheckoutService مستقلی ایجاد می‌کنم که هر دو Provider رو Inject کنه. ابتدا پرداخت رو با PaymentService انجام می‌ده و بعد وضعیت سفارش رو با OrdersService به‌روز می‌کنه. به این شکل سرویس‌های سفارش و پرداخت دیگر به همدیگه وابستگی مستقیم ندارن. اگر ثبت وضعیت به‌شکل Async قابل قبول باشه، انتشار OrderPaid از طریق Event پایدار هم گزینه‌ای برای جداسازی این دو بخش است.
 
 **Follow-up** فرق Circular Provider Dependency و Circular Module Import، forwardRef، ModuleRef و Refactoring.
 
@@ -1093,11 +1102,17 @@ Circular Dependency در NestJS چیست؟
 **Example** در Legacy اگر OrdersModule و PaymentsModule فعلاً همدیگه رو Import می‌کنن، forwardRef در هر دو imports استفاده می‌شه. در Refactor، CheckoutUseCase در Module مستقل هماهنگی Order و Payment رو بر عهده می‌گیره. اگر Event جایگزین می‌شه، Consistency و Failure Workflow رو هم بررسی می‌کنم.
 
 ```ts
-@Module({ imports: [forwardRef(() => PaymentsModule)],
-  providers: [OrdersService], exports: [OrdersService] })
+@Module({
+  imports: [forwardRef(() => PaymentsModule)],
+  providers: [OrdersService],
+  exports: [OrdersService],
+})
 class OrdersModule {}
-@Module({ imports: [forwardRef(() => OrdersModule)],
-  providers: [PaymentsService], exports: [PaymentsService] })
+@Module({
+  imports: [forwardRef(() => OrdersModule)],
+  providers: [PaymentsService],
+  exports: [PaymentsService],
+})
 class PaymentsModule {}
 // Provider cycle: @Inject(forwardRef(() => PaymentsService)) and vice versa.
 ```
@@ -1215,14 +1230,16 @@ export class OrdersModule {}
 **Example** یک Interface به نام PaymentGateway و Token برابر PAYMENT_GATEWAY تعریف می‌کنم. CheckoutService از @Inject(PAYMENT_GATEWAY) استفاده می‌کنه و PaymentsModule Implementation بانک واقعی یا Fake تست رو ثبت می‌کنه.
 
 ```ts
-export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
+export const PAYMENT_GATEWAY = Symbol("PAYMENT_GATEWAY");
 export interface PaymentGateway {
   pay(amount: number): Promise<string>;
 }
 @Injectable()
 class CheckoutService {
-  constructor(@Inject(PAYMENT_GATEWAY)
-    private gateway: PaymentGateway) {}
+  constructor(
+    @Inject(PAYMENT_GATEWAY)
+    private gateway: PaymentGateway,
+  ) {}
 }
 // Module: providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
 ```
@@ -1247,9 +1264,19 @@ class CheckoutService {
 
 فرق useExisting و useClass در تعریف Singleton Provider چیست؟
 
-> useClass به Nest می‌گه برای Token مشخص از یک Class Implementation بسازه و Lifecycle اون رو مدیریت کنه. useExisting یک Token رو به Providerی که قبلاً ثبت شده Alias می‌کنه. بنابراین در Scope معمول Singleton، useExisting همون Instance رو می‌ده ولی ثبت مستقل useClass می‌تونه Instance جدا بسازه.
+> در NestJS، useClass مشخص می‌کنه که DI Container برای یک Token از چه Class Implementationای استفاده کنه و Lifecycle اون رو مدیریت کنه. اگر یک Class رو با دو Token مستقل و useClass ثبت کنم، حتی در Scope پیش‌فرض Singleton، دو Instance جداگانه ایجاد می‌شه. در مقابل، useExisting یک Alias برای Provider ثبت‌شده ایجاد می‌کنه و هر دو Token به همون Instance دسترسی دارن. بنابراین اگر هدفم استفاده از یک Instance مشترک با چند Injection Token باشه، از useExisting استفاده می‌کنم.
 
-**Example** یک LoggerSingleton داریم و می‌خوایم با Token‌های LOGGER و AUDIT_LOGGER همون Instance استفاده بشه. AUDIT_LOGGER رو با useExisting: LOGGER تعریف می‌کنم تا دو اتصال جدا برای لاگ ساخته نشه.
+**Example** فرض کن LoggerService رو ثبت کردم و می‌خوام از طریق Token دیگری به نام APP_LOGGER هم به همون Instance دسترسی داشته باشم. در این حالت فقط یک Instance از LoggerService داریم، اما اگر به‌جای useExisting از useClass استفاده کنم، دو Instance مستقل ایجاد می‌شه.
+
+```typescript
+providers: [
+  LoggerService,
+  {
+    provide: "APP_LOGGER",
+    useExisting: LoggerService,
+  },
+];
+```
 
 **Follow-up** Singleton محدود به Container registration، Token alias و Scope Transient.
 
@@ -1259,9 +1286,9 @@ class CheckoutService {
 
 NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می‌دهد؟
 
-> برای Classهای معمولی، Nest از Metadata موجود در JavaScript خروجی TypeScript و آخرین تنظیمات دکوراتورها استفاده می‌کنه تا نوع پارامترهای Constructor رو تشخیص بده. با Token صریح @Inject می‌تونیم این Resolution رو مشخص کنیم. Interface یا type alias بعد از Compile هویت Runtime قابل استفاده نداره.
+> در NestJS مکانیزم Dependency Injection براساس Reflection، Decorator Metadata و Provider Token کار می‌کنه. وقتی یک Class با دکوراتوری مثل @Injectable() یا @Controller() تعریف می‌شه و تنظیمات experimentalDecorators و emitDecoratorMetadata در TypeScript فعال باشن، کامپایلر علاوه بر تبدیل TypeScript به JavaScript، اطلاعات نوع پارامترهای Constructor رو تحت Metadataای به نام design:paramtypes در خروجی قرار می‌ده. در زمان Runtime، Nest با استفاده از کتابخانه reflect-metadata و متد Reflect.getMetadata() این اطلاعات رو می‌خونه و تشخیص می‌ده که Class به چه Dependencyهایی نیاز داره. سپس DI Container براساس Token هر Dependency، Provider مربوط به اون رو در Module فعلی یا Moduleهای Importشده‌ای که Provider رو Export کردن پیدا می‌کنه. اگر Provider وابستگی‌های دیگه‌ای داشته باشه، اون‌ها هم به‌صورت بازگشتی Resolve می‌شن و در نهایت Nest با توجه به Scope هر Provider، Instance موجود رو استفاده می‌کنه یا Instance جدیدی می‌سازه و به Constructor پاس می‌ده. در تزریق معمولی Classها، خود Reference کلاس به‌عنوان Injection Token استفاده می‌شه، نه نام کلاس یا نام پارامتر Constructor. اما Interface و Type Alias به‌خودی‌خود بعد از Compile هویت مستقلی در Runtime ندارن و Nest نمی‌تونه از روی اون‌ها Provider مناسب رو تشخیص بده. در این شرایط از @Inject() همراه با یک Token صریح مثل String، Symbol یا Class استفاده می‌کنم. این Token جایگزین Metadata استنباط‌شده برای پارامتر مربوطه می‌شه و Nest براساس اون Dependency رو Resolve می‌کنه. نکته مهم اینه که @Injectable() به‌تنهایی Provider رو در Container ثبت نمی‌کنه و Provider باید در ساختار Moduleها ثبت و در Context مصرف‌کننده قابل دسترس باشه.
 
-**Example** در یک پروژه استاندارد با تنظیمات لازم Metadata، constructor(private config: ConfigService) می‌تونه بدون @Inject صریح Resolve بشه. برای PaymentGateway به شکل Interface از Symbol Token استفاده می‌کنم.
+**Example** فرض کن OrderService به PaymentService و OrderRepository وابسته باشه. TypeScript اطلاعات نوع این دو Dependency رو در Metadata کلاس OrderService قرار می‌ده. Nest هنگام ساخت OrderService این Metadata رو می‌خونه، Providerهای مربوطه رو Resolve می‌کنه و Instance اون‌ها رو به Constructor پاس می‌ده. اگر به‌جای PaymentService از یک Interface مثل PaymentGateway استفاده کنم، باید با @Inject و یک Token مشخص تعیین کنم چه Implementationای تزریق بشه.
 
 **Follow-up** reflect-metadata، emitDecoratorMetadata، Token صریح و Type erasure.
 
@@ -1271,9 +1298,9 @@ NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می�
 
 تفاوت Execution Context و ArgumentsHost در NestJS چیست؟
 
-> ArgumentsHost اطلاعات آرگومان‌ها و نوع Transport رو در اختیار اجزا می‌ذاره و برای Exception Filter کاربرد داره. ExecutionContext از همون قابلیت‌ها استفاده می‌کنه و Metadata اضافه مربوط به Class و Handler رو می‌ده، به همین دلیل برای Guard و Interceptor مناسب‌تره.
+> در NestJS، ArgumentsHost دسترسی به آرگومان‌های درخواست و نوع Context مثل HTTP، RPC و WebSocket رو فراهم می‌کنه و معمولاً در Exception Filter استفاده می‌شه. ExecutionContext از ArgumentsHost ارث‌بری می‌کنه و علاوه بر قابلیت‌های اون، با متدهای getClass() و getHandler() دسترسی به Controller و Handler جاری رو فراهم می‌کنه. به همین دلیل در Guard و Interceptor برای خواندن Metadata مربوط به Decoratorها و تصمیم‌گیری درباره رفتار درخواست کاربرد داره.
 
-**Example** RolesGuard به getHandler و getClass نیاز داره تا Metadata مربوط به Role رو Resolve کنه. ErrorFilter بیشتر از switchToHttp یا switchToRpc برای ساخت پاسخ خطا استفاده می‌کنه.
+**Example** در یک RolesGuard با استفاده از ExecutionContext و Reflector، نقش‌های تعریف‌شده توسط Decorator مربوط به @Roles() رو می‌خونم و دسترسی کاربر رو بررسی می‌کنم. اما در Exception Filter با استفاده از ArgumentsHost به Request و Response دسترسی پیدا می‌کنم تا پاسخ خطای مناسب برگردونم.
 
 **Follow-up** switchToHttp، switchToWs، getType و Reflector.
 
@@ -1324,13 +1351,15 @@ NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می�
 **Example** در ثبت سفارش باید کم شدن موجودی، Insert سفارش و Outbox همگی Commit یا Rollback بشن. manager.getRepository(Order) و manager.getRepository(Inventory) در همون Callback استفاده می‌شن.
 
 ```ts
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inventory = manager.getRepository(Inventory);
-  const result = await inventory.createQueryBuilder()
-    .update().set({ available: () => 'available - 1' })
-    .where('id = :id AND available > 0', { id: productId })
+  const result = await inventory
+    .createQueryBuilder()
+    .update()
+    .set({ available: () => "available - 1" })
+    .where("id = :id AND available > 0", { id: productId })
     .execute();
-  if (result.affected !== 1) throw new Error('Out of stock');
+  if (result.affected !== 1) throw new Error("Out of stock");
   await manager.getRepository(Order).insert(order);
   await manager.getRepository(OutboxEvent).insert(event);
 });
@@ -1381,7 +1410,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const body = mapToSafeHttpError(error, ctx.getRequest().id);
-    this.adapterHost.httpAdapter.reply(ctx.getResponse(), body, body.statusCode);
+    this.adapterHost.httpAdapter.reply(
+      ctx.getResponse(),
+      body,
+      body.statusCode,
+    );
   }
 }
 // providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }]
@@ -1451,9 +1484,9 @@ EventEmitter در NestJS چیست و چه زمانی استفاده می‌شو�
 ```ts
 @Injectable()
 class OrderMetrics {
-  @OnEvent('order.created')
+  @OnEvent("order.created")
   record(event: { id: string }) {
-    console.log('order created', event.id);
+    console.log("order created", event.id);
   }
 }
 // Register EventEmitterModule.forRoot() and OrderMetrics provider.
@@ -1556,16 +1589,21 @@ try {
 **Example** برای لیست ۲۰ User همراه Orders ابتدا Userهای همون Page رو می‌گیرم و بعد سفارش‌ها رو با یک Query بر اساس userIdهای همون صفحه می‌خونم. اگر فقط count سفارش رو لازم دارم، Aggregate Query می‌زنم و کل Relation رو Load نمی‌کنم.
 
 ```ts
-const users = await userRepository.find({ take: 20, order: { id: 'ASC' } });
-const ids = users.map(user => user.id);
-const orders = ids.length ? await orderRepository.findBy({ userId: In(ids) }) : [];
+const users = await userRepository.find({ take: 20, order: { id: "ASC" } });
+const ids = users.map((user) => user.id);
+const orders = ids.length
+  ? await orderRepository.findBy({ userId: In(ids) })
+  : [];
 const byUser = new Map<number, Order[]>();
 for (const order of orders) {
   const list = byUser.get(order.userId) ?? [];
   list.push(order);
   byUser.set(order.userId, list);
 }
-return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
+return users.map((user) => ({
+  id: user.id,
+  orders: byUser.get(user.id) ?? [],
+}));
 ```
 
 **Follow-up** leftJoinAndSelect، Lazy/Eager Loading، DataLoader، Row Multiplication، Pagination و EXPLAIN ANALYZE.
@@ -1582,11 +1620,11 @@ return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
 
 ```ts
 const listener = (data: Update) => processUpdate(data);
-emitter.on('updated', listener);
+emitter.on("updated", listener);
 try {
   await doWork();
 } finally {
-  emitter.off('updated', listener);
+  emitter.off("updated", listener);
 }
 ```
 
@@ -1652,7 +1690,8 @@ remove(@Param('id') id: string, @CurrentUser() user: Principal) {
 **Example** اگر heapUsed بعد GC ثابت بمونه ولی external و RSS همراه دانلودهای کند رشد کنن، مسیر Buffer/Stream و Backpressure رو بررسی می‌کنم. اگر Pool Wait بالا باشه، شاید Transaction باز یا Connection Leak باعث انباشته شدن Promiseهای در انتظار شده باشه. افزایش Memory Limit فقط موقتاً Impact رو کم می‌کنه؛ بعد Fix، Alert و Regression Test تعریف می‌کنم.
 
 ```js
-const { rss, heapUsed, heapTotal, external, arrayBuffers } = process.memoryUsage();
+const { rss, heapUsed, heapTotal, external, arrayBuffers } =
+  process.memoryUsage();
 console.log({ rss, heapUsed, heapTotal, external, arrayBuffers });
 ```
 
@@ -1687,11 +1726,11 @@ HTTP trace → Orders Service → DB pool wait → SQL span
 
 ```ts
 // processed_messages: PRIMARY KEY (consumer_name, message_id)
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inserted = await manager.query(
     `INSERT INTO processed_messages(consumer_name, message_id)
      VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING message_id`,
-    ['invoice-consumer', event.id],
+    ["invoice-consumer", event.id],
   );
   if (inserted.length) await createInvoice(manager, event);
 });
@@ -1755,8 +1794,12 @@ WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
 ConfigModule.forRoot({
   isGlobal: true,
   validationSchema: Joi.object({
-    NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
-    DATABASE_URL: Joi.string().uri({ scheme: ['postgres', 'postgresql'] }).required(),
+    NODE_ENV: Joi.string()
+      .valid("development", "test", "production")
+      .required(),
+    DATABASE_URL: Joi.string()
+      .uri({ scheme: ["postgres", "postgresql"] })
+      .required(),
     JWT_SECRET: Joi.string().min(32).required(),
     HTTP_TIMEOUT_MS: Joi.number().integer().positive().max(60000).default(5000),
   }),
@@ -1767,8 +1810,90 @@ ConfigModule.forRoot({
 
 **کلیدواژه‌ها** NestJS ConfigModule ConfigService configuration validationSchema Joi environment secrets DATABASE_URL JWT_SECRET timeout
 
----
+## 1990. What are the responsibilities of a module, controller and provider in NestJS?
 
+Module، Controller و Provider در NestJS چه وظیفه‌ای دارند؟
+
+> Module اجزای مرتبط و وابستگی‌های آن‌ها را سازمان‌دهی می‌کند. Controller مسیرهای ورودی مانند HTTP را تعریف می‌کند. Provider یک وابستگی قابل تزریق مانند Service یا Repository است که Container نست آن را مدیریت می‌کند.
+
+**Example** OrdersModule کنترلر و Providerهای سفارش را ثبت می‌کند، OrdersController درخواست HTTP را دریافت می‌کند و OrdersService Use Case را اجرا می‌کند.
+
+**Follow-up** NestJS modules، controller، provider، service، dependency injection.
+
+**کلیدواژه‌ها** NestJS modules، controller، provider، service، dependency injection
+
+## 2022. How do you refactor boundaries in a large NestJS monorepo with an oversized CommonModule?
+
+یک Monorepo دارای ۴۰ Module نست و CommonModule بسیار بزرگ است. مرزها را چطور اصلاح می‌کنی؟
+
+> قابلیت‌های کسب‌وکار، وابستگی‌ها و مالک هر ماژول را مشخص می‌کنم. زیرساخت عمومی را از قراردادهای دامنه جدا، Import و Export را محدود و چرخه‌ها را مرحله‌ای حذف می‌کنم. با Architecture Test و قرارداد سازگار از برگشت وابستگی‌های نامناسب جلوگیری می‌کنم. شروع از یک قابلیت و سنجش کاهش Coupling و زمان Build بهتر از بازطراحی یکباره است.
+
+**Example** قرارداد Logger را در زیرساخت مشترک نگه می‌دارم و Serviceهای Order و Payment را از CommonModule خارج می‌کنم؛ Lint مرز Import را کنترل می‌کند.
+
+**Follow-up** monorepo، CommonModule، module boundary، circular dependency، architecture test.
+
+**کلیدواژه‌ها** monorepo، CommonModule، module boundary، circular dependency، architecture test
+
+## 2023. How do you standardize NestJS bootstrap and observability across services?
+
+چطور استاندارد مشترک راه‌اندازی و پایش NestJS برای تمام سرویس‌ها تعریف می‌کنی؟
+
+> قالب سبک برای Config اعتبارسنجی‌شده، Logging ساختاریافته، Trace Context، خطای پایدار، Health Check، خاموش‌شدن امن و محدودیت ورودی فراهم می‌کنم. خود سرویس مالک قواعد دامنه و SLO می‌ماند. نسخه‌بندی، آزمون سازگاری و مسیر ارتقای بستهٔ مشترک تعریف می‌کنم و میزان استفاده، هزینه و اثر آن بر حادثه‌های واقعی را می‌سنجم.
+
+**Example** یک بسته Setup سبک برای Config، Trace ID، Validation، Health Check و Shutdown ارائه می‌کنم و آن را با چند سرویس پایلوت آزمایش می‌کنم.
+
+**Follow-up** NestJS bootstrap، observability، configuration، graceful shutdown، platform.
+
+**کلیدواژه‌ها** NestJS bootstrap، observability، configuration، graceful shutdown، platform
+
+## 2024. Should all NestJS teams use exactly the same Clean Architecture layers?
+
+آیا بهتر است تمام تیم‌ها به یک ساختار دقیق Clean Architecture در NestJS ملزم شوند؟
+
+> خیر؛ جهت وابستگی و مالکیت دامنه ارزشمند است ولی تعداد لایه و Interface باید متناسب با پیچیدگی باشد. قواعد مشترک روی مرزهای پرریسک، جداسازی Transport از منطق و قابلیت تست متمرکز می‌شوند. سرویس CRUD ساده نباید مجبور به ایجاد لایه‌های بدون ارزش شود. موارد استثنا و نتیجهٔ معماری با شواهد بررسی می‌شوند.
+
+**Example** برای سرویس CRUD ساده Controller و Application Service کافی است؛ برای پرداخت پیچیده Domain و Portهای مستقل را جدا می‌کنم.
+
+**Follow-up** Clean Architecture، design trade off، overengineering، NestJS، domain.
+
+**کلیدواژه‌ها** Clean Architecture، design trade off، overengineering، NestJS، domain
+
+## 2047. How do NestJS request lifecycle components contribute to performance overhead?
+
+در NestJS چه عواملی ممکن است overhead درخواست را افزایش دهند؟ نقش middleware، guard، interceptor، pipe، exception filter و serialization را در مسیر request تحلیل کنید.
+
+> هر لایه می‌تواند هزینه CPU، تخصیص حافظه یا I/O اضافه کند. Middleware برای کار مشترک سبک، Guard برای authorization قبل از handler، Interceptor برای زمان‌سنجی و transform و Pipe برای validation ورودی استفاده می‌شود. Exception Filter روی مسیر خطا اثر دارد. Serialization اشیای بزرگ، Request Scope، reflection پرهزینه، logging همگام و فراخوانی تکراری DB یا سرویس خارجی منابع را درگیر می‌کنند. با Trace، CPU Profile، Event Loop Delay و تست بار مقایسه‌ای هزینه هر مرحله را اندازه می‌گیرم و Validation و Authorization ضروری را حفظ می‌کنم. Cache معتبر، Singleton مناسب، DTO کوچک و حذف کار تکراری می‌تواند مفید باشد.
+
+**Example** اگر Guard برای هر Request سه Query مجزا اجرا کند، Trace هزینه آن را جدا نشان می‌دهد. Lookup مجوز را دسته‌بندی و با Cache کوتاه‌عمر قابل ابطال بهینه می‌کنم.
+
+**Follow-up** NestJS request lifecycle، overhead، guard، interceptor، pipe، serialization.
+
+**کلیدواژه‌ها** NestJS request lifecycle، overhead، guard، interceptor، pipe، serialization
+
+## 2060. How do you build a reusable NestJS dynamic module with custom providers?
+
+چگونه یک Dynamic Module قابل استفاده مجدد با Custom Provider در NestJS طراحی می‌کنید؟
+
+> یک Module با متد register یا registerAsync تعریف می‌کنم که DynamicModule شامل providers، imports و exports را برگرداند. گزینه‌ها با Injection Token مستقل و Factory Provider ثبت می‌شوند تا Service از Config صریح و تست‌پذیر استفاده کند. برای انواع Provider از useValue، useFactory یا useExisting متناسب با Lifecycle استفاده می‌کنم. Tokenهای لازم را Export می‌کنم و جزئیات داخلی را پنهان نگه می‌دارم. اگر چند تنظیم متفاوت لازم باشد، نام یا Token هر Registration را جدا می‌کنم و از Global Module بدون نیاز اجتناب می‌کنم. در TestingModule نیز همان Token را Override می‌کنم.
+
+**Example** StorageModule.registerAsync با ConfigService، Client مناسب S3 را در Provider با Token STORAGE_CLIENT می‌سازد. سایر Moduleها فقط StorageService صادرشده را Inject می‌کنند.
+
+**Follow-up** DynamicModule، registerAsync، custom provider، injection token، module exports.
+
+**کلیدواژه‌ها** DynamicModule، registerAsync، custom provider، injection token، module exports
+
+## 2061. How do you implement a reusable dynamic ACL guard using NestJS metadata?
+
+چگونه با Custom Decorator، Reflector و Guard، سیستم ACL پویا و قابل استفاده در چند سرویس NestJS طراحی می‌کنید؟
+
+> Decorator مثل RequirePermission فقط Metadata عملیات موردنیاز را با SetMetadata ثبت می‌کند. Guard با Reflector و ExecutionContext Metadata کلاس و Handler را می‌خواند و Principal احراز هویت‌شده را دریافت می‌کند. سپس Policy Service با tenantId، resourceId و action مجوز ACL/RBAC/ABAC را بررسی می‌کند. پیش‌فرض Deny و کنترل مالکیت Resource در Query یا Service دامنه ضروری است. Policy Cache باید نسخه و امکان ابطال داشته باشد. قرارداد Permission را مشترک نگه می‌دارم ولی مالکیت داده و اجرای قید Tenant در سرویس دامنه باقی می‌ماند.
+
+**Example** @RequirePermission('order:read') روی Route ثبت می‌شود و Guard پس از خواندن Metadata، مجوز خواندن همان Order و Tenant را از PolicyService بررسی می‌کند.
+
+**Follow-up** ACL، Reflector، Guard، custom decorator، RBAC، permission policy.
+
+**کلیدواژه‌ها** ACL، Reflector، Guard، custom decorator، RBAC، permission policy
+---
 مطالعهٔ تکمیلی · [Circular Dependency](https://docs.nestjs.com/fundamentals/circular-dependency) · [ModuleRef](https://docs.nestjs.com/fundamentals/module-ref) · [Custom Providers](https://docs.nestjs.com/fundamentals/custom-providers) · [Injection Scopes](https://docs.nestjs.com/fundamentals/injection-scopes) · [Execution Context](https://docs.nestjs.com/fundamentals/execution-context)
 
 برای مطالعهٔ بیشتر · [چرخهٔ درخواست](https://docs.nestjs.com/faq/request-lifecycle) · [DI](https://docs.nestjs.com/fundamentals/custom-providers) · [Scope](https://docs.nestjs.com/fundamentals/injection-scopes) · [Validation](https://docs.nestjs.com/techniques/validation) · [Lifecycle](https://docs.nestjs.com/fundamentals/lifecycle-events)

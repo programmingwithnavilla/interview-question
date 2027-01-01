@@ -31,8 +31,8 @@ const questionsById = new Map(bank.map(question => [question.id,question]))
 const searchEngine = createSearch(bank, topics, subtopics)
 const shortTopics = [
   'Messaging & Events','ORM & Migrations','Algorithms','Web Services','System Design',
-  'NestJS','JavaScript & TypeScript','Architecture','DevOps & Kubernetes','Databases',
-  'Caching & Redis','Design Patterns','Node.js Performance','Security','Testing','Git & Version Control'
+  'NestJS','JavaScript','Architecture','DevOps & Kubernetes','Databases',
+  'Caching & Redis','Design Patterns','Node.js Performance','Security','Testing','Git & Version Control','TypeScript'
 ]
 const collectionLabels = {
   all: 'All questions',
@@ -40,6 +40,8 @@ const collectionLabels = {
   review: 'Quick review',
   must: 'Must Review',
   javascript: 'JavaScript 30',
+  typescript: 'TypeScript 30',
+  typescriptExpert: 'TypeScript Expert 10',
   nestlead: 'NestJS Tech Lead 20',
   patterns: 'Pattern Essentials',
   database: 'Database Essentials',
@@ -49,7 +51,7 @@ const collectionLabels = {
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', nestlead:'◆', patterns:'◆', database:'◆', architecture:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', typescript:'◆', typescriptExpert:'◆', nestlead:'◆', patterns:'◆', database:'◆', architecture:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
 const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
@@ -74,6 +76,8 @@ function collectionIncludes(question, collection=state.collection) {
     case 'review': return question.starred
     case 'must': return question.must
     case 'javascript': return question.id>=1666&&question.id<=1695
+    case 'typescript': return question.id>=2070&&question.id<=2099
+    case 'typescriptExpert': return question.id>=2100&&question.id<=2109
     case 'nestlead': return Boolean(question.nestLeadOrder)
     case 'patterns': return question.topic===11&&question.supplemental
     case 'database': return question.topic===9&&question.supplemental
@@ -94,6 +98,8 @@ function filterOptions() {
     review: state.collection==='review',
     supplemental: state.collection==='drills',
     seniorJavaScript: state.collection==='javascript',
+    seniorTypeScript: state.collection==='typescript',
+    expertTypeScript: state.collection==='typescriptExpert',
     nestLead: state.collection==='nestlead',
     patternEssentials: state.collection==='patterns',
     databaseEssentials: state.collection==='database',
@@ -132,7 +138,7 @@ function renderNavigation() {
   $('#menu').value=state.topic===null?'':String(state.topic)
 }
 function renderSubtopics() {
-  const collectionTopics={patterns:11,database:9,architecture:7,nestlead:5}
+  const collectionTopics={patterns:11,database:9,architecture:7,nestlead:5,typescript:16,typescriptExpert:16}
   const scopedTopic=state.topic??collectionTopics[state.collection]??null
   const topicGroups=scopedTopic===null?subtopics:subtopics.filter(group=>group.topic===scopedTopic)
   const scopeBank=bank.filter(question=>collectionIncludes(question)&&(!state.withCode||question.code))
@@ -151,6 +157,8 @@ function renderKeywords() {
   if(group) keywords=group.keywords
   else if(state.topic!==null)keywords=subtopics.filter(g=>g.topic===state.topic).flatMap(g=>g.keywords.slice(0,2))
   else if(state.collection==='patterns')keywords=['SOLID','SRP','OCP','LSP','ISP','DIP','Coupling','Cohesion','DRY','KISS','YAGNI','strategy pattern','factory method']
+  else if(state.collection==='typescript')keywords=['generics','branded type','mapped types','conditional types','interface','unknown','type guard','schema validation','strict TypeScript','module resolution','event bus']
+  else if(state.collection==='typescriptExpert')keywords=['const type parameters','correlated union','variadic tuple','recursive conditional types','phantom type','variance','decorators','conditional exports','resource management']
   else if(state.collection==='nestlead')keywords=['request lifecycle','useFactory','request scope','forwardRef','ValidationPipe','QueryRunner','N+1','RabbitMQ','JWT','memory leak','observability','tenant isolation','ConfigModule']
   else if(state.collection==='database')keywords=['Index','EXPLAIN','EXPLAIN ANALYZE','Transaction','ACID','Isolation Level','Lock','Deadlock','MVCC','Replication','Sharding','Partitioning']
   else if(state.collection==='architecture')keywords=['DDD','Data-driven','TDD','Strategic DDD','Tactical DDD','Bounded Context','Ubiquitous Language','Aggregate','Domain Service','Red Green Refactor','BDD']

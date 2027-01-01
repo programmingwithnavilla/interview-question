@@ -32,10 +32,11 @@ Custom Provider مشخص می‌کنه یک Injection Token چطور Resolve ب�
 const storageProvider = {
   provide: STORAGE_CLIENT,
   inject: [ConfigService],
-  useFactory: (config: ConfigService) => new StorageClient({
-    endpoint: config.getOrThrow<string>('STORAGE_ENDPOINT'),
-    timeoutMs: config.getOrThrow<number>('STORAGE_TIMEOUT_MS'),
-  }),
+  useFactory: (config: ConfigService) =>
+    new StorageClient({
+      endpoint: config.getOrThrow<string>("STORAGE_ENDPOINT"),
+      timeoutMs: config.getOrThrow<number>("STORAGE_TIMEOUT_MS"),
+    }),
 };
 // Register provider and inject it with @Inject(STORAGE_CLIENT).
 ```
@@ -61,11 +62,17 @@ forwardRef یک Callback می‌گیره تا Nest ارجاع به Class یا Mo
 **Example** در Legacy اگر OrdersModule و PaymentsModule فعلاً همدیگه رو Import می‌کنن، forwardRef در هر دو imports استفاده می‌شه. در Refactor، CheckoutUseCase در Module مستقل هماهنگی Order و Payment رو بر عهده می‌گیره. اگر Event جایگزین می‌شه، Consistency و Failure Workflow رو هم بررسی می‌کنم.
 
 ```ts
-@Module({ imports: [forwardRef(() => PaymentsModule)],
-  providers: [OrdersService], exports: [OrdersService] })
+@Module({
+  imports: [forwardRef(() => PaymentsModule)],
+  providers: [OrdersService],
+  exports: [OrdersService],
+})
 class OrdersModule {}
-@Module({ imports: [forwardRef(() => OrdersModule)],
-  providers: [PaymentsService], exports: [PaymentsService] })
+@Module({
+  imports: [forwardRef(() => OrdersModule)],
+  providers: [PaymentsService],
+  exports: [PaymentsService],
+})
 class PaymentsModule {}
 // Provider cycle: @Inject(forwardRef(() => PaymentsService)) and vice versa.
 ```
@@ -87,7 +94,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const body = mapToSafeHttpError(error, ctx.getRequest().id);
-    this.adapterHost.httpAdapter.reply(ctx.getResponse(), body, body.statusCode);
+    this.adapterHost.httpAdapter.reply(
+      ctx.getResponse(),
+      body,
+      body.statusCode,
+    );
   }
 }
 // providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }]
@@ -128,9 +139,13 @@ class CreateUserDto {
   @IsEmail() email!: string;
   @IsString() name!: string;
 }
-app.useGlobalPipes(new ValidationPipe({
-  transform: true, whitelist: true, forbidNonWhitelisted: true
-}))
+app.useGlobalPipes(
+  new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  }),
+);
 ```
 
 **Follow-up** DTO باید Class زمان اجرا باشه، IsOptional و null، ValidateNested و Type، کنترل فیلدهای خروجی با Serialization.
@@ -170,16 +185,21 @@ N+1 وقتی رخ می‌ده که یک Query برای دریافت N رکورد
 **Example** برای لیست ۲۰ User همراه Orders ابتدا Userهای همون Page رو می‌گیرم و بعد سفارش‌ها رو با یک Query بر اساس userIdهای همون صفحه می‌خونم. اگر فقط count سفارش رو لازم دارم، Aggregate Query می‌زنم و کل Relation رو Load نمی‌کنم.
 
 ```ts
-const users = await userRepository.find({ take: 20, order: { id: 'ASC' } });
-const ids = users.map(user => user.id);
-const orders = ids.length ? await orderRepository.findBy({ userId: In(ids) }) : [];
+const users = await userRepository.find({ take: 20, order: { id: "ASC" } });
+const ids = users.map((user) => user.id);
+const orders = ids.length
+  ? await orderRepository.findBy({ userId: In(ids) })
+  : [];
 const byUser = new Map<number, Order[]>();
 for (const order of orders) {
   const list = byUser.get(order.userId) ?? [];
   list.push(order);
   byUser.set(order.userId, list);
 }
-return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
+return users.map((user) => ({
+  id: user.id,
+  orders: byUser.get(user.id) ?? [],
+}));
 ```
 
 **Follow-up** leftJoinAndSelect، Lazy/Eager Loading، DataLoader، Row Multiplication، Pagination و EXPLAIN ANALYZE.
@@ -194,11 +214,11 @@ return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
 
 ```ts
 const listener = (data: Update) => processUpdate(data);
-emitter.on('updated', listener);
+emitter.on("updated", listener);
 try {
   await doWork();
 } finally {
-  emitter.off('updated', listener);
+  emitter.off("updated", listener);
 }
 ```
 
@@ -260,7 +280,8 @@ remove(@Param('id') id: string, @CurrentUser() user: Principal) {
 **Example** اگر heapUsed بعد GC ثابت بمونه ولی external و RSS همراه دانلودهای کند رشد کنن، مسیر Buffer/Stream و Backpressure رو بررسی می‌کنم. اگر Pool Wait بالا باشه، شاید Transaction باز یا Connection Leak باعث انباشته شدن Promiseهای در انتظار شده باشه. افزایش Memory Limit فقط موقتاً Impact رو کم می‌کنه؛ بعد Fix، Alert و Regression Test تعریف می‌کنم.
 
 ```js
-const { rss, heapUsed, heapTotal, external, arrayBuffers } = process.memoryUsage();
+const { rss, heapUsed, heapTotal, external, arrayBuffers } =
+  process.memoryUsage();
 console.log({ rss, heapUsed, heapTotal, external, arrayBuffers });
 ```
 
@@ -290,14 +311,16 @@ HTTP trace → Orders Service → DB pool wait → SQL span
 **Example** یک Interface به نام PaymentGateway و Token برابر PAYMENT_GATEWAY تعریف می‌کنم. CheckoutService از @Inject(PAYMENT_GATEWAY) استفاده می‌کنه و PaymentsModule Implementation بانک واقعی یا Fake تست رو ثبت می‌کنه.
 
 ```ts
-export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
+export const PAYMENT_GATEWAY = Symbol("PAYMENT_GATEWAY");
 export interface PaymentGateway {
   pay(amount: number): Promise<string>;
 }
 @Injectable()
 class CheckoutService {
-  constructor(@Inject(PAYMENT_GATEWAY)
-    private gateway: PaymentGateway) {}
+  constructor(
+    @Inject(PAYMENT_GATEWAY)
+    private gateway: PaymentGateway,
+  ) {}
 }
 // Module: providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
 ```
@@ -314,11 +337,11 @@ class CheckoutService {
 
 ```ts
 // processed_messages: PRIMARY KEY (consumer_name, message_id)
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inserted = await manager.query(
     `INSERT INTO processed_messages(consumer_name, message_id)
      VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING message_id`,
-    ['invoice-consumer', event.id],
+    ["invoice-consumer", event.id],
   );
   if (inserted.length) await createInvoice(manager, event);
 });
@@ -376,8 +399,12 @@ Configuration رو از کد جدا و با ConfigModule/ConfigService به‌ص
 ConfigModule.forRoot({
   isGlobal: true,
   validationSchema: Joi.object({
-    NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
-    DATABASE_URL: Joi.string().uri({ scheme: ['postgres', 'postgresql'] }).required(),
+    NODE_ENV: Joi.string()
+      .valid("development", "test", "production")
+      .required(),
+    DATABASE_URL: Joi.string()
+      .uri({ scheme: ["postgres", "postgresql"] })
+      .required(),
     JWT_SECRET: Joi.string().min(32).required(),
     HTTP_TIMEOUT_MS: Joi.number().integer().positive().max(60000).default(5000),
   }),

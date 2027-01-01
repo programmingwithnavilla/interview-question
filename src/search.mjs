@@ -404,10 +404,10 @@ export function createSearch(bank, topics, subtopics) {
   }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, databaseEssentials=false, architectureEssentials=false, nestLead=false, must=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, seniorTypeScript=false, expertTypeScript=false, patternEssentials=false, databaseEssentials=false, architectureEssentials=false, nestLead=false, must=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!databaseEssentials || (r.topic===9&&r.supplemental)) && (!architectureEssentials || (r.topic===7&&r.supplemental)) && (!nestLead||r.nestLeadOrder) && (!must||r.must) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!seniorTypeScript || (r.id>=2070&&r.id<=2099)) && (!expertTypeScript || (r.id>=2100&&r.id<=2109)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!databaseEssentials || (r.topic===9&&r.supplemental)) && (!architectureEssentials || (r.topic===7&&r.supplemental)) && (!nestLead||r.nestLeadOrder) && (!must||r.must) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null

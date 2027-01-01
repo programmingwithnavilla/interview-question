@@ -1,4 +1,4 @@
-# JavaScript and TypeScript
+# JavaScript and Node.js
 
 ## 088. How do JavaScript Proxy and Reflect work? ★
 
@@ -43,27 +43,6 @@ function attach(socket,bus){
 **Follow-up** heapUsed، RSS، external و arrayBuffers، Heap Snapshot و هزینه گرفتن Snapshot در Production.
 
 **کلیدواژه‌ها** نشت حافظه مموری لیک memory leak heap snapshot garbage collection gc listener closure timer
-
-## 090. How do TypeScript generics preserve type information? ★
-
-Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
-
-> Generic در TypeScript اجازه می‌ده رابطه Type ورودی و خروجی رو بدون از دست دادن Type Safety بیان کنیم. برخلاف any، Compiler می‌تونه نوع واقعی رو Infer کنه و با Constraintهایی مثل extends بررسی کنه Type ورودی قابلیت لازم رو داره. Generic در Runtime به‌تنهایی Validation داده ایجاد نمی‌کنه.
-
-**Example** یک تابع getProperty<T, K extends keyof T> تعریف می‌کنم که Object و نام فیلد رو بگیره و مقدار از نوع T[K] رو برگردونه. اگر User فقط id و name داشته باشه، ارسال کلید amount در زمان Compile خطاست.
-
-```ts
-function pickField<T, K extends keyof T>(obj:T,key:K):T[K]{
-  return obj[key]
-}
-const order = {id:42,status:'paid'}
-const id = pickField(order,'id') // number
-// pickField(order,'amount') // compile error
-```
-
-**Follow-up** Generic Constraint، keyof، Type Inference، Type Erasure و Runtime Validation.
-
-**کلیدواژه‌ها** جنریک ژنریک generics type parameter constraint keyof extends تایپ اسکریپت
 
 ## 091. In what order do synchronous code, promises and timers run?
 
@@ -136,35 +115,6 @@ const next=counter() // next() → 1, next() → 2
 **Follow-up** Reference Identity، Structured Clone Algorithm، JSON serialization و Structural Sharing.
 
 **کلیدواژه‌ها** spread shallow deep clone structuredClone reference کپی آبجکت
-
-## 096. How do unknown, any and never differ in TypeScript?
-
-فرق unknown و any و never چیست؟
-
-> any عملاً بررسی Type رو برای اون مقدار کنار می‌ذاره. unknown یعنی Type فعلاً معلوم نیست و قبل از استفاده باید با Narrowing یا Validation مشخصش کنم. never مجموعه مقادیریه که هیچ عضو ممکن نداره و برای مسیرهای غیرقابل‌دسترسی یا Exhaustiveness استفاده می‌شه.
-
-**Example** پاسخ سرویس بیرونی رو unknown می‌گیرم و Zod یا DTO Validation انجام می‌دم. برای switch روی وضعیت Order از never استفاده می‌کنم تا اضافه شدن وضعیت جدید بدون Handler خطای Compile بده.
-
-**Follow-up** Type Guard، Exhaustive Check، Type Assertion و Runtime Validation.
-
-**کلیدواژه‌ها** type guard narrowing exhaustive union نوع ناشناخته
-
-## 097. When do you use interfaces, type aliases and utility types?
-
-فرق interface و type و Utility Type چیست؟
-
-> Interface و type alias هر دو می‌تونن Contract ساختاری تعریف کنن. Interface قابلیت Declaration Merging داره و برای Object Contract مناسبه. type alias علاوه بر Object می‌تونه Union، Tuple و Type Transformation تعریف کنه. Utility Typeها مثل Pick و Partial از Type موجود Type جدید می‌سازن و تکرار Contract رو کم می‌کنن.
-
-**Example** برای UpdateProfile فقط name و photo رو از User انتخاب می‌کنم و با Partial اختیاری‌شون می‌کنم. role و id از Contract آپدیت کنار می‌مونن و ورودی هم باید در Runtime اعتبارسنجی بشه.
-
-```ts
-type User = {id:number; name:string; photo:string; role:string}
-type UpdateProfile = Partial<Pick<User,'name' | 'photo'>>
-```
-
-**Follow-up** Declaration Merging، Intersection vs extends، Utility Types و Type Erasure.
-
-**کلیدواژه‌ها** partial pick omit readonly record mapped types اینترفیس type alias
 
 ## 098. Why does forEach fail to wait for async callbacks?
 
@@ -282,7 +232,7 @@ Optional Chaining جلوی چه خطایی را می‌گیرد؟
 
 تفاوت Object.is و === چیست؟
 
-> Object.is مثل Strict Equality تبدیل Type نداره اما دو تفاوت مهم داره. NaN رو با خودش برابر می‌دونه و +0 و -0 رو متفاوت در نظر می‌گیره. برای Objectها همچنان Identity مهمه.
+> Object.is مثل Strict Equality تبدیل Type نداره اما دو تفاوت مهم داره. NaN رو با خودش برابر می‌دونه و +0 و -0 رو متفاوت در نظر می‌گیره. برای Objectها همچنان Identity مهمه. Object.is برای NaN با NaN مقدار true و برای +0 و -0 مقدار false می‌دهد. در سایر موارد مانند === بدون coercion مقایسه می‌کند.
 
 **Example** اگر نتیجه محاسبه در Cache به NaN تبدیل شده باشه، Object.is(NaN, NaN) برابر true و NaN === NaN برابر false هست.
 
@@ -442,7 +392,7 @@ Trap مربوط به ownKeys چه عملیاتی را کنترل می‌کند؟
 
 Set چطور اشیای تکراری را تشخیص می‌دهد؟
 
-> Set اعضا رو با SameValueZero مقایسه می‌کنه. برای Primitiveها یکتا‌سازی بر اساس مقدار انجام می‌شه، اما برای Objectها Identity مهمه، حتی اگر همه Propertyها برابر باشن.
+> Set اعضا رو با SameValueZero مقایسه می‌کنه. برای Primitiveها یکتا‌سازی بر اساس مقدار انجام می‌شه، اما برای Objectها Identity مهمه، حتی اگر همه Propertyها برابر باشن. Set از SameValueZero استفاده می‌کند و objectها مطابق هویت reference مقایسه می‌شوند. دو object با propertyهای برابر خودکار deduplicate نمی‌شوند.
 
 **Example** برای حذف سفارش‌های تکراری با id یکسان، new Set(orders) کافی نیست. از Map با Key برابر order.id یا Set شناسه‌ها استفاده می‌کنم.
 
@@ -482,7 +432,7 @@ Set چطور اشیای تکراری را تشخیص می‌دهد؟
 
 تفاوت map و forEach چیست؟
 
-> map برای تبدیل هر عضو به مقدار جدید و بازگرداندن Array استفاده می‌شه. forEach برای اجرای Side Effect روی اعضا کاربرد داره و مقدار Callback رو جمع نمی‌کنه. هیچ‌کدوم Copy عمیق از Objectها نمی‌سازن.
+> map برای تبدیل هر عضو به مقدار جدید و بازگرداندن Array استفاده می‌شه. forEach برای اجرای Side Effect روی اعضا کاربرد داره و مقدار Callback رو جمع نمی‌کنه. هیچ‌کدوم Copy عمیق از Objectها نمی‌سازن. map آرایه جدید از نتیجه callback برمی‌گرداند و برای transform مناسب است. forEach نتیجه را جمع نمی‌کند و برای side effect کاربرد دارد.
 
 **Example** برای Response لیست سفارش از map و DTO Projection استفاده می‌کنم. برای Log کردن id هر سفارش از forEach استفاده می‌کنم.
 
@@ -522,7 +472,7 @@ Set چطور اشیای تکراری را تشخیص می‌دهد؟
 
 چرا استفاده از parseInt به‌عنوان Callback متد map ممکن است جواب غلط بدهد؟
 
-> Callback متد map با سه آرگومان value، index و array فراخوانی می‌شه. parseInt آرگومان دوم رو Radix در نظر می‌گیره، پس map(parseInt) ناخواسته Index رو به‌عنوان مبنا پاس می‌ده.
+> Callback متد map با سه آرگومان value، index و array فراخوانی می‌شه. parseInt آرگومان دوم رو Radix در نظر می‌گیره، پس map(parseInt) ناخواسته Index رو به‌عنوان مبنا پاس می‌ده. map callback را با value، index و array فراخوانی می‌کند. parseInt آرگومان دوم را radix می‌داند، بنابراین index به‌عنوان radix اشتباه استفاده می‌شود.
 
 **Example** برای ورودی ['10','10','10'] از map(value=>parseInt(value,10)) استفاده می‌کنم. برای Validation کامل عدد ورودی، نصفه خواندن String توسط parseInt رو هم بررسی می‌کنم.
 
@@ -572,7 +522,7 @@ Executor یک Promise چه زمانی اجرا می‌شود؟
 
 آیا Promise.race عملیات بازنده را لغو می‌کند؟
 
-> Promise.race با اولین Promiseی که Settle بشه نتیجه می‌ده. هیچ قرارداد Cancel برای Promiseهای بازنده تعریف نمی‌کنه. برای عملیات سازگار از AbortController یا API لغو اختصاصی استفاده می‌کنم.
+> Promise.race با اولین Promiseی که Settle بشه نتیجه می‌ده. هیچ قرارداد Cancel برای Promiseهای بازنده تعریف نمی‌کنه. برای عملیات سازگار از AbortController یا API لغو اختصاصی استفاده می‌کنم. Promise.race فقط promise خروجی را بر اساس نخستین settlement تعیین می‌کند. توقف عملیات باقی‌مانده نیازمند پشتیبانی cancellation مانند AbortSignal است.
 
 **Example** در Timeout یک درخواست HTTP، فقط race کردن fetch با Timer ممکنه Socket شبکه رو مدتی درگیر نگه داره. signal رو به fetch پاس می‌دم و Timer رو Cleanup می‌کنم.
 
@@ -793,196 +743,6 @@ Iterator Protocol چیست؟
 
 **Follow-up** Async Generator، Symbol.asyncIterator، Stream، Backpressure و `finally`.
 
-## 725. TypeScript generics — Why use two type parameters for map?
-
-چرا برای map عمومی در TypeScript دو پارامتر نوع تعریف کنیم؟
-
-> با Generic مستقل T و U برای map، رابطه Type ورودی و خروجی رو به Compiler می‌گم. T از Array ورودی و U از نتیجه Mapper Infer می‌شه. لازم نیست هردو یک Type باشن و Type Safety حفظ می‌شه.
-
-**Example** در map<User,UserDto> ورودی از Repository میاد و خروجی DTO هست. اگر Mapper Property اجباری UserDto رو نده، Compiler خطا می‌ده.
-
-**Follow-up** Generic Inference، Type Parameter، Generic Constraint و Array.map.
-
-## 726. TypeScript generics — What does keyof produce?
-
-keyof در TypeScript چه نوعی تولید می‌کند؟
-
-> keyof یک Union از Keyهای قابل دسترسی Type می‌سازه. برای یک Object Type شامل id و name، نتیجه 'id' یا 'name' هست. وقتی Index Signature وجود داشته باشه نتیجه ممکنه string یا number هم باشه. این کمک می‌کنه Key نامعتبر در Compile رد بشه.
-
-**Example** در Utility مربوط به انتخاب Fieldهای User، K extends keyof User جلوی ارسال Field ناموجود رو می‌گیره.
-
-**Follow-up** Indexed Access Type، keyof any، Index Signature و Generic Constraint.
-
-## 727. TypeScript generics — How does indexed access T[K] work?
-
-Indexed Access Type یعنی T[K] چطور عمل می‌کند؟
-
-> Indexed Access Type مثل T[K] نوع Property مربوط به K روی T رو به دست می‌ده. اگر K یک Union از چند Key باشه، خروجی هم Union مقدار Typeهای اون Propertyهاست. در Generic Getter رابطه Key و Value رو حفظ می‌کنه.
-
-**Example** get<T,K extends keyof T>(data:T,key:K):T[K] باعث می‌شه get(user,'id') نوع id رو برگردونه، بدون any.
-
-**Follow-up** keyof، Generic Constraint، Union و Type Inference.
-
-## 728. TypeScript generics — When is a default type useful?
-
-چه زمانی Default Type برای Generic مفید است؟
-
-> Default Type Parameter وقتی Type Argument به‌صراحت داده نشده و Inference هم Candidate مناسب پیدا نمی‌کنه، Type پیش‌فرض مشخص می‌کنه. این قابلیت برای APIهای Generic انعطاف و Contract خوانا ایجاد می‌کنه.
-
-**Example** در ApiResponse<T = unknown> مصرف‌کننده می‌تونه Type نتیجه رو مشخص کنه و اگر مشخص نکرد، داده ناشناخته بمونه تا Validate بشه.
-
-**Follow-up** Generic Defaults، Type Inference، unknown و Constraints.
-
-## 729. Type narrowing — What is a discriminated union?
-
-Discriminated Union چیست؟
-
-> Discriminated Union چند شکل معتبر از داده رو با یک Property مشترک از نوع Literal مدل می‌کنه. TypeScript بعد از بررسی اون Discriminant می‌تونه Type هر Branch رو Narrow کنه. برای State Machine و نتیجه عملیات کاربرد زیادی داره.
-
-**Example** PaymentResult رو با status برابر 'paid' و transactionId یا 'failed' و reason تعریف می‌کنم تا Branch موفق و ناموفق Contract جدا داشته باشن.
-
-**Follow-up** Literal Types، Type Narrowing، Exhaustive switch و never.
-
-## 730. Type narrowing — Why prefer unions over optional fields?
-
-چرا برای مدل‌سازی حالت‌های متفاوت Union بهتر از فیلدهای Optional است؟
-
-> Union اجازه می‌ده ترکیب‌های معتبر Propertyها رو صریح تعریف کنم. اگر همه Fieldها Optional باشن، وضعیت‌های نامعتبر مثل پرداخت موفق بدون transactionId هم از Type Checker عبور می‌کنن. Discriminated Union Contract رو دقیق‌تر بیان می‌کنه.
-
-**Example** برای JobResult حالت success با result و failure با error تعریف می‌کنم. Caller باید ابتدا status رو بررسی کنه و بعد به Field مربوطه دسترسی بگیره.
-
-**Follow-up** Discriminated Union، Optional Properties، Domain Invariants و Exhaustiveness.
-
-## 731. Type narrowing — What is a type predicate?
-
-Type Predicate در TypeScript چیست؟
-
-> Type Predicate در Return Type تابع به Compiler می‌گه اگر نتیجه true بود، پارامتر Type مشخصی داره. مثلاً value is User. اون Function باید واقعاً بررسی لازم رو انجام بده، چون Compiler صحت پیاده‌سازی شرط رو به‌صورت کامل تضمین نمی‌کنه.
-
-**Example** برای Filter کردن Eventهای معتبر از یک Guard استفاده می‌کنم که type و shape مورد نیاز رو بررسی کنه. برای ورودی خارجی Schema Validation کامل انجام می‌دم.
-
-**Follow-up** User-defined Type Guard، unknown، Assertion Function و Runtime Validation.
-
-## 732. Type narrowing — Why is a type assertion risky?
-
-چرا Type Assertion ممکن است خطرناک باشد؟
-
-> Type Assertion با as به Compiler اعلام می‌کنه من درباره Type اطلاعات بیشتری دارم. این کار مقدار رو در Runtime تبدیل یا Validate نمی‌کنه و Assertion اشتباه می‌تونه باعث Runtime Error بشه. برای داده خارجی از Type Guard یا Schema Validation استفاده می‌کنم.
-
-**Example** اگر JSON سرویس خارجی رو مستقیم as PaymentResponse بزنم، ممکنه amount وجود نداشته باشه ولی Compiler اجازه استفاده بده. قبل از استفاده Contract رو Validate می‌کنم.
-
-**Follow-up** Type Erasure، unknown، Type Predicate و Double Assertion.
-
-## 733. Type transformations — What does Readonly enforce?
-
-Readonly چه چیزی را در TypeScript تضمین می‌کند؟
-
-> Readonly<T> Propertyهای مستقیم یک Type رو هنگام Compile Read-only می‌کنه. TypeScript اجازه Assignment مجدد به اون Propertyها رو نمی‌ده، اما این محدودیت Shallow هست و در Runtime هم Object رو Freeze نمی‌کنه.
-
-**Example** برای Config Service از Readonly<Config> استفاده می‌کنم تا بقیه سرویس‌ها مقادیر مستقیم Config رو تغییر ندن. برای Nested State به Deep Readonly یا طراحی Immutable نیاز دارم.
-
-**Follow-up** Mapped Type، readonly Array، as const و Object.freeze.
-
-## 734. Type transformations — What does Required change?
-
-Required چه چیزی را در Type تغییر می‌دهد؟
-
-> Required<T> با یک Mapped Type علامت Optional رو از Propertyها حذف می‌کنه. این کار تضمین می‌کنه در سطح Type همه Fieldهای موردنیاز حاضر باشن، ولی Runtime Default یا Validation ایجاد نمی‌کنه.
-
-**Example** Config خام ممکنه Partial باشه. بعد از اعمال Default و Validation، خروجی رو به Type کامل Config تبدیل می‌کنم و فقط اون رو به Service می‌دم.
-
-**Follow-up** Partial، Required، exactOptionalPropertyTypes و Runtime Defaults.
-
-## 735. Type transformations — When is Record a good choice?
-
-چه زمانی Record انتخاب خوبی است؟
-
-> Record<K,V> یک Object Type با مجموعه Keyهای مشخص و Value Type مشترک می‌سازه. اگر K یک Union محدود باشه، Compiler حضور همه Keyهای اون Union رو بررسی می‌کنه. اگر K برابر string باشه، وجود هر Key در Runtime تضمین نمی‌شه.
-
-**Example** برای Stateهای Order، Record<OrderStatus,StatusHandler> تعریف می‌کنم تا هیچ وضعیت شناخته‌شده‌ای بدون Handler نمونه.
-
-**Follow-up** Index Signature، keyof، noUncheckedIndexedAccess و Map.
-
-## 736. Type transformations — How does a mapped type work?
-
-Mapped Type در TypeScript چطور عمل می‌کند؟
-
-> Mapped Type روی Union از Keyها با in پیمایش می‌کنه و برای هر Key یک Property Type جدید می‌سازه. می‌تونم Modifierهایی مثل readonly و optional رو اضافه یا حذف کنم و با as Key Remapping انجام بدم.
-
-**Example** برای تبدیل Model به یک Patch Contract، با الگوی [K in keyof T]?: T[K] همه Fieldها رو Optional می‌کنم. در پروژه واقعی Fieldهای مجاز رو هم جدا انتخاب می‌کنم.
-
-**Follow-up** keyof، Indexed Access، Partial، Key Remapping و Conditional Types.
-
-## 737. Type transformations — What does conditional infer extract?
-
-infer در Conditional Type چه چیزی را استخراج می‌کند؟
-
-> infer داخل Conditional Type اجازه می‌ده بخشی از یک Type Pattern رو استخراج کنم. Compiler در صورت Match شدن Pattern، Type مربوطه رو Infer می‌کنه و در Branch مثبت در دسترسم می‌ذاره.
-
-**Example** برای استخراج نوع خروجی Function از T extends (...args:any[]) => infer R ? R : never استفاده می‌کنم. Utility Type استاندارد ReturnType همین نیاز رو پوشش می‌ده.
-
-**Follow-up** Conditional Type، ReturnType، Parameters و Distributive Conditional Types.
-
-## 738. Type transformations — How does Awaited help?
-
-Awaited چه کمکی به نوع خروجی Promise می‌کند؟
-
-> Awaited<T> نوع نهایی مقداری رو که از await به دست میاد مدل می‌کنه و Promiseهای Nested و Thenableهای سازگار رو هم باز می‌کنه. این Utility برای ترکیب Type نتیجه Async Functionها مفیده.
-
-**Example** با Awaited<ReturnType<typeof loadUser>> نوع نتیجه User رو از Function موجود می‌گیرم و لازم نیست Contract خروجی رو دوباره دستی تعریف کنم.
-
-**Follow-up** Promise<T>، Thenable، ReturnType و Type Inference.
-
-## 739. Type safety — Why enable strictNullChecks?
-
-چرا strictNullChecks را فعال کنیم؟
-
-> strictNullChecks باعث می‌شه null و undefined Typeهای مستقل داشته باشن و نتونم بدون بررسی اون‌ها رو در Type عادی استفاده کنم. این کمک می‌کنه مسیرهای داده غایب یا Relation اختیاری قبل از Runtime مشخص بشن.
-
-**Example** repository.findOne ممکنه null برگردونه. قبل از دسترسی به user.id وضعیت نبود User رو مدیریت می‌کنم تا API خطای قابل کنترل بده.
-
-**Follow-up** Narrowing، Optional Chaining، Non-null Assertion و Nullable Contract.
-
-## 740. Type safety — What does noUncheckedIndexedAccess add?
-
-noUncheckedIndexedAccess چه تغییری در بررسی نوع ایجاد می‌کند؟
-
-> noUncheckedIndexedAccess برای دسترسی‌هایی که وجود Key یا Index تضمین نشده، undefined رو به Type خروجی اضافه می‌کنه. در Dictionary و Array که داده Runtime دارد این موضوع جلوی فرض اشتباه وجود مقدار رو می‌گیره.
-
-**Example** اگر handlers یک Record<string,Handler> باشه و Key از Request بیاد، Compiler مجبورم می‌کنه نبود Handler رو بررسی کنم.
-
-**Follow-up** Index Signature، Array Bounds، Record و Type Narrowing.
-
-## 741. Type safety — What does as const preserve?
-
-as const چه اطلاعاتی را حفظ می‌کند؟
-
-> as const از Widening بعضی Literalها جلوگیری می‌کنه و Literal Object Propertyها رو readonly و Array Literal رو Readonly Tuple در نظر می‌گیره. این یک Type-level Assertion هست و Runtime Object رو Freeze نمی‌کنه.
-
-**Example** برای EVENT_TYPES = ['order.created','order.paid'] as const، با typeof EVENT_TYPES[number] یک Union دقیق از نام Eventها می‌سازم.
-
-**Follow-up** Literal Widening، Readonly Tuple، Type Erasure و satisfies.
-
-## 742. Type safety — How does satisfies differ from an annotation?
-
-تفاوت satisfies با Type Annotation چیست؟
-
-> satisfies بررسی می‌کنه Expression با Type مشخص‌شده سازگار باشه و در عین حال Type Infer شده خود Expression رو برای استفاده بعدی حفظ می‌کنه. Annotation عادی می‌تونه Type ظاهری متغیر رو عمومی‌تر کنه. satisfies هم Validation Runtime انجام نمی‌ده.
-
-**Example** در یک Mapping از نوع Record<OrderStatus,Handler> از satisfies استفاده می‌کنم تا وجود همه Handlerها بررسی بشه و اطلاعات دقیق نوع هر Handler برای Type Inference باقی بمونه.
-
-**Follow-up** Type Annotation، as Assertion، Literal Type Inference و Record.
-
-## 743. Type safety — Can TypeScript validate incoming JSON alone?
-
-آیا TypeScript به‌تنهایی JSON ورودی را اعتبارسنجی می‌کند؟
-
-> TypeScript Typeها رو هنگام Compile حذف می‌کنه و محتوای JSON ورودی رو در Runtime به‌طور خودکار بررسی نمی‌کنه. حتی اگر مقدار رو با Type مشخص دریافت کنم، ورودی نامعتبر هنوز می‌تونه وارد برنامه بشه. برای مرز HTTP، Queue یا API خارجی Schema Validation لازم دارم.
-
-**Example** در NestJS با DTO و ValidationPipe یا Schema مثل Zod اعتبارسنجی می‌کنم و بعد داده معتبر رو به Domain Service پاس می‌دم.
-
-**Follow-up** Type Erasure، DTO، ValidationPipe، Runtime Schema و unknown.
-
 ## 744. Modules and builds — CommonJS or ESM?
 
 تفاوت CommonJS و ESM چیست؟
@@ -993,26 +753,6 @@ as const چه اطلاعاتی را حفظ می‌کند؟
 
 **Follow-up** .mjs/.cjs، package.json type، import()، Top-level await و Module Cache.
 
-## 745. Modules and builds — What does import type remove?
-
-import type چه چیزی را از خروجی حذف می‌کند؟
-
-> import type به Compiler اعلام می‌کنه Import فقط برای Type Checking استفاده می‌شه. این Import در JavaScript خروجی حذف می‌شه، پس از اون برای Runtime Dependency یا Constructor Token نمی‌تونم استفاده کنم.
-
-**Example** Interface مربوط به PaymentGateway رو import type می‌کنم، ولی Symbol Token و Provider Class باید Value Import باشن تا NestJS در Runtime اون‌ها رو ببینه.
-
-**Follow-up** Type Erasure، verbatimModuleSyntax، Value Import و Dependency Injection Metadata.
-
-## 746. Modules and builds — Why can path aliases fail at runtime?
-
-چرا Path Alias ممکن است موقع اجرا خطا بدهد؟
-
-> paths در TypeScript کمک می‌کنه Compiler نام Import رو Resolve کنه، اما به‌صورت پیش‌فرض مسیر Import خروجی رو برای Node.js بازنویسی نمی‌کنه. باید Runtime، Bundler یا Loader همون Alias رو بشناسه.
-
-**Example** ممکنه import از '@/orders' در IDE درست باشه ولی اجرای dist با MODULE_NOT_FOUND شکست بخوره. از package imports یا تنظیم Runtime/Bundler هماهنگ استفاده می‌کنم.
-
-**Follow-up** baseUrl، paths، moduleResolution، package.json imports و Build Output.
-
 ## 747. Modules and builds — Why avoid circular module imports?
 
 چرا از Circular Import دوری کنیم؟
@@ -1022,16 +762,6 @@ import type چه چیزی را از خروجی حذف می‌کند؟
 **Example** اگر OrdersModule و PaymentsModule با Barrel File همدیگه رو Import می‌کنن، Import مستقیم و استخراج Contract یا Use Case مشترک رو بررسی می‌کنم.
 
 **Follow-up** CommonJS partial exports، ESM Live Binding، forwardRef، Barrel File و Dependency Inversion.
-
-## 748. Modules and builds — What is a declaration file?
-
-فایل Declaration چیست؟
-
-> Declaration File با پسوند .d.ts قرارداد Type یک Module یا API رو برای TypeScript تعریف می‌کنه بدون اینکه Implementation اجرایی ارائه بده. Compiler از اون برای IntelliSense و Type Checking استفاده می‌کنه. درستی Declaration باید با رفتار واقعی Runtime هماهنگ باشه.
-
-**Example** برای کتابخانه JavaScript داخلی شرکت، فایل Declaration منتشر می‌کنم تا تیم‌های TypeScript امضا و Type خروجی SDK رو داشته باشن.
-
-**Follow-up** declaration config، DefinitelyTyped، Ambient Module و API Compatibility.
 
 ## 749. Functional utilities — Debounce or throttle?
 
@@ -1774,7 +1504,7 @@ Promise.allSettled چیست و چه خروجی می‌دهد؟
 
 Promise.race چیست و آیا بازنده را Cancel می‌کند؟
 
-> Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه rejected، نتیجه می‌ده. عملیات‌های بازنده خودکار Cancel نمی‌شن. Timeout واقعی نیاز به Cooperation API مثل AbortSignal داره.
+> Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه rejected، نتیجه می‌ده. عملیات‌های بازنده خودکار Cancel نمی‌شن. Timeout واقعی نیاز به Cooperation API مثل AbortSignal داره. race با نخستین fulfilled یا rejected شدن هر ورودی settle می‌شود. روی iterable خالی promise pending باقی می‌ماند و عملیات دیگر خودکار cancel نمی‌شوند.
 
 **Example** برای deadline یک درخواست HTTP، race فقط زمان انتظار رو محدود می‌کنه. به fetch سیگنال لغو هم می‌دم.
 
@@ -1786,7 +1516,7 @@ Promise.race چیست و آیا بازنده را Cancel می‌کند؟
 
 Promise.any چیست و چه زمانی AggregateError می‌دهد؟
 
-> Promise.any با اولین Fulfillment نتیجه موفق رو برمی‌گردونه، حتی اگر چند Promise زودتر Reject شده باشن. اگر همه ورودی‌ها Reject بشن، Promise خروجی با AggregateError شامل خطاهای ورودی رد می‌شه.
+> Promise.any با اولین Fulfillment نتیجه موفق رو برمی‌گردونه، حتی اگر چند Promise زودتر Reject شده باشن. اگر همه ورودی‌ها Reject بشن، Promise خروجی با AggregateError شامل خطاهای ورودی رد می‌شه. Promise.any نخستین fulfilled value را برمی‌گرداند و rejectionهای اولیه را نادیده می‌گیرد. اگر همه رد شوند، AggregateError می‌دهد.
 
 **Example** برای خواندن اطلاعات عمومی از دو Endpoint مستقل، اولین پاسخ موفق رو می‌گیرم. برای عملیات دارای Side Effect مثل Payment موازی‌سازی بدون Idempotency خطرناکه.
 
@@ -1864,6 +1594,89 @@ bus.off('order.updated', handler);
 
 **کلیدواژه‌ها** Node.js EventEmitter event emitter event emiter on once emit off listener
 
----
+## 2020. How do you publish a JavaScript library for both CommonJS and ESM consumers?
 
+چند تیم برای کتابخانهٔ عمومی JavaScript هم CommonJS و هم ESM می‌خواهند. راهبرد انتشار چیست؟
+
+> نسخه‌های Runtime و قالب‌های پشتیبانی‌شده را مشخص، entry point و exports صریح تعریف و از ایجاد ناخواستهٔ دو Singleton مجزا جلوگیری می‌کنم. Artifact بسته‌بندی‌شده را با پروژه‌های مصرف‌کنندهٔ واقعی در هر قالب آزمایش می‌کنم. تغییر ناسازگار را با نسخه‌بندی، دورهٔ پشتیبانی و راهنمای مهاجرت مدیریت می‌کنم.
+
+**Example** Package را با exports شرطی و تست import و require منتشر می‌کنم و بررسی می‌کنم Singleton مشترک ناخواسته دو بار ساخته نشود.
+
+**Follow-up** dual package، CommonJS، ESM، conditional exports، dual package hazard.
+
+**کلیدواژه‌ها** dual package، CommonJS، ESM، conditional exports، dual package hazard
+
+## 2021. How do you standardize asynchronous JavaScript across engineering teams?
+
+چطور استاندارد برنامه‌نویسی غیرهمگام در چند تیم JavaScript تعریف می‌کنی؟
+
+> قواعد مالکیت Promise، انتظار یا مدیریت صریح خطا، Concurrency محدود، Deadline، لغو عملیات و رفتار کار پس‌زمینه را تعیین می‌کنم. با Lint، Wrapperهای سادهٔ مشترک و تست خرابی از سازگاری آن‌ها مطمئن می‌شوم. از پنهان‌کردن همهٔ خطاها در catch عمومی یا ساخت Abstraction بزرگ بدون نیاز پرهیز می‌کنم؛ خطای مدیریت‌نشده و ازدحام منابع را پایش می‌کنم.
+
+**Example** قواعد no-floating-promises، Deadline، AbortSignal و Concurrency Limit را همراه تست شکست و یک Wrapper کوچک مشترک تعریف می‌کنم.
+
+**Follow-up** async standards، floating promises، timeout، cancellation، concurrency.
+
+**کلیدواژه‌ها** async standards، floating promises، timeout، cancellation، concurrency
+
+## 2026. How should a Node.js platform handle unrecoverable process errors?
+
+در پلتفرم Node چه راهبردی برای مدیریت خطاهای غیرقابل بازیابی پیشنهاد می‌دهی؟
+
+> خطاهای موردانتظار را در مرز کاربردی به نتیجهٔ مشخص تبدیل می‌کنم. خرابی‌های ناخوانا یا نقض وضعیت داخلی را ثبت می‌کنم و ادامهٔ کورکورانهٔ فرایند را مجاز نمی‌دانم. سامانهٔ اجرا باید نمونه را با Drain محدود و بازیابی امن جایگزین کند. وضعیت مهم باید بیرون از حافظهٔ فرایند پایدار باشد و اثرهای قابل تکرار Idempotent شوند.
+
+**Example** در خطای داخلی غیرقابل بازیابی، نمونه ناسالم را از Readiness خارج می‌کنم و بعد از Drain محدود اجازه می‌دهم Supervisor نمونه تازه راه‌اندازی کند.
+
+**Follow-up** uncaught exception، unhandled rejection، process crash، graceful shutdown.
+
+**کلیدواژه‌ها** uncaught exception، unhandled rejection، process crash، graceful shutdown
+
+## 2043. What is the execution order of synchronous code, promises, queueMicrotask and timers?
+
+کد زیر چه خروجی و چه ترتیب اجرایی دارد؟ تفاوت microtask و macrotask را با تحلیل دقیق توضیح دهید.
+
+> خروجی A، E، G، C، D، F و سپس B است. کد همگام A را چاپ می‌کند و Timer برای B ثبت می‌شود. Handler مربوط به Promise و queueMicrotask به ترتیب C و D را در Microtask Queue قرار می‌دهند. تابع async ابتدا E را همگام چاپ و ادامه پس از await را برای F زمان‌بندی می‌کند. پس از چاپ G و خالی شدن Call Stack، Microtaskها به ترتیب ثبت‌شدن اجرا می‌شوند. سپس Timer فرصت اجرا پیدا می‌کند. تأخیر صفر به معنای اجرای فوری نیست و انباشتن Microtask می‌تواند Timer و I/O را عقب بیندازد.
+
+**Example** این مثال ترتیب واقعی سه Microtask را نشان می‌دهد. به همین دلیل در حل مسئله Event Loop ابتدا بخش همگام و سپس Microtask Queue را به ترتیب دنبال می‌کنم.
+
+```ts
+console.log('A');
+setTimeout(() => console.log('B'), 0);
+Promise.resolve().then(() => console.log('C'));
+queueMicrotask(() => console.log('D'));
+(async () => {
+  console.log('E');
+  await Promise.resolve();
+  console.log('F');
+})();
+console.log('G');
+```
+
+**Follow-up** event loop، microtask، macrotask، promise، async await، queueMicrotask.
+
+**کلیدواژه‌ها** event loop، microtask، macrotask، promise، async await، queueMicrotask
+
+## 2044. How do you propagate cooperative cancellation through asynchronous child operations?
+
+چرا Promiseها cancellation بومی و عمومی ندارند؟ طراحی یک عملیات async قابل لغو با AbortController را توضیح دهید؛ اگر چند درخواست فرزند وجود داشته باشد، لغو و آزادسازی منابع را چگونه مدیریت می‌کنید؟
+
+> Promise فقط نماینده نتیجه آینده است و نمی‌تواند اجرای داخلی arbitrary operation را متوقف کند. AbortController یک قرارداد Cooperative Cancellation ایجاد می‌کند. Signal والد را به Fetch، Stream و Taskهای فرزند منتقل می‌کنم و در صورت نیاز Deadline یا Signal محلی را ترکیب می‌کنم. کارهای CPU-bound باید مرتب Signal را بررسی کنند یا جدا اجرا شوند. در finally Listener، Timer و Connectionها آزاد می‌شوند و کار شروع‌نشده از صف حذف می‌شود. اگر شکست یک فرزند باید کل عملیات را لغو کند، والد Abort را اجرا و اتمام همه فرزندان را جمع‌آوری می‌کند. Cancellation، Rollback خودکار Side Effect خارجی نیست.
+
+**Example** با قطع اتصال کاربر، Signal مشترک همه درخواست‌های فرزند HTTP را لغو می‌کند. برای ارسال پرداخت Idempotency Key مستقل از لغو باقی می‌ماند.
+
+**Follow-up** AbortController، AbortSignal، cancellation propagation، cleanup، Promise.allSettled.
+
+**کلیدواژه‌ها** AbortController، AbortSignal، cancellation propagation، cleanup، Promise.allSettled
+
+## 2062. How does Node.js differ from JavaScript running in a browser?
+
+Node.js چیست و چه تفاوتی با JavaScript مرورگر دارد؟
+
+> JavaScript زبان و ECMAScript استاندارد آن است. Node.js محیط اجرایی سمت سرور با V8، libuv و APIهای سیستم‌عامل مثل File System، Network، Process و Stream است. مرورگر محیط اجرای JavaScript با DOM، Web APIs و محدودیت امنیتی Sandbox دارد. هر دو Event Loop دارند اما APIها، فازهای اجرایی و منابع قابل دسترسی متفاوت‌اند. Node به‌صورت پیش‌فرض DOM صفحه مرورگر ندارد و Browser به فایل یا Process دلخواه سیستم‌عامل دسترسی مستقیم ندارد. بعضی APIهای استاندارد مثل fetch در هر دو وجود دارند، اما رفتار و قابلیت هر Runtime باید بررسی شود.
+
+**Example** در Node فایل را با fs.createReadStream می‌خوانم و API HTTP می‌سازم؛ در Browser از DOM برای نمایش وضعیت و fetch برای درخواست API استفاده می‌کنم.
+
+**Follow-up** Node.js runtime، V8، libuv، browser، DOM، event loop.
+
+**کلیدواژه‌ها** Node.js runtime، V8، libuv، browser، DOM، event loop
+---
 برای مطالعهٔ بیشتر · [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Meta_programming) · [Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html) · [Memory](https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot) · [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide) · [Event Loop](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick) · [Worker Pool](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) · [Worker Threads](https://nodejs.org/api/worker_threads.html) · [Child Process](https://nodejs.org/api/child_process.html) · [WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) · [WeakRef](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakRef) · [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) · [Modules](https://nodejs.org/api/esm.html)

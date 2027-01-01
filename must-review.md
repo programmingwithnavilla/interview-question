@@ -74,7 +74,7 @@ Event Contract باید طوری تغییر کنه که Consumerهای موجو�
 
 Message Broker چیست و چرا از آن استفاده می‌کنیم؟
 
-Broker واسطهٔ ارسال و دریافت پیام است. پیام رو از Producer می‌گیره، طبق قرارداد به مقصد می‌رساند و بسته به فناوری آن رو نگه می‌دارد تا Consumer بتواند در زمان مناسب بخواند.
+Broker واسطهٔ ارسال و دریافت پیام است. پیام رو از Producer می‌گیره، طبق قرارداد به مقصد می‌رساند و بسته به فناوری آن رو نگه می‌دارد تا Consumer بتواند در زمان مناسب بخواند. مزیت Broker جداسازی زمان اجرا و فراهم کردن Routing، Buffer و سازوکار Delivery/Retry است. این واسطه جای قرارداد Idempotency، Schema و مالکیت داده را نمی‌گیرد.
 
 **Example** اگر صد درخواست تولید PDF یکجا برسد، صف RabbitMQ آنها رو نگه می‌دارد تا چهار Worker با ظرفیت خودشان مصرف کنند. این کار فشار روی API رو از ظرفیت پردازش جدا می‌کنه.
 
@@ -481,9 +481,9 @@ Broker پردازش‌های غیرهمزمان رو از مسیر ثبت سفا
 
 Orchestration در Distributed System و Saga چیست؟
 
-در Orchestration یک Coordinating Service مراحل Workflow رو مشخص می‌کنه، Command می‌فرسته، نتیجه رو ثبت می‌کنه و در صورت شکست Compensation رو آغاز می‌کنه. کنترل جریان واضح‌تره ولی Coordinator باید Durable و قابل بازیابی باشه.
+در Orchestration یک Coordinator مسئول مدیریت جریان Workflow بین سرویس‌های مستقل هست. این Coordinator ترتیب مراحل رو مشخص می‌کنه، Commandها رو ارسال می‌کنه، نتیجه هر مرحله رو ثبت می‌کنه و در صورت شکست، عملیات Retry یا Compensation رو انجام می‌ده. برخلاف Choreography، جریان اجرای فرآیند به‌صورت متمرکز مدیریت می‌شه و مانیتورینگ و عیب‌یابی راحت‌تره. البته وضعیت Workflow باید به‌صورت پایدار ذخیره بشه تا در صورت Crash، پردازش از آخرین مرحله معتبر ادامه پیدا کنه. همچنین برای جلوگیری از اثر تکراری Commandها، عملیات سرویس‌ها رو Idempotent طراحی می‌کنم.
 
-**Example** Checkout Saga ابتدا ReserveStock، سپس ChargePayment و بعد ConfirmOrder رو اجرا می‌کنه. شکست پرداخت باعث ReleaseStock می‌شه.
+**Example** فرض کن در Checkout Saga، ابتدا ReserveStock، سپس ChargePayment و در نهایت ConfirmOrder اجرا می‌شه. اگر پرداخت به‌صورت قطعی شکست بخوره، Orchestrator با ارسال Command مربوط به ReleaseStock، موجودی رزروشده رو آزاد می‌کنه و سفارش رو به وضعیت Failed منتقل می‌کنه.
 
 **Follow-up** Saga State Machine، Compensation، Timeout، Idempotency.
 
@@ -588,12 +588,16 @@ Dependency Injection یعنی مسئولیت ساخت و تأمین Dependencyه
 **Example** فرض کن CheckoutService به PaymentGateway نیاز داره. اگر خودش با new بانک مشخصی رو بسازه، عوض کردن بانک یا تست Checkout سخت می‌شه. با DI برای Production یک Real Gateway و برای تست یک Mock Provider به همون Token می‌دیم، بدون تغییر منطق CheckoutService.
 
 ```ts
-const PAY = Symbol('PAY')
-interface Gateway { pay(amount: number): Promise<string> }
+const PAY = Symbol("PAY");
+interface Gateway {
+  pay(amount: number): Promise<string>;
+}
 @Injectable()
 class Checkout {
   constructor(@Inject(PAY) private readonly gateway: Gateway) {}
-  run(n: number) { return this.gateway.pay(n) }
+  run(n: number) {
+    return this.gateway.pay(n);
+  }
 }
 // Module providers: [Checkout, { provide: PAY, useClass: BankGateway }]
 // Test override: overrideProvider(PAY).useValue(fakeGateway)
@@ -641,9 +645,9 @@ Graceful Shutdown یعنی اول کار جدید رو متوقف کنیم، ب�
 
 Circular Dependency در NestJS چیست؟
 
-Circular Dependency وقتی ایجاد می‌شه که دو یا چند Dependency به شکل حلقه‌ای به هم نیاز داشته باشن. مثلا OrdersService برای ساخت به PaymentService نیاز داره و PaymentService هم برای ساخت به OrdersService وابسته است. Container موقع Resolve کردن Object Graph با چرخه روبه‌رو می‌شه. این موضوع علاوه بر خطای DI، Coupling بین Serviceها رو زیاد می‌کنه.
+Circular Dependency یا وابستگی حلقوی زمانی ایجاد می‌شه که دو یا چند Component به‌صورت مستقیم یا غیرمستقیم به هم وابسته باشن و مسیر وابستگی دوباره به نقطه شروع برگرده. در NestJS اگر OrdersService برای ساخته شدن به PaymentService نیاز داشته باشه و PaymentService هم در Constructor به OrdersService وابسته باشه، DI Container برای Resolve کردن اولین Provider دوباره به همان Provider می‌رسه. چنین چرخه‌ای می‌تونه در Providerها، imports مربوط به Moduleها یا حتی Importهای فایل‌های TypeScript اتفاق بیفته و باعث خطای Resolve شدن Dependency یا undefined شدن Reference در Runtime بشه. این وضعیت Coupling رو افزایش می‌ده و تست مستقل، تغییر و نگهداری Serviceها رو سخت‌تر می‌کنه. ابتدا بررسی می‌کنم که مسئولیت‌های دو Service به‌درستی جدا شده باشند. معمولاً با استخراج یک Application Service هماهنگ‌کننده، تعریف قرارداد محدود یا انتشار Event می‌تونم چرخه رو حذف کنم. اگر Refactor فوری ممکن نباشه، در مواردی که Nest پشتیبانی می‌کنه از forwardRef برای ارجاع حلقوی Providerها یا Moduleها استفاده می‌کنم. forwardRef ارزیابی Reference رو به تأخیر می‌اندازه و وابستگی معماری رو همچنان حفظ می‌کنه.
 
-**Example** اگر پرداخت به تغییر وضعیت سفارش نیاز داره و سفارش مستقیماً سرویس پرداخت رو صدا می‌زنه، می‌تونم هماهنگی Checkout رو به یک CheckoutService مستقل منتقل کنم. هر دو Service مسئولیت و API مشخص خودشان رو حفظ می‌کنن.
+**Example** فرض کن OrdersService برای پرداخت سفارش، PaymentService رو Inject کرده و PaymentService هم برای تغییر وضعیت سفارش به OrdersService نیاز داره. این وابستگی به‌صورت OrdersService → PaymentService → OrdersService یک چرخه می‌سازه. برای حذف چرخه، CheckoutService مستقلی ایجاد می‌کنم که هر دو Provider رو Inject کنه. ابتدا پرداخت رو با PaymentService انجام می‌ده و بعد وضعیت سفارش رو با OrdersService به‌روز می‌کنه. به این شکل سرویس‌های سفارش و پرداخت دیگر به همدیگه وابستگی مستقیم ندارن. اگر ثبت وضعیت به‌شکل Async قابل قبول باشه، انتشار OrderPaid از طریق Event پایدار هم گزینه‌ای برای جداسازی این دو بخش است.
 
 **Follow-up** فرق Circular Provider Dependency و Circular Module Import، forwardRef، ModuleRef و Refactoring.
 
@@ -656,11 +660,17 @@ forwardRef یک Callback می‌گیره تا Nest ارجاع به Class یا Mo
 **Example** در Legacy اگر OrdersModule و PaymentsModule فعلاً همدیگه رو Import می‌کنن، forwardRef در هر دو imports استفاده می‌شه. در Refactor، CheckoutUseCase در Module مستقل هماهنگی Order و Payment رو بر عهده می‌گیره. اگر Event جایگزین می‌شه، Consistency و Failure Workflow رو هم بررسی می‌کنم.
 
 ```ts
-@Module({ imports: [forwardRef(() => PaymentsModule)],
-  providers: [OrdersService], exports: [OrdersService] })
+@Module({
+  imports: [forwardRef(() => PaymentsModule)],
+  providers: [OrdersService],
+  exports: [OrdersService],
+})
 class OrdersModule {}
-@Module({ imports: [forwardRef(() => OrdersModule)],
-  providers: [PaymentsService], exports: [PaymentsService] })
+@Module({
+  imports: [forwardRef(() => OrdersModule)],
+  providers: [PaymentsService],
+  exports: [PaymentsService],
+})
 class PaymentsModule {}
 // Provider cycle: @Inject(forwardRef(() => PaymentsService)) and vice versa.
 ```
@@ -691,9 +701,9 @@ constructor(@Inject(forwardRef(() => OrdersService))
 
 تفاوت Execution Context و ArgumentsHost در NestJS چیست؟
 
-ArgumentsHost اطلاعات آرگومان‌ها و نوع Transport رو در اختیار اجزا می‌ذاره و برای Exception Filter کاربرد داره. ExecutionContext از همون قابلیت‌ها استفاده می‌کنه و Metadata اضافه مربوط به Class و Handler رو می‌ده، به همین دلیل برای Guard و Interceptor مناسب‌تره.
+در NestJS، ArgumentsHost دسترسی به آرگومان‌های درخواست و نوع Context مثل HTTP، RPC و WebSocket رو فراهم می‌کنه و معمولاً در Exception Filter استفاده می‌شه. ExecutionContext از ArgumentsHost ارث‌بری می‌کنه و علاوه بر قابلیت‌های اون، با متدهای getClass() و getHandler() دسترسی به Controller و Handler جاری رو فراهم می‌کنه. به همین دلیل در Guard و Interceptor برای خواندن Metadata مربوط به Decoratorها و تصمیم‌گیری درباره رفتار درخواست کاربرد داره.
 
-**Example** RolesGuard به getHandler و getClass نیاز داره تا Metadata مربوط به Role رو Resolve کنه. ErrorFilter بیشتر از switchToHttp یا switchToRpc برای ساخت پاسخ خطا استفاده می‌کنه.
+**Example** در یک RolesGuard با استفاده از ExecutionContext و Reflector، نقش‌های تعریف‌شده توسط Decorator مربوط به @Roles() رو می‌خونم و دسترسی کاربر رو بررسی می‌کنم. اما در Exception Filter با استفاده از ArgumentsHost به Request و Response دسترسی پیدا می‌کنم تا پاسخ خطای مناسب برگردونم.
 
 **Follow-up** switchToHttp، switchToWs، getType و Reflector.
 
@@ -736,13 +746,15 @@ NestJS با Transport و ClientProxy ارتباط رو Abstraction می‌کنه
 **Example** در ثبت سفارش باید کم شدن موجودی، Insert سفارش و Outbox همگی Commit یا Rollback بشن. manager.getRepository(Order) و manager.getRepository(Inventory) در همون Callback استفاده می‌شن.
 
 ```ts
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inventory = manager.getRepository(Inventory);
-  const result = await inventory.createQueryBuilder()
-    .update().set({ available: () => 'available - 1' })
-    .where('id = :id AND available > 0', { id: productId })
+  const result = await inventory
+    .createQueryBuilder()
+    .update()
+    .set({ available: () => "available - 1" })
+    .where("id = :id AND available > 0", { id: productId })
     .execute();
-  if (result.affected !== 1) throw new Error('Out of stock');
+  if (result.affected !== 1) throw new Error("Out of stock");
   await manager.getRepository(Order).insert(order);
   await manager.getRepository(OutboxEvent).insert(event);
 });
@@ -789,7 +801,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const body = mapToSafeHttpError(error, ctx.getRequest().id);
-    this.adapterHost.httpAdapter.reply(ctx.getResponse(), body, body.statusCode);
+    this.adapterHost.httpAdapter.reply(
+      ctx.getResponse(),
+      body,
+      body.statusCode,
+    );
   }
 }
 // providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }]
@@ -849,9 +865,9 @@ EventEmitter برای ارتباط Event-based داخل یک Process کاربر�
 ```ts
 @Injectable()
 class OrderMetrics {
-  @OnEvent('order.created')
+  @OnEvent("order.created")
   record(event: { id: string }) {
-    console.log('order created', event.id);
+    console.log("order created", event.id);
   }
 }
 // Register EventEmitterModule.forRoot() and OrderMetrics provider.
@@ -907,7 +923,7 @@ getReports() { return this.reportsService.findAll(); }
 
 **Follow-up** Request Lifecycle، APP_GUARD، RxJS، Pipe و Exception Filter.
 
-## [JavaScript and TypeScript](topics/07-javascript.md)
+## [JavaScript and Node.js](topics/07-javascript.md)
 
 ### 088. How do JavaScript Proxy and Reflect work?
 
@@ -1389,7 +1405,7 @@ Promise.allSettled چیست و چه خروجی می‌دهد؟
 
 Promise.race چیست و آیا بازنده را Cancel می‌کند؟
 
-Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه rejected، نتیجه می‌ده. عملیات‌های بازنده خودکار Cancel نمی‌شن. Timeout واقعی نیاز به Cooperation API مثل AbortSignal داره.
+Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه rejected، نتیجه می‌ده. عملیات‌های بازنده خودکار Cancel نمی‌شن. Timeout واقعی نیاز به Cooperation API مثل AbortSignal داره. race با نخستین fulfilled یا rejected شدن هر ورودی settle می‌شود. روی iterable خالی promise pending باقی می‌ماند و عملیات دیگر خودکار cancel نمی‌شوند.
 
 **Example** برای deadline یک درخواست HTTP، race فقط زمان انتظار رو محدود می‌کنه. به fetch سیگنال لغو هم می‌دم.
 
@@ -1399,7 +1415,7 @@ Promise.race با اولین Promiseی که Settle بشه، چه fulfilled چه 
 
 Promise.any چیست و چه زمانی AggregateError می‌دهد؟
 
-Promise.any با اولین Fulfillment نتیجه موفق رو برمی‌گردونه، حتی اگر چند Promise زودتر Reject شده باشن. اگر همه ورودی‌ها Reject بشن، Promise خروجی با AggregateError شامل خطاهای ورودی رد می‌شه.
+Promise.any با اولین Fulfillment نتیجه موفق رو برمی‌گردونه، حتی اگر چند Promise زودتر Reject شده باشن. اگر همه ورودی‌ها Reject بشن، Promise خروجی با AggregateError شامل خطاهای ورودی رد می‌شه. Promise.any نخستین fulfilled value را برمی‌گرداند و rejectionهای اولیه را نادیده می‌گیرد. اگر همه رد شوند، AggregateError می‌دهد.
 
 **Example** برای خواندن اطلاعات عمومی از دو Endpoint مستقل، اولین پاسخ موفق رو می‌گیرم. برای عملیات دارای Side Effect مثل Payment موازی‌سازی بدون Idempotency خطرناکه.
 
@@ -1483,9 +1499,9 @@ PostgreSQL چهار سطح استاندارد Isolation رو قبول می‌ک�
 
 Cache Stampede و Penetration و Avalanche چیست؟
 
-اگر هزار نفر هم‌زمان بعد از انقضای یک کلید سراغ DB بروند stampede داریم. اگر مرتب چیزی رو بخواهند که اصلاً وجود ندارد penetration است. اگر تعداد زیادی کلید هم‌زمان از دست بروند avalanche است. برای هرکدام راه‌حل جدا لازم است.
+Cache Stampede زمانی است که انقضا یا حذف یک کلید پرمصرف باعث شود تعداد زیادی درخواست هم‌زمان برای بازسازی همان کلید به مبدأ برسند. Cache Penetration درخواست مکرر یا تصادفی برای داده ناموجود است که دائماً Miss تولید می‌کند. Cache Avalanche زمانی رخ می‌دهد که تعداد زیادی کلید تقریباً هم‌زمان منقضی شوند یا کل Cache از دسترس خارج شود و ناگهان بار DB بالا برود. برای Stampede از Singleflight، Lock محدود و Stale-While-Revalidate، برای Penetration از Negative Cache، اعتبارسنجی و Bloom Filter، و برای Avalanche از TTL Jitter، Warmup تدریجی و Admission Control استفاده می‌کنم. همه این روش‌ها باید با سقف Staleness، Capacity و پایش Hit/Miss و DB هماهنگ باشند.
 
-**Example** برای صفحهٔ محصول پربازدید بازسازی رو یکی می‌کنم، برای شناسهٔ ناموجود cache منفی کوتاه می‌ذارم و برای کلیدهای زیاد به TTL مقدار تصادفی اضافه می‌کنم.
+**Example** برای صفحه اصلی پربازدید فقط یک Refresh فعال می‌کنم؛ برای شناسه محصول ناموجود Cache منفی کوتاه دارم و TTL میلیون‌ها کلید را تصادفی پخش می‌کنم تا هم‌زمان منقضی نشوند.
 
 **Follow-up questions**
 
@@ -1520,11 +1536,11 @@ Strategy برای تغییر الگوریتم یا رفتار یک عملیات 
 
 فرق Worker Threads و Cluster و libuv چیست؟
 
-در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن.
+در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن. در Vertical Scaling منابع CPU و RAM یک Instance رو افزایش می‌دم و برای استفاده از Coreهای بیشتر باید از Process یا Worker مناسب استفاده کنم. در Horizontal Scaling تعداد Instanceها رو زیاد می‌کنم و ترافیک رو با Load Balancer بین آن‌ها توزیع می‌کنم. برای API Stateless، Session و داده پایدار رو خارج از حافظه محلی نگه می‌دارم تا هر Instance بتونه درخواست بعدی رو پاسخ بده. برای سرویس Stateful، مالکیت و جابه‌جایی State، Replication و Consistency باید جدا طراحی بشه. ظرفیت DB، Cache، Broker و Poolها رو هم بررسی می‌کنم، چون افزایش Instanceهای API ممکنه Bottleneck رو به Dependency منتقل کنه.
 
 **Example** برای گزارش‌گیری CPU-bound از Worker Pool محدود استفاده می‌کنم، اما برای سرویس HTTP پرترافیک چند Pod قرار می‌دم و Pool دیتابیس رو با تعداد Replicaها تنظیم می‌کنم. برای Query یا HTTP معمولی معمولاً Worker Thread اضافه لازم نیست.
 
-**Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC و Horizontal Scaling.
+**Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC، Vertical Scaling، Horizontal Scaling، Stateless و Stateful.
 
 ### 136. How do you stream multi-gigabyte files with bounded memory?
 
@@ -2044,7 +2060,7 @@ ABAC بر اساس Attributeهای Subject، Resource، Action و Environment ت
 
 ACL یا Access Control List چیست؟
 
-ACL برای یک Resource مشخص فهرست Principalها و Permissionهای اون‌ها رو نگه می‌داره. برای اشتراک‌گذاری دقیق Resource مناسب هست و در مقیاس زیاد باید Query و Revocation رو مدیریت کرد.
+ACL برای یک Resource مشخص فهرست Principalها و Permissionهای اون‌ها رو نگه می‌داره. برای اشتراک‌گذاری دقیق Resource مناسب هست و در مقیاس زیاد باید Query و Revocation رو مدیریت کرد. ACL لیستی از principalها و مجوزهای action مربوط به resource است. برای sharing مبتنی بر object مناسب است و بررسی inheritance یا deny به مدل بستگی دارد.
 
 **Example** در Document Service سند ۱۰۱ برای User A خواندنی و برای Group Finance قابل ویرایشه. Server ACL و Tenant رو بررسی می‌کنه.
 
@@ -2129,6 +2145,16 @@ Encryption با Key داده رو برای محرمانگی به Ciphertext تب
 **Example** برای نگه‌داری داده قابل بازیابی از AES-GCM و مدیریت Key استفاده می‌کنم؛ برای Password از Argon2id با Salt و برای انتقال Binary در JSON از Base64. برای بررسی اصالت پیام با Secret از HMAC کمک می‌گیرم.
 
 **Follow-up** AES-GCM، SHA-256، Argon2id، HMAC، Digital Signature و Base64url در JWT.
+
+### 2069. How do encryption, hashing, encoding and Base64 differ?
+
+تفاوت Encryption، Hashing، Encoding و Base64 چیست؟
+
+Encryption برای محرمانگی و بازیابی داده با کلید طراحی می‌شود. Hashing خروجی ثابت و یک‌طرفه برای Fingerprint یا بررسی یکپارچگی تولید می‌کند و برای Password باید الگوریتم اختصاصی مثل Argon2id استفاده شود. Encoding شکل نمایش داده را تغییر می‌دهد و معمولاً بدون کلید قابل برگشت است. Base64 یکی از روش‌های Encoding برای تبدیل Byteها به متن قابل حمل است و محافظت امنیتی فراهم نمی‌کند. برای یکپارچگی احراز هویت‌شده از MAC یا Signature مناسب استفاده می‌کنم و Hash تنها جلوی تغییر عمدی توسط مهاجم را تضمین نمی‌کند.
+
+**Example** اطلاعاتی که باید بازیابی شود Encrypt می‌شود، پسورد با Salt و Argon2id Hash می‌شود و نمایش فایل کوچک در JSON می‌تواند Base64 باشد.
+
+**Follow-up** encryption، hashing، encoding، Base64، Argon2id، confidentiality.
 
 ## [Testing](topics/15-testing.md)
 
@@ -2349,7 +2375,7 @@ Cherry-pick تغییرات Commit انتخابی رو روی Branch فعلی ا�
 
 Working Tree در Git چیست؟
 
-Working Tree همون فایل‌های Checkoutشده و تغییرات فعلی Developer هست. می‌تونه شامل تغییرات Tracked و فایل‌های جدید Untracked باشه. Git وضعیتش رو مقابل Index می‌سنجه.
+Working Tree همون فایل‌های Checkoutشده و تغییرات فعلی Developer هست. می‌تونه شامل تغییرات Tracked و فایل‌های جدید Untracked باشه. Git وضعیتش رو مقابل Index می‌سنجه. Working tree فایل‌های قابل مشاهده و ویرایش در دایرکتوری checkout است. تغییر این فایل‌ها تا زمان stage و commit در snapshot جدید ثبت نمی‌شود.
 
 **Example** git status وضعیت Working Tree، Index و Branch فعلی رو نشون می‌ده. قبل از Commit فایل‌های لازم رو Stage می‌کنم.
 
@@ -2359,7 +2385,7 @@ Working Tree همون فایل‌های Checkoutشده و تغییرات فعل�
 
 HEAD به چه چیزی اشاره می‌کند؟
 
-HEAD در حالت معمول Symbolic Ref به Branch فعلیه و Branch به Commit Tip اشاره می‌کنه. در Detached HEAD مستقیماً Commit مشخص رو نگه می‌داره.
+HEAD در حالت معمول Symbolic Ref به Branch فعلیه و Branch به Commit Tip اشاره می‌کنه. در Detached HEAD مستقیماً Commit مشخص رو نگه می‌داره. HEAD معمولاً symbolic ref به branch فعلی است و آن branch به commit اشاره می‌کند. در detached HEAD مستقیماً به commit اشاره می‌شود.
 
 **Example** git symbolic-ref HEAD در حالت معمول Ref Branch رو می‌ده و git rev-parse HEAD شناسه Commit رو.
 
@@ -2369,7 +2395,7 @@ HEAD در حالت معمول Symbolic Ref به Branch فعلیه و Branch به
 
 Branch در داخل Git چیست؟
 
-Branch یک Reference قابل جابه‌جایی به Commit هست. Commit جدید روی Branch فعلی باعث حرکت Ref می‌شه و ایجاد Branch به معنی کپی Repository نیست.
+Branch یک Reference قابل جابه‌جایی به Commit هست. Commit جدید روی Branch فعلی باعث حرکت Ref می‌شه و ایجاد Branch به معنی کپی Repository نیست. Branch یک ref قابل حرکت به commit است. ایجاد branch معمولاً فقط یک ref ایجاد می‌کند و checkout ممکن است فایل‌ها را تغییر دهد.
 
 **Example** git branch feature/payment فقط Ref جدید به Commit فعلی می‌سازه تا تاریخچه کار مستقل ادامه پیدا کنه.
 
@@ -2379,7 +2405,7 @@ Branch یک Reference قابل جابه‌جایی به Commit هست. Commit ج
 
 چه چیزی باعث Atomic بودن یک Commit می‌شود؟
 
-Commit Atomic یک تغییر منطقی مستقل با پیام روشن و ترجیحاً تست مرتبط هست. Review، Revert و Bisect رو ساده‌تر می‌کنه و از وابستگی پنهان میان اصلاحات جلوگیری می‌کنه.
+Commit Atomic یک تغییر منطقی مستقل با پیام روشن و ترجیحاً تست مرتبط هست. Review، Revert و Bisect رو ساده‌تر می‌کنه و از وابستگی پنهان میان اصلاحات جلوگیری می‌کنه. Commit اتمیک یک هدف منطقی مستقل، buildable و قابل review دارد. در صورت برگشت باید بتوان اثر همان تغییر را جدا کرد.
 
 **Example** اضافه کردن Endpoint سفارش و Fix نامرتبط Login رو دو Commit می‌کنم تا Rollback یکی دیگری رو خراب نکنه.
 
@@ -2389,7 +2415,7 @@ Commit Atomic یک تغییر منطقی مستقل با پیام روشن و ت
 
 دستور pick در Interactive Rebase چه کاری انجام می‌دهد؟
 
-pick در Interactive Rebase یعنی Commit در همون ترتیب یا ترتیب انتخابی دوباره روی Base اعمال بشه. Hash ممکنه به دلیل Parent جدید عوض بشه.
+pick در Interactive Rebase یعنی Commit در همون ترتیب یا ترتیب انتخابی دوباره روی Base اعمال بشه. Hash ممکنه به دلیل Parent جدید عوض بشه. pick patch commit انتخاب‌شده را در ترتیب جدید replay می‌کند. حتی با message ثابت ممکن است hash به دلیل parent جدید تغییر کند.
 
 **Example** در git rebase -i HEAD~3 برای Commit Feature اصلی pick رو نگه می‌دارم.
 
@@ -2399,7 +2425,7 @@ pick در Interactive Rebase یعنی Commit در همون ترتیب یا تر�
 
 reword چه چیزی را در Commit تغییر می‌دهد؟
 
-reword تغییرات Commit رو حفظ می‌کنه ولی Message رو برای ویرایش باز می‌کنه. تغییر Message Commit ID و در ادامه Parentهای Commitهای بعدی رو عوض می‌کنه.
+reword تغییرات Commit رو حفظ می‌کنه ولی Message رو برای ویرایش باز می‌کنه. تغییر Message Commit ID و در ادامه Parentهای Commitهای بعدی رو عوض می‌کنه. reword اجازه تغییر message commit را هنگام replay می‌دهد. تغییر message نیز hash را عوض می‌کند.
 
 **Example** Message مبهم WIP رو قبل PR به fix(order): validate quantity تغییر می‌دم.
 
@@ -2409,7 +2435,7 @@ reword تغییرات Commit رو حفظ می‌کنه ولی Message رو بر�
 
 تفاوت squash و fixup چیست؟
 
-squash و fixup تغییرات Commit رو با قبلی ترکیب می‌کنن. squash Message ترکیبی برای ویرایش می‌ده، fixup در حالت معمول Message اصلاحی رو حذف می‌کنه.
+squash و fixup تغییرات Commit رو با قبلی ترکیب می‌کنن. squash Message ترکیبی برای ویرایش می‌ده، fixup در حالت معمول Message اصلاحی رو حذف می‌کنه. squash commit را با قبلی ادغام و امکان ویرایش message ترکیبی را می‌دهد. fixup معمولی message commit fixup را کنار می‌گذارد.
 
 **Example** Feature اصلی و دو Commit اصلاح Typo رو با fixup ترکیب می‌کنم؛ اگر توضیح هر دو مهمه squash مناسب‌تره.
 
@@ -2419,7 +2445,7 @@ squash و fixup تغییرات Commit رو با قبلی ترکیب می‌کن�
 
 edit در Interactive Rebase چه اجازه‌ای می‌دهد؟
 
-edit در Interactive Rebase بعد از اعمال Commit متوقف می‌شه تا فایل‌ها یا Message رو تغییر بدم یا Commit رو Split کنم. بعد amend و rebase --continue اجرا می‌شه.
+edit در Interactive Rebase بعد از اعمال Commit متوقف می‌شه تا فایل‌ها یا Message رو تغییر بدم یا Commit رو Split کنم. بعد amend و rebase --continue اجرا می‌شه. edit rebase را بعد از replay commit متوقف می‌کند تا تغییر یا split انجام شود. بعد از stage و amend با continue پیش می‌روم.
 
 **Example** Commit بزرگ را برای جدا کردن Migration و Logic در Branch شخصی Split می‌کنم.
 
@@ -2429,7 +2455,7 @@ edit در Interactive Rebase بعد از اعمال Commit متوقف می‌ش�
 
 force-with-lease چه چیزی را بررسی می‌کند؟
 
-force-with-lease فقط اگر Remote Ref هنوز به Expected Revision اشاره کنه اجازه Non-fast-forward Push می‌ده. از حذف تغییر غیرمنتظره جلوگیری می‌کنه ولی جای Review و هماهنگی History نیست.
+force-with-lease فقط اگر Remote Ref هنوز به Expected Revision اشاره کنه اجازه Non-fast-forward Push می‌ده. از حذف تغییر غیرمنتظره جلوگیری می‌کنه ولی جای Review و هماهنگی History نیست. force-with-lease یک شرط درباره مقدار جاری remote ref اعمال می‌کند و در صورت ناسازگاری از overwrite جلوگیری می‌کند. expected revision مهم است.
 
 **Example** در Branch شخصی Rebaseشده، Push با Lease رد می‌شه اگر همکار بعد از Expected Ref تغییر داده باشه.
 
@@ -2439,7 +2465,7 @@ force-with-lease فقط اگر Remote Ref هنوز به Expected Revision اشا
 
 چرا در تاریخچه مشترک از revert استفاده می‌کنیم؟
 
-Revert یک Commit جدید برای معکوس‌کردن اثر Commit قبلی می‌سازه و History مشترک رو حفظ می‌کنه. بنابراین همکارها می‌تونن تغییر رو Fetch و Trace کنن.
+Revert یک Commit جدید برای معکوس‌کردن اثر Commit قبلی می‌سازه و History مشترک رو حفظ می‌کنه. بنابراین همکارها می‌تونن تغییر رو Fetch و Trace کنن. Revert یک commit معکوس ایجاد می‌کند و ancestry مشترک حفظ می‌شود. به همین دلیل برای تاریخچه منتشرشده قابل پیگیری است.
 
 **Example** بعد از Deploy Feature خراب به main، git revert <hash> رو در PR و با تست سازگاری منتشر می‌کنم.
 
@@ -2449,7 +2475,7 @@ Revert یک Commit جدید برای معکوس‌کردن اثر Commit قبل�
 
 Reflog چیست؟
 
-Reflog تغییرهای قبلی Refهای محلی مثل HEAD و Branch Tip رو ثبت می‌کنه. برای یافتن Commit قبل از Reset یا Rebase مفیده، حتی وقتی Ref فعلی به اون Commit اشاره نداره.
+Reflog تغییرهای قبلی Refهای محلی مثل HEAD و Branch Tip رو ثبت می‌کنه. برای یافتن Commit قبل از Reset یا Rebase مفیده، حتی وقتی Ref فعلی به اون Commit اشاره نداره. Reflog تغییر موقعیت refها مثل HEAD را به شکل محلی ثبت می‌کند. commitهای از دسترس branch خارج‌شده ممکن است موقتاً قابل یافتن باشند.
 
 **Example** git reflog و git show HEAD@{2} رو بررسی و با git branch recovery <hash> Commit رو حفظ می‌کنم.
 
@@ -2463,7 +2489,7 @@ git reflog --date=iso
 
 چرا git bisect سریع است؟
 
-Bisect فاصله Commit خوب و خراب رو با انتخاب Commit میانی نصف می‌کنه. اگر رفتار Test بین دو نقطه قابل تشخیص باشه، تعداد بررسی‌ها تقریباً Logarithmic می‌شه.
+Bisect فاصله Commit خوب و خراب رو با انتخاب Commit میانی نصف می‌کنه. اگر رفتار Test بین دو نقطه قابل تشخیص باشه، تعداد بررسی‌ها تقریباً Logarithmic می‌شه. Bisect با انتخاب commitهای میانی تعداد آزمون‌ها را در حالت مناسب تقریبا لگاریتمی می‌کند. وجود good و bad و predicate پایدار لازم است.
 
 **Example** git bisect start، git bisect bad، git bisect good <known-good> و git bisect run npm test ... برای یافتن منشأ Regression.
 
@@ -2473,7 +2499,7 @@ Bisect فاصله Commit خوب و خراب رو با انتخاب Commit میا
 
 تفاوت Lightweight Tag و Annotated Tag چیست؟
 
-Lightweight Tag فقط Ref به Object هست. Annotated Tag یک Git Object با Message، Tagger و در صورت نیاز Signature داره. برای Release رسمی Annotated یا Signed Tag مناسبه.
+Lightweight Tag فقط Ref به Object هست. Annotated Tag یک Git Object با Message، Tagger و در صورت نیاز Signature داره. برای Release رسمی Annotated یا Signed Tag مناسبه. Lightweight tag تنها ref است و annotated tag object شامل tagger، زمان، message و امکان امضا ایجاد می‌کند.
 
 **Example** git tag -a v1.4.0 -m 'Release 1.4.0' و Publish Artifact مربوط به همون Commit.
 
@@ -2613,7 +2639,7 @@ git push --force-with-lease
 
 Blob در Git چیست؟
 
-Blob محتوای یک فایل رو به شکل Object ذخیره می‌کنه و نام فایل یا Path رو نداره. شناسه Blob از نوع، اندازه و محتوا محاسبه می‌شه؛ فایل‌های دارای محتوای یکسان می‌تونن به همون Blob اشاره کنن.
+Blob محتوای یک فایل رو به شکل Object ذخیره می‌کنه و نام فایل یا Path رو نداره. شناسه Blob از نوع، اندازه و محتوا محاسبه می‌شه؛ فایل‌های دارای محتوای یکسان می‌تونن به همون Blob اشاره کنن. Blob محتوای فایل را بدون نام و مسیر ذخیره می‌کند و با object ID شناخته می‌شود. نام فایل در tree ثبت است.
 
 **Example** با git hash-object src/app.ts شناسه Blob محتوای فایل رو بررسی می‌کنم. تغییر نام بدون تغییر محتوا لزوماً Blob جدید نمی‌سازه.
 
@@ -2623,7 +2649,7 @@ Blob محتوای یک فایل رو به شکل Object ذخیره می‌کنه
 
 Tree در Git چیست؟
 
-Tree ساختار یک دایرکتوری رو ثبت می‌کنه. برای هر Entry نام، Mode و شناسه Blob یا Tree زیرشاخه رو نگه می‌داره. Commit به Tree ریشه Snapshot اشاره می‌کنه.
+Tree ساختار یک دایرکتوری رو ثبت می‌کنه. برای هر Entry نام، Mode و شناسه Blob یا Tree زیرشاخه رو نگه می‌داره. Commit به Tree ریشه Snapshot اشاره می‌کنه. Tree فهرست entryهای شامل نام، mode و object ID یک blob، tree یا gitlink را دارد. این ساختار snapshot دایرکتوری را می‌سازد.
 
 **Example** git ls-tree HEAD رو برای دیدن Objectهای دایرکتوری ریشه Commit اجرا می‌کنم.
 
@@ -2633,7 +2659,7 @@ Tree ساختار یک دایرکتوری رو ثبت می‌کنه. برای ه
 
 Commit Object در Git چیست؟
 
-Commit به Tree مربوط به Snapshot، Parentهای قبلی، Author، Committer و Message اشاره می‌کنه. چون شناسه از این محتوا ساخته می‌شه، تغییر Parent یا Message شناسه جدید ایجاد می‌کنه.
+Commit به Tree مربوط به Snapshot، Parentهای قبلی، Author، Committer و Message اشاره می‌کنه. چون شناسه از این محتوا ساخته می‌شه، تغییر Parent یا Message شناسه جدید ایجاد می‌کنه. Commit object به root tree و parentها همراه author، committer، timestamp و message اشاره دارد. merge commit می‌تواند چند parent داشته باشد.
 
 **Example** git cat-file -p HEAD اطلاعات Commit و Tree رو نشون می‌ده. در Merge Commit معمولاً دو Parent داریم.
 
@@ -2643,7 +2669,7 @@ Commit به Tree مربوط به Snapshot، Parentهای قبلی، Author، Com
 
 Tag در Git چیست؟
 
-Tag برای علامت‌گذاری یک Object مشخص مثل نسخه منتشرشده استفاده می‌شه. Lightweight Tag فقط Ref هست ولی Annotated Tag یک Object جدا با Tagger، Message و Target داره و می‌تونه امضاشده باشه.
+Tag برای علامت‌گذاری یک Object مشخص مثل نسخه منتشرشده استفاده می‌شه. Lightweight Tag فقط Ref هست ولی Annotated Tag یک Object جدا با Tagger، Message و Target داره و می‌تونه امضاشده باشه. Annotated tag object شامل هدف، نوع، نام tag، tagger و message و گاهی signature است. lightweight tag تنها ref است.
 
 **Example** برای انتشار v2.3.0 از git tag -a v2.3.0 -m 'Release 2.3.0' استفاده می‌کنم و CI رو به همون Commit/Image وصل می‌کنم.
 
@@ -2653,7 +2679,7 @@ Tag برای علامت‌گذاری یک Object مشخص مثل نسخه منت
 
 Cherry-pick در Git چیست و چه زمانی استفاده می‌شود؟
 
-cherry-pick اثر تغییر Commit مشخص رو روی Branch فعلی اعمال می‌کنه و معمولاً Commit جدید با Parent و Hash جدید می‌سازه. برای Backport مناسب هست و ممکنه Conflict ایجاد کنه.
+cherry-pick اثر تغییر Commit مشخص رو روی Branch فعلی اعمال می‌کنه و معمولاً Commit جدید با Parent و Hash جدید می‌سازه. برای Backport مناسب هست و ممکنه Conflict ایجاد کنه. Cherry-pick تغییر یک commit را روی HEAD فعلی اعمال و معمولاً commit تازه می‌سازد. ممکن است conflict یا تغییر hash رخ دهد.
 
 **Example** برای اصلاح امنیتی روی release/2.x، Commit اصلاحی main رو با git cherry-pick -x <hash> منتقل می‌کنم و تست نسخه قدیمی رو اجرا می‌کنم.
 
@@ -2663,7 +2689,7 @@ cherry-pick اثر تغییر Commit مشخص رو روی Branch فعلی اعم
 
 دستور squash در Interactive Rebase چه کاری انجام می‌دهد؟
 
-squash تغییرات Commit فعلی رو با Commit قبلی ترکیب می‌کنه و امکان ویرایش Commit Message ترکیبی رو می‌ده. نتیجه Commit جدید با شناسه جدیده و برای مرتب‌سازی تاریخچه Branch شخصی قبل PR کاربرد داره.
+squash تغییرات Commit فعلی رو با Commit قبلی ترکیب می‌کنه و امکان ویرایش Commit Message ترکیبی رو می‌ده. نتیجه Commit جدید با شناسه جدیده و برای مرتب‌سازی تاریخچه Branch شخصی قبل PR کاربرد داره. در interactive rebase، squash تغییر commit را با commit قبلی ترکیب می‌کند و message نهایی قابل ویرایش است. ترتیب مهم است.
 
 **Example** در git rebase -i HEAD~3، Commit اول pick و دو Commit اصلاحی squash می‌شن تا یک تغییر منطقی باقی بمونه.
 
@@ -2683,7 +2709,7 @@ fixup مثل squash تغییرات Commit رو با قبلی ترکیب می‌�
 
 دستور drop در Interactive Rebase چیست؟
 
-drop یک Commit رو از فهرست Rebase حذف می‌کنه تا اثر اون در Series جدید دوباره اعمال نشه. چون Commitهای بعدی ممکنه به تغییرش وابسته باشن، نتیجه نهایی رو با Diff و Test بررسی می‌کنم.
+drop یک Commit رو از فهرست Rebase حذف می‌کنه تا اثر اون در Series جدید دوباره اعمال نشه. چون Commitهای بعدی ممکنه به تغییرش وابسته باشن، نتیجه نهایی رو با Diff و Test بررسی می‌کنم. drop commit انتخاب‌شده را از سری replay کنار می‌گذارد. commitهای بعدی که به تغییر آن وابسته‌اند ممکن است conflict ایجاد کنند.
 
 **Example** یک Commit موقت Debug Log در Branch شخصی دارم و با drop حذفش می‌کنم. اگر تاریخچه منتشر شده باشه با تیم هماهنگ می‌کنم.
 

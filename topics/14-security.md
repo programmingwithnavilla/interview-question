@@ -80,7 +80,7 @@ return repository.createQueryBuilder('u')
 
 چه زمانی احراز هویت مجدد و قوی‌تر لازم است؟
 
-> Step-up Authentication یعنی برای عملیات پرریسک سطح اطمینان هویت رو دوباره بالا ببریم، حتی اگر Session معتبر باشه. معیار می‌تونه حساسیت Action، Device جدید یا زمان آخرین MFA باشه.
+> Step-up Authentication یعنی برای عملیات پرریسک سطح اطمینان هویت رو دوباره بالا ببریم، حتی اگر Session معتبر باشه. معیار می‌تونه حساسیت Action، Device جدید یا زمان آخرین MFA باشه. Step-up برای عملیاتی با اثر حساس یا افزایش ریسک، احراز هویت تازه و قوی‌تر درخواست می‌کند. سطح اطمینان session و زمان آخرین احراز هویت را بررسی می‌کنم.
 
 **Example** برای اضافه کردن حساب بانکی مقصد بعد از Login عادی، MFA یا Passkey جدید درخواست می‌کنم.
 
@@ -90,7 +90,7 @@ return repository.createQueryBuilder('u')
 
 چه چیزی عامل‌های احراز هویت را مستقل می‌کند؟
 
-> فاکتورهای MFA باید تا حد ممکن مستقل باشن تا افشای یک Factor همه کنترل‌ها رو بی‌اثر نکنه. Knowledge، Possession و Inherence دسته‌های رایجن. دو Password هر دو Knowledge هستن.
+> فاکتورهای MFA باید تا حد ممکن مستقل باشن تا افشای یک Factor همه کنترل‌ها رو بی‌اثر نکنه. Knowledge، Possession و Inherence دسته‌های رایجن. دو Password هر دو Knowledge هستن. عامل‌ها باید بر مبنای دسته مستقل مانند دانستن، داشتن یا ویژگی زیستی باشند تا افشای یک عامل موجب افشای عامل دیگر نشود.
 
 **Example** Password و Hardware Security Key مستقل‌تر از Password و PIN مشابه روی همون Session هستن.
 
@@ -100,7 +100,7 @@ return repository.createQueryBuilder('u')
 
 چرا ورود مقاوم به Phishing را پشتیبانی کنیم؟
 
-> Phishing-resistant Authentication از روش‌هایی مثل WebAuthn استفاده می‌کنه که Credential به Origin معتبر و Challenge وابسته‌ست و Secret قابل کپی برای سایت جعلی ارسال نمی‌شه.
+> Phishing-resistant Authentication از روش‌هایی مثل WebAuthn استفاده می‌کنه که Credential به Origin معتبر و Challenge وابسته‌ست و Secret قابل کپی برای سایت جعلی ارسال نمی‌شه. روش‌هایی با اتصال cryptographic به origin مانند WebAuthn در برابر سرقت credential توسط سایت مشابه مقاوم‌اند. مسیر recovery هم اهمیت دارد.
 
 **Example** برای ادمین مالی Passkey یا Security Key با رویه بازیابی امن فعال می‌کنم.
 
@@ -110,7 +110,7 @@ return repository.createQueryBuilder('u')
 
 چرا مسیر بازیابی حساب به‌اندازه ورود نیاز به محافظت دارد؟
 
-> Account Recovery مسیر جایگزین ورود محسوب می‌شه، پس اگر ضعیف‌تر باشه مهاجم MFA رو از همین مسیر دور می‌زنه. Recovery باید تأیید هویت، Rate Limit، Audit و Session Revocation مناسب داشته باشه.
+> Account Recovery مسیر جایگزین ورود محسوب می‌شه، پس اگر ضعیف‌تر باشه مهاجم MFA رو از همین مسیر دور می‌زنه. Recovery باید تأیید هویت، Rate Limit، Audit و Session Revocation مناسب داشته باشه. Recovery می‌تواند حساب را بدون مسیر login معمولی دوباره در اختیار فرد قرار دهد. اثبات مالکیت، محدودیت نرخ و اعلان تغییر حساس اهمیت دارند.
 
 **Example** برای بازیابی حساب ادمین Banking کنترل اضافی و Notification به کانال قبلی می‌ذارم.
 
@@ -120,7 +120,7 @@ return repository.createQueryBuilder('u')
 
 چطور قابل اعتماد بودن فرایند ورود را اندازه بگیریم؟
 
-> Reliability ورود رو با نرخ موفقیت Login معتبر، Latency، Errorهای Provider و Failureهای MFA می‌سنجم. تلاش نامعتبر مهاجم رو از خطای زیرساخت جدا می‌کنم تا Alert معنی‌دار باشه.
+> Reliability ورود رو با نرخ موفقیت Login معتبر، Latency، Errorهای Provider و Failureهای MFA می‌سنجم. تلاش نامعتبر مهاجم رو از خطای زیرساخت جدا می‌کنم تا Alert معنی‌دار باشه. موفقیت login، latency، خطای provider و نرخ challenge ناموفق را جدا بر اساس مسیر و شرایط بررسی می‌کنم. telemetry شامل credential نمی‌شود.
 
 **Example** اگر Login success افت کرد، Trace IdP و DB، 5xx و Latency رو بررسی می‌کنم بدون ثبت Password یا Token.
 
@@ -140,7 +140,7 @@ return repository.createQueryBuilder('u')
 
 Salt در هش گذرواژه چه کاربردی دارد؟
 
-> Salt مقدار تصادفی و یکتا برای هر Password Hash هست که باعث می‌شه پسورد یکسان Hash متفاوت داشته باشه و Rainbow Table مشترک مفید نباشه. Salt محرمانه نیست و می‌تونه همراه Hash ذخیره بشه.
+> Salt مقدار تصادفی و یکتا برای هر Password Hash هست که باعث می‌شه پسورد یکسان Hash متفاوت داشته باشه و Rainbow Table مشترک مفید نباشه. Salt محرمانه نیست و می‌تونه همراه Hash ذخیره بشه. Salt تصادفی و یکتا باعث می‌شود رمز یکسان hash یکسان نداشته باشد و precomputation مشترک بی‌اثرتر شود. Salt همراه hash نگه داشته می‌شود.
 
 **Example** دو کاربر Password مشابه دارن ولی Library برای هر کدوم Salt جدید تولید می‌کنه.
 
@@ -150,7 +150,7 @@ Salt در هش گذرواژه چه کاربردی دارد؟
 
 چطور تنظیمات هش گذرواژه قدیمی را ارتقا دهیم؟
 
-> پارامتر Password Hash رو نسخه‌بندی می‌کنم و در Login موفق اگر Hash با Cost یا Algorithm قدیمی ساخته شده، در همون فرصت Rehash می‌کنم. برای انتقال امن Migration بدون دسترسی به Plaintext رایجه.
+> پارامتر Password Hash رو نسخه‌بندی می‌کنم و در Login موفق اگر Hash با Cost یا Algorithm قدیمی ساخته شده، در همون فرصت Rehash می‌کنم. برای انتقال امن Migration بدون دسترسی به Plaintext رایجه. پارامترهای الگوریتم را همراه hash ذخیره می‌کنم و پس از verify موفق با تنظیمات جدید rehash می‌کنم. هزینه را روی سخت‌افزار واقعی می‌سنجم.
 
 **Example** حساب‌های bcrypt پس از Login موفق به Argon2id منتقل می‌شن و برای حساب‌های غیرفعال Policy Reset تعریف می‌کنم.
 
@@ -160,7 +160,7 @@ Salt در هش گذرواژه چه کاربردی دارد؟
 
 چرا استفاده از Password Manager را پشتیبانی کنیم؟
 
-> Password Manager کمک می‌کنه کاربر Password طولانی و یکتا برای هر سرویس داشته باشه. مانع Paste یا Autofill نمی‌شم و از قواعد مؤثر Password Policy و MFA استفاده می‌کنم.
+> Password Manager کمک می‌کنه کاربر Password طولانی و یکتا برای هر سرویس داشته باشه. مانع Paste یا Autofill نمی‌شم و از قواعد مؤثر Password Policy و MFA استفاده می‌کنم. Password manager تولید credential قوی و یکتا و کاهش reuse را تسهیل می‌کند. فرم باید paste و autofill استاندارد را پشتیبانی کند.
 
 **Example** در فرم Login اجازه Paste هست و Password از Log و Analytics حذف می‌شه.
 
@@ -170,7 +170,7 @@ Salt در هش گذرواژه چه کاربردی دارد؟
 
 چه اطلاعاتی هرگز در Telemetry احراز هویت ثبت نشوند؟
 
-> Password، Token، API Key، Session Cookie و داده حساس نباید وارد Telemetry معمول بشن. Redaction در ورودی Logging و Collector انجام می‌دم و Sampleهای خطا رو بازبینی می‌کنم.
+> Password، Token، API Key، Session Cookie و داده حساس نباید وارد Telemetry معمول بشن. Redaction در ورودی Logging و Collector انجام می‌دم و Sampleهای خطا رو بازبینی می‌کنم. Password، token، session ID، recovery secret و داده حساس مشابه از log، trace و error report حذف یا redact می‌شوند.
 
 **Example** در Logger NestJS Authorization و Cookie Header حذف می‌شن و فقط requestId و Error Code ثبت می‌شن.
 
@@ -180,7 +180,7 @@ Salt در هش گذرواژه چه کاربردی دارد؟
 
 چرا پاسخ درخواست بازنشانی رمز را کلی و یکسان بدهیم؟
 
-> پاسخ Reset عمومی مانع Account Enumeration از تفاوت Message یا Status می‌شه. زمان پاسخ و Rate Limit هم باید طوری طراحی بشن که وضعیت وجود حساب به شکل ساده لو نره.
+> پاسخ Reset عمومی مانع Account Enumeration از تفاوت Message یا Status می‌شه. زمان پاسخ و Rate Limit هم باید طوری طراحی بشن که وضعیت وجود حساب به شکل ساده لو نره. پیام و status و در حد امکان الگوی پاسخ مشابه باعث محدود شدن account enumeration می‌شود. پردازش ارسال خارج از مسیر پاسخ کمک می‌کند.
 
 **Example** برای ایمیل موجود و ناموجود پاسخ 202 با متن یکسان می‌دم؛ ارسال فقط در صورت وجود حساب در Background انجام می‌شه.
 
@@ -190,7 +190,7 @@ Salt در هش گذرواژه چه کاربردی دارد؟
 
 Reset Token به چه اطلاعاتی وابسته باشد؟
 
-> Reset Token باید تصادفی، کوتاه‌عمر و وابسته به Account، Purpose و یک بار استفاده باشه. Hash Token رو ذخیره می‌کنم تا DB leak مستقیم Token قابل استفاده نده.
+> Reset Token باید تصادفی، کوتاه‌عمر و وابسته به Account، Purpose و یک بار استفاده باشه. Hash Token رو ذخیره می‌کنم تا DB leak مستقیم Token قابل استفاده نده. Token با entropy کافی به حساب، هدف reset و تاریخ انقضا متصل می‌شود و نسخه hash شده سمت سرور نگه داشته می‌شود.
 
 **Example** در درخواست Reset، tokenHash و expiresAt برای userId ذخیره می‌شه و فقط همان Flow قادر به Consume هست.
 
@@ -200,7 +200,7 @@ Reset Token به چه اطلاعاتی وابسته باشد؟
 
 چطور استفاده یک‌باره از Reset Token را تضمین کنیم؟
 
-> Consume کردن Reset Token باید با شرط unused و expiry در یک عملیات اتمیک انجام بشه تا درخواست همزمان نتونه دوبار از Token استفاده کنه.
+> Consume کردن Reset Token باید با شرط unused و expiry در یک عملیات اتمیک انجام بشه تا درخواست همزمان نتونه دوبار از Token استفاده کنه. مصرف token باید atomic و هم‌زمان با تغییر credential یا state مربوط انجام شود. check و update جداگانه race ایجاد می‌کنند.
 
 **Example** UPDATE روی Reset Token با WHERE used_at IS NULL و expires_at > now اجرا و تغییر Password در همون Transaction انجام می‌شه.
 
@@ -210,7 +210,7 @@ Reset Token به چه اطلاعاتی وابسته باشد؟
 
 بعد از تغییر رمز با نشست‌های فعال چه کنیم؟
 
-> بعد از Reset Password باید Session و Refresh Tokenهای قبلی طبق ریسک و Policy ابطال بشن، چون ممکنه دست مهاجم باشن. کاربر رو از تغییر مطلع می‌کنم و Access Token کوتاه‌عمر کمک می‌کنه.
+> بعد از Reset Password باید Session و Refresh Tokenهای قبلی طبق ریسک و Policy ابطال بشن، چون ممکنه دست مهاجم باشن. کاربر رو از تغییر مطلع می‌کنم و Access Token کوتاه‌عمر کمک می‌کنه. پس از reset ناشی از احتمال compromise، sessionهای قبلی و refresh tokenها را طبق سیاست امنیتی revoke می‌کنم و به کاربر اعلان می‌دهم.
 
 **Example** Session store حساب رو حذف و Token Familyها رو Revoke می‌کنم. برای عملیات حساس Session Version کنترل می‌شه.
 
@@ -220,7 +220,7 @@ Reset Token به چه اطلاعاتی وابسته باشد؟
 
 چرا ارسال پیام بازیابی رمز را Rate Limit کنیم؟
 
-> Rate Limit درخواست Reset به ازای Account و IP جلوی Spam، Abuse و مصرف سرویس Email/SMS رو می‌گیره. پاسخ عمومی و Backoff مناسب مانع Enumeration ساده می‌شه.
+> Rate Limit درخواست Reset به ازای Account و IP جلوی Spam، Abuse و مصرف سرویس Email/SMS رو می‌گیره. پاسخ عمومی و Backoff مناسب مانع Enumeration ساده می‌شه. محدودیت حساب، IP و سایر شاخص‌های abuse از ایمیل یا SMS bombing و هزینه بی‌دلیل جلوگیری می‌کند. پیام پاسخ همچنان عمومی است.
 
 **Example** برای هر Account تعداد ارسال محدود و فاصله زمانی بین Emailها می‌ذارم ولی راه Recovery مشروع رو حفظ می‌کنم.
 
@@ -230,7 +230,7 @@ Reset Token به چه اطلاعاتی وابسته باشد؟
 
 پراپرتی HttpOnly کوکی از چه چیزی محافظت می‌کند؟
 
-> HttpOnly مانع دسترسی مستقیم JavaScript مرورگر به Cookie از document.cookie می‌شه. Cookie همچنان همراه Request ارسال می‌شه، پس XSS می‌تونه Action انجام بده و CSRF هم باید کنترل بشه.
+> HttpOnly مانع دسترسی مستقیم JavaScript مرورگر به Cookie از document.cookie می‌شه. Cookie همچنان همراه Request ارسال می‌شه، پس XSS می‌تونه Action انجام بده و CSRF هم باید کنترل بشه. HttpOnly مانع دسترسی JavaScript عادی به مقدار Cookie می‌شود. مرورگر همچنان cookie را به درخواست واجد شرایط پیوست می‌کند.
 
 **Example** Session Cookie رو HttpOnly و Secure می‌ذارم و برای تغییر State CSRF Token بررسی می‌کنم.
 
@@ -244,7 +244,7 @@ Set-Cookie: session=OPAQUE_VALUE; Secure; HttpOnly; SameSite=Lax; Path=/
 
 پراپرتی Secure کوکی چه چیزی را الزام می‌کند؟
 
-> Secure به مرورگر می‌گه Cookie فقط از طریق اتصال امن ارسال بشه، با استثناهای محیط localhost در بعضی Browserها. برای Session تولیدی HTTPS لازمه.
+> Secure به مرورگر می‌گه Cookie فقط از طریق اتصال امن ارسال بشه، با استثناهای محیط localhost در بعضی Browserها. برای Session تولیدی HTTPS لازمه. Secure ارسال cookie را به کانال امن و قواعد ویژه محیط محلی محدود می‌کند. HTTPS انتها به انتها و HSTS مرتبط‌اند.
 
 **Example** Cookie ورود Production با Secure تنظیم می‌شه و Gateway درخواست HTTP رو به HTTPS هدایت می‌کنه.
 
@@ -254,7 +254,7 @@ Set-Cookie: session=OPAQUE_VALUE; Secure; HttpOnly; SameSite=Lax; Path=/
 
 SameSite چه رفتاری را کنترل می‌کند؟
 
-> SameSite مشخص می‌کنه Cookie در Context Cross-site چطور ارسال بشه. Strict محدودترین، Lax برای برخی Navigation امن و None برای Cross-site همراه Secure استفاده می‌شه. Site و Origin مفاهیم یکسانی نیستن.
+> SameSite مشخص می‌کنه Cookie در Context Cross-site چطور ارسال بشه. Strict محدودترین، Lax برای برخی Navigation امن و None برای Cross-site همراه Secure استفاده می‌شه. Site و Origin مفاهیم یکسانی نیستن. SameSite رفتار ارسال cookie در درخواست‌های cross-site را مطابق Strict، Lax یا None کنترل می‌کند. انتخاب mode به جریان login و CSRF وابسته است.
 
 **Example** برای Session پنل Lax و CSRF Token می‌ذارم. Flow SSO ممکنه تنظیم متفاوتی نیاز داشته باشه.
 
@@ -264,7 +264,7 @@ SameSite چه رفتاری را کنترل می‌کند؟
 
 چرا بعد از Login شناسه Session را عوض کنیم؟
 
-> Session Rotation بعد از Login یا Privilege Change جلوی Session Fixation رو می‌گیره. شناسه قبلی نباید بعد از Authenticate شدن ارزش Session جدید رو داشته باشه.
+> Session Rotation بعد از Login یا Privilege Change جلوی Session Fixation رو می‌گیره. شناسه قبلی نباید بعد از Authenticate شدن ارزش Session جدید رو داشته باشه. پس از تغییر سطح دسترسی، شناسه جدید مانع باقی ماندن session ID از قبل تعیین‌شده می‌شود. شناسه پیشین باید invalid شود.
 
 **Example** Session ناشناس سبد خرید رو بعد Login با ID تازه و حفظ داده لازم جایگزین می‌کنم.
 
@@ -274,7 +274,7 @@ SameSite چه رفتاری را کنترل می‌کند؟
 
 تفاوت Absolute Timeout و Idle Timeout در Session چیست؟
 
-> Absolute Timeout حداکثر طول عمر Session رو حتی با فعالیت مداوم مشخص می‌کنه. Idle Timeout بعد از مدت بی‌فعالیتی Session رو منقضی می‌کنه. ترکیب هر دو برای سطح ریسک مناسب مفیده.
+> Absolute Timeout حداکثر طول عمر Session رو حتی با فعالیت مداوم مشخص می‌کنه. Idle Timeout بعد از مدت بی‌فعالیتی Session رو منقضی می‌کنه. ترکیب هر دو برای سطح ریسک مناسب مفیده. Idle timeout با عدم فعالیت و absolute timeout با حداکثر عمر جلسه کار می‌کند. ترکیب آن‌ها پنجره سوءاستفاده را محدود می‌کند.
 
 **Example** برای Admin Panel بعد از ۱۵ دقیقه Idle و سقف زمانی Policy سازمان Reauthentication نیاز داریم.
 
@@ -294,7 +294,7 @@ SameSite چه رفتاری را کنترل می‌کند؟
 
 Refresh Token Rotation چیست؟
 
-> Refresh Rotation یعنی با هر استفاده موفق یک Refresh Token جدید صادر و قبلی نامعتبر بشه. State Token Family سمت Server برای تشخیص Reuse و Revoke نگه‌داری می‌شه.
+> Refresh Rotation یعنی با هر استفاده موفق یک Refresh Token جدید صادر و قبلی نامعتبر بشه. State Token Family سمت Server برای تشخیص Reuse و Revoke نگه‌داری می‌شه. Refresh rotation با هر استفاده، refresh token جدید صادر و قبلی را مصرف‌شده می‌کند. reuse detection و سیاست token family ضروری هستند.
 
 **Example** در Transaction، tokenHash قبلی با usedAt علامت‌گذاری و Refresh جدید ایجاد می‌شه.
 
@@ -314,7 +314,7 @@ Refresh Token Rotation چیست؟
 
 چطور درخواست‌های هم‌زمان Refresh را مدیریت کنیم؟
 
-> دو Refresh همزمان ممکنه یک Token قدیمی رو مصرف کنن. Server باید Compare-and-set یا Lock داشته باشه تا فقط یکی موفق بشه. Client می‌تونه Single-flight Refresh داشته باشه تا Race مشروع کم بشه.
+> دو Refresh همزمان ممکنه یک Token قدیمی رو مصرف کنن. Server باید Compare-and-set یا Lock داشته باشه تا فقط یکی موفق بشه. Client می‌تونه Single-flight Refresh داشته باشه تا Race مشروع کم بشه. دو refresh هم‌زمان با token یکسان می‌توانند race ایجاد کنند. سمت client refresh را single-flight و سمت سرور rotation را atomic می‌کنم.
 
 **Example** اگر ۵ API همزمان 401 گرفتن، یک Refresh مشترک انجام و بعد درخواست‌ها با Access جدید Retry می‌شن.
 
@@ -324,7 +324,7 @@ Refresh Token Rotation چیست؟
 
 Credential اپ موبایل را کجا نگه داریم؟
 
-> Credential موبایل رو در Secure Storage سیستم‌عامل مثل Keychain/Keystore نگه می‌دارم و از ذخیره Plaintext در Log یا فایل عمومی پرهیز می‌کنم. Access کوتاه‌عمر و Revoke سمت Server هم لازمه.
+> Credential موبایل رو در Secure Storage سیستم‌عامل مثل Keychain/Keystore نگه می‌دارم و از ذخیره Plaintext در Log یا فایل عمومی پرهیز می‌کنم. Access کوتاه‌عمر و Revoke سمت Server هم لازمه. Credential حساس را با امکانات حفاظت‌شده سیستم‌عامل و کنترل عمر token نگه می‌دارم. از log و storage عمومی جلوگیری می‌کنم.
 
 **Example** Refresh Token در Secure Storage و Access Token در حافظه نگه‌داری می‌شه طبق Threat Model دستگاه.
 
@@ -334,7 +334,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 چرا Claim مربوط به audience در JWT را بررسی کنیم؟
 
-> Audience مشخص می‌کنه Token برای کدوم Resource یا API صادر شده. API باید aud موردانتظار رو Validate کنه تا Token معتبر یک سرویس دیگر قابل استفاده نباشه.
+> Audience مشخص می‌کنه Token برای کدوم Resource یا API صادر شده. API باید aud موردانتظار رو Validate کنه تا Token معتبر یک سرویس دیگر قابل استفاده نباشه. aud گیرنده مجاز token را مشخص می‌کند. Resource Server باید token را برای audience مورد انتظار خودش اعتبارسنجی کند.
 
 **Example** Token با aud=profile-api در payment-api رد می‌شه حتی اگر Signature معتبر باشه.
 
@@ -344,7 +344,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 بررسی issuer در JWT چه چیزی را مشخص می‌کند؟
 
-> Issuer هویت Authorization Server مورد اعتماد رو مشخص می‌کنه. Validation باید همراه Key معتبر همان Issuer انجام بشه. صرف وجود Claim iss اعتباری ایجاد نمی‌کنه.
+> Issuer هویت Authorization Server مورد اعتماد رو مشخص می‌کنه. Validation باید همراه Key معتبر همان Issuer انجام بشه. صرف وجود Claim iss اعتباری ایجاد نمی‌کنه. iss هویت صادرکننده را مشخص می‌کند و با پیکربندی trusted issuer بررسی می‌شود. امضا و سایر claims نیز باید اعتبارسنجی شوند.
 
 **Example** API فقط iss تنظیم‌شده IdP شرکت و JWKS متعلق به اون را می‌پذیره.
 
@@ -354,7 +354,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 فرق exp و nbf در JWT چیست؟
 
-> exp بعد از اون زمان Token نباید معتبر باشه و nbf قبل از اون زمان Token قابل قبول نیست. این Claimها باید با زمان معتبر و Clock Skew محدود طبق Policy بررسی بشن.
+> exp بعد از اون زمان Token نباید معتبر باشه و nbf قبل از اون زمان Token قابل قبول نیست. این Claimها باید با زمان معتبر و Clock Skew محدود طبق Policy بررسی بشن. exp آخرین زمان اعتبار و nbf زودترین زمان پذیرش است. ساعت همگام و tolerance محدود برای اختلاف ساعت قابل استفاده است.
 
 **Example** Token منقضی پرداخت 401 می‌گیره و Client Refresh Flow رو اجرا می‌کنه.
 
@@ -364,7 +364,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 کلید اعتبارسنجی JWT را از کجا بگیریم؟
 
-> Verification Key باید از Trust Configuration یا JWKS مورد اعتماد Issuer بیاد، نه URL کنترل‌شده توسط Token یا کاربر. Algorithm Allowlist و Rotation رو هم مدیریت می‌کنم.
+> Verification Key باید از Trust Configuration یا JWKS مورد اعتماد Issuer بیاد، نه URL کنترل‌شده توسط Token یا کاربر. Algorithm Allowlist و Rotation رو هم مدیریت می‌کنم. کلیدها از trust configuration و JWKS معتبر issuer شناخته‌شده دریافت می‌شوند. alg باید محدود و key rotation و cache مدیریت شوند.
 
 **Example** از JWKS Cache IdP شرکت استفاده می‌کنم و kid ناشناس رو با Refresh محدود بررسی می‌کنم.
 
@@ -374,7 +374,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 چرا Claimهای اضافی را از Token حذف کنیم؟
 
-> JWT معمولی JWS Payload رمزنگاری‌شده نداره و Claims از سمت Client قابل Decode هستن. مقدار اضافه هم حجم Header و ناسازگاری Permissionهای قدیمی رو زیاد می‌کنه. فقط Claims لازم رو می‌ذارم.
+> JWT معمولی JWS Payload رمزنگاری‌شده نداره و Claims از سمت Client قابل Decode هستن. مقدار اضافه هم حجم Header و ناسازگاری Permissionهای قدیمی رو زیاد می‌کنه. فقط Claims لازم رو می‌ذارم. JWT امضاشده معمولاً payload قابل خواندن دارد و افزایش claims هم header و هم ریسک stale data را زیاد می‌کند.
 
 **Example** در Access Token userId، aud و scope قرار می‌دم، نه اطلاعات بانکی و Permissionهای بسیار متغیر.
 
@@ -384,7 +384,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 تفاوت OAuth و OpenID Connect چیست؟
 
-> OAuth 2.0 چارچوب Authorization برای دسترسی Delegated به Resource هست. OIDC لایه Identity روی OAuth اضافه می‌کنه و ID Token برای شناخت هویت Client ارائه می‌ده.
+> OAuth 2.0 چارچوب Authorization برای دسترسی Delegated به Resource هست. OIDC لایه Identity روی OAuth اضافه می‌کنه و ID Token برای شناخت هویت Client ارائه می‌ده. OAuth برای delegated authorization و OIDC لایه احراز هویت با ID Token و قواعد اعتبارسنجی مشخص فراهم می‌کند.
 
 **Example** برای ورود با IdP از OIDC استفاده می‌کنم و Access Token جدا API سفارش رو می‌خونه.
 
@@ -414,7 +414,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 چرا Redirect URI را محدود کنیم؟
 
-> Redirect URI باید دقیقاً از مقصدهای ثبت‌شده و معتبر انتخاب بشه تا Authorization Code به Endpoint مهاجم نره. Wildcard گسترده و Open Redirect خطر ایجاد می‌کنن.
+> Redirect URI باید دقیقاً از مقصدهای ثبت‌شده و معتبر انتخاب بشه تا Authorization Code به Endpoint مهاجم نره. Wildcard گسترده و Open Redirect خطر ایجاد می‌کنن. Redirect URI دقیق و از پیش مجاز، احتمال ارسال code یا token به مقصد مهاجم را محدود می‌کند. flow عمومی به PKCE نیز نیاز دارد.
 
 **Example** IdP فقط https://app.example.com/auth/callback ثبت‌شده رو می‌پذیره.
 
@@ -424,7 +424,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 پراپرتی‌های state و nonce چه کاربردی دارند؟
 
-> state برای اتصال Authorization Response به درخواست اولیه و مقابله با CSRF در Flow کاربرد داره. nonce در OIDC کمک می‌کنه ID Token به درخواست Authentication مرتبط بشه و Replay تشخیص داده بشه.
+> state برای اتصال Authorization Response به درخواست اولیه و مقابله با CSRF در Flow کاربرد داره. nonce در OIDC کمک می‌کنه ID Token به درخواست Authentication مرتبط بشه و Replay تشخیص داده بشه. state پاسخ را به درخواست authorization و context client مرتبط می‌کند و nonce در OIDC token هویت را به درخواست مربوط پیوند می‌دهد.
 
 **Example** مقادیر تصادفی رو در Session موقت ذخیره و بعد callback با مقدار مورد انتظار تطبیق می‌دم.
 
@@ -434,7 +434,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 چه زمانی RBAC برای کنترل دسترسی کافی است؟
 
-> RBAC وقتی مناسبه که مجموعه نقش و Permissionهای ثابت قابل مدیریت داشته باشیم. برای Resource ownership و Contextهای پیچیده ممکنه Policy تکمیلی نیاز داشته باشه.
+> RBAC وقتی مناسبه که مجموعه نقش و Permissionهای ثابت قابل مدیریت داشته باشیم. برای Resource ownership و Contextهای پیچیده ممکنه Policy تکمیلی نیاز داشته باشه. RBAC مجوزها را به role نسبت می‌دهد و برای مسئولیت‌های نسبتاً پایدار مناسب است. object ownership و tenant ممکن است بررسی تکمیلی بخواهند.
 
 **Example** Viewer فقط read و Editor write داره؛ اما tenantId سند با حساب هم بررسی می‌شه.
 
@@ -444,7 +444,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 چه زمانی ABAC انتخاب مناسب‌تری است؟
 
-> ABAC وقتی مفیده که تصمیم به ویژگی‌های User، Resource، Action یا محیط بستگی داشته باشه و Roleها به‌تنهایی باعث Role Explosion بشن.
+> ABAC وقتی مفیده که تصمیم به ویژگی‌های User، Resource، Action یا محیط بستگی داشته باشه و Roleها به‌تنهایی باعث Role Explosion بشن. ABAC تصمیم را از attributeهای subject، resource، action و environment می‌سازد. policy باید قابل تست و audit باشد.
 
 **Example** کاربر Finance فقط Invoice مربوط به سازمان خودش و زیر سقف تأیید مشخص رو Approve می‌کنه.
 
@@ -454,7 +454,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 اصل Least Privilege چیست؟
 
-> Least Privilege یعنی Identity فقط مجوز موردنیاز و برای مدت لازم داشته باشه. سطح User، Service Account، DB Role و CI Token رو جدا بررسی می‌کنم.
+> Least Privilege یعنی Identity فقط مجوز موردنیاز و برای مدت لازم داشته باشه. سطح User، Service Account، DB Role و CI Token رو جدا بررسی می‌کنم. هر user یا service فقط حداقل permission لازم با scope و زمان مناسب دریافت می‌کند. کاهش privilege سطح آسیب compromise را کم می‌کند.
 
 **Example** Read-only Report Service نباید DELETE روی جدول Payment یا دسترسی Admin Kubernetes داشته باشه.
 
@@ -464,7 +464,7 @@ Credential اپ موبایل را کجا نگه داریم؟
 
 Deny by Default در Authorization چیست؟
 
-> Deny by default یعنی Access تا زمانی که Policy صریح اجازه نداده رد بشه. با اضافه شدن Endpoint یا Resource جدید مجوز ناخواسته به وجود نمیاد.
+> Deny by default یعنی Access تا زمانی که Policy صریح اجازه نداده رد بشه. با اضافه شدن Endpoint یا Resource جدید مجوز ناخواسته به وجود نمیاد. اگر policy صراحتاً action را مجاز نکند درخواست رد می‌شود. خطای policy یا داده ناقص نیز باید امن مدیریت شود.
 
 **Example** در NestJS Guard سراسری فعال و فقط Route عمومی صریح با Metadata مجاز می‌شه.
 
@@ -474,7 +474,7 @@ Deny by Default در Authorization چیست؟
 
 چرا ایجاد و تأیید عملیات حساس مالی را جدا کنیم؟
 
-> Separation of Duties وظایف حساس رو بین Identityهای مستقل تقسیم می‌کنه تا یک حساب نتونه تمام Process پرریسک رو به‌تنهایی انجام بده.
+> Separation of Duties وظایف حساس رو بین Identityهای مستقل تقسیم می‌کنه تا یک حساب نتونه تمام Process پرریسک رو به‌تنهایی انجام بده. Separation of duties امکان تکمیل عملیات حساس توسط یک actor بدون کنترل را کاهش می‌دهد. approval باید مستقل و ثبت‌شده باشد.
 
 **Example** ثبت درخواست پرداخت و Approve نهایی توسط دو کاربر مجاز متفاوت انجام می‌شه.
 
@@ -484,7 +484,7 @@ Deny by Default در Authorization چیست؟
 
 چرا شناسه غیرقابل‌حدس برای محافظت از Resource کافی نیست؟
 
-> UUID یا Opaque ID حدس زدن شناسه رو سخت‌تر می‌کنه اما Authorization رو جایگزین نمی‌کنه. هر درخواست Resource باید با Identity، Action و Scope بررسی بشه.
+> UUID یا Opaque ID حدس زدن شناسه رو سخت‌تر می‌کنه اما Authorization رو جایگزین نمی‌کنه. هر درخواست Resource باید با Identity، Action و Scope بررسی بشه. شناسه غیرقابل حدس فقط enumeration را دشوار می‌کند. object-level authorization باید برای هر دسترسی بر اساس actor و policy بررسی شود.
 
 **Example** کاربر با لینک لو رفته سند دیگر نباید صرفاً به خاطر داشتن UUID اجازه Download بگیره.
 
@@ -505,7 +505,7 @@ return documentDto(document);
 
 Tenant Isolation را کجای سیستم بررسی کنیم؟
 
-> Tenant Isolation رو در API/Service و Data Access با Scope قطعی tenantId بررسی می‌کنم و در صورت نیاز DB Row-level Security لایه اضافه می‌ده. tenantId ورودی کاربر به‌تنهایی Trust نمی‌شه.
+> Tenant Isolation رو در API/Service و Data Access با Scope قطعی tenantId بررسی می‌کنم و در صورت نیاز DB Row-level Security لایه اضافه می‌ده. tenantId ورودی کاربر به‌تنهایی Trust نمی‌شه. Tenant scope باید از context احراز هویت معتبر استخراج و در query و write اعمال شود. دفاع تکمیلی در DB مثل RLS ممکن است لازم باشد.
 
 **Example** Repository سفارش فقط با tenantId استخراج‌شده از هویت معتبر Query می‌زنه.
 
@@ -519,7 +519,7 @@ SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 
 چطور List Endpoint را به داده‌های مجاز کاربر محدود کنیم؟
 
-> List Endpoint باید Scope Authorization رو در خود Query اعمال کنه، نه بعد از دریافت همه داده. Pagination و Count هم باید روی همون فیلتر باشن.
+> List Endpoint باید Scope Authorization رو در خود Query اعمال کنه، نه بعد از دریافت همه داده. Pagination و Count هم باید روی همون فیلتر باشن. List باید پیش از pagination و aggregation روی داده مجاز فیلتر شود. count و search نیز باید همان scope را رعایت کنند.
 
 **Example** GET /orders فقط Orderهای tenant کاربر رو query و total رو هم محدود محاسبه می‌کنه.
 
@@ -529,7 +529,7 @@ SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 
 چطور جلوی نمایش فیلدهای بیش از حد مجاز را بگیریم؟
 
-> برای جلوگیری از Excessive Data Exposure خروجی رو با DTO یا Projection Allowlist می‌کنم. Entity کامل ممکنه Password Hash، اطلاعات داخلی یا داده Tenant دیگر داشته باشه.
+> برای جلوگیری از Excessive Data Exposure خروجی رو با DTO یا Projection Allowlist می‌کنم. Entity کامل ممکنه Password Hash، اطلاعات داخلی یا داده Tenant دیگر داشته باشه. Response DTO و projection allowlist خروجی را به فیلدهای مجاز نقش و عملیات محدود می‌کنند.
 
 **Example** در Response User فقط id، name و فیلدهای مجاز رو Select می‌کنم و Hash اصلاً Serialize نمی‌شه.
 
@@ -539,7 +539,7 @@ SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 
 چطور قطع دسترسی کاربر را تست کنیم؟
 
-> بعد از تغییر یا Revoke مجوز باید بررسی کنم Session/Token و Cache Policy باعث دسترسی قدیمی نشن. تست با Identity قبلاً مجاز و Resource مشخص انجام می‌شه.
+> بعد از تغییر یا Revoke مجوز باید بررسی کنم Session/Token و Cache Policy باعث دسترسی قدیمی نشن. تست با Identity قبلاً مجاز و Resource مشخص انجام می‌شه. سناریوی دسترسی مجاز، revoke membership و تلاش مجدد را در integration test قرار می‌دهم. درباره cache یا JWT stale نیز سیاست مشخص می‌خواهم.
 
 **Example** کاربر از Group مالی حذف شده؛ Request بعدی Download فاکتور باید رد بشه و Cache Permission Invalid بشه.
 
@@ -549,7 +549,7 @@ SELECT id,total FROM invoices WHERE id=$1 AND tenant_id=$2;
 
 Origin در مرورگر چیست؟
 
-> Origin از Scheme، Host و Port تشکیل می‌شه. دو URL با Port یا Protocol متفاوت ممکنه Cross-origin باشن حتی اگر Subdomain یا Site مشترک داشته باشن.
+> Origin از Scheme، Host و Port تشکیل می‌شه. دو URL با Port یا Protocol متفاوت ممکنه Cross-origin باشن حتی اگر Subdomain یا Site مشترک داشته باشن. Origin از scheme، host و port تشکیل می‌شود. تغییر هر مورد origin متفاوت است، حتی اگر نام دامنه مشابه باشد.
 
 **Example** https://app.example.com و https://api.example.com Origin متفاوت دارن و برای Fetch Browser CORS لازم می‌شه.
 
@@ -559,7 +559,7 @@ Origin در مرورگر چیست؟
 
 درخواست Preflight در CORS چیست؟
 
-> Preflight یک OPTIONS Request مرورگر برای بررسی مجاز بودن Method/Headerهای Cross-origin خاصه. Server با CORS Headerهای مناسب پاسخ می‌ده و Browser در صورت پذیرش Request اصلی رو می‌فرسته.
+> Preflight یک OPTIONS Request مرورگر برای بررسی مجاز بودن Method/Headerهای Cross-origin خاصه. Server با CORS Headerهای مناسب پاسخ می‌ده و Browser در صورت پذیرش Request اصلی رو می‌فرسته. مرورگر برای بعضی درخواست‌های cross-origin ابتدا OPTIONS همراه origin و method یا headerهای مورد نظر می‌فرستد. پاسخ policy را تعیین می‌کند.
 
 **Example** PATCH با Authorization Header از UI جدا باعث Preflight می‌شه؛ Gateway باید OPTIONS رو درست پاسخ بده.
 
@@ -569,7 +569,7 @@ Origin در مرورگر چیست؟
 
 چرا برای CORS همراه Credential باید Originهای دقیق تعیین کنیم؟
 
-> در Credentialed CORS نمی‌تونم wildcard را به‌عنوان Origin مجاز برای خواندن Response همراه Credential استفاده کنم. Origin باید دقیق و از Allowlist معتبر انتخاب بشه.
+> در Credentialed CORS نمی‌تونم wildcard را به‌عنوان Origin مجاز برای خواندن Response همراه Credential استفاده کنم. Origin باید دقیق و از Allowlist معتبر انتخاب بشه. هنگام CORS credentialed، wildcard origin مجاز نیست و origin باید مطابق allowlist باشد. کنترل دسترسی سمت سرور همچنان لازم است.
 
 **Example** Cookie Session پنل فقط برای https://app.example.com اجازه Credentialed CORS داره، نه هر Origin ارسال‌شده.
 
@@ -579,7 +579,7 @@ Origin در مرورگر چیست؟
 
 آیا CORS هویت Client API را احراز می‌کند؟
 
-> CORS Policy مرورگره و Client غیرمرورگری می‌تونه مستقیماً API رو فراخوانی کنه. Authentication و Authorization در Backend لازمه و CORS فقط تعامل Browser رو کنترل می‌کنه.
+> CORS Policy مرورگره و Client غیرمرورگری می‌تونه مستقیماً API رو فراخوانی کنه. Authentication و Authorization در Backend لازمه و CORS فقط تعامل Browser رو کنترل می‌کنه. CORS سیاست مرورگر برای دسترسی JavaScript cross-origin است. clientهای غیرمرورگری به آن مقید نیستند و endpoint به auth مستقل نیاز دارد.
 
 **Example** curl می‌تونه حتی بدون CORS Header به /orders Request بده اما Token و Policy معتبر همچنان نیاز داره.
 
@@ -589,7 +589,7 @@ Origin در مرورگر چیست؟
 
 چه زمانی Vary: Origin بفرستیم؟
 
-> اگر Response CORS بسته به Origin درخواست تغییر می‌کنه، Vary: Origin کمک می‌کنه Cache پاسخ Origin متفاوت رو اشتباه Reuse نکنه.
+> اگر Response CORS بسته به Origin درخواست تغییر می‌کنه، Vary: Origin کمک می‌کنه Cache پاسخ Origin متفاوت رو اشتباه Reuse نکنه. وقتی پاسخ CORS بر اساس Origin درخواست تغییر می‌کند، Vary: Origin از reuse اشتباه توسط cache مشترک جلوگیری می‌کند.
 
 **Example** CDN برای UI شرکت A و B Response متفاوت CORS داره؛ Vary رو در Header اضافه می‌کنم.
 
@@ -609,7 +609,7 @@ CSRF چه زمانی یک خطر محسوب می‌شود؟
 
 Anti-CSRF Token چطور محافظت می‌کند؟
 
-> Anti-CSRF Token مقداری غیرقابل حدسه که Request معتبر باید در Field یا Header ارسال کنه و Server با Session یا Policy مربوطه Validate می‌کنه.
+> Anti-CSRF Token مقداری غیرقابل حدسه که Request معتبر باید در Field یا Header ارسال کنه و Server با Session یا Policy مربوطه Validate می‌کنه. توکن unpredictable و مرتبط با session یا درخواست به عملیات دارای تغییر state اضافه می‌شود و سرور آن را verify می‌کند.
 
 **Example** برای POST تغییر حساب، Token از Session صادر و در Header X-CSRF-Token بررسی می‌شه.
 
@@ -619,7 +619,7 @@ Anti-CSRF Token چطور محافظت می‌کند؟
 
 چرا GET نباید باعث تغییر وضعیت شود؟
 
-> GET طبق HTTP Semantic باید Safe باشه و نباید Action تغییردهنده State تجاری اجرا کنه. Browser، crawler و prefetch ممکنه GET رو خودکار فراخوانی کنن.
+> GET طبق HTTP Semantic باید Safe باشه و نباید Action تغییردهنده State تجاری اجرا کنه. Browser، crawler و prefetch ممکنه GET رو خودکار فراخوانی کنن. GET و سایر روش‌های safe برای retrieval تعریف می‌شوند. تغییر state از طریق link می‌تواند با navigation یا prefetch ناخواسته اجرا شود.
 
 **Example** حذف سفارش رو با DELETE یا POST مناسب و Authorization/CSRF اجرا می‌کنم، نه لینک GET /delete.
 
@@ -629,7 +629,7 @@ Anti-CSRF Token چطور محافظت می‌کند؟
 
 آیا SameSite به‌تنهایی برای جلوگیری از CSRF کافی است؟
 
-> SameSite ریسک CSRF رو کم می‌کنه ولی همه معماری‌ها و حالت‌های Cross-site را پوشش نمی‌ده. XSS در Origin معتبر هم می‌تونه محدودیت‌ها رو دور بزنه. برای عملیات حساس کنترل Token و Origin اضافه می‌کنم.
+> SameSite ریسک CSRF رو کم می‌کنه ولی همه معماری‌ها و حالت‌های Cross-site را پوشش نمی‌ده. XSS در Origin معتبر هم می‌تونه محدودیت‌ها رو دور بزنه. برای عملیات حساس کنترل Token و Origin اضافه می‌کنم. SameSite دفاع تکمیلی است و پوشش به حالت cookie، مرورگر و ساختار site وابسته است. برای عملیات حساس token یا origin verification مناسب است.
 
 **Example** SSO با Cookie خاص ممکنه SameSite=None نیاز داشته باشه؛ CSRF Token و Origin Allowlist رو حفظ می‌کنم.
 
@@ -639,7 +639,7 @@ Anti-CSRF Token چطور محافظت می‌کند؟
 
 Origin درخواست را کجا بررسی کنیم؟
 
-> Origin یا در شرایط لازم Referer رو برای Actionهای تغییردهنده State با Origin مجاز مقایسه می‌کنم و حالت نبودن Header رو طبق Threat Model Fail-closed یا با کنترل Token مدیریت می‌کنم.
+> Origin یا در شرایط لازم Referer رو برای Actionهای تغییردهنده State با Origin مجاز مقایسه می‌کنم و حالت نبودن Header رو طبق Threat Model Fail-closed یا با کنترل Token مدیریت می‌کنم. برای درخواست state-changing در سرور، Origin را با origin مجاز مقایسه می‌کنم و در نبود آن طبق سیاست Referer را بررسی می‌کنم.
 
 **Example** برای POST حساس در پنل، فقط Origin واقعی UI رو قبول می‌کنم و CSRF Token رو Validate می‌کنم.
 
@@ -649,7 +649,7 @@ Origin درخواست را کجا بررسی کنیم؟
 
 چرا Escape کردن داده به Context خروجی وابسته است؟
 
-> Output Encoding باید برای Context مقصد باشه. HTML Text، Attribute، JS، CSS و URL قواعد متفاوت دارن. Encoding اشتباه ممکنه ورودی رو در Sink خطرناک قابل اجرا بذاره.
+> Output Encoding باید برای Context مقصد باشه. HTML Text، Attribute، JS، CSS و URL قواعد متفاوت دارن. Encoding اشتباه ممکنه ورودی رو در Sink خطرناک قابل اجرا بذاره. HTML text، attribute، JavaScript و URL قواعد escaping و parsing متفاوت دارند. استفاده از API امن متناسب با context ریسک XSS را کم می‌کند.
 
 **Example** در Template نام کاربر به شکل Text Escape می‌شه ولی URL لینک باید Scheme Allowlist و Encoding مناسب داشته باشه.
 
@@ -659,7 +659,7 @@ Origin درخواست را کجا بررسی کنیم؟
 
 روش امن نمایش متن ساده کاربر چیست؟
 
-> برای Text معمول از API یا Frameworkی استفاده می‌کنم که خروجی رو به عنوان Text Render کنه. textContent در DOM و JSX عادی React مناسب هستن. HTML خام باید Sanitization جدا داشته باشه.
+> برای Text معمول از API یا Frameworkی استفاده می‌کنم که خروجی رو به عنوان Text Render کنه. textContent در DOM و JSX عادی React مناسب هستن. HTML خام باید Sanitization جدا داشته باشه. داده متن ساده را از طریق escaping خودکار template یا API امن textContent render می‌کنم. از sinkهای HTML خام پرهیز می‌کنم.
 
 **Example** توضیح محصول رو با <span>{description}</span> نمایش می‌دم و مستقیم innerHTML اختصاص نمی‌دم.
 
@@ -669,7 +669,7 @@ Origin درخواست را کجا بررسی کنیم؟
 
 اگر کاربر نیاز به Rich Text دارد چه کنیم؟
 
-> برای Rich Text، Sanitizer معتبر با Allowlist Tag/Attribute و Scheme URL استفاده می‌کنم. Encoding ساده همه HTML را متن می‌کنه و هدف Rich Text متفاوت هست. Policy Sanitizer باید به‌روز باشه.
+> برای Rich Text، Sanitizer معتبر با Allowlist Tag/Attribute و Scheme URL استفاده می‌کنم. Encoding ساده همه HTML را متن می‌کنه و هدف Rich Text متفاوت هست. Policy Sanitizer باید به‌روز باشه. Rich text را با sanitizer شناخته‌شده و allowlist تگ و attribute مورد نیاز پاک می‌کنم. URL schemeها و خروجی ویرایشگر نیز بررسی می‌شوند.
 
 **Example** برای Comment HTML فقط Tagهای مجاز Markdown/Formatting رو نگه می‌دارم و Script، Event Handler و URL خطرناک حذف می‌شن.
 
@@ -679,7 +679,7 @@ Origin درخواست را کجا بررسی کنیم؟
 
 Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
-> CSP Policy مرورگر برای محدود کردن منابع اجرایی و ارتباطیه. با nonce/hash و script-src مناسب احتمال اجرای Script غیرمجاز کم می‌شه. باید در کنار Output Encoding و رفع XSS باشه.
+> CSP Policy مرورگر برای محدود کردن منابع اجرایی و ارتباطیه. با nonce/hash و script-src مناسب احتمال اجرای Script غیرمجاز کم می‌شه. باید در کنار Output Encoding و رفع XSS باشه. CSP منابع script و رفتارهای اجرای کد را طبق policy محدود می‌کند. nonce یا hash مناسب و reportها به دفاع چندلایه کمک می‌کنند.
 
 **Example** ابتدا CSP Report-Only رو برای UI ارزیابی و بعد Policy سخت‌گیرانه متناسب با Scriptهای مجاز فعال می‌کنم.
 
@@ -689,7 +689,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چطور لینک واردشده توسط کاربر را بررسی کنیم؟
 
-> برای لینک کاربر URL رو با Parser معتبر بررسی و Schemeهای مجاز مثل https رو Allow می‌کنم. نمایش URL در HTML یا استفاده به‌عنوان Destination Server قواعد جدا داره.
+> برای لینک کاربر URL رو با Parser معتبر بررسی و Schemeهای مجاز مثل https رو Allow می‌کنم. نمایش URL در HTML یا استفاده به‌عنوان Destination Server قواعد جدا داره. URL را parse کرده و scheme و در صورت نیاز host را allowlist می‌کنم. encoding و context خروجی را هم بررسی می‌کنم.
 
 **Example** در Profile لینک وب‌سایت فقط URL https معتبر پذیرفته می‌شه و در UI Attribute encoding رعایت می‌شه.
 
@@ -699,7 +699,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 تفاوت Validation و Sanitization چیست؟
 
-> Validation بررسی می‌کنه ورودی قرارداد نوع، Range و ساختار رو داره. Sanitization محتوا رو طبق Policy Transform یا حذف می‌کنه. هر کدوم در Boundary مناسب و بر اساس Context استفاده می‌شن.
+> Validation بررسی می‌کنه ورودی قرارداد نوع، Range و ساختار رو داره. Sanitization محتوا رو طبق Policy Transform یا حذف می‌کنه. هر کدوم در Boundary مناسب و بر اساس Context استفاده می‌شن. Validation ورودی را با قواعد type، domain و length قبول یا رد می‌کند. Sanitization تبدیل کنترل‌شده داده برای context مشخص است.
 
 **Example** DTO برای age عدد معتبر می‌خواد، Rich Text Sanitizer هم Tagهای غیرمجاز رو حذف می‌کنه.
 
@@ -709,7 +709,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 محدودیت حجم ورودی در کدام لایه اعمال شود؟
 
-> Size Limit بهتره در Gateway و Application قبل از Parsing یا Allocation سنگین و در Endpoint فایل هم اعمال بشه. برای محتوای فشرده Deflate/Zip Bomb و اندازه پس از Decode رو هم در نظر می‌گیرم.
+> Size Limit بهتره در Gateway و Application قبل از Parsing یا Allocation سنگین و در Endpoint فایل هم اعمال بشه. برای محتوای فشرده Deflate/Zip Bomb و اندازه پس از Decode رو هم در نظر می‌گیرم. حد حجم را در edge، parser و لایه عملیات واقعی اعمال می‌کنم. فایل فشرده و streaming نیز سقف حجم خروجی و زمان نیاز دارند.
 
 **Example** برای JSON API سقف Body و برای Upload سقف Stream و زمان پردازش تعیین می‌کنم.
 
@@ -719,7 +719,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چرا فقط فیلدهای مجاز برای ویرایش را قبول کنیم؟
 
-> Writable Property Allowlist برای جلوگیری از Mass Assignment لازمه، چون Entity ممکنه فیلد role، ownerId یا status داخلی داشته باشه. فقط Fieldهای مجاز را از DTO به Domain Command Map می‌کنم.
+> Writable Property Allowlist برای جلوگیری از Mass Assignment لازمه، چون Entity ممکنه فیلد role، ownerId یا status داخلی داشته باشه. فقط Fieldهای مجاز را از DTO به Domain Command Map می‌کنم. DTO و فهرست فیلدهای قابل نوشتن از mass assignment جلوگیری می‌کند. permission تغییر هر فیلد حساس نیز لازم است.
 
 **Example** PATCH profile فقط name و avatar می‌گیره و حتی اگر role=admin ارسال شد اعمال نمی‌شه.
 
@@ -729,7 +729,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چطور نام ستون Sort پویا را مدیریت کنیم؟
 
-> برای Sort Field نمی‌تونم همیشه Parameter Binding مقدار رو جایگزین Identifier SQL کنم. یک Mapping مجاز از نام API به ستون معتبر تعریف و Direction رو Enum می‌کنم.
+> برای Sort Field نمی‌تونم همیشه Parameter Binding مقدار رو جایگزین Identifier SQL کنم. یک Mapping مجاز از نام API به ستون معتبر تعریف و Direction رو Enum می‌کنم. نام فیلد و جهت sort از enum معتبر به query expression ثابت map می‌شوند. پارامتر binding برای value استفاده می‌شود.
 
 **Example** sort=createdAt به order.created_at نگاشت می‌شه و ASC/DESC از مقادیر ثابت انتخاب می‌شن.
 
@@ -739,7 +739,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چرا با وجود اعتبارسنجی برنامه Constraint دیتابیس لازم است؟
 
-> Constraintهای DB از Invariant داده در همه Pathها و Race Conditionها محافظت می‌کنن. Validation برنامه پیام خطای خوب می‌ده ولی بین بررسی و Write ممکنه وضعیت تغییر کنه.
+> Constraintهای DB از Invariant داده در همه Pathها و Race Conditionها محافظت می‌کنن. Validation برنامه پیام خطای خوب می‌ده ولی بین بررسی و Write ممکنه وضعیت تغییر کنه. Validation برنامه تجربه خطای مناسب می‌دهد و DB constraint در برابر race، jobها و نویسندگان دیگر invariant را حفظ می‌کند.
 
 **Example** برای Email یکتا هم DTO Validate و هم UNIQUE Constraint روی DB می‌ذارم.
 
@@ -749,7 +749,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چرا MIME Type ارسالی هنگام Upload را به‌تنهایی معتبر ندانیم؟
 
-> MIME ارسال‌شده توسط Client قابل تغییر هست. باید نوع واقعی داده با Magic Bytes/Parser مناسب و Allowlist بررسی بشه، اما این هم تضمین بی‌خطر بودن فایل نیست.
+> MIME ارسال‌شده توسط Client قابل تغییر هست. باید نوع واقعی داده با Magic Bytes/Parser مناسب و Allowlist بررسی بشه، اما این هم تضمین بی‌خطر بودن فایل نیست. MIME اعلامی client قابل جعل است. نوع واقعی، signature و parser مناسب به همراه سیاست allowlist بررسی می‌شوند.
 
 **Example** برای Upload تصویر Content Type، اندازه و Decode معتبر رو بررسی و فایل رو در مسیر ایزوله ذخیره می‌کنم.
 
@@ -759,7 +759,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 نام فایل ذخیره‌شده را چطور تعیین کنیم؟
 
-> نام فایل ذخیره‌شده رو خود Server با ID امن می‌سازه و نام اصلی فقط Metadata قابل نمایش هست. از استفاده Path کنترل‌شده کاربر جلوگیری می‌کنم.
+> نام فایل ذخیره‌شده رو خود Server با ID امن می‌سازه و نام اصلی فقط Metadata قابل نمایش هست. از استفاده Path کنترل‌شده کاربر جلوگیری می‌کنم. نام ذخیره‌سازی را با شناسه تولیدشده سمت سرور تعیین می‌کنم و نام اصلی را metadata در نظر می‌گیرم. مسیر فایل نباید از ورودی خام ساخته شود.
 
 **Example** فایل قرارداد با UUID در Object Storage ثبت می‌شه و OriginalFilename با Encoding مناسب نمایش داده می‌شه.
 
@@ -769,7 +769,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 فایل‌های هنوز بررسی‌نشده را کجا نگه داریم؟
 
-> فایل‌های تأییدنشده رو در Quarantine با دسترسی خصوصی ذخیره می‌کنم و بعد از بررسی Type، Size و Scan به فضای قابل استفاده منتقل می‌کنم. Status فایل در DB قابل ردیابیه.
+> فایل‌های تأییدنشده رو در Quarantine با دسترسی خصوصی ذخیره می‌کنم و بعد از بررسی Type، Size و Scan به فضای قابل استفاده منتقل می‌کنم. Status فایل در DB قابل ردیابیه. فایل بررسی‌نشده در quarantine خصوصی با دسترسی محدود قرار می‌گیرد. بعد از اسکن و validation وضعیت انتشار تغییر می‌کند.
 
 **Example** Uploaded invoice تا پایان Scan برای Download دیگران در دسترس نیست.
 
@@ -779,7 +779,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چطور دسترسی به دانلود فایل را بررسی کنیم؟
 
-> Download باید Authorization روی Resource و مالکیت رو بررسی کنه و بعد Stream یا Signed URL محدود صادر کنه. داشتن Object Key به معنی مجوز نیست.
+> Download باید Authorization روی Resource و مالکیت رو بررسی کنه و بعد Stream یا Signed URL محدود صادر کنه. داشتن Object Key به معنی مجوز نیست. مالکیت و مجوز resource را سمت سرور بررسی می‌کنم. signed URL کوتاه‌عمر بعد از authorization می‌تواند انتقال فایل را انجام دهد.
 
 **Example** API فایل Tenant رو بررسی می‌کنه و URL کوتاه‌عمر برای همون Object صادر می‌کنه.
 
@@ -789,7 +789,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چرا منابع پردازش بعد از آپلود را محدود کنیم؟
 
-> پردازش فایل بعد از Upload ممکنه CPU، RAM یا Disk زیاد مصرف کنه. محدودیت ابعاد/حجم پس از Decode، Time Limit و Worker جدا برای Isolation در نظر می‌گیرم.
+> پردازش فایل بعد از Upload ممکنه CPU، RAM یا Disk زیاد مصرف کنه. محدودیت ابعاد/حجم پس از Decode، Time Limit و Worker جدا برای Isolation در نظر می‌گیرم. Parser و decoder ممکن است CPU یا حافظه زیادی مصرف کنند. محدودیت ابعاد، decompressed size، زمان و sandbox لازم‌اند.
 
 **Example** تصویر کوچک ظاهری ممکنه ابعاد Decode بسیار بزرگ داشته باشه. Worker با Memory limit و سقف Pixel پردازش می‌کنه.
 
@@ -799,7 +799,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 چرا مقصد URL دلخواه برای درخواست خروجی سرویس خطرناک است؟
 
-> URL کنترل‌شده کاربر می‌تونه Backend رو به مقصد خصوصی یا Metadata زیرساخت هدایت کنه. برای قابلیت Fetch ترجیحاً مقصدهای مجاز صریح و اعتبارسنجی مقصد واقعی استفاده می‌کنم.
+> URL کنترل‌شده کاربر می‌تونه Backend رو به مقصد خصوصی یا Metadata زیرساخت هدایت کنه. برای قابلیت Fetch ترجیحاً مقصدهای مجاز صریح و اعتبارسنجی مقصد واقعی استفاده می‌کنم. URL دلخواه می‌تواند درخواست به شبکه خصوصی، metadata یا سرویس داخلی بسازد. مقصد مجاز، DNS و IP نهایی را با کنترل شبکه بررسی می‌کنم.
 
 **Example** برای Import تصویر فقط Hostهای معتبر تعریف می‌شن و مسیر Redirect و DNS/IP نهایی بررسی می‌شه.
 
@@ -809,7 +809,7 @@ Content Security Policy چه لایه‌ای اضافه می‌کند؟
 
 Egress Policy کجا کمک می‌کند؟
 
-> Egress Policy لایه شبکه‌ایه که اتصال خروجی سرویس رو به مقصدهای لازم محدود می‌کنه. اگر Validation داخل برنامه شکست خورد، ریسک دسترسی به شبکه خصوصی کاهش پیدا می‌کنه.
+> Egress Policy لایه شبکه‌ایه که اتصال خروجی سرویس رو به مقصدهای لازم محدود می‌کنه. اگر Validation داخل برنامه شکست خورد، ریسک دسترسی به شبکه خصوصی کاهش پیدا می‌کنه. کنترل egress لایه مستقل برای محدود کردن پروتکل و مقصدهای قابل دسترسی سرویس ایجاد می‌کند. policy برنامه نیز ضروری است.
 
 **Example** Image Fetcher فقط از طریق Proxy مجاز به Internet می‌ره و به شبکه DB/Metadata دسترسی نداره.
 
@@ -819,7 +819,7 @@ Egress Policy کجا کمک می‌کند؟
 
 چرا Redirect درخواست سمت سرور را کنترل کنیم؟
 
-> Redirect ممکنه URL ابتدا مجاز رو به مقصد ممنوع هدایت کنه. Fetch Server-side باید Redirect خودکار رو Disable یا هر Hop و IP واقعی رو مجدداً Validate کنه.
+> Redirect ممکنه URL ابتدا مجاز رو به مقصد ممنوع هدایت کنه. Fetch Server-side باید Redirect خودکار رو Disable یا هر Hop و IP واقعی رو مجدداً Validate کنه. Redirect ممکن است مقصد مجاز اولیه را به IP یا host غیرمجاز تغییر دهد. هر hop را دوباره validate یا redirect را غیرفعال می‌کنم.
 
 **Example** URL تصویر دامنه مجاز به آدرس سرویس داخلی Redirect می‌ده؛ Client سرور Redirect رو رد می‌کنه.
 
@@ -829,7 +829,7 @@ Egress Policy کجا کمک می‌کند؟
 
 فراخوانی Fetch چه محدودیت‌هایی داشته باشد؟
 
-> برای Fetch خارجی Deadline/Timeout، حداکثر اندازه Response، تعداد Redirect و Concurrency محدود می‌ذارم تا درخواست کند یا بزرگ منابع رو اشباع نکنه. Cancellation واقعی رو با API سازگار اعمال می‌کنم.
+> برای Fetch خارجی Deadline/Timeout، حداکثر اندازه Response، تعداد Redirect و Concurrency محدود می‌ذارم تا درخواست کند یا بزرگ منابع رو اشباع نکنه. Cancellation واقعی رو با API سازگار اعمال می‌کنم. Deadline اتصال و خواندن، محدودیت تعداد redirect و حداکثر response bytes از مصرف نامحدود منابع جلوگیری می‌کنند.
 
 **Example** Import URL از fetch با AbortSignal استفاده می‌کنه و Stream بعد سقف تعیین‌شده قطع می‌شه.
 
@@ -839,7 +839,7 @@ Egress Policy کجا کمک می‌کند؟
 
 Credential سرویس خارجی را چطور مدیریت کنیم؟
 
-> Credential سرویس بیرونی رو فقط به مقصد مورداعتماد و Scope لازم می‌فرستم. Headerهای Authorization رو در Redirect یا Proxy غیرمجاز Forward نمی‌کنم و Secret در Log نمیاد.
+> Credential سرویس بیرونی رو فقط به مقصد مورداعتماد و Scope لازم می‌فرستم. Headerهای Authorization رو در Redirect یا Proxy غیرمجاز Forward نمی‌کنم و Secret در Log نمیاد. Credential provider در secret store قرار می‌گیرد و فقط به مقصد مشخص ارسال می‌شود. headerهای حساس هنگام خطا یا redirect حفاظت می‌شوند.
 
 **Example** Token API بانک فقط به Base URL ثابت و مسیرهای مجاز Payment Service ارسال می‌شه.
 
@@ -849,7 +849,7 @@ Credential سرویس خارجی را چطور مدیریت کنیم؟
 
 چرا Credential محیط‌های توسعه و تولید جدا باشند؟
 
-> Credential جدا برای Production، Staging و Dev جلوی دسترسی محیط کم‌امنیت‌تر به داده حساس Production رو می‌گیره. هر Environment Policy و Rotation مستقل داره.
+> Credential جدا برای Production، Staging و Dev جلوی دسترسی محیط کم‌امنیت‌تر به داده حساس Production رو می‌گیره. هر Environment Policy و Rotation مستقل داره. credential جدا برای dev، staging و production سطح آسیب و دسترسی متقاطع را محدود می‌کند. scope و مالک هر secret مشخص می‌شود.
 
 **Example** CI تست از DB User تست استفاده می‌کنه و به Secret دیتابیس Production دسترسی نداره.
 
@@ -869,7 +869,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چرا Credential با عمر کوتاه را ترجیح می‌دهیم؟
 
-> Credential کوتاه‌عمر زمان قابل سوءاستفاده بعد از Leak رو محدود می‌کنه و نیاز به Secret ثابت در فایل را کاهش می‌ده. باید Renewal و Expiry Failure رو طراحی کنم.
+> Credential کوتاه‌عمر زمان قابل سوءاستفاده بعد از Leak رو محدود می‌کنه و نیاز به Secret ثابت در فایل را کاهش می‌ده. باید Renewal و Expiry Failure رو طراحی کنم. Credential کوتاه‌عمر پنجره سوءاستفاده را محدود می‌کند و با identity workload و renewal خودکار مدیریت می‌شود.
 
 **Example** Worker با Temporary Cloud Credential فقط دسترسی Bucket خودش رو برای زمان محدود داره.
 
@@ -879,7 +879,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 اولین اقدام هنگام لو رفتن یک کلید دسترسی چیست؟
 
-> در افشای Key ابتدا Revoke/Rotate می‌کنم و بعد دامنه استفاده، Logs و سیستم‌های وابسته رو بررسی می‌کنم. حذف از Git History به‌تنهایی Key رو نامعتبر نمی‌کنه.
+> در افشای Key ابتدا Revoke/Rotate می‌کنم و بعد دامنه استفاده، Logs و سیستم‌های وابسته رو بررسی می‌کنم. حذف از Git History به‌تنهایی Key رو نامعتبر نمی‌کنه. کلید افشاشده را با توجه به اثر عملیاتی سریع revoke یا rotate کرده و دسترسی مشکوک، محل انتشار و وابستگی‌ها را بررسی می‌کنم.
 
 **Example** API Key لو رفته در Repository رو غیرفعال، Secret جدید Deploy و درخواست‌های مشکوک رو Audit می‌کنم.
 
@@ -889,7 +889,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چطور موفق بودن Rotation را تأیید کنیم؟
 
-> Rotation موفق فقط ساخت Key جدید نیست. باید مصرف‌کننده‌ها روی Credential جدید کار کنن، Key قدیمی پس از Transition نامعتبر بشه و Error/Alert بررسی بشه.
+> Rotation موفق فقط ساخت Key جدید نیست. باید مصرف‌کننده‌ها روی Credential جدید کار کنن، Key قدیمی پس از Transition نامعتبر بشه و Error/Alert بررسی بشه. استفاده واقعی از کلید جدید، سلامت سرویس و رد credential قدیمی را آزمایش می‌کنم. وابستگی فراموش‌شده و audit را بررسی می‌کنم.
 
 **Example** در DB Password Rotation اتصال‌های جدید با Password تازه Validate می‌شن و قبلی بعد از Drain باطل می‌شه.
 
@@ -899,7 +899,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 در Audit Event چه اطلاعاتی ثبت کنیم؟
 
-> Audit Event باید Actor، Action، Resource، Outcome، Timestamp و Correlation ID معتبر داشته باشه. برای تغییر حساس مقدار مناسب و دلیل ثبت می‌کنم و از Secret/PII اضافه پرهیز می‌کنم.
+> Audit Event باید Actor، Action، Resource، Outcome، Timestamp و Correlation ID معتبر داشته باشه. برای تغییر حساس مقدار مناسب و دلیل ثبت می‌کنم و از Secret/PII اضافه پرهیز می‌کنم. actor، action، target، outcome، timestamp و correlation ID با حداقل داده حساس ثبت می‌شوند. برای عملیات حساس audit غیرقابل تغییر اهمیت دارد.
 
 **Example** در Approve Payment شناسه Approver، Payment ID، Status قبل و بعد و requestId ثبت می‌شه.
 
@@ -909,7 +909,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چرا همه Headerهای درخواست را ذخیره نکنیم؟
 
-> Header کامل ممکنه Authorization، Cookie، API Key و اطلاعات شخصی داشته باشه. Logging رو با Allowlist فیلدهای لازم و Redaction طراحی می‌کنم.
+> Header کامل ممکنه Authorization، Cookie، API Key و اطلاعات شخصی داشته باشه. Logging رو با Allowlist فیلدهای لازم و Redaction طراحی می‌کنم. Header ممکن است Authorization، Cookie، API key یا PII داشته باشد. فقط فیلدهای allowlist و نسخه redact شده ثبت می‌شوند.
 
 **Example** به‌جای dump request.headers فقط content-type، requestId و Agent خلاصه ثبت می‌کنم.
 
@@ -919,7 +919,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چطور یکپارچگی لاگ امنیتی را حفظ کنیم؟
 
-> Log Integrity با دسترسی محدود Write/Read، Centralized append-oriented storage و در صورت نیاز Tamper-evident control محافظت می‌شه. Actor عادی نباید بتونه Audit خودش رو حذف کنه.
+> Log Integrity با دسترسی محدود Write/Read، Centralized append-oriented storage و در صورت نیاز Tamper-evident control محافظت می‌شه. Actor عادی نباید بتونه Audit خودش رو حذف کنه. ارسال به مقصد کنترل‌شده با permission محدود، retention و کنترل tampering به تحقیق حادثه کمک می‌کند.
 
 **Example** Audit پرداخت به Storage با Retention Policy و IAM مستقل از Application ارسال می‌شه.
 
@@ -929,7 +929,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چه رویدادی باید هشدار امنیتی ایجاد کند؟
 
-> Alert باید بر اساس Risk و الگوی قابل اقدام مثل Login Failure غیرعادی، Permission Change، Reuse Token یا Export حجیم باشه. Threshold و Context برای کاهش False Positive مهمه.
+> Alert باید بر اساس Risk و الگوی قابل اقدام مثل Login Failure غیرعادی، Permission Change، Reuse Token یا Export حجیم باشه. Threshold و Context برای کاهش False Positive مهمه. هشدار روی الگوهای abuse، تغییر privilege، استفاده credential مشکوک و رخدادهای با impact بالا تعریف می‌شود. rate و context false positive را کم می‌کنند.
 
 **Example** چند تلاش Approve از Identity جدید خارج از زمان عادی باعث بررسی و Step-up می‌شه.
 
@@ -939,7 +939,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 چرا ساعت سرویس‌ها را همگام کنیم؟
 
-> زمان هماهنگ برای مرتب کردن رویدادهای سرویس‌ها و Incident Timeline ضروریه. UTC Timestamp و Clock Sync به تحلیل Trace و Token Expiry کمک می‌کنه.
+> زمان هماهنگ برای مرتب کردن رویدادهای سرویس‌ها و Incident Timeline ضروریه. UTC Timestamp و Clock Sync به تحلیل Trace و Token Expiry کمک می‌کنه. Timestamp دقیق و timezone استاندارد ارتباط رویدادهای چند سرویس را ممکن می‌کند. drift ساعت نیز مقدار اعتبار token را تحت تأثیر می‌گذارد.
 
 **Example** Audit Gateway و DB از زمان UTC و Trace ID استفاده می‌کنن تا ترتیب رویداد پرداخت قابل بررسی باشه.
 
@@ -949,7 +949,7 @@ Secret برنامه از چه مسیری به سرویس برسد؟
 
 Lockfile چه چیزی را تضمین می‌کند؟
 
-> Lockfile نسخه و اطلاعات Resolution وابستگی‌ها رو Pin می‌کنه و Build تکرارپذیرتر می‌شه. به‌تنهایی نبود آسیب‌پذیری یا اعتماد به Package رو تضمین نمی‌کنه.
+> Lockfile نسخه و اطلاعات Resolution وابستگی‌ها رو Pin می‌کنه و Build تکرارپذیرتر می‌شه. به‌تنهایی نبود آسیب‌پذیری یا اعتماد به Package رو تضمین نمی‌کنه. Lockfile نسخه و اطلاعات integrity dependency tree را برای نصب بازتولیدپذیر تثبیت می‌کند. امنیت بسته‌های pin شده همچنان باید بررسی شود.
 
 **Example** در CI از npm ci و Lockfile Review همراه Audit و SCA استفاده می‌کنم.
 
@@ -959,7 +959,7 @@ Lockfile چه چیزی را تضمین می‌کند؟
 
 SBOM چیست؟
 
-> SBOM فهرست اجزای نرم‌افزاری و نسخه‌های مستقیم و Transitive محصوله. کمک می‌کنه هنگام CVE معلوم بشه کدوم Artifact یا سرویس متأثره.
+> SBOM فهرست اجزای نرم‌افزاری و نسخه‌های مستقیم و Transitive محصوله. کمک می‌کنه هنگام CVE معلوم بشه کدوم Artifact یا سرویس متأثره. SBOM فهرست اجزا و نسخه‌های نرم‌افزار، dependencyها و شناسه build را برای asset tracking و پاسخ به آسیب‌پذیری فراهم می‌کند.
 
 **Example** برای Image Production یک SBOM تولید و همراه Digest نگه می‌دارم تا آسیب‌پذیری Library سریع پیدا بشه.
 
@@ -969,7 +969,7 @@ SBOM چیست؟
 
 چطور اولویت رفع آسیب‌پذیری یک Dependency را تعیین کنیم؟
 
-> برای اولویت Fix وابستگی فقط CVSS رو نمی‌بینم؛ Reachability مسیر آسیب‌پذیر، Exposure سرویس، Exploitability، Asset impact و Fix available رو بررسی می‌کنم.
+> برای اولویت Fix وابستگی فقط CVSS رو نمی‌بینم؛ Reachability مسیر آسیب‌پذیر، Exposure سرویس، Exploitability، Asset impact و Fix available رو بررسی می‌کنم. شدت آسیب‌پذیری، reachability مسیر آسیب، exposure سرویس و availability patch را کنار هم می‌سنجم. نسخه جدید باید تست شود.
 
 **Example** CVE در HTTP Parser عمومی که مستقیم اینترنتی هست اولویت بالاتری از Dependency Dev-only غیرقابل دسترس داره.
 
@@ -979,7 +979,7 @@ SBOM چیست؟
 
 چرا سطح دسترسی CI را محدود کنیم؟
 
-> CI روی کد PR غیرقابل اعتماد ممکنه اجرا بشه. Jobها Permission و Secretهای حداقلی داشته باشن و Deploy Credential فقط در Stage/Branch تأییدشده فعال باشه.
+> CI روی کد PR غیرقابل اعتماد ممکنه اجرا بشه. Jobها Permission و Secretهای حداقلی داشته باشن و Deploy Credential فقط در Stage/Branch تأییدشده فعال باشه. Pipeline و job خارجی را با حداقل token scope و تفکیک محیط اجرا می‌کنم. کد PR غیرقابل اعتماد نباید secret deploy دریافت کند.
 
 **Example** PR Fork فقط تست اجرا می‌کنه و به Token Deploy Production دسترسی نداره.
 
@@ -989,7 +989,7 @@ SBOM چیست؟
 
 چطور Image اصلاح‌شده امنیتی را منتشر کنیم؟
 
-> برای Patch Image، Dependency/Base Image رو Update، Build جدید و Scan/Test می‌کنم و Artifact immutable با Digest جدید منتشر می‌کنم. Rollout و قابلیت Revert سازگار رو بررسی می‌کنم.
+> برای Patch Image، Dependency/Base Image رو Update، Build جدید و Scan/Test می‌کنم و Artifact immutable با Digest جدید منتشر می‌کنم. Rollout و قابلیت Revert سازگار رو بررسی می‌کنم. نسخه base یا dependency را patch و image جدید build می‌کنم، scan و test می‌گیرم و digest جدید را rollout می‌کنم.
 
 **Example** برای CVE روی Node Base Image، Dockerfile/Lockfile اصلاح و Canary Release زیر Metrics اجرا می‌شه.
 
@@ -999,7 +999,7 @@ SBOM چیست؟
 
 Trust Boundary چیست؟
 
-> Trust Boundary جاییه که سطح Trust، Identity یا Privilege تغییر می‌کنه؛ داده عبوری باید Authenticate، Authorize و Validate بشه. شبکه داخلی به‌تنهایی اعتماد ایجاد نمی‌کنه.
+> Trust Boundary جاییه که سطح Trust، Identity یا Privilege تغییر می‌کنه؛ داده عبوری باید Authenticate، Authorize و Validate بشه. شبکه داخلی به‌تنهایی اعتماد ایجاد نمی‌کنه. Trust boundary نقطه عبور داده یا کنترل بین ناحیه‌هایی با سطح اعتماد متفاوت است. authentication، validation و authorization در این مرزها تعیین می‌شوند.
 
 **Example** مرز Browser به Gateway و Gateway به Payment Service رو جدا با Policy مشخص بررسی می‌کنم.
 
@@ -1009,7 +1009,7 @@ Trust Boundary چیست؟
 
 در Threat Modeling از کدام Assetها به‌طور صریح محافظت کنیم؟
 
-> Assetهای مهم بر اساس ارزش تجاری، حساسیت داده و پیامد از دست رفتن مشخص می‌شن. Credential، داده شخصی، Balance و Audit Trail نیاز به سطح حفاظت مناسب دارن.
+> Assetهای مهم بر اساس ارزش تجاری، حساسیت داده و پیامد از دست رفتن مشخص می‌شن. Credential، داده شخصی، Balance و Audit Trail نیاز به سطح حفاظت مناسب دارن. دارایی بر اساس confidentiality، integrity و availability و اثر کسب‌وکار اولویت‌بندی می‌شود.
 
 **Example** در Payment Service Ledger، Signing Key و Customer PII رو با کنترل‌های متفاوت حفاظت می‌کنم.
 
@@ -1019,7 +1019,7 @@ Trust Boundary چیست؟
 
 چطور کنترل‌های امنیتی را اولویت‌بندی کنیم؟
 
-> Controlها رو بر اساس احتمال و Impact حمله، Exposure و هزینه/اثربخشی انتخاب می‌کنم. اول مسیرهای پرریسک مثل Access Control، Injection و Secret leakage رو پوشش می‌دم.
+> Controlها رو بر اساس احتمال و Impact حمله، Exposure و هزینه/اثربخشی انتخاب می‌کنم. اول مسیرهای پرریسک مثل Access Control، Injection و Secret leakage رو پوشش می‌دم. احتمال، قابلیت exploit، exposure و impact را در کنار هزینه و اثربخشی کنترل ارزیابی می‌کنم. مالک و روش بررسی هر کنترل مشخص است.
 
 **Example** برای API اسناد چندمستاجری، Tenant Isolation و Audit قبل از بهینه‌سازی کنترل‌های کم‌ریسک اولویت دارن.
 
@@ -1029,7 +1029,7 @@ Trust Boundary چیست؟
 
 چطور یک کنترل امنیتی را در CI اعتبارسنجی کنیم؟
 
-> برای کنترل امنیتی Test قابل تکرار در CI می‌نویسم که رفتار را روی سناریوی مثبت و منفی بررسی کنه. Static/Dynamic Scan کمک می‌کنه ولی Test Domain-specific مهمه.
+> برای کنترل امنیتی Test قابل تکرار در CI می‌نویسم که رفتار را روی سناریوی مثبت و منفی بررسی کنه. Static/Dynamic Scan کمک می‌کنه ولی Test Domain-specific مهمه. کنترل را با تست مثبت و منفی، regression و policy gate قابل اجرا می‌کنم. نتیجه test باید failure واضح داشته باشد.
 
 **Example** در E2E کاربر Tenant A درخواست ID متعلق به Tenant B می‌ده و Response مناسب و نبود Side Effect رو Assert می‌کنم.
 
@@ -1039,7 +1039,7 @@ Trust Boundary چیست؟
 
 Residual Risk چیست؟
 
-> Residual Risk ریسکیه که بعد از Controlهای اعمال‌شده باقی می‌مونه. باید قابل‌فهم ثبت، مالک و بازه بررسی داشته باشه و طبق سیاست سازمان پذیرفته یا کاهش داده بشه.
+> Residual Risk ریسکیه که بعد از Controlهای اعمال‌شده باقی می‌مونه. باید قابل‌فهم ثبت، مالک و بازه بررسی داشته باشه و طبق سیاست سازمان پذیرفته یا کاهش داده بشه. Residual risk خطر باقی‌مانده پس از اجرای کنترل‌هاست. باید ثبت، دارای مالک و طبق سیاست پذیرفته یا کاهش یابد.
 
 **Example** با Rate Limit و MFA ریسک تصاحب حساب کم می‌شه اما Recovery مسیر حساس باقی می‌مونه و کنترل و Monitor می‌خواد.
 
@@ -1373,7 +1373,7 @@ ABAC یا Attribute-Based Access Control چیست؟
 
 ACL یا Access Control List چیست؟
 
-> ACL برای یک Resource مشخص فهرست Principalها و Permissionهای اون‌ها رو نگه می‌داره. برای اشتراک‌گذاری دقیق Resource مناسب هست و در مقیاس زیاد باید Query و Revocation رو مدیریت کرد.
+> ACL برای یک Resource مشخص فهرست Principalها و Permissionهای اون‌ها رو نگه می‌داره. برای اشتراک‌گذاری دقیق Resource مناسب هست و در مقیاس زیاد باید Query و Revocation رو مدیریت کرد. ACL لیستی از principalها و مجوزهای action مربوط به resource است. برای sharing مبتنی بر object مناسب است و بررسی inheritance یا deny به مدل بستگی دارد.
 
 **Example** در Document Service سند ۱۰۱ برای User A خواندنی و برای Group Finance قابل ویرایشه. Server ACL و Tenant رو بررسی می‌کنه.
 
@@ -1477,6 +1477,124 @@ TLS چیست و TLS با HTTPS چه تفاوتی دارد؟
 
 **کلیدواژه‌ها** encryption hashing encoding base64 تفاوت رمزنگاری هش
 
----
+## 1994. How do cookies, server-side sessions and bearer tokens differ?
 
+تفاوت Cookie، Session و Bearer Token چیست؟
+
+> Cookie مکانیزم نگهداری و ارسال خودکار داده توسط مرورگر است. Session وضعیت کاربر را معمولاً در سمت سرور با یک شناسه نگهداری می‌کند. Bearer Token به دارنده اجازهٔ استفاده از مجوز مشخص می‌دهد و اغلب در Authorization Header ارسال می‌شود. هم Cookie و هم Token به محافظت و مدیریت عمر نیاز دارند.
+
+**Example** مرورگر Cookie امن HttpOnly برای شناسه نشست می‌فرستد؛ یک کلاینت سرویس‌به‌سرویس می‌تواند Authorization Bearer داشته باشد. روش انتقال و مدل وضعیت دو تصمیم جدا هستند.
+
+**Follow-up** cookie، session، bearer token، HTTP header، CSRF.
+
+**کلیدواژه‌ها** cookie، session، bearer token، HTTP header، CSRF
+
+## 1997. How do you design refresh-token rotation with concurrent requests?
+
+چطور برای سرویس مبتنی بر OAuth، Refresh Token Rotation را در حضور درخواست‌های همزمان طراحی می‌کنی؟
+
+> برای توکن‌ها شناسهٔ خانواده و وضعیت مصرف تعریف می‌کنم. مصرف توکن قدیمی و صدور توکن جدید باید با تغییر وضعیت اتمی انجام شود. برای دو درخواست همزمان، سیاست صریح دربارهٔ نتیجهٔ درخواست دوم و تشخیص استفادهٔ مجدد دارم تا هم Replay کنترل شود و هم Race عادی باعث لغو بی‌دلیل نشود. رخدادها را ثبت و قابلیت لغو خانواده را فراهم می‌کنم.
+
+**Example** دو Tab هم‌زمان Refresh می‌زنند. یک تغییر اتمیک فقط یک توکن جانشین معتبر صادر می‌کند و درخواست هم‌زمان با سیاست کنترل‌شده بررسی می‌شود.
+
+**Follow-up** refresh token rotation، token family، race condition، reuse detection.
+
+**کلیدواژه‌ها** refresh token rotation، token family، race condition، reuse detection
+
+## 2004. How do you set shared security standards across many backend services?
+
+چطور برای ۲۰ سرویس استاندارد امنیتی مشترک تعریف می‌کنی بدون اینکه مانع سرعت تیم‌ها شوی؟
+
+> قرارداد مشترک احراز هویت، مجوزدهی سطح منبع، مدیریت Secret، اعتبارسنجی مرز ورودی، پاک‌سازی لاگ و سیاست وابستگی تعریف می‌کنم. ابزار و کتابخانهٔ آمادهٔ قابل استفاده در CI ارائه می‌دهم و الزامات پرریسک را خودکار می‌کنم. برای استثناها مالک، دلیل و تاریخ انقضا تعیین می‌کنم. میزان پوشش، زمان اصلاح آسیب‌پذیری و حادثه‌های واقعی را برای بهبود استاندارد می‌سنجم.
+
+**Example** یک قالب CI برای secret scan و dependency scan و تست Authorization فراهم می‌کنم و استثناها تاریخ بازبینی دارند.
+
+**Follow-up** security governance، paved road، security gate، least privilege.
+
+**کلیدواژه‌ها** security governance، paved road، security gate، least privilege
+
+## 2005. How do you design tenant isolation for data and shared resources?
+
+برای یک پلتفرم چندمستاجری چه مدل جداسازی داده و منابع طراحی می‌کنی؟
+
+> دسته‌های ریسک، الزامات قراردادی، حجم Tenant و هزینهٔ عملیات را مشخص می‌کنم. جداسازی می‌تواند از Schema یا پایگاه دادهٔ مشترک با کنترل Tenant تا منابع اختصاصی متفاوت باشد. Tenant Context معتبر، قیدهای داده، Cache Key، Jobها و سهمیهٔ منابع باید همسو باشند. تست Cross-Tenant، پایش همسایهٔ پرمصرف، Audit و مسیر مهاجرت Tenant نیز تعیین می‌شوند.
+
+**Example** Tenant عادی روی DB مشترک با Tenant Filter و سهمیه کار می‌کند، ولی Tenant حساس می‌تواند منابع و Backup اختصاصی داشته باشد.
+
+**Follow-up** multi tenant، tenant isolation، noisy neighbor، quotas، audit.
+
+**کلیدواژه‌ها** multi tenant، tenant isolation، noisy neighbor، quotas، audit
+
+## 2006. How do you design an organization-wide remediation after a data breach?
+
+بعد از افشای داده در یک سرویس، چگونه برنامهٔ اصلاح سازمانی طراحی می‌کنی؟
+
+> پس از مهار، حفظ شواهد و هماهنگی با مالکان امنیت و حریم خصوصی، علت مستقیم و کنترل‌های شکست‌خورده را مشخص می‌کنم. اصلاح را به کنترل‌های قابل تست مانند مجوزدهی سطح شیء و تست منفی تبدیل می‌کنم. سامانه‌های مشابه را هدفمند بررسی می‌کنم، مالک و زمان اصلاح تعیین کرده و با تمرین Incident، پایش و Audit تحقق آن را می‌سنجم.
+
+**Example** بعد از مهار نشت سفارش، کنترل مجوز سطح منبع را در قالب مشترک اضافه و سرویس‌های مشابه را با تست Cross-Tenant بررسی می‌کنم.
+
+**Follow-up** incident response، data breach، root cause، audit، remediation.
+
+**کلیدواژه‌ها** incident response، data breach، root cause، audit، remediation
+
+## 2052. How do CSRF, XSS, SSRF and SQL injection differ and how do defenses complement each other?
+
+تفاوت CSRF، XSS، SSRF و SQL Injection را توضیح دهید. برای هرکدام یک مسیر دفاعی چندلایه در یک backend مدرن ارائه کنید.
+
+> XSS اجرای JavaScript غیرمجاز در مرورگر است که با Output Encoding، Sanitization و CSP کاهش می‌یابد. CSRF از اعتبار مرورگر قربانی برای درخواست ناخواسته استفاده می‌کند و با SameSite، CSRF Token و Origin Validation کنترل می‌شود. SSRF سرور را به درخواست مقصد ناخواسته وادار می‌کند؛ مقصد مجاز، اعتبارسنجی DNS/IP، کنترل Redirect و Egress ضروری است. SQL Injection ورودی را به دستور SQL تبدیل می‌کند و دفاع اصلی Query پارامتری و Allowlist شناسه‌هاست. Least Privilege، Logging و تست منفی مکمل همه این کنترل‌ها هستند. CORS جای کنترل CSRF یا Authorization سرور را نمی‌گیرد.
+
+**Example** ورودی URL تصویر را Allowlist می‌کنم، فیلد HTML را Sanitization می‌کنم، تغییر سفارش CSRF Protection دارد و Query دیتابیس با پارامتر اجرا می‌شود.
+
+**Follow-up** CSRF، XSS، SSRF، SQL injection، defense in depth، secure backend.
+
+**کلیدواژه‌ها** CSRF، XSS، SSRF، SQL injection، defense in depth، secure backend
+
+## 2053. How do you protect a public API from credential stuffing and volumetric abuse?
+
+یک API عمومی در معرض credential stuffing و حملات حجمی است. طراحی دفاعی شامل rate limit چندبعدی، account lockout امن، bot detection، WAF، audit و جلوگیری از denial of service ارائه کنید.
+
+> ابتدا حمله ورود با credential reuse را از حمله حجمی تفکیک می‌کنم. در لایه Edge از DDoS Protection، WAF و محدودیت ظرفیت و در Login از Rate Limit چندبعدی Account/IP/Device، تشخیص رفتار Bot، MFA و بررسی گذرواژه افشاشده استفاده می‌کنم. پاسخ ورود نباید وجود حساب را افشا کند. Lockout طولانی بر اساس Account می‌تواند علیه کاربر واقعی به DoS تبدیل شود، پس Backoff، Challenge و مسیر بازیابی امن لازم است. Audit را بدون ثبت Password انجام می‌دهم و false positive، نرخ موفقیت کاربران و مصرف منابع را می‌سنجم.
+
+**Example** تلاش‌های زیاد از IPهای پراکنده روی حساب یک مشتری باعث Challenge و Backoff همان حساب می‌شوند، در حالی که محدودیت Edge حمله حجمی را پیش از رسیدن به API دفع می‌کند.
+
+**Follow-up** credential stuffing، bot detection، WAF، DDoS، MFA، account lockout.
+
+**کلیدواژه‌ها** credential stuffing، bot detection، WAF، DDoS، MFA، account lockout
+
+## 2057. How do you design centralized authentication for multiple microservices?
+
+چگونه برای چندین Microservice سیستم احراز هویت امن و متمرکز طراحی می‌کنید؟
+
+> یک Identity Provider بر پایه OIDC/OAuth2 مسئول Login، MFA و صدور Token است. Gateway می‌تواند اعتبار اولیه Token را بررسی کند، ولی هر Resource Server باید Signature، Issuer، Audience، Expiration و مجوز منبع را خودش یا با Policy معتبر بررسی کند. برای ارتباط سرویس‌به‌سرویس از هویت ماشین، توکن محدود به Audience/Scope و در صورت نیاز mTLS استفاده می‌کنم. Access Token را کوتاه‌عمر، Refresh Token را تحت Rotation و Session قابل ابطال نگه می‌دارم. JWKS Cache، Key Rotation، Redundancy مرکز Identity و سیاست خرابی آن را طراحی و Audit را متمرکز می‌کنم.
+
+**Example** Gateway توکن کاربر را بررسی می‌کند و Payment Service علاوه بر Signature و Audience، مجوز عملیات روی همان سفارش را کنترل می‌کند.
+
+**Follow-up** OIDC، OAuth2، identity provider، JWT، mTLS، key rotation.
+
+**کلیدواژه‌ها** OIDC، OAuth2، identity provider، JWT، mTLS، key rotation
+
+## 2058. How do you respond to stolen access and refresh tokens?
+
+اگر Access Token و Refresh Token کاربران به سرقت بروند، چگونه حادثه را مدیریت می‌کنید؟
+
+> ابتدا محدوده کاربران، Token Family و منبع احتمالی افشا را با Audit و حفظ شواهد شناسایی می‌کنم. Refresh Tokenهای آسیب‌دیده را Revoke و Sessionها را نامعتبر می‌کنم. برای Access Token کوتاه‌عمر، بسته به تهدید و معماری از Denylist، Token Version، Introspection یا محدودیت اضطراری در Resource Server استفاده می‌کنم. اگر Signing Key افشا شده باشد، Key Rotation کنترل‌شده و رد کلید قبلی لازم است. از صدور مجدد امن با MFA و اطلاع‌رسانی مناسب استفاده و مسیر نشت را اصلاح می‌کنم. Replay Detection، لاگ بدون Token و تست ابطال باید اعتبار اقدام را نشان دهند.
+
+**Example** اگر یک Refresh Token در Log دیده شود، خانواده مربوط را باطل می‌کنم و Access Tokenهای هنوز معتبر را در مسیرهای حساس رد می‌کنم. نیازی به تعویض Signing Key در نبود شواهد افشای آن نیست.
+
+**Follow-up** token theft، refresh token revocation، token family، incident response، reuse detection.
+
+**کلیدواژه‌ها** token theft، refresh token revocation، token family، incident response، reuse detection
+
+## 2069. How do encryption, hashing, encoding and Base64 differ?
+
+تفاوت Encryption، Hashing، Encoding و Base64 چیست؟
+
+> Encryption برای محرمانگی و بازیابی داده با کلید طراحی می‌شود. Hashing خروجی ثابت و یک‌طرفه برای Fingerprint یا بررسی یکپارچگی تولید می‌کند و برای Password باید الگوریتم اختصاصی مثل Argon2id استفاده شود. Encoding شکل نمایش داده را تغییر می‌دهد و معمولاً بدون کلید قابل برگشت است. Base64 یکی از روش‌های Encoding برای تبدیل Byteها به متن قابل حمل است و محافظت امنیتی فراهم نمی‌کند. برای یکپارچگی احراز هویت‌شده از MAC یا Signature مناسب استفاده می‌کنم و Hash تنها جلوی تغییر عمدی توسط مهاجم را تضمین نمی‌کند.
+
+**Example** اطلاعاتی که باید بازیابی شود Encrypt می‌شود، پسورد با Salt و Argon2id Hash می‌شود و نمایش فایل کوچک در JSON می‌تواند Base64 باشد.
+
+**Follow-up** encryption، hashing، encoding، Base64، Argon2id، confidentiality.
+
+**کلیدواژه‌ها** encryption، hashing، encoding، Base64، Argon2id، confidentiality
+---
 برای مطالعهٔ بیشتر · [REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) · [Passwords](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) · [File uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)

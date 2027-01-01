@@ -1,6 +1,6 @@
 # Interview Drills — Messaging & NestJS
 
-۵۰ سؤال تکمیلی در Messaging شامل معماری Event-driven و تنظیمات Kafka، RabbitMQ، CloudEvents و BullMQ و سؤال‌های تکمیلی در NestJS درباره DI، Circular Dependency و Execution Context.
+سؤال‌های تکمیلی در Messaging شامل معماری Event-driven و تنظیمات Kafka، RabbitMQ، CloudEvents و BullMQ و سؤال‌های تکمیلی در NestJS درباره DI، Circular Dependency و Execution Context.
 
 ## [Messaging and Event-Driven Systems](topics/01-messaging.md)
 
@@ -18,7 +18,7 @@
 
 Message Broker چیست و چرا از آن استفاده می‌کنیم؟
 
-Broker واسطهٔ ارسال و دریافت پیام است. پیام رو از Producer می‌گیره، طبق قرارداد به مقصد می‌رساند و بسته به فناوری آن رو نگه می‌دارد تا Consumer بتواند در زمان مناسب بخواند.
+Broker واسطهٔ ارسال و دریافت پیام است. پیام رو از Producer می‌گیره، طبق قرارداد به مقصد می‌رساند و بسته به فناوری آن رو نگه می‌دارد تا Consumer بتواند در زمان مناسب بخواند. مزیت Broker جداسازی زمان اجرا و فراهم کردن Routing، Buffer و سازوکار Delivery/Retry است. این واسطه جای قرارداد Idempotency، Schema و مالکیت داده را نمی‌گیرد.
 
 **Example** اگر صد درخواست تولید PDF یکجا برسد، صف RabbitMQ آنها رو نگه می‌دارد تا چهار Worker با ظرفیت خودشان مصرف کنند. این کار فشار روی API رو از ظرفیت پردازش جدا می‌کنه.
 
@@ -28,7 +28,7 @@ Broker واسطهٔ ارسال و دریافت پیام است. پیام رو ا
 
 تفاوت Event Producer و Event Consumer چیست؟
 
-Producer واقعیت رخ‌داده رو تولید و منتشر می‌کنه. Consumer آن واقعیت رو دریافت می‌کنه و رفتار مرتبط خودش رو انجام می‌ده. یک Producer ممکنه چند Consumer مستقل داشته باشه.
+Producer واقعیت رخ‌داده رو تولید و منتشر می‌کنه. Consumer آن واقعیت رو دریافت می‌کنه و رفتار مرتبط خودش رو انجام می‌ده. یک Producer ممکنه چند Consumer مستقل داشته باشه. Producer مسئول تعریف رخداد و انتشار قابل اتکا است، Consumer مسئول پردازش و ثبت نتیجه طبق Delivery Contract. ممکن است مصرف‌کننده‌ها سرعت و Failure Mode متفاوتی داشته باشند.
 
 **Example** سرویس سفارش OrderShipped می‌فرستد. Consumer اعلان پیام مشتری رو آماده می‌کنه و Consumer گزارش زمان ارسال رو ثبت می‌کنه. هر دو قرارداد مشترک رویداد رو رعایت می‌کنن.
 
@@ -38,7 +38,7 @@ Producer واقعیت رخ‌داده رو تولید و منتشر می‌کن�
 
 تفاوت ارتباط Synchronous و Asynchronous در پیام‌رسانی چیست؟
 
-در ارتباط هم‌زمان، فراخواننده برای تصمیم جاری منتظر نتیجه طرف مقابل است. در مدل غیرهم‌زمان، کار یا رویداد رو ثبت می‌کنه و نتیجه ممکنه بعدا برسد. پذیرش پیام توسط Broker به معنی تمام شدن کار مقصد نیست.
+در ارتباط هم‌زمان، فراخواننده برای تصمیم جاری منتظر نتیجه طرف مقابل است. در مدل غیرهم‌زمان، کار یا رویداد رو ثبت می‌کنه و نتیجه ممکنه بعدا برسد. پذیرش پیام توسط Broker به معنی تمام شدن کار مقصد نیست. Synchronous برای نتیجه فوری و کنترل خطای مستقیم مناسب است؛ Asynchronous وابستگی زمانی کمتر و Queue/Retry دارد ولی نیاز به وضعیت قابل مشاهده و Eventual Consistency ایجاد می‌کند.
 
 **Example** برای استعلام موجودی قبل از تأیید خرید RPC با Deadline می‌خوام. برای ساخت فایل رسید بعد از ثبت پرداخت، کار رو به صف می‌دم و وضعیت جدا نگه می‌دارم.
 
@@ -58,7 +58,7 @@ Event بیان می‌کنه یک اتفاق قبلا رخ داده است، م�
 
 Fan-out در معماری Event-driven چیست؟
 
-یک پیام ورودی به چند مقصد مستقل تحویل داده می‌شه تا هر مصرف‌کننده پردازش خودش رو انجام دهد. این با چند Worker روی یک صف کاری فرق دارد که کارها رو بین خود تقسیم می‌کنن.
+یک پیام ورودی به چند مقصد مستقل تحویل داده می‌شه تا هر مصرف‌کننده پردازش خودش رو انجام دهد. این با چند Worker روی یک صف کاری فرق دارد که کارها رو بین خود تقسیم می‌کنن. در Work Queue یک Job به یک Worker از گروه داده می‌شود، ولی در Fan-out هر Subscriber منطقی نسخه خودش را دریافت می‌کند. هر مقصد Ack و Retry مستقل دارد.
 
 **Example** در RabbitMQ یک Exchange و سه صف مستقل برای مالی، انبار و ایمیل می‌سازم. اگر ایمیل کند شود، صف انبار همچنان جدا پیش می‌رود.
 
@@ -68,7 +68,7 @@ Fan-out در معماری Event-driven چیست؟
 
 Topic در Kafka چیست و چه ارتباطی با Partition دارد؟
 
-Topic یک جریان منطقی از رکوردهای مرتبط است که به یک یا چند Partition تقسیم می‌شه. هر Partition ترتیب خودش و شماره Offset جدا دارد. Consumer Group می‌تونه Partitionها رو بین اعضا تقسیم کند.
+Topic یک جریان منطقی از رکوردهای مرتبط است که به یک یا چند Partition تقسیم می‌شه. هر Partition ترتیب خودش و شماره Offset جدا دارد. Consumer Group می‌تونه Partitionها رو بین اعضا تقسیم کند. Partition واحد توزیع داده، Ordering و Assignment به Consumer است. Key انتخابی، میزان Parallelism، Hot Partition و Retention روی رفتار Topic اثر می‌گذارند.
 
 **Example** برای orders.events با شش Partition، شش Consumer در یک گروه معمولی می‌تونن هم‌زمان از Partitionهای متفاوت بخوانند. ترتیب کل Topic یکپارچه تضمین نمی‌شه.
 
@@ -78,7 +78,7 @@ Topic یک جریان منطقی از رکوردهای مرتبط است که ب
 
 Choreography و Orchestration در معماری رویدادمحور چه تفاوتی دارند؟
 
-در Choreography سرویس‌ها با شنیدن رویدادهای یکدیگر گردش کار رو جلو می‌برند. در Orchestration یک هماهنگ‌کننده وضعیت مراحل و فرمان بعدی رو مشخص می‌کنه. هر دو ممکنه با پیام‌رسانی پیاده شوند.
+در Choreography سرویس‌ها با شنیدن رویدادهای یکدیگر گردش کار رو جلو می‌برند. در Orchestration یک هماهنگ‌کننده وضعیت مراحل و فرمان بعدی رو مشخص می‌کنه. هر دو ممکنه با پیام‌رسانی پیاده شوند. در Choreography مالکیت جریان پراکنده و Coupling مستقیم کمتر است، اما Trace و Compensation دشوارتر می‌شود. در Orchestration وضعیت Workflow و Timeout در هماهنگ‌کننده پایدار مدیریت می‌شود.
 
 **Example** برای خریدی با رزرو، پرداخت، ارسال و جبران، Orchestrator می‌تونه Timeout پرداخت و آزادسازی رزرو رو صریح کنترل کند. برای واکنش‌های مستقل به OrderPaid، Choreography ساده است.
 
@@ -88,7 +88,7 @@ Choreography و Orchestration در معماری رویدادمحور چه تفا
 
 Eventual Consistency در سیستم Event-driven یعنی چه؟
 
-به‌روزرسانی در سرویس‌های مستقل لزوما در یک لحظه دیده نمی‌شه. اگر تغییر تازه‌ای ایجاد نشود و مسیر انتشار و پردازش سالم بماند، نسخه‌ها در نهایت به وضعیت سازگار می‌رسند.
+به‌روزرسانی در سرویس‌های مستقل لزوما در یک لحظه دیده نمی‌شه. اگر تغییر تازه‌ای ایجاد نشود و مسیر انتشار و پردازش سالم بماند، نسخه‌ها در نهایت به وضعیت سازگار می‌رسند. این مدل نیاز به Contract تازگی، Retry پایدار، Idempotency و حل تغییرات خارج از ترتیب دارد. برای عملیات حساس نمی‌توان صرفاً انتظار همگرایی را قبول کرد و مرجع معتبر لازم است.
 
 **Example** ممکنه پرداخت ثبت شده ولی داشبورد تا چند ثانیه OrderPaid رو نگرفته باشه. رابط وضعیت رو «در حال به‌روزرسانی» نشان می‌ده. برای مانده قطعی از مالک داده می‌خوانم.
 
@@ -98,7 +98,7 @@ Eventual Consistency در سیستم Event-driven یعنی چه؟
 
 Poison Message چیست و چطور آن را تشخیص دهیم؟
 
-پیامی است که پردازش آن بارها شکست می‌خورد و تکرار معمولی مشکلش رو حل نمی‌کنه، مثلا Payload ناقص یا نسخه ناسازگار. باید علت و تعداد تلاش رو ثبت کنیم و بعد از حد مشخص، پیام رو از مسیر عادی جدا کنیم.
+پیامی است که پردازش آن بارها شکست می‌خورد و تکرار معمولی مشکلش رو حل نمی‌کنه، مثلا Payload ناقص یا نسخه ناسازگار. باید علت و تعداد تلاش رو ثبت کنیم و بعد از حد مشخص، پیام رو از مسیر عادی جدا کنیم. Poison Message را از شکست گذرای Dependency جدا می‌کنم؛ Retry بی‌حد منابع را اشغال می‌کند. پس از سقف مناسب، پیام با reason و eventId به DLQ می‌رود و بعد از اصلاح Redrive می‌شود.
 
 **Example** اگر quantity در یک پیام مقدار منفی و خلاف قرارداد باشه، Retry بی‌پایان صف رو معطل می‌کنه. با ثبت علت در DLQ بعد از بررسی داده یا کد می‌تونیم آن رو دوباره پردازش کنیم.
 
@@ -108,7 +108,7 @@ Poison Message چیست و چطور آن را تشخیص دهیم؟
 
 پراپرتی durable: true در Queue ربیت‌ام‌کیو چه کاری انجام می‌دهد؟
 
-Durable یعنی خود تعریف صف برای Restart Broker ماندگار است. برای نگهداری پیام‌های کاری، ماندگاری پیام و تضمین انتشار رو هم باید مطابق نوع صف تنظیم کرد. durable به‌تنهایی تأیید پردازش رو تضمین نمی‌کنه.
+Durable یعنی خود تعریف صف برای Restart Broker ماندگار است. برای نگهداری پیام‌های کاری، ماندگاری پیام و تضمین انتشار رو هم باید مطابق نوع صف تنظیم کرد. durable به‌تنهایی تأیید پردازش رو تضمین نمی‌کنه. Durable بودن صف تعریف آن را در Restart حفظ می‌کند ولی قابلیت دوام محتوا به نوع Queue، Persistent Message، Confirm و سازوکار Replication وابسته است.
 
 **Example** در NestJS از queueOptions: { durable: true } برای صف orders استفاده می‌کنم و پیام‌های مهم رو ماندگار منتشر می‌کنم. بعد از Restart در تست باید صف و پیام‌های تأییدشدهٔ معوق باقی بمانند.
 
@@ -131,7 +131,7 @@ Durable یعنی خود تعریف صف برای Restart Broker ماندگار �
 
 پراپرتی exclusive در RabbitMQ چه کاری می‌کند؟
 
-صف Exclusive به اتصالی که آن رو اعلام کرده محدود است و با پایان آن اتصال حذف می‌شه. برای صف‌های موقتی پاسخ یک Client کاربرد دارد و برای صف مشترک Workerهای چند Pod مناسب نیست.
+صف Exclusive به اتصالی که آن رو اعلام کرده محدود است و با پایان آن اتصال حذف می‌شه. برای صف‌های موقتی پاسخ یک Client کاربرد دارد و برای صف مشترک Workerهای چند Pod مناسب نیست. طول عمر Exclusive Queue به Connection مالک وابسته است. اگر Connection قطع و بازسازی شود باید Queue/Binding جدید ساخته شود و سایر Connectionها نباید آن را مشترک مصرف کنند.
 
 **Example** برای یک Client RPC می‌شه صف پاسخ با نام تولیدشده و exclusive تعریف کرد. اگر Podهای دیگر بخواهند همان صف رو مصرف کنند، محدودیت مالکیت اتصال مشکل ایجاد می‌کنه.
 
@@ -141,7 +141,7 @@ Durable یعنی خود تعریف صف برای Restart Broker ماندگار �
 
 پراپرتی autoDelete یا auto-delete در RabbitMQ چه کاری انجام می‌دهد؟
 
-صف Auto-delete که دست‌کم یک Consumer داشته، پس از جدا شدن آخرین Consumer حذف می‌شه. تعریف صف و پیام‌های باقیمانده همراه آن از بین می‌روند. صفی که هرگز Consumer نداشته الزاماً با این ویژگی حذف نمی‌شه.
+صف Auto-delete که دست‌کم یک Consumer داشته، پس از جدا شدن آخرین Consumer حذف می‌شه. تعریف صف و پیام‌های باقیمانده همراه آن از بین می‌روند. صفی که هرگز Consumer نداشته الزاماً با این ویژگی حذف نمی‌شه. Auto-delete بعد از از دست رفتن آخرین Consumer فعال رفتار می‌کند و با exclusive که به مالک Connection وابسته است متفاوت است. روی Queue کاری پایدار Production باید کاربردش سنجیده شود.
 
 **Example** برای اشتراک زندهٔ موقت مناسبه. برای صف ثبت فاکتور که باید تا برگشت Worker پیام‌ها رو نگه دارد autoDelete رو فعال نمی‌کنم.
 
@@ -171,7 +171,7 @@ x-message-ttl محدودیت عمر پیام‌ها رو در یک صف مشخص
 
 پراپرتی x-expires در RabbitMQ چه چیزی را کنترل می‌کند؟
 
-عمر خود صفِ بدون استفاده رو تعیین می‌کنه. با منقضی شدن صف، تعریف و محتوای آن حذف می‌شه. x-expires برای عمر پیام‌های داخل صف استفاده نمی‌شه.
+عمر خود صفِ بدون استفاده رو تعیین می‌کنه. با منقضی شدن صف، تعریف و محتوای آن حذف می‌شه. x-expires برای عمر پیام‌های داخل صف استفاده نمی‌شه. x-expires برحسب زمان عدم استفاده صف عمل می‌کند و با x-message-ttl برای انقضای پیام‌ها متفاوت است. برای صف Dynamic موقت مناسب است و حذف آن تمام پیام‌های باقیمانده را متاثر می‌کند.
 
 **Example** صف موقتی پاسخ رو می‌شه با x-expires برابر ۳۰۰۰۰۰ ساخت تا اگر مدت مجاز بدون استفاده ماند پاک شود. صف اصلی سفارش باید طبق نیاز نگهداری شود.
 
@@ -181,7 +181,7 @@ x-message-ttl محدودیت عمر پیام‌ها رو در یک صف مشخص
 
 پراپرتی x-dead-letter-exchange در RabbitMQ چه کاری می‌کند؟
 
-Exchange مقصد برای پیام‌هایی است که از صف اولیه Dead-letter می‌شن، مثلا پس از Reject بدون Requeue یا انقضای TTL پیام. این Exchange باید مسیر Binding به صف مقصد داشته باشه تا پیام قابل رسیدگی شود.
+Exchange مقصد برای پیام‌هایی است که از صف اولیه Dead-letter می‌شن، مثلا پس از Reject بدون Requeue یا انقضای TTL پیام. این Exchange باید مسیر Binding به صف مقصد داشته باشه تا پیام قابل رسیدگی شود. برای مسیر DLX باید Exchange و Binding مقصد وجود داشته و دسترسی لازم برقرار باشد. عدم امکان Routing یا خرابی مقصد می‌تواند رفتار از دست رفتن پیام را مطابق نوع Queue ایجاد کند؛ آن را تست می‌کنم.
 
 **Example** برای orders.queue، orders.dlx رو مقصد خطا می‌ذارم و orders.failed رو به آن متصل می‌کنم. پیام نامعتبر رو NACK با requeue=false می‌کنم تا به مسیر خطا برود.
 
@@ -211,7 +211,7 @@ Exchange مقصد برای پیام‌هایی است که از صف اولیه 
 
 پراپرتی x-max-length در RabbitMQ چه چیزی را محدود می‌کند؟
 
-حد تعداد پیام‌های آمادهٔ تحویل در یک صف رو مشخص می‌کنه. پیام‌های تحویل‌شده ولی تأییدنشده در این شمارش محدودیت طول صف وارد نمی‌شن. با رسیدن به سقف، سیاست Overflow تعیین می‌کنه چه اتفاقی بیفتد.
+حد تعداد پیام‌های آمادهٔ تحویل در یک صف رو مشخص می‌کنه. پیام‌های تحویل‌شده ولی تأییدنشده در این شمارش محدودیت طول صف وارد نمی‌شن. با رسیدن به سقف، سیاست Overflow تعیین می‌کنه چه اتفاقی بیفتد. صف طولانی باعث Memory، Disk و Latency بالا می‌شود؛ علاوه بر x-max-length، حجم بایت و Age پیام را پایش می‌کنم. unacked با Prefetch محدود می‌شود، نه صرفاً طول صف.
 
 **Example** برای صف پیش‌نمایش تعداد پیام آماده رو مثلا به ده‌هزار محدود می‌کنم. برای صف حساس مالی بدون تصمیم دربارهٔ Reject یا Dead-letter سقف کورکورانه نمی‌ذارم.
 
@@ -221,7 +221,7 @@ Exchange مقصد برای پیام‌هایی است که از صف اولیه 
 
 پراپرتی x-overflow با مقدار reject-publish چه تغییری ایجاد می‌کند؟
 
-وقتی صف به حد طول خود برسد، انتشار جدید رو برای آن صف رد می‌کنه. با Publisher Confirm ناشر می‌تونه رد انتشار رو تشخیص دهد. در سیاست drop-head معمولا پیام آماده قدیمی‌تر کنار گذاشته می‌شه.
+وقتی صف به حد طول خود برسد، انتشار جدید رو برای آن صف رد می‌کنه. با Publisher Confirm ناشر می‌تونه رد انتشار رو تشخیص دهد. در سیاست drop-head معمولا پیام آماده قدیمی‌تر کنار گذاشته می‌شه. Producer باید نتیجه NACK را شکست Publish در مسیر مربوط بداند و با Backpressure یا Retry محدود واکنش دهد. drop-head ممکن است پیام قدیمی را حذف کند و برای کار حساس بدون سیاست جبران مناسب نیست.
 
 **Example** برای کار مهم، ترجیح می‌دم Publisher از عدم پذیرش خبر داشته باشه و با فشار کنترل‌شده دوباره تلاش کند. برای داده گذرا حذف قدیمی‌ها ممکنه قابل قبول باشه.
 
@@ -241,7 +241,7 @@ Exchange مقصد برای پیام‌هایی است که از صف اولیه 
 
 پراپرتی redelivered در پیام RabbitMQ چه چیزی نشان می‌دهد؟
 
-اگر true باشه، Broker نشان می‌ده این پیام قبلا تحویل شده و دوباره تحویل شده است. این پرچم ثابت نمی‌کنه اثر کسب‌وکار قبلی موفق بوده یا ناموفق. برای تصمیم درباره اثر تکراری از کلید یکتا استفاده می‌کنم.
+اگر true باشه، Broker نشان می‌ده این پیام قبلا تحویل شده و دوباره تحویل شده است. این پرچم ثابت نمی‌کنه اثر کسب‌وکار قبلی موفق بوده یا ناموفق. برای تصمیم درباره اثر تکراری از کلید یکتا استفاده می‌کنم. redelivered یک علامت کمکی برای مشاهده تحویل مجدد است و برای تشخیص یکتایی اثرکسب‌وکار کافی نیست؛ حتی پیام Publish تکراری می‌تواند با false برسد.
 
 **Example** Worker قبلی موجودی رو کم کرده و قبل ACK قطع شده. redelivered=true می‌تونه دیده شود، اما فقط بررسی Inbox مشخص می‌کنه آیا کاهش موجودی انجام شده است.
 
@@ -251,7 +251,7 @@ Exchange مقصد برای پیام‌هایی است که از صف اولیه 
 
 پراپرتی consumerTag در RabbitMQ چه کاربردی دارد؟
 
-شناسه یک Subscription مصرف‌کننده روی Channel است. کلاینت یا Broker آن رو تعیین می‌کنه و می‌شه از آن برای شناسایی و لغو همان مصرف‌کننده استفاده کرد. شناسه پیام یا Delivery Tag نیست.
+شناسه یک Subscription مصرف‌کننده روی Channel است. کلاینت یا Broker آن رو تعیین می‌کنه و می‌شه از آن برای شناسایی و لغو همان مصرف‌کننده استفاده کرد. شناسه پیام یا Delivery Tag نیست. consumerTag برای لغو Subscription مانند basic.cancel و رهگیری Consumer است. Delivery Tag شناسه تحویل روی Channel برای ACK است و Event ID توسط دامنه یا Publisher تعیین می‌شود.
 
 **Example** وقتی نمونه سرویس سفارش در حال Shutdown است، با Tag مصرف‌کننده دریافت کار جدید رو متوقف می‌کنم و برای تحویل‌های جاری تصمیم ACK یا بازتحویل می‌گیرم.
 
@@ -261,7 +261,7 @@ Exchange مقصد برای پیام‌هایی است که از صف اولیه 
 
 پراپرتی headers در پیام RabbitMQ چه چیزی را منتقل می‌کند؟
 
-Headers مجموعه Metadata دلخواه برنامه است. می‌شه نسخه قرارداد، شناسه رهگیری یا اطلاعات لازم برای Routing با Headers Exchange رو در آن قرار داد. Headerها نباید تنها مرجع احراز هویت یا حقیقت مالی باشن.
+Headers مجموعه Metadata دلخواه برنامه است. می‌شه نسخه قرارداد، شناسه رهگیری یا اطلاعات لازم برای Routing با Headers Exchange رو در آن قرار داد. Headerها نباید تنها مرجع احراز هویت یا حقیقت مالی باشن. Headers می‌توانند Correlation ID، Causation ID یا Schema Version داشته باشند، ولی Payload و Header باید اعتبارسنجی شوند؛ در Log اطلاعات حساس را حذف می‌کنم.
 
 **Example** هدرهای schemaVersion و traceId رو کنار Payload می‌ذارم. مصرف‌کننده نسخه رو بررسی و traceId رو در لاگ ثبت می‌کنه. داده حساس مشتری رو داخل Header یا لاگ کپی نمی‌کنم.
 
@@ -338,7 +338,7 @@ retries سقف تعداد تلاش دوباره رو تعیین می‌کنه و
 
 پراپرتی linger.ms در Kafka Producer چه کاری انجام می‌دهد؟
 
-فرصت کوتاهی برای پر شدن Batch قبل از ارسال می‌ده. وقتی Batch پر شود ممکنه زودتر فرستاده شود. مقدار بیشتر می‌تونه تعداد درخواست شبکه رو کم کند اما برای پیام‌های پراکنده تأخیر اضافه دارد.
+فرصت کوتاهی برای پر شدن Batch قبل از ارسال می‌ده. وقتی Batch پر شود ممکنه زودتر فرستاده شود. مقدار بیشتر می‌تونه تعداد درخواست شبکه رو کم کند اما برای پیام‌های پراکنده تأخیر اضافه دارد. Batch کامل زودتر ارسال می‌شود و linger در بار کم احتمالاً Latency بیشتری می‌دهد. مقدار را با batch.size، Throughput، شبکه و p99 Publish تنظیم می‌کنم.
 
 **Example** در ارسال لاگ پرحجم، چند میلی‌ثانیه انتظار برای دسته‌بندی ارزش دارد. برای اعلان فوری، Latency واقعی رو با مقدار کم در بار نماینده بررسی می‌کنم.
 
@@ -358,7 +358,7 @@ retries سقف تعداد تلاش دوباره رو تعیین می‌کنه و
 
 پراپرتی compression.type در Kafka چه کاری انجام می‌دهد؟
 
-الگوریتم فشرده‌سازی داده تولیدشده رو در Producer تعیین می‌کنه. گزینه‌هایی مثل lz4 یا zstd بسته به Client پشتیبانی می‌شن. فشرده‌سازی معمولا ترافیک و حجم ذخیره رو کم می‌کنه و هزینه پردازش اضافه دارد.
+الگوریتم فشرده‌سازی داده تولیدشده رو در Producer تعیین می‌کنه. گزینه‌هایی مثل lz4 یا zstd بسته به Client پشتیبانی می‌شن. فشرده‌سازی معمولا ترافیک و حجم ذخیره رو کم می‌کنه و هزینه پردازش اضافه دارد. compression در سطح Batch می‌تواند CPU Producer/Consumer را بیشتر و مصرف شبکه و Disk را کمتر کند. الگوریتم را با اندازه Batch، نوع Payload و Benchmark واقعی انتخاب می‌کنم.
 
 **Example** برای JSONهای تکرارشونده، مصرف CPU و اندازه Batch رو با lz4 و zstd روی داده مشابه مقایسه می‌کنم. فشرده‌سازی فایل تصویری از قبل فشرده ممکنه سود کمی داشته باشه.
 
@@ -378,7 +378,7 @@ retries سقف تعداد تلاش دوباره رو تعیین می‌کنه و
 
 پراپرتی enable.auto.commit: false در Kafka Consumer چه تغییری ایجاد می‌کند؟
 
-ثبت خودکار Offset رو غیرفعال می‌کنه تا برنامه بعد از رسیدن کار به نقطه اطمینان، ثبت Offset رو مدیریت کند. خودکار نبودن Commit به معنی Exactly-once نیست و ممکنه پس از Crash پیام دوباره تحویل شود.
+ثبت خودکار Offset رو غیرفعال می‌کنه تا برنامه بعد از رسیدن کار به نقطه اطمینان، ثبت Offset رو مدیریت کند. خودکار نبودن Commit به معنی Exactly-once نیست و ممکنه پس از Crash پیام دوباره تحویل شود. Manual Commit باید Offset پیام بعدی پس از آخرین رکورد متوالی موفق را ثبت کند. خرابی بعد از Side Effect و قبل Commit باعث Redelivery می‌شود و Idempotency مقصد لازم است.
 
 **Example** اگر ثبت فاکتور موفق باشه ولی برنامه قبل از commit Offset قطع شود، دوباره همان رکورد رو می‌خواند. ثبت یکتای شناسه فاکتور مانع ایجاد فاکتور اضافه می‌شه.
 
@@ -418,7 +418,7 @@ cleanup.policy نوع مدیریت تاریخچه لاگ مانند delete یا 
 
 پراپرتی specversion در CloudEvents چه چیزی را مشخص می‌کند؟
 
-نسخه مشخصات Envelope خود CloudEvents رو مشخص می‌کنه تا مصرف‌کننده بداند Metadata استاندارد رو چگونه تفسیر کند. نسخه Payload کسب‌وکار رو باید جدا با type یا dataschema یا قرارداد تعیین کرد.
+نسخه مشخصات Envelope خود CloudEvents رو مشخص می‌کنه تا مصرف‌کننده بداند Metadata استاندارد رو چگونه تفسیر کند. نسخه Payload کسب‌وکار رو باید جدا با type یا dataschema یا قرارداد تعیین کرد. specversion نسخه قرارداد استاندارد CloudEvents است، نه نسخه Schema دامنه. Consumer ابتدا Envelope را مطابق specversion می‌خواند و سپس type/dataschema را اعتبارسنجی می‌کند.
 
 **Example** در Event سفارش specversion برابر 1.0 است و type می‌تونه orders.paid.v2 باشه. تغییر نسخه Payload به v2 لزوما specversion رو عوض نمی‌کنه.
 
@@ -440,7 +440,7 @@ cleanup.policy نوع مدیریت تاریخچه لاگ مانند delete یا 
 
 پراپرتی type در یک CloudEvent چه کاربردی دارد؟
 
-نوع رویداد کسب‌وکار رو با نام مشخص می‌کنه تا مصرف‌کننده بفهمد کدام اتفاق رخ داده و Handler مربوط رو انتخاب کند. تعریف نام و نسخه رویداد باید در قرارداد توافق شده باشه.
+نوع رویداد کسب‌وکار رو با نام مشخص می‌کنه تا مصرف‌کننده بفهمد کدام اتفاق رخ داده و Handler مربوط رو انتخاب کند. تعریف نام و نسخه رویداد باید در قرارداد توافق شده باشه. type نام پایدار رخداد و بخشی از Contract Routing و Dispatch است. تغییر ناسازگار Payload بهتر است با نسخه یا Schema صریح مدیریت شود.
 
 **Example** type=orders.paid.v1 به Handler پرداخت‌شده می‌رسد ولی orders.cancelled.v1 رفتار لغو رو فعال می‌کنه. نوع ناشناخته رو طبق سیاست خطا ثبت می‌کنم.
 
@@ -450,7 +450,7 @@ cleanup.policy نوع مدیریت تاریخچه لاگ مانند delete یا 
 
 پراپرتی‌های source و id در CloudEvents چه کاری انجام می‌دهند؟
 
-source زمینه‌ای رو معرفی می‌کنه که رخداد در آن اتفاق افتاده و id شناسه رخداد در همان زمینه است. ترکیب این دو برای تشخیص یک رخداد تکراری استفاده می‌شه. id با شناسه Entity مثل orderId یکی نیست.
+source زمینه‌ای رو معرفی می‌کنه که رخداد در آن اتفاق افتاده و id شناسه رخداد در همان زمینه است. ترکیب این دو برای تشخیص یک رخداد تکراری استفاده می‌شه. id با شناسه Entity مثل orderId یکی نیست. id باید در scope تعریف‌شده source یکتا باشد. eventId ترکیبی برای Dedup مناسب است ولی subject یا entityId می‌تواند برای چند Event یکسان باشد.
 
 **Example** source=/orders و id=evt-42 ممکنه پیام OrderPaid برای سفارش ۱۷ باشه. رویداد بعدی OrderShipped همان orderId رو دارد ولی شناسه رویداد تازه می‌گیره.
 
@@ -460,7 +460,7 @@ source زمینه‌ای رو معرفی می‌کنه که رخداد در آن
 
 پراپرتی subject در CloudEvents چه کاربردی دارد؟
 
-subject موضوع یا منبع مشخص‌تر رخداد در زمینه source رو مشخص می‌کنه و اختیاری است. می‌شه از آن برای فیلتر رویدادها بدون بررسی کل Payload استفاده کرد.
+subject موضوع یا منبع مشخص‌تر رخداد در زمینه source رو مشخص می‌کنه و اختیاری است. می‌شه از آن برای فیلتر رویدادها بدون بررسی کل Payload استفاده کرد. subject یک شناسه مرتبط با Resource در محدوده source فراهم می‌کند و برای فیلتر و مشاهده جریان مفید است؛ جای id یکتای رخداد یا کنترل مجوز را نمی‌گیرد.
 
 **Example** برای source=/orders، subject=orders/42 نشان می‌ده رویداد مربوط به کدام سفارش است. Consumer گزارش می‌تونه رویدادهای سفارش ۴۲ رو با آن دسته‌بندی کند.
 
@@ -470,7 +470,7 @@ subject موضوع یا منبع مشخص‌تر رخداد در زمینه sour
 
 پراپرتی time در CloudEvents چه زمانی را نشان می‌دهد؟
 
-در صورت وجود، زمان وقوع رخداد رو با قالب زمانی مشخص می‌کنه. این زمان با لحظه دریافت پیام در Consumer لزوما یکی نیست. برای رویداد دیررس می‌شه هر دو زمان رو جدا نگه داشت.
+در صورت وجود، زمان وقوع رخداد رو با قالب زمانی مشخص می‌کنه. این زمان با لحظه دریافت پیام در Consumer لزوما یکی نیست. برای رویداد دیررس می‌شه هر دو زمان رو جدا نگه داشت. time زمان Occurrence استاندارد و در صورت وجود طبق قالب زمانی مشخص است. Broker timestamp و receivedAt را جدا برای Lag و Late Arrival نگه می‌دارم.
 
 **Example** اگر پرداخت ساعت ۱۰ انجام شده ولی به‌علت خرابی شبکه ساعت ۱۰:۰۵ مصرف شود، time برای رخداد پرداخت همان ساعت ۱۰ است. زمان دریافت برای اندازه‌گیری Lag ثبت می‌شه.
 
@@ -519,7 +519,7 @@ prefetchCount تعداد Messageهایی رو محدود می‌کنه که به
 
 پراپرتی producerOnlyMode در NestJS Kafka چه کاربردی دارد؟
 
-وقتی Client فقط برای انتشار رویداد استفاده می‌شه، این گزینه ثبت Consumer Group رو برای دریافت پاسخ غیرفعال می‌کنه. برای مسیر Request-Response که نیاز به Consumer پاسخ دارد مناسب نیست.
+وقتی Client فقط برای انتشار رویداد استفاده می‌شه، این گزینه ثبت Consumer Group رو برای دریافت پاسخ غیرفعال می‌کنه. برای مسیر Request-Response که نیاز به Consumer پاسخ دارد مناسب نیست. Producer-only برای Clientی است که پاسخ RPC دریافت نمی‌کند و نیاز به Reply Consumer ندارد. تنظیم اشتباه در مسیر send یا Request-Response باعث نبود مسیر دریافت نتیجه می‌شود.
 
 **Example** سرویس سفارش صرفا OrderPaid رو با emit می‌فرستد، پس Client مخصوص Producer می‌تونه از producerOnlyMode=true استفاده کند. برای send منتظر پاسخ قیمت‌گذاری، Client مناسب درخواست و پاسخ می‌سازم.
 
@@ -529,7 +529,7 @@ prefetchCount تعداد Messageهایی رو محدود می‌کنه که به
 
 پراپرتی‌های attempts و backoff در BullMQ چه کاری انجام می‌دهند؟
 
-attempts حداکثر تعداد کل تلاش‌های اجرای Job رو مشخص می‌کنه و backoff فاصله تلاش‌های بعد از شکست رو تعیین می‌کنه. می‌شه از تأخیر ثابت یا نمایی استفاده کرد. خطای دائمی رو نباید بی‌جهت چند بار اجرا کرد.
+attempts حداکثر تعداد کل تلاش‌های اجرای Job رو مشخص می‌کنه و backoff فاصله تلاش‌های بعد از شکست رو تعیین می‌کنه. می‌شه از تأخیر ثابت یا نمایی استفاده کرد. خطای دائمی رو نباید بی‌جهت چند بار اجرا کرد. Retry فقط برای Error گذرا مناسب است و attempts شامل تلاش اولیه نیز می‌شود. Backoff نمایی و در صورت پشتیبانی Jitter باعث کاهش Retry Storm می‌شوند؛ Job باید Idempotent باشد.
 
 **Example** برای سرویس ایمیل با خرابی موقت، attempts: 4 و backoff: { type: 'exponential', delay: 1000 } در نظر می‌گیرم. تلاش اول هم جزو آن چهار مورد است.
 
@@ -550,11 +550,101 @@ await queue.add(
 
 پراپرتی jobId و removeOnComplete چه اثری روی جلوگیری از Job تکراری در BullMQ دارند؟
 
-jobId شناسه یکتای Job در همان Queue است. اگر Job با همان ID هنوز در Queue ثبت شده باشه افزودن دوباره نادیده گرفته می‌شه. وقتی removeOnComplete باعث حذف Job قبلی شد، همان ID می‌تونه دوباره اضافه شود.
+jobId شناسه یکتای Job در همان Queue است. اگر Job با همان ID هنوز در Queue ثبت شده باشه افزودن دوباره نادیده گرفته می‌شه. وقتی removeOnComplete باعث حذف Job قبلی شد، همان ID می‌تونه دوباره اضافه شود. Deduplication با jobId فقط تا زمان وجود Job قبلی در همان Queue معتبر است. اگر حذف شود یا Queue دیگری باشد، اثر تکراری را نمی‌گیرد؛ برای Side Effect مهم Unique Constraint مستقل لازم است.
 
 **Example** برای فاکتور jobId برابر invoice-42 می‌ذارم. چون ممکنه Job تکمیل‌شده حذف شود، جلوگیری دائمی از صدور دوباره فاکتور باید با Unique Constraint خود دیتابیس انجام شود.
 
 **Follow-up** Unique Constraint DB، removeOnFail و Idempotency.
+
+### 1995. Why distinguish an event ID from a correlation ID?
+
+تفاوت Correlation ID و Event ID چیست؟
+
+Event ID شناسهٔ یک رخداد مشخص است و برای Deduplication مفید است. Correlation ID چند رخداد و درخواست متعلق به یک جریان را به هم متصل می‌کند. استفاده از Correlation ID به‌عنوان کلید حذف تکرار ممکن است رخدادهای متمایز یک جریان را اشتباه حذف کند.
+
+**Example** OrderCreated و OrderPaid یک Correlation ID مشترک دارند ولی هر Event یک ID مستقل دارد، پس Deduplication پرداخت را با eventId انجام می‌دهم.
+
+**Follow-up** event ID، correlation ID، causation ID، deduplication.
+
+### 1999. How do Saga, transactional outbox and distributed transactions differ?
+
+تفاوت Saga، Transactional Outbox و تراکنش توزیع‌شده چیست؟
+
+Saga چند تراکنش محلی را با مراحل موفقیت و جبران هماهنگ می‌کند. Outbox مشکل ثبت اتمی تغییر محلی و قصد انتشار رویداد را حل می‌کند، نه همهٔ هماهنگی Saga. تراکنش توزیع‌شده مطابق پروتکل انتخابی تلاش می‌کند هماهنگی تراکنشی میان مشارکت‌کنندگان ایجاد کند و هزینه‌های شبکه و دسترس‌پذیری دارد. انتخاب به Invariant دامنه و مدل شکست بستگی دارد.
+
+**Example** ثبت سفارش و Outbox در یک تراکنش محلی، سپس Saga پرداخت و رزرو را هماهنگ می‌کند. 2PC فقط برای مشارکت‌کنندگان تراکنشی سازگار بررسی می‌شود.
+
+**Follow-up** Saga، transactional outbox، 2PC، atomicity، compensation.
+
+### 2032. How do you govern a shared message broker used by many teams?
+
+یک Broker مشترک برای ۲۵ تیم با Lag بالا و شکست مکرر قراردادها داری. چه مدل حکمرانی پیشنهاد می‌دهی؟
+
+فهرست Topic، مالک، مصرف‌کننده، قرارداد، Retention و دامنهٔ ترتیب تعریف می‌کنم. سازگاری Schema در CI بررسی و سقف Payload، سهمیهٔ منابع و بودجهٔ ظرفیت پایین‌دستی اعمال می‌شود. برای هر جریان هدف سن پیام، Lag و خطا، مالک DLQ و Runbook بازپخش تعیین می‌کنم. میزان استفاده و حادثه‌ها معیار اصلاح سیاست هستند.
+
+**Example** هر Topic مالک، Schema، Retention، Quota، SLO مربوط به Lag و Runbook مخصوص DLQ و Replay دارد.
+
+**Follow-up** broker governance، schema registry، quotas، consumer lag، ownership.
+
+### 2033. How do you scale consumer groups without overwhelming downstream dependencies?
+
+چطور ظرفیت Consumer Groupها را بدون اشباع پایگاه داده یا سرویس خارجی افزایش می‌دهی؟
+
+نرخ پردازش هر پیام، Lag هر Partition، سن پیام و ظرفیت پایدار وابستگی پایین‌دستی را مدل می‌کنم. سقف همزمانی کل و تعداد مصرف‌کنندگان را مطابق بودجه تعیین و Autoscaling را با محدودیت Partition و Key هماهنگ می‌کنم. در خرابی، Backpressure، توقف پذیرش و بازیابی تدریجی باید از پیش آزمایش شده باشند.
+
+**Example** اگر DB فقط ۴۰۰ Write/s ظرفیت امن دارد، Consumerها را بر اساس تعداد Partition و سقف Concurrency کل تنظیم می‌کنم تا Lag با بار کنترل‌شده کم شود.
+
+**Follow-up** consumer scaling، backpressure، database capacity، concurrency limit.
+
+### 2034. How do you govern auditable and safe replay across event-processing teams?
+
+یک سیاست سازمانی برای Replay رویدادهای قدیمی پس از اصلاح یک باگ طراحی کن.
+
+ابتدا منبع، بازه، Schema و کامل بودن تاریخچه را بررسی می‌کنم. Handlerهای بازپخش‌پذیر را از ارسال پرداخت یا اعلان واقعی جدا می‌کنم و عملیات را در هدف ایزوله یا با کنترل Idempotency انجام می‌دهم. نرخ بازپخش را محدود می‌کنم، خروجی و Checkpoint را اعتبارسنجی کرده و پس از تأیید مسیر خواندن را عوض می‌کنم. مالک، Audit و امکان توقف ضروری‌اند.
+
+**Example** Replay را با Consumer Group جدا، Warehouse آزمایشی، Checkpoint ثبت‌شده و محدودیت نرخ اجرا می‌کنم؛ هیچ پرداخت واقعی دوباره ایجاد نمی‌شود.
+
+**Follow-up** replay governance، checkpoint، idempotency، audit، side effects.
+
+### 2035. How do you assign ownership to an event-driven workflow spanning many services?
+
+پنج سرویس جریان ثبت سفارش را با ۱۵ رویداد مدیریت می‌کنند و هیچ مالک مشخصی وجود ندارد. چه تغییر معماری پیشنهاد می‌دهی؟
+
+جریان وضعیت، Command، Event و شرایط شکست را ترسیم و مالک دامنه و Workflow را تعیین می‌کنم. اگر هماهنگی پیچیده، مهلت و جبران دشوار است، Orchestrator با وضعیت پایدار می‌تواند شفافیت بدهد؛ Event دامنه برای مصرف‌کنندگان مستقل باقی می‌ماند. مهاجرت مرحله‌ای، سازگاری قرارداد و SLO سرتاسری را مشخص می‌کنم.
+
+**Example** Order Workflow مالک State Machine و مهلت مراحل است و پرداخت و انبار رویدادهای دامنه خود را منتشر می‌کنند. SLO سرتاسری مشخص است.
+
+**Follow-up** workflow ownership، orchestration، choreography، saga، event contracts.
+
+### 2037. How do you prevent event storms and feedback loops across service teams?
+
+چطور از ایجاد چرخهٔ رویداد و Event Storm بین چند سرویس جلوگیری می‌کنی؟
+
+برای هر Event مالک و معنا تعریف می‌کنم و رخداد فقط برای تغییر واقعی وضعیت منتشر می‌شود. شناسهٔ رخداد، Correlation و Causation را جدا می‌گذارم و واکنش‌های چرخه‌ای را در طراحی و تست جریان بررسی می‌کنم. Idempotency، محدودیت نرخ و هشدار رشد غیرعادی رخدادها ضروری‌اند. زنجیره‌های پیچیده به مالک Workflow و کنترل صریح نیاز دارند.
+
+**Example** برای Event به‌روزرسانی تصویر، Causation ID و مالک نوع Event ثبت می‌کنم و Trigger مسیر خروجی را حذف می‌کنم؛ افزایش نرخ رخداد هشدار دارد.
+
+**Follow-up** event storm، feedback loop، causation ID، idempotency، workflow ownership.
+
+### 2065. How do RabbitMQ, Kafka and Redis Pub/Sub differ for messaging?
+
+تفاوت RabbitMQ، Kafka و Redis Pub/Sub چیست و چه زمانی هرکدام را انتخاب می‌کنید؟
+
+RabbitMQ معمولاً مدل Queue/Exchange، Routing منعطف، ACK، Retry و صف پایدار را ارائه می‌دهد. Kafka بر Append-only Log، Partition، Consumer Group، Retention و Replay متمرکز است و برای جریان رویداد حجیم مناسب است. Redis Pub/Sub انتشار مستقیم به Subscriberهای حاضر است و پیام در حالت عادی برای Subscriber قطع‌شده نگهداری نمی‌شود. اگر دوام و خواندن مجدد در Redis لازم باشد، Redis Streams گزینه متفاوتی است. انتخاب بر اساس نیاز Ordering، Replay، Fan-out، Delivery Guarantee، ظرفیت، Latency و پیچیدگی عملیاتی است.
+
+**Example** Job ساخت PDF را با Queue، تاریخچه سفارش برای Projection را با Kafka و اعلان زنده قابل از دست رفتن را با Redis Pub/Sub پیاده می‌کنم.
+
+**Follow-up** RabbitMQ، Kafka، Redis Pub/Sub، Redis Streams، retention، delivery semantics.
+
+### 2066. How do commands, events and queries differ in event-driven systems?
+
+تفاوت Event، Command و Query در معماری رویدادمحور چیست؟
+
+Command بیان قصد انجام عملی مشخص است، ممکن است رد شود و معمولاً یک مالک برای تصمیم و اجرای آن دارد. Event گزارش واقعیتی است که رخ داده و مصرف‌کنندگان مختلف می‌توانند مستقل به آن واکنش نشان دهند. Query برای دریافت اطلاعات استفاده می‌شود و نباید عمداً وضعیت کسب‌وکار را تغییر دهد. نام Command معمولاً امری مثل ReserveStock و نام Event گذشته مثل StockReserved است. قرارداد Retry، Idempotency، مالکیت و هم‌زمان یا ناهم‌زمان بودن هر نوع پیام باید روشن باشد؛ وجود Message Broker به‌خودی‌خود معنای پیام را تعیین نمی‌کند.
+
+**Example** PlaceOrder یک Command است؛ بعد از ثبت OrderPlaced منتشر می‌شود؛ GetOrderStatus یک Query است که Read Model را می‌خواند.
+
+**Follow-up** command، event، query، CQRS، event-driven architecture.
 
 ## [NestJS](topics/06-nest.md)
 
@@ -562,9 +652,9 @@ jobId شناسه یکتای Job در همان Queue است. اگر Job با هم
 
 Circular Dependency در NestJS چیست؟
 
-Circular Dependency وقتی ایجاد می‌شه که دو یا چند Dependency به شکل حلقه‌ای به هم نیاز داشته باشن. مثلا OrdersService برای ساخت به PaymentService نیاز داره و PaymentService هم برای ساخت به OrdersService وابسته است. Container موقع Resolve کردن Object Graph با چرخه روبه‌رو می‌شه. این موضوع علاوه بر خطای DI، Coupling بین Serviceها رو زیاد می‌کنه.
+Circular Dependency یا وابستگی حلقوی زمانی ایجاد می‌شه که دو یا چند Component به‌صورت مستقیم یا غیرمستقیم به هم وابسته باشن و مسیر وابستگی دوباره به نقطه شروع برگرده. در NestJS اگر OrdersService برای ساخته شدن به PaymentService نیاز داشته باشه و PaymentService هم در Constructor به OrdersService وابسته باشه، DI Container برای Resolve کردن اولین Provider دوباره به همان Provider می‌رسه. چنین چرخه‌ای می‌تونه در Providerها، imports مربوط به Moduleها یا حتی Importهای فایل‌های TypeScript اتفاق بیفته و باعث خطای Resolve شدن Dependency یا undefined شدن Reference در Runtime بشه. این وضعیت Coupling رو افزایش می‌ده و تست مستقل، تغییر و نگهداری Serviceها رو سخت‌تر می‌کنه. ابتدا بررسی می‌کنم که مسئولیت‌های دو Service به‌درستی جدا شده باشند. معمولاً با استخراج یک Application Service هماهنگ‌کننده، تعریف قرارداد محدود یا انتشار Event می‌تونم چرخه رو حذف کنم. اگر Refactor فوری ممکن نباشه، در مواردی که Nest پشتیبانی می‌کنه از forwardRef برای ارجاع حلقوی Providerها یا Moduleها استفاده می‌کنم. forwardRef ارزیابی Reference رو به تأخیر می‌اندازه و وابستگی معماری رو همچنان حفظ می‌کنه.
 
-**Example** اگر پرداخت به تغییر وضعیت سفارش نیاز داره و سفارش مستقیماً سرویس پرداخت رو صدا می‌زنه، می‌تونم هماهنگی Checkout رو به یک CheckoutService مستقل منتقل کنم. هر دو Service مسئولیت و API مشخص خودشان رو حفظ می‌کنن.
+**Example** فرض کن OrdersService برای پرداخت سفارش، PaymentService رو Inject کرده و PaymentService هم برای تغییر وضعیت سفارش به OrdersService نیاز داره. این وابستگی به‌صورت OrdersService → PaymentService → OrdersService یک چرخه می‌سازه. برای حذف چرخه، CheckoutService مستقلی ایجاد می‌کنم که هر دو Provider رو Inject کنه. ابتدا پرداخت رو با PaymentService انجام می‌ده و بعد وضعیت سفارش رو با OrdersService به‌روز می‌کنه. به این شکل سرویس‌های سفارش و پرداخت دیگر به همدیگه وابستگی مستقیم ندارن. اگر ثبت وضعیت به‌شکل Async قابل قبول باشه، انتشار OrderPaid از طریق Event پایدار هم گزینه‌ای برای جداسازی این دو بخش است.
 
 **Follow-up** فرق Circular Provider Dependency و Circular Module Import، forwardRef، ModuleRef و Refactoring.
 
@@ -587,11 +677,17 @@ forwardRef یک Callback می‌گیره تا Nest ارجاع به Class یا Mo
 **Example** در Legacy اگر OrdersModule و PaymentsModule فعلاً همدیگه رو Import می‌کنن، forwardRef در هر دو imports استفاده می‌شه. در Refactor، CheckoutUseCase در Module مستقل هماهنگی Order و Payment رو بر عهده می‌گیره. اگر Event جایگزین می‌شه، Consistency و Failure Workflow رو هم بررسی می‌کنم.
 
 ```ts
-@Module({ imports: [forwardRef(() => PaymentsModule)],
-  providers: [OrdersService], exports: [OrdersService] })
+@Module({
+  imports: [forwardRef(() => PaymentsModule)],
+  providers: [OrdersService],
+  exports: [OrdersService],
+})
 class OrdersModule {}
-@Module({ imports: [forwardRef(() => OrdersModule)],
-  providers: [PaymentsService], exports: [PaymentsService] })
+@Module({
+  imports: [forwardRef(() => OrdersModule)],
+  providers: [PaymentsService],
+  exports: [PaymentsService],
+})
 class PaymentsModule {}
 // Provider cycle: @Inject(forwardRef(() => PaymentsService)) and vice versa.
 ```
@@ -695,14 +791,16 @@ Inversion of Control یک مفهوم کلیه که در اون Framework یا Co
 **Example** یک Interface به نام PaymentGateway و Token برابر PAYMENT_GATEWAY تعریف می‌کنم. CheckoutService از @Inject(PAYMENT_GATEWAY) استفاده می‌کنه و PaymentsModule Implementation بانک واقعی یا Fake تست رو ثبت می‌کنه.
 
 ```ts
-export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
+export const PAYMENT_GATEWAY = Symbol("PAYMENT_GATEWAY");
 export interface PaymentGateway {
   pay(amount: number): Promise<string>;
 }
 @Injectable()
 class CheckoutService {
-  constructor(@Inject(PAYMENT_GATEWAY)
-    private gateway: PaymentGateway) {}
+  constructor(
+    @Inject(PAYMENT_GATEWAY)
+    private gateway: PaymentGateway,
+  ) {}
 }
 // Module: providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
 ```
@@ -723,9 +821,19 @@ class CheckoutService {
 
 فرق useExisting و useClass در تعریف Singleton Provider چیست؟
 
-useClass به Nest می‌گه برای Token مشخص از یک Class Implementation بسازه و Lifecycle اون رو مدیریت کنه. useExisting یک Token رو به Providerی که قبلاً ثبت شده Alias می‌کنه. بنابراین در Scope معمول Singleton، useExisting همون Instance رو می‌ده ولی ثبت مستقل useClass می‌تونه Instance جدا بسازه.
+در NestJS، useClass مشخص می‌کنه که DI Container برای یک Token از چه Class Implementationای استفاده کنه و Lifecycle اون رو مدیریت کنه. اگر یک Class رو با دو Token مستقل و useClass ثبت کنم، حتی در Scope پیش‌فرض Singleton، دو Instance جداگانه ایجاد می‌شه. در مقابل، useExisting یک Alias برای Provider ثبت‌شده ایجاد می‌کنه و هر دو Token به همون Instance دسترسی دارن. بنابراین اگر هدفم استفاده از یک Instance مشترک با چند Injection Token باشه، از useExisting استفاده می‌کنم.
 
-**Example** یک LoggerSingleton داریم و می‌خوایم با Token‌های LOGGER و AUDIT_LOGGER همون Instance استفاده بشه. AUDIT_LOGGER رو با useExisting: LOGGER تعریف می‌کنم تا دو اتصال جدا برای لاگ ساخته نشه.
+**Example** فرض کن LoggerService رو ثبت کردم و می‌خوام از طریق Token دیگری به نام APP_LOGGER هم به همون Instance دسترسی داشته باشم. در این حالت فقط یک Instance از LoggerService داریم، اما اگر به‌جای useExisting از useClass استفاده کنم، دو Instance مستقل ایجاد می‌شه.
+
+```typescript
+providers: [
+  LoggerService,
+  {
+    provide: "APP_LOGGER",
+    useExisting: LoggerService,
+  },
+];
+```
 
 **Follow-up** Singleton محدود به Container registration، Token alias و Scope Transient.
 
@@ -733,9 +841,9 @@ useClass به Nest می‌گه برای Token مشخص از یک Class Implement
 
 NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می‌دهد؟
 
-برای Classهای معمولی، Nest از Metadata موجود در JavaScript خروجی TypeScript و آخرین تنظیمات دکوراتورها استفاده می‌کنه تا نوع پارامترهای Constructor رو تشخیص بده. با Token صریح @Inject می‌تونیم این Resolution رو مشخص کنیم. Interface یا type alias بعد از Compile هویت Runtime قابل استفاده نداره.
+در NestJS مکانیزم Dependency Injection براساس Reflection، Decorator Metadata و Provider Token کار می‌کنه. وقتی یک Class با دکوراتوری مثل @Injectable() یا @Controller() تعریف می‌شه و تنظیمات experimentalDecorators و emitDecoratorMetadata در TypeScript فعال باشن، کامپایلر علاوه بر تبدیل TypeScript به JavaScript، اطلاعات نوع پارامترهای Constructor رو تحت Metadataای به نام design:paramtypes در خروجی قرار می‌ده. در زمان Runtime، Nest با استفاده از کتابخانه reflect-metadata و متد Reflect.getMetadata() این اطلاعات رو می‌خونه و تشخیص می‌ده که Class به چه Dependencyهایی نیاز داره. سپس DI Container براساس Token هر Dependency، Provider مربوط به اون رو در Module فعلی یا Moduleهای Importشده‌ای که Provider رو Export کردن پیدا می‌کنه. اگر Provider وابستگی‌های دیگه‌ای داشته باشه، اون‌ها هم به‌صورت بازگشتی Resolve می‌شن و در نهایت Nest با توجه به Scope هر Provider، Instance موجود رو استفاده می‌کنه یا Instance جدیدی می‌سازه و به Constructor پاس می‌ده. در تزریق معمولی Classها، خود Reference کلاس به‌عنوان Injection Token استفاده می‌شه، نه نام کلاس یا نام پارامتر Constructor. اما Interface و Type Alias به‌خودی‌خود بعد از Compile هویت مستقلی در Runtime ندارن و Nest نمی‌تونه از روی اون‌ها Provider مناسب رو تشخیص بده. در این شرایط از @Inject() همراه با یک Token صریح مثل String، Symbol یا Class استفاده می‌کنم. این Token جایگزین Metadata استنباط‌شده برای پارامتر مربوطه می‌شه و Nest براساس اون Dependency رو Resolve می‌کنه. نکته مهم اینه که @Injectable() به‌تنهایی Provider رو در Container ثبت نمی‌کنه و Provider باید در ساختار Moduleها ثبت و در Context مصرف‌کننده قابل دسترس باشه.
 
-**Example** در یک پروژه استاندارد با تنظیمات لازم Metadata، constructor(private config: ConfigService) می‌تونه بدون @Inject صریح Resolve بشه. برای PaymentGateway به شکل Interface از Symbol Token استفاده می‌کنم.
+**Example** فرض کن OrderService به PaymentService و OrderRepository وابسته باشه. TypeScript اطلاعات نوع این دو Dependency رو در Metadata کلاس OrderService قرار می‌ده. Nest هنگام ساخت OrderService این Metadata رو می‌خونه، Providerهای مربوطه رو Resolve می‌کنه و Instance اون‌ها رو به Constructor پاس می‌ده. اگر به‌جای PaymentService از یک Interface مثل PaymentGateway استفاده کنم، باید با @Inject و یک Token مشخص تعیین کنم چه Implementationای تزریق بشه.
 
 **Follow-up** reflect-metadata، emitDecoratorMetadata، Token صریح و Type erasure.
 
@@ -743,9 +851,9 @@ NestJS چطور Dependencyهای Constructor را در Runtime تشخیص می�
 
 تفاوت Execution Context و ArgumentsHost در NestJS چیست؟
 
-ArgumentsHost اطلاعات آرگومان‌ها و نوع Transport رو در اختیار اجزا می‌ذاره و برای Exception Filter کاربرد داره. ExecutionContext از همون قابلیت‌ها استفاده می‌کنه و Metadata اضافه مربوط به Class و Handler رو می‌ده، به همین دلیل برای Guard و Interceptor مناسب‌تره.
+در NestJS، ArgumentsHost دسترسی به آرگومان‌های درخواست و نوع Context مثل HTTP، RPC و WebSocket رو فراهم می‌کنه و معمولاً در Exception Filter استفاده می‌شه. ExecutionContext از ArgumentsHost ارث‌بری می‌کنه و علاوه بر قابلیت‌های اون، با متدهای getClass() و getHandler() دسترسی به Controller و Handler جاری رو فراهم می‌کنه. به همین دلیل در Guard و Interceptor برای خواندن Metadata مربوط به Decoratorها و تصمیم‌گیری درباره رفتار درخواست کاربرد داره.
 
-**Example** RolesGuard به getHandler و getClass نیاز داره تا Metadata مربوط به Role رو Resolve کنه. ErrorFilter بیشتر از switchToHttp یا switchToRpc برای ساخت پاسخ خطا استفاده می‌کنه.
+**Example** در یک RolesGuard با استفاده از ExecutionContext و Reflector، نقش‌های تعریف‌شده توسط Decorator مربوط به @Roles() رو می‌خونم و دسترسی کاربر رو بررسی می‌کنم. اما در Exception Filter با استفاده از ArgumentsHost به Request و Response دسترسی پیدا می‌کنم تا پاسخ خطای مناسب برگردونم.
 
 **Follow-up** switchToHttp، switchToWs، getType و Reflector.
 
@@ -788,13 +896,15 @@ NestJS با Transport و ClientProxy ارتباط رو Abstraction می‌کنه
 **Example** در ثبت سفارش باید کم شدن موجودی، Insert سفارش و Outbox همگی Commit یا Rollback بشن. manager.getRepository(Order) و manager.getRepository(Inventory) در همون Callback استفاده می‌شن.
 
 ```ts
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inventory = manager.getRepository(Inventory);
-  const result = await inventory.createQueryBuilder()
-    .update().set({ available: () => 'available - 1' })
-    .where('id = :id AND available > 0', { id: productId })
+  const result = await inventory
+    .createQueryBuilder()
+    .update()
+    .set({ available: () => "available - 1" })
+    .where("id = :id AND available > 0", { id: productId })
     .execute();
-  if (result.affected !== 1) throw new Error('Out of stock');
+  if (result.affected !== 1) throw new Error("Out of stock");
   await manager.getRepository(Order).insert(order);
   await manager.getRepository(OutboxEvent).insert(event);
 });
@@ -841,7 +951,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const body = mapToSafeHttpError(error, ctx.getRequest().id);
-    this.adapterHost.httpAdapter.reply(ctx.getResponse(), body, body.statusCode);
+    this.adapterHost.httpAdapter.reply(
+      ctx.getResponse(),
+      body,
+      body.statusCode,
+    );
   }
 }
 // providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }]
@@ -901,9 +1015,9 @@ EventEmitter برای ارتباط Event-based داخل یک Process کاربر�
 ```ts
 @Injectable()
 class OrderMetrics {
-  @OnEvent('order.created')
+  @OnEvent("order.created")
   record(event: { id: string }) {
-    console.log('order created', event.id);
+    console.log("order created", event.id);
   }
 }
 // Register EventEmitterModule.forRoot() and OrderMetrics provider.
@@ -994,16 +1108,21 @@ N+1 وقتی رخ می‌ده که یک Query برای دریافت N رکورد
 **Example** برای لیست ۲۰ User همراه Orders ابتدا Userهای همون Page رو می‌گیرم و بعد سفارش‌ها رو با یک Query بر اساس userIdهای همون صفحه می‌خونم. اگر فقط count سفارش رو لازم دارم، Aggregate Query می‌زنم و کل Relation رو Load نمی‌کنم.
 
 ```ts
-const users = await userRepository.find({ take: 20, order: { id: 'ASC' } });
-const ids = users.map(user => user.id);
-const orders = ids.length ? await orderRepository.findBy({ userId: In(ids) }) : [];
+const users = await userRepository.find({ take: 20, order: { id: "ASC" } });
+const ids = users.map((user) => user.id);
+const orders = ids.length
+  ? await orderRepository.findBy({ userId: In(ids) })
+  : [];
 const byUser = new Map<number, Order[]>();
 for (const order of orders) {
   const list = byUser.get(order.userId) ?? [];
   list.push(order);
   byUser.set(order.userId, list);
 }
-return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
+return users.map((user) => ({
+  id: user.id,
+  orders: byUser.get(user.id) ?? [],
+}));
 ```
 
 **Follow-up** leftJoinAndSelect، Lazy/Eager Loading، DataLoader، Row Multiplication، Pagination و EXPLAIN ANALYZE.
@@ -1018,11 +1137,11 @@ return users.map(user => ({ id: user.id, orders: byUser.get(user.id) ?? [] }));
 
 ```ts
 const listener = (data: Update) => processUpdate(data);
-emitter.on('updated', listener);
+emitter.on("updated", listener);
 try {
   await doWork();
 } finally {
-  emitter.off('updated', listener);
+  emitter.off("updated", listener);
 }
 ```
 
@@ -1080,7 +1199,8 @@ remove(@Param('id') id: string, @CurrentUser() user: Principal) {
 **Example** اگر heapUsed بعد GC ثابت بمونه ولی external و RSS همراه دانلودهای کند رشد کنن، مسیر Buffer/Stream و Backpressure رو بررسی می‌کنم. اگر Pool Wait بالا باشه، شاید Transaction باز یا Connection Leak باعث انباشته شدن Promiseهای در انتظار شده باشه. افزایش Memory Limit فقط موقتاً Impact رو کم می‌کنه؛ بعد Fix، Alert و Regression Test تعریف می‌کنم.
 
 ```js
-const { rss, heapUsed, heapTotal, external, arrayBuffers } = process.memoryUsage();
+const { rss, heapUsed, heapTotal, external, arrayBuffers } =
+  process.memoryUsage();
 console.log({ rss, heapUsed, heapTotal, external, arrayBuffers });
 ```
 
@@ -1111,11 +1231,11 @@ HTTP trace → Orders Service → DB pool wait → SQL span
 
 ```ts
 // processed_messages: PRIMARY KEY (consumer_name, message_id)
-await dataSource.transaction(async manager => {
+await dataSource.transaction(async (manager) => {
   const inserted = await manager.query(
     `INSERT INTO processed_messages(consumer_name, message_id)
      VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING message_id`,
-    ['invoice-consumer', event.id],
+    ["invoice-consumer", event.id],
   );
   if (inserted.length) await createInvoice(manager, event);
 });
@@ -1173,8 +1293,12 @@ Configuration رو از کد جدا و با ConfigModule/ConfigService به‌ص
 ConfigModule.forRoot({
   isGlobal: true,
   validationSchema: Joi.object({
-    NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
-    DATABASE_URL: Joi.string().uri({ scheme: ['postgres', 'postgresql'] }).required(),
+    NODE_ENV: Joi.string()
+      .valid("development", "test", "production")
+      .required(),
+    DATABASE_URL: Joi.string()
+      .uri({ scheme: ["postgres", "postgresql"] })
+      .required(),
     JWT_SECRET: Joi.string().min(32).required(),
     HTTP_TIMEOUT_MS: Joi.number().integer().positive().max(60000).default(5000),
   }),
@@ -1182,3 +1306,73 @@ ConfigModule.forRoot({
 ```
 
 **Follow-up** ConfigService.getOrThrow، forRootAsync، registerAs، Secret Rotation، Vault، ConfigMap، Fail-fast و Timeout Budget.
+
+### 1990. What are the responsibilities of a module, controller and provider in NestJS?
+
+Module، Controller و Provider در NestJS چه وظیفه‌ای دارند؟
+
+Module اجزای مرتبط و وابستگی‌های آن‌ها را سازمان‌دهی می‌کند. Controller مسیرهای ورودی مانند HTTP را تعریف می‌کند. Provider یک وابستگی قابل تزریق مانند Service یا Repository است که Container نست آن را مدیریت می‌کند.
+
+**Example** OrdersModule کنترلر و Providerهای سفارش را ثبت می‌کند، OrdersController درخواست HTTP را دریافت می‌کند و OrdersService Use Case را اجرا می‌کند.
+
+**Follow-up** NestJS modules، controller، provider، service، dependency injection.
+
+### 2022. How do you refactor boundaries in a large NestJS monorepo with an oversized CommonModule?
+
+یک Monorepo دارای ۴۰ Module نست و CommonModule بسیار بزرگ است. مرزها را چطور اصلاح می‌کنی؟
+
+قابلیت‌های کسب‌وکار، وابستگی‌ها و مالک هر ماژول را مشخص می‌کنم. زیرساخت عمومی را از قراردادهای دامنه جدا، Import و Export را محدود و چرخه‌ها را مرحله‌ای حذف می‌کنم. با Architecture Test و قرارداد سازگار از برگشت وابستگی‌های نامناسب جلوگیری می‌کنم. شروع از یک قابلیت و سنجش کاهش Coupling و زمان Build بهتر از بازطراحی یکباره است.
+
+**Example** قرارداد Logger را در زیرساخت مشترک نگه می‌دارم و Serviceهای Order و Payment را از CommonModule خارج می‌کنم؛ Lint مرز Import را کنترل می‌کند.
+
+**Follow-up** monorepo، CommonModule، module boundary، circular dependency، architecture test.
+
+### 2023. How do you standardize NestJS bootstrap and observability across services?
+
+چطور استاندارد مشترک راه‌اندازی و پایش NestJS برای تمام سرویس‌ها تعریف می‌کنی؟
+
+قالب سبک برای Config اعتبارسنجی‌شده، Logging ساختاریافته، Trace Context، خطای پایدار، Health Check، خاموش‌شدن امن و محدودیت ورودی فراهم می‌کنم. خود سرویس مالک قواعد دامنه و SLO می‌ماند. نسخه‌بندی، آزمون سازگاری و مسیر ارتقای بستهٔ مشترک تعریف می‌کنم و میزان استفاده، هزینه و اثر آن بر حادثه‌های واقعی را می‌سنجم.
+
+**Example** یک بسته Setup سبک برای Config، Trace ID، Validation، Health Check و Shutdown ارائه می‌کنم و آن را با چند سرویس پایلوت آزمایش می‌کنم.
+
+**Follow-up** NestJS bootstrap، observability، configuration، graceful shutdown، platform.
+
+### 2024. Should all NestJS teams use exactly the same Clean Architecture layers?
+
+آیا بهتر است تمام تیم‌ها به یک ساختار دقیق Clean Architecture در NestJS ملزم شوند؟
+
+خیر؛ جهت وابستگی و مالکیت دامنه ارزشمند است ولی تعداد لایه و Interface باید متناسب با پیچیدگی باشد. قواعد مشترک روی مرزهای پرریسک، جداسازی Transport از منطق و قابلیت تست متمرکز می‌شوند. سرویس CRUD ساده نباید مجبور به ایجاد لایه‌های بدون ارزش شود. موارد استثنا و نتیجهٔ معماری با شواهد بررسی می‌شوند.
+
+**Example** برای سرویس CRUD ساده Controller و Application Service کافی است؛ برای پرداخت پیچیده Domain و Portهای مستقل را جدا می‌کنم.
+
+**Follow-up** Clean Architecture، design trade off، overengineering، NestJS، domain.
+
+### 2047. How do NestJS request lifecycle components contribute to performance overhead?
+
+در NestJS چه عواملی ممکن است overhead درخواست را افزایش دهند؟ نقش middleware، guard، interceptor، pipe، exception filter و serialization را در مسیر request تحلیل کنید.
+
+هر لایه می‌تواند هزینه CPU، تخصیص حافظه یا I/O اضافه کند. Middleware برای کار مشترک سبک، Guard برای authorization قبل از handler، Interceptor برای زمان‌سنجی و transform و Pipe برای validation ورودی استفاده می‌شود. Exception Filter روی مسیر خطا اثر دارد. Serialization اشیای بزرگ، Request Scope، reflection پرهزینه، logging همگام و فراخوانی تکراری DB یا سرویس خارجی منابع را درگیر می‌کنند. با Trace، CPU Profile، Event Loop Delay و تست بار مقایسه‌ای هزینه هر مرحله را اندازه می‌گیرم و Validation و Authorization ضروری را حفظ می‌کنم. Cache معتبر، Singleton مناسب، DTO کوچک و حذف کار تکراری می‌تواند مفید باشد.
+
+**Example** اگر Guard برای هر Request سه Query مجزا اجرا کند، Trace هزینه آن را جدا نشان می‌دهد. Lookup مجوز را دسته‌بندی و با Cache کوتاه‌عمر قابل ابطال بهینه می‌کنم.
+
+**Follow-up** NestJS request lifecycle، overhead، guard، interceptor، pipe، serialization.
+
+### 2060. How do you build a reusable NestJS dynamic module with custom providers?
+
+چگونه یک Dynamic Module قابل استفاده مجدد با Custom Provider در NestJS طراحی می‌کنید؟
+
+یک Module با متد register یا registerAsync تعریف می‌کنم که DynamicModule شامل providers، imports و exports را برگرداند. گزینه‌ها با Injection Token مستقل و Factory Provider ثبت می‌شوند تا Service از Config صریح و تست‌پذیر استفاده کند. برای انواع Provider از useValue، useFactory یا useExisting متناسب با Lifecycle استفاده می‌کنم. Tokenهای لازم را Export می‌کنم و جزئیات داخلی را پنهان نگه می‌دارم. اگر چند تنظیم متفاوت لازم باشد، نام یا Token هر Registration را جدا می‌کنم و از Global Module بدون نیاز اجتناب می‌کنم. در TestingModule نیز همان Token را Override می‌کنم.
+
+**Example** StorageModule.registerAsync با ConfigService، Client مناسب S3 را در Provider با Token STORAGE_CLIENT می‌سازد. سایر Moduleها فقط StorageService صادرشده را Inject می‌کنند.
+
+**Follow-up** DynamicModule، registerAsync، custom provider، injection token، module exports.
+
+### 2061. How do you implement a reusable dynamic ACL guard using NestJS metadata?
+
+چگونه با Custom Decorator، Reflector و Guard، سیستم ACL پویا و قابل استفاده در چند سرویس NestJS طراحی می‌کنید؟
+
+Decorator مثل RequirePermission فقط Metadata عملیات موردنیاز را با SetMetadata ثبت می‌کند. Guard با Reflector و ExecutionContext Metadata کلاس و Handler را می‌خواند و Principal احراز هویت‌شده را دریافت می‌کند. سپس Policy Service با tenantId، resourceId و action مجوز ACL/RBAC/ABAC را بررسی می‌کند. پیش‌فرض Deny و کنترل مالکیت Resource در Query یا Service دامنه ضروری است. Policy Cache باید نسخه و امکان ابطال داشته باشد. قرارداد Permission را مشترک نگه می‌دارم ولی مالکیت داده و اجرای قید Tenant در سرویس دامنه باقی می‌ماند.
+
+**Example** @RequirePermission('order:read') روی Route ثبت می‌شود و Guard پس از خواندن Metadata، مجوز خواندن همان Order و Tenant را از PolicyService بررسی می‌کند.
+
+**Follow-up** ACL، Reflector، Guard، custom decorator، RBAC، permission policy.

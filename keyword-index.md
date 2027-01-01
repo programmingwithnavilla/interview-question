@@ -8,7 +8,7 @@
 - [Web Services and WebSockets](#web-services-and-websockets)
 - [System Design](#system-design)
 - [NestJS](#nestjs)
-- [JavaScript and TypeScript](#javascript-and-typescript)
+- [JavaScript and Node.js](#javascript-and-nodejs)
 - [Application Architecture](#application-architecture)
 - [DevOps and Kubernetes](#devops-and-kubernetes)
 - [Databases](#databases)
@@ -18,10 +18,11 @@
 - [Web Security](#web-security)
 - [Testing](#testing)
 - [Git and Version Control](#git-and-version-control)
+- [TypeScript](#typescript)
 
 ## Messaging and Event-Driven Systems
 
-### Event-driven fundamentals (10)
+### Event-driven fundamentals (13)
 
 **Keywords** event driven architecture · EDA · queue · pub sub · event stream · معماری رویداد محور · پیام رسانی · صف
 
@@ -45,8 +46,14 @@
   چطور مطمئن شویم اصلاح Routing پیام درست کار می‌کند؟
 - [235. Event design review — How do you deploy a new consumer without side effects?](topics/01-messaging.md#235-event-design-review--how-do-you-deploy-a-new-consumer-without-side-effects)
   چطور Consumer جدید را بدون ایجاد اثر واقعی آزمایش و منتشر کنیم؟
+- [1995. Why distinguish an event ID from a correlation ID?](topics/01-messaging.md#1995-why-distinguish-an-event-id-from-a-correlation-id)
+  تفاوت Correlation ID و Event ID چیست؟
+- [2037. How do you prevent event storms and feedback loops across service teams?](topics/01-messaging.md#2037-how-do-you-prevent-event-storms-and-feedback-loops-across-service-teams)
+  چطور از ایجاد چرخهٔ رویداد و Event Storm بین چند سرویس جلوگیری می‌کنی؟
+- [2065. How do RabbitMQ, Kafka and Redis Pub/Sub differ for messaging?](topics/01-messaging.md#2065-how-do-rabbitmq-kafka-and-redis-pubsub-differ-for-messaging)
+  تفاوت RabbitMQ، Kafka و Redis Pub/Sub چیست و چه زمانی هرکدام را انتخاب می‌کنید؟
 
-### Kafka partitions and groups (14)
+### Kafka partitions and groups (15)
 
 **Keywords** Kafka · partition · consumer group · offset · rebalance · ordering · کافکا · پارتیشن · افست · ترتیب پیام
 
@@ -78,6 +85,8 @@
   چطور از Rebalanceهای پشت‌سرهم جلوگیری کنیم؟
 - [178. Consumer rebalancing — Does a heartbeat prove processing progress?](topics/01-messaging.md#178-consumer-rebalancing--does-a-heartbeat-prove-processing-progress)
   آیا Heartbeat نشان می‌دهد پردازش پیام‌ها پیشرفت کرده است؟
+- [2034. How do you govern auditable and safe replay across event-processing teams?](topics/01-messaging.md#2034-how-do-you-govern-auditable-and-safe-replay-across-event-processing-teams)
+  یک سیاست سازمانی برای Replay رویدادهای قدیمی پس از اصلاح یک باگ طراحی کن.
 
 ### Kafka durability and transactions (12)
 
@@ -183,7 +192,7 @@
 - [202. Inbox deduplication — What if the same ID has a different payload?](topics/01-messaging.md#202-inbox-deduplication--what-if-the-same-id-has-a-different-payload)
   اگر دو پیام ID یکسان اما Payload متفاوت داشته باشند چه کنیم؟
 
-### Saga and event contracts (10)
+### Saga and event contracts (14)
 
 **Keywords** Saga · compensation · orchestration · choreography · schema evolution · versioning · ساگا · جبران · قرارداد رویداد
 
@@ -207,6 +216,14 @@
   Forward Compatibility در قرارداد رویداد چیست؟
 - [210. Event contracts — When should an event carry state instead of an ID?](topics/01-messaging.md#210-event-contracts--when-should-an-event-carry-state-instead-of-an-id)
   چه زمانی خود داده را داخل Event بگذاریم و چه زمانی فقط ID؟
+- [1999. How do Saga, transactional outbox and distributed transactions differ?](topics/01-messaging.md#1999-how-do-saga-transactional-outbox-and-distributed-transactions-differ)
+  تفاوت Saga، Transactional Outbox و تراکنش توزیع‌شده چیست؟
+- [2032. How do you govern a shared message broker used by many teams?](topics/01-messaging.md#2032-how-do-you-govern-a-shared-message-broker-used-by-many-teams)
+  یک Broker مشترک برای ۲۵ تیم با Lag بالا و شکست مکرر قراردادها داری. چه مدل حکمرانی پیشنهاد می‌دهی؟
+- [2035. How do you assign ownership to an event-driven workflow spanning many services?](topics/01-messaging.md#2035-how-do-you-assign-ownership-to-an-event-driven-workflow-spanning-many-services)
+  پنج سرویس جریان ثبت سفارش را با ۱۵ رویداد مدیریت می‌کنند و هیچ مالک مشخصی وجود ندارد. چه تغییر معماری پیشنهاد می‌دهی؟
+- [2066. How do commands, events and queries differ in event-driven systems?](topics/01-messaging.md#2066-how-do-commands-events-and-queries-differ-in-event-driven-systems)
+  تفاوت Event، Command و Query در معماری رویدادمحور چیست؟
 
 ### Event sourcing and Redis Streams (10)
 
@@ -233,7 +250,7 @@
 - [218. Redis Streams — Can trimming hurt a slow reader?](topics/01-messaging.md#218-redis-streams--can-trimming-hurt-a-slow-reader)
   آیا Trimming می‌تواند Consumer کند را دچار از دست رفتن پیام کند؟
 
-### Backpressure and stream processing (14)
+### Backpressure and stream processing (15)
 
 **Keywords** backpressure · consumer lag · queue capacity · watermark · request reply · correlation ID · فشار برگشتی · تاخیر صف · ظرفیت صف
 
@@ -265,6 +282,8 @@
   اگر پاسخ بعد از Timeout برسد چه می‌شود؟
 - [230. Request and reply — Why avoid chains of synchronous broker calls?](topics/01-messaging.md#230-request-and-reply--why-avoid-chains-of-synchronous-broker-calls)
   چرا از زنجیره درخواست‌های هم‌زمان روی Message Broker دوری می‌کنیم؟
+- [2033. How do you scale consumer groups without overwhelming downstream dependencies?](topics/01-messaging.md#2033-how-do-you-scale-consumer-groups-without-overwhelming-downstream-dependencies)
+  چطور ظرفیت Consumer Groupها را بدون اشباع پایگاه داده یا سرویس خارجی افزایش می‌دهی؟
 
 ### Messaging architecture fundamentals (10)
 
@@ -393,7 +412,7 @@
 
 ## ORM, TypeORM and Prisma
 
-### TypeORM migrations (14)
+### TypeORM migrations (15)
 
 **Keywords** TypeORM · migration · migration:create · migration:generate · migration:run · migration:revert · synchronize · backfill · مایگریشن · مهاجرت · تغییر اسکیما
 
@@ -425,6 +444,8 @@
   چرا CREATE INDEX CONCURRENTLY ممکن است در Migration تِایپ‌اورم خطا بدهد؟
 - [275. Migration deployment — What if concurrent index creation fails?](topics/02-orm.md#275-migration-deployment--what-if-concurrent-index-creation-fails)
   اگر ساخت ایندکس هم‌زمان شکست خورد چه کنیم؟
+- [2031. How do you prevent unsafe ORM-generated production migrations?](topics/02-orm.md#2031-how-do-you-prevent-unsafe-orm-generated-production-migrations)
+  چطور از Migrationهای پرخطر تولیدشده توسط ORM جلوگیری می‌کنی؟
 
 ### Prisma migrations and errors (7)
 
@@ -445,7 +466,7 @@
 - [310. Prisma failures — What does a pool timeout suggest?](topics/02-orm.md#310-prisma-failures--what-does-a-pool-timeout-suggest)
   خطای Timeout در Connection Pool چه چیزی نشان می‌دهد؟
 
-### Persistence and updates (15)
+### Persistence and updates (16)
 
 **Keywords** repository · save · insert · update · preload · soft delete · restore · partial update · حذف نرم · ذخیره · به روز رسانی
 
@@ -479,8 +500,10 @@
   آیا ایمیل کاربر حذف منطقی‌شده قابل استفاده دوباره است؟
 - [265. Soft deletion — Does soft delete erase personal data?](topics/02-orm.md#265-soft-deletion--does-soft-delete-erase-personal-data)
   آیا Soft Delete داده شخصی را واقعاً پاک می‌کند؟
+- [1991. What is an ORM and what trade-offs does it introduce?](topics/02-orm.md#1991-what-is-an-orm-and-what-trade-offs-does-it-introduce)
+  ORM چیست و چه مزیتی دارد؟
 
-### Transactions and locking (14)
+### Transactions and locking (15)
 
 **Keywords** transaction · EntityManager · QueryRunner · optimistic lock · pessimistic lock · upsert · SKIP LOCKED · تراکنش · قفل خوش بینانه · قفل بدبینانه
 
@@ -512,8 +535,10 @@
   چه زمانی از NOWAIT برای قفل استفاده کنیم؟
 - [290. Concurrent writes — When is SKIP LOCKED appropriate?](topics/02-orm.md#290-concurrent-writes--when-is-skip-locked-appropriate)
   چه زمانی SKIP LOCKED مناسب است؟
+- [2030. How do you standardize ORM transaction ownership across teams?](topics/02-orm.md#2030-how-do-you-standardize-orm-transaction-ownership-across-teams)
+  چطور استاندارد مدیریت تراکنش ORM را در چند تیم تعریف می‌کنی؟
 
-### Relations and N+1 (13)
+### Relations and N+1 (14)
 
 **Keywords** N+1 · eager loading · lazy loading · relation · join · ManyToOne · OneToMany · ManyToMany · cascade · رابطه · کلید خارجی
 
@@ -543,8 +568,10 @@
   کدام سمت رابطه OneToOne مالک کلید خارجی است؟
 - [260. Relation ownership — How do you link IDs without fetching a large collection?](topics/02-orm.md#260-relation-ownership--how-do-you-link-ids-without-fetching-a-large-collection)
   چطور فقط با ID رابطه را ثبت کنیم، بدون خواندن کل مجموعه؟
+- [2064. How do one-to-one, one-to-many and many-to-many ORM relationships differ?](topics/02-orm.md#2064-how-do-one-to-one-one-to-many-and-many-to-many-orm-relationships-differ)
+  تفاوت روابط One-to-One، One-to-Many و Many-to-Many در ORM چیست؟
 
-### QueryBuilder and pagination (11)
+### QueryBuilder and pagination (13)
 
 **Keywords** QueryBuilder · raw SQL · group by · having · pagination · join · projection · کوئری · صفحه بندی
 
@@ -570,6 +597,10 @@
   چطور ترتیب نتایج را بعد از Query با IN حفظ کنیم؟
 - [285. ORM pagination — When can you skip total count?](topics/02-orm.md#285-orm-pagination--when-can-you-skip-total-count)
   چه زمانی می‌توان شمارش کل نتایج Pagination را حذف کرد؟
+- [2029. How should engineering teams govern raw SQL for slow ORM reporting?](topics/02-orm.md#2029-how-should-engineering-teams-govern-raw-sql-for-slow-orm-reporting)
+  تیم‌ها استفاده از Raw SQL را ممنوع کرده‌اند و گزارش‌گیری بسیار کند شده است. چه سیاستی می‌گذاری؟
+- [2048. How do N+1 queries, over-fetching and under-fetching affect ORM pagination?](topics/02-orm.md#2048-how-do-n1-queries-over-fetching-and-under-fetching-affect-orm-pagination)
+  در ORM، N+1 query، over-fetching و under-fetching چگونه ایجاد می‌شوند؟ برای pagination همراه relationها، DataLoader، join و batch loading چه trade-offهایی وجود دارد؟
 
 ### Prisma query and write APIs (16)
 
@@ -635,7 +666,7 @@
 
 ## Algorithms and Data Structures
 
-### Binary search and rotated arrays (14)
+### Binary search and rotated arrays (15)
 
 **Keywords** binary search · lower bound · upper bound · rotated array · sorted matrix · جستجوی دودویی · باینری سرچ · جستجو
 
@@ -667,8 +698,10 @@
   چطور میانه دو آرایه مرتب را بدون ادغام پیدا کنیم؟
 - [330. Why can binary search loop forever?](topics/03-algorithms.md#330-why-can-binary-search-loop-forever)
   چرا Binary Search ممکن است وارد حلقه بی‌پایان شود؟
+- [1986. How do O(n) and O(log n) time complexity differ?](topics/03-algorithms.md#1986-how-do-on-and-olog-n-time-complexity-differ)
+  پیچیدگی زمانی O(n) و O(log n) چه تفاوتی دارد؟
 
-### Sorting and selection (16)
+### Sorting and selection (17)
 
 **Keywords** sorting · sort · quicksort · merge sort · heapsort · counting sort · radix sort · quickselect · inversion · مرتب سازی · سورت
 
@@ -704,8 +737,10 @@
   چطور تعداد Inversionهای آرایه را بهینه بشماریم؟
 - [340. Why does a stable sort matter for reports?](topics/03-algorithms.md#340-why-does-a-stable-sort-matter-for-reports)
   چرا پایداری الگوریتم مرتب‌سازی در گزارش‌ها مهم است؟
+- [2059. How do you detect duplicate records that do not fit in RAM?](topics/03-algorithms.md#2059-how-do-you-detect-duplicate-records-that-do-not-fit-in-ram)
+  چطور رکوردهای تکراری را میان یک میلیارد رکورد که در RAM جا نمی‌شوند پیدا می‌کنید؟
 
-### Heaps and top K (2)
+### Heaps and top K (4)
 
 **Keywords** heap · min heap · max heap · priority queue · top k · running median · هیپ · صف اولویت · میانه
 
@@ -713,8 +748,12 @@
   ده مقدار بزرگ‌تر از جریان چند میلیون عدد را چگونه نگه داریم؟
 - [401. How do you maintain the running median?](topics/03-algorithms.md#401-how-do-you-maintain-the-running-median)
   چطور میانه اعداد یک جریان پیوسته را نگه داریم؟
+- [2011. How do you find the nearest K items at recommendation scale?](topics/03-algorithms.md#2011-how-do-you-find-the-nearest-k-items-at-recommendation-scale)
+  سرویس پیشنهاددهنده فقط به نزدیک‌ترین K نتیجه از صدها میلیون گزینه نیاز دارد. چطور راهبرد الگوریتمی انتخاب می‌کنی؟
+- [2045. How do you find the most frequent K keys in a massive or distributed stream?](topics/03-algorithms.md#2045-how-do-you-find-the-most-frequent-k-keys-in-a-massive-or-distributed-stream)
+  برای یک stream شامل میلیاردها event، باید تعداد پرتکرارترین K شناسه را با محدودیت حافظه پیدا کنید. راه‌حل دقیق، تقریبی و مبتنی بر داده توزیع‌شده را مقایسه کنید و پیچیدگی هرکدام را بنویسید.
 
-### Arrays and hash maps (16)
+### Arrays and hash maps (17)
 
 **Keywords** array · hash map · two sum · three sum · prefix sum · Kadane · segment tree · Fenwick tree · آرایه · هش مپ · جمع پیشوندی
 
@@ -750,6 +789,8 @@
   چطور افزایش مقدار روی تعداد زیادی بازه را بهینه اعمال کنیم؟
 - [354. Fenwick tree or segment tree for online queries?](topics/03-algorithms.md#354-fenwick-tree-or-segment-tree-for-online-queries)
   تفاوت Fenwick Tree و Segment Tree برای پرس‌وجوهای آنلاین چیست؟
+- [1988. How do you count element frequencies in linear time?](topics/03-algorithms.md#1988-how-do-you-count-element-frequencies-in-linear-time)
+  چطور تعداد تکرار هر عنصر در آرایه را بدون حلقهٔ تو‌در‌تو محاسبه می‌کنی؟
 
 ### Sliding window and two pointers (6)
 
@@ -783,7 +824,7 @@
 - [363. How do you schedule weighted intervals?](topics/03-algorithms.md#363-how-do-you-schedule-weighted-intervals)
   چطور بازه‌های زمانی وزن‌دار را زمان‌بندی کنیم؟
 
-### Stacks and queues (5)
+### Stacks and queues (6)
 
 **Keywords** stack · queue · brackets · monotonic stack · histogram · پشته · صف · پرانتز متوازن
 
@@ -797,6 +838,8 @@
   چطور برای هر عدد عنصر بزرگ‌تر بعدی را پیدا کنیم؟
 - [368. How do you find the largest histogram rectangle?](topics/03-algorithms.md#368-how-do-you-find-the-largest-histogram-rectangle)
   چطور بزرگ‌ترین مستطیل در هیستوگرام را پیدا کنیم؟
+- [1987. How do arrays, linked lists, stacks and queues differ?](topics/03-algorithms.md#1987-how-do-arrays-linked-lists-stacks-and-queues-differ)
+  تفاوت Array، Linked List، Stack و Queue چیست و کجا استفاده می‌شوند؟
 
 ### Linked lists and LRU (7)
 
@@ -836,7 +879,7 @@
 - [390. How do you implement autocomplete with a trie?](topics/03-algorithms.md#390-how-do-you-implement-autocomplete-with-a-trie)
   چطور قابلیت Autocomplete را با Trie پیاده کنیم؟
 
-### Graphs and paths (11)
+### Graphs and paths (13)
 
 **Keywords** BFS · DFS · Dijkstra · topological sort · union find · Kruskal · Bellman Ford · graph · گراف · کوتاه ترین مسیر · مرتب سازی توپولوژیک
 
@@ -862,6 +905,10 @@
   چطور کوتاه‌ترین مسیر را در گراف با یال منفی پیدا کنیم؟
 - [389. How do you find distances from multiple sources?](topics/03-algorithms.md#389-how-do-you-find-distances-from-multiple-sources)
   چطور فاصله هر گره را از نزدیک‌ترین مبدأ محاسبه کنیم؟
+- [2010. When should exact algorithms be replaced by heuristics or approximation?](topics/03-algorithms.md#2010-when-should-exact-algorithms-be-replaced-by-heuristics-or-approximation)
+  یک مسئلهٔ مسیریابی پیچیده با محدودیت زمانی داری. چه زمانی حل دقیق را با Heuristic یا الگوریتم تقریبی عوض می‌کنی؟
+- [2046. How do Dijkstra, Bellman-Ford and Floyd-Warshall compare for shortest paths?](topics/03-algorithms.md#2046-how-do-dijkstra-bellman-ford-and-floyd-warshall-compare-for-shortest-paths)
+  یک مسئله shortest path با وزن‌های غیرمنفی و سپس با وزن منفی دارید. انتخاب الگوریتم، محدودیت‌ها و پیچیدگی Dijkstra، Bellman-Ford و Floyd-Warshall را مقایسه کنید.
 
 ### Strings and dynamic programming (11)
 
@@ -977,7 +1024,7 @@
 - [432. Upload API — What should 413 trigger?](topics/04-web.md#432-upload-api--what-should-413-trigger)
   در صورت دریافت 413 کلاینت چه کاری انجام دهد؟
 
-### HTTP transport and API reliability (17)
+### HTTP transport and API reliability (21)
 
 **Keywords** HTTP2 · HTTP3 · keep alive · idempotency · timeout · retry · status codes · 429 · 503 · خطای http · پرداخت تکراری
 
@@ -1015,6 +1062,14 @@
   چطور گزارش پشتیبانی را با درخواست API مرتبط کنیم؟
 - [447. API errors — Should API responses include stack traces?](topics/04-web.md#447-api-errors--should-api-responses-include-stack-traces)
   آیا Stack Trace در پاسخ API نمایش داده شود؟
+- [2000. How do you troubleshoot rising HTTP 502 and 504 errors under load?](topics/04-web.md#2000-how-do-you-troubleshoot-rising-http-502-and-504-errors-under-load)
+  هنگام ترافیک زیاد خطاهای 502 و 504 زیاد شده‌اند. چطور عیب‌یابی می‌کنی؟
+- [2027. How do you define end-to-end timeout, retry and rate-limit policies for large APIs?](topics/04-web.md#2027-how-do-you-define-end-to-end-timeout-retry-and-rate-limit-policies-for-large-apis)
+  برای سامانهٔ بزرگ API چگونه Timeout، Retry و Rate Limit را سراسری طراحی می‌کنی؟
+- [2028. How do you reduce connection latency in a multi-region network?](topics/04-web.md#2028-how-do-you-reduce-connection-latency-in-a-multi-region-network)
+  برای کاهش زمان اتصال در شبکهٔ چندمنطقه‌ای چه راهبردی انتخاب می‌کنی؟
+- [2063. What happens from entering a URL in a browser until receiving the HTTP response?](topics/04-web.md#2063-what-happens-from-entering-a-url-in-a-browser-until-receiving-the-http-response)
+  از لحظه وارد کردن URL در مرورگر تا دریافت Response چه اتفاقاتی رخ می‌دهد؟
 
 ### GraphQL (10)
 
@@ -1099,7 +1154,7 @@
 - [477. WebSocket delivery — How do you drain live sockets before rollout?](topics/04-web.md#477-websocket-delivery--how-do-you-drain-live-sockets-before-rollout)
   چطور قبل از Rollout اتصال‌های فعال WebSocket را تخلیه کنیم؟
 
-### SSE and gateway (14)
+### SSE and gateway (15)
 
 **Keywords** SSE · server sent events · long polling · API gateway · BFF · webhook · SOAP · WSDL · pagination · وبهوک · صفحه بندی
 
@@ -1131,6 +1186,8 @@
   خطای SOAP را چطور به REST نگاشت کنیم؟
 - [487. API gateway — How do you test gateway compatibility?](topics/04-web.md#487-api-gateway--how-do-you-test-gateway-compatibility)
   چطور سازگاری Gateway را تست کنیم؟
+- [2068. How do reverse proxies, load balancers and API gateways differ?](topics/04-web.md#2068-how-do-reverse-proxies-load-balancers-and-api-gateways-differ)
+  تفاوت Reverse Proxy، Load Balancer و API Gateway چیست؟
 
 ## System Design
 
@@ -1233,7 +1290,7 @@
 - [514. Distributed IDs — How do allocated ID ranges scale?](topics/05-system.md#514-distributed-ids--how-do-allocated-id-ranges-scale)
   چطور با اختصاص بازه شناسه مقیاس‌پذیری ایجاد کنیم؟
 
-### CAP and consistency (7)
+### CAP and consistency (8)
 
 **Keywords** CAP · consistency · eventual consistency · replication lag · read your writes · سازگاری · ریپلیکا
 
@@ -1251,8 +1308,10 @@
   چه زمانی Last Write Wins خطرناک است؟
 - [519. Consistency choices — Why snapshot order details?](topics/05-system.md#519-consistency-choices--why-snapshot-order-details)
   چرا جزئیات سفارش را در زمان خرید Snapshot می‌کنیم؟
+- [2036. How do you define a good user experience under eventual consistency?](topics/05-system.md#2036-how-do-you-define-a-good-user-experience-under-eventual-consistency)
+  چطور برای Eventual Consistency تجربهٔ کاربری قابل قبول تعریف می‌کنی؟
 
-### Payments and ticket inventory (6)
+### Payments and ticket inventory (7)
 
 **Keywords** payment ledger · ticket · inventory · booking · idempotency · فروش بلیت · موجودی · دفتر مالی
 
@@ -1268,6 +1327,8 @@
   چطور اختلاف تسویه را تشخیص دهیم؟
 - [524. Payment ledger — Should balance be derived or stored?](topics/05-system.md#524-payment-ledger--should-balance-be-derived-or-stored)
   مانده حساب را محاسبه کنیم یا ذخیره؟
+- [2019. How do you design a multi-service payment workflow that preserves financial correctness?](topics/05-system.md#2019-how-do-you-design-a-multi-service-payment-workflow-that-preserves-financial-correctness)
+  چطور یک سیستم پردازش پرداخت با چند سرویس طراحی می‌کنی که خطاهای جزئی مانع صحت مالی نشوند؟
 
 ### URL shortener, feed and search (11)
 
@@ -1384,7 +1445,7 @@
 - [569. Observability design — When should an alert page a human?](topics/05-system.md#569-observability-design--when-should-an-alert-page-a-human)
   چه زمانی Alert باید تیم پشتیبانی را بیدار کند؟
 
-### Scaling, database and availability essentials (16)
+### Scaling, database and availability essentials (17)
 
 **Keywords** scalability · high availability · fault tolerance · round robin · least connections · caching · replication · sharding · connection pooling · stateless · SLA · SLO · SLI
 
@@ -1420,6 +1481,8 @@
   تفاوت SLA، SLO و SLI چیست؟
 - [1802. What is a Single Point of Failure and how do you remove it?](topics/05-system.md#1802-what-is-a-single-point-of-failure-and-how-do-you-remove-it)
   Single Point of Failure چیست و چطور آن را حذف می‌کنید؟
+- [2039. How do SLOs and error budgets guide product and reliability decisions?](topics/05-system.md#2039-how-do-slos-and-error-budgets-guide-product-and-reliability-decisions)
+  چطور SLO و Error Budget را به تصمیم‌های توسعه و عملیات متصل می‌کنی؟
 
 ### Distributed systems and messaging essentials (17)
 
@@ -1475,7 +1538,7 @@
 
 ## NestJS
 
-### Dependency injection, modules and scopes (29)
+### Dependency injection, modules and scopes (31)
 
 **Keywords** DI · dependency injection · provider · token · Injectable · useFactory · useValue · useClass · useExisting · ModuleRef · scope · تزریق وابستگی · ماژول
 
@@ -1537,8 +1600,12 @@
   گزینه strict: false در ModuleRef چه کاری انجام می‌دهد؟
 - [599. ModuleRef — Why prefer constructor injection by default?](topics/06-nest.md#599-moduleref--why-prefer-constructor-injection-by-default)
   چرا Constructor Injection را روش پیش‌فرض می‌دانیم؟
+- [1990. What are the responsibilities of a module, controller and provider in NestJS?](topics/06-nest.md#1990-what-are-the-responsibilities-of-a-module-controller-and-provider-in-nestjs)
+  Module، Controller و Provider در NestJS چه وظیفه‌ای دارند؟
+- [2060. How do you build a reusable NestJS dynamic module with custom providers?](topics/06-nest.md#2060-how-do-you-build-a-reusable-nestjs-dynamic-module-with-custom-providers)
+  چگونه یک Dynamic Module قابل استفاده مجدد با Custom Provider در NestJS طراحی می‌کنید؟
 
-### Request lifecycle and middleware (8)
+### Request lifecycle and middleware (9)
 
 **Keywords** request lifecycle · execution order · middleware · guard · interceptor · pipe · filter · ترتیب اجرا · ترتیب گارد · میان افزار
 
@@ -1558,8 +1625,10 @@
   اگر Middleware متد next را صدا نزند چه اتفاقی می‌افتد؟
 - [604. Request lifecycle — What does a guard returning false cause?](topics/06-nest.md#604-request-lifecycle--what-does-a-guard-returning-false-cause)
   اگر canActivate در Guard مقدار false برگرداند چه می‌شود؟
+- [2047. How do NestJS request lifecycle components contribute to performance overhead?](topics/06-nest.md#2047-how-do-nestjs-request-lifecycle-components-contribute-to-performance-overhead)
+  در NestJS چه عواملی ممکن است overhead درخواست را افزایش دهند؟ نقش middleware، guard، interceptor، pipe، exception filter و serialization را در مسیر request تحلیل کنید.
 
-### Guards and authorization (10)
+### Guards and authorization (11)
 
 **Keywords** guard · authorization · ExecutionContext · Reflector · APP_GUARD · Passport · roles · گارد · احراز هویت · نقش
 
@@ -1583,6 +1652,8 @@
   Passport هویت اعتبارسنجی‌شده را کجا قرار می‌دهد؟
 - [614. Global authorization — Where do you check resource ownership?](topics/06-nest.md#614-global-authorization--where-do-you-check-resource-ownership)
   مالکیت یک Resource را در کدام بخش برنامه بررسی کنیم؟
+- [2061. How do you implement a reusable dynamic ACL guard using NestJS metadata?](topics/06-nest.md#2061-how-do-you-implement-a-reusable-dynamic-acl-guard-using-nestjs-metadata)
+  چگونه با Custom Decorator، Reflector و Guard، سیستم ACL پویا و قابل استفاده در چند سرویس NestJS طراحی می‌کنید؟
 
 ### Pipes and DTO validation (11)
 
@@ -1720,7 +1791,7 @@
 - [664. Nest background work — How do you test a worker without Redis?](topics/06-nest.md#664-nest-background-work--how-do-you-test-a-worker-without-redis)
   چطور Worker را بدون Redis تست کنیم؟
 
-### Circular dependencies and refactoring (8)
+### Circular dependencies and refactoring (9)
 
 **Keywords** circular dependency · circular dependecy · forwardRef · ModuleRef · barrel file · refactoring · provider cycle · module cycle · وابستگی حلقوی · وابستگی دوری
 
@@ -1740,8 +1811,10 @@
   چرا Barrel File مثل index.ts می‌تواند Circular Dependency ایجاد کند؟
 - [1658. How would you remove a circular dependency without forwardRef?](topics/06-nest.md#1658-how-would-you-remove-a-circular-dependency-without-forwardref)
   چطور Circular Dependency را بدون استفاده از forwardRef از معماری حذف کنیم؟
+- [2022. How do you refactor boundaries in a large NestJS monorepo with an oversized CommonModule?](topics/06-nest.md#2022-how-do-you-refactor-boundaries-in-a-large-nestjs-monorepo-with-an-oversized-commonmodule)
+  یک Monorepo دارای ۴۰ Module نست و CommonModule بسیار بزرگ است. مرزها را چطور اصلاح می‌کنی؟
 
-### DI, scopes and execution context (7)
+### DI, scopes and execution context (8)
 
 **Keywords** IoC · DIP · DI · Dependency Injection · Dependency Inversion · Inject · Injection Token · useExisting · useClass · metadata · ExecutionContext · ArgumentsHost · Scope.REQUEST
 
@@ -1759,8 +1832,10 @@
   تفاوت Execution Context و ArgumentsHost در NestJS چیست؟
 - [1665. What happens when a singleton provider depends on a request-scoped provider?](topics/06-nest.md#1665-what-happens-when-a-singleton-provider-depends-on-a-request-scoped-provider)
   اگر Singleton Provider به Request-Scoped Provider وابسته باشد چه می‌شود؟
+- [2024. Should all NestJS teams use exactly the same Clean Architecture layers?](topics/06-nest.md#2024-should-all-nestjs-teams-use-exactly-the-same-clean-architecture-layers)
+  آیا بهتر است تمام تیم‌ها به یک ساختار دقیق Clean Architecture در NestJS ملزم شوند؟
 
-### NestJS interview scenarios and concepts (14)
+### NestJS interview scenarios and concepts (15)
 
 **Keywords** performance · scalability · transactions · custom decorator · exception handling · module architecture · imports · providers · exports · EventEmitter · createParamDecorator · scope · middleware · guard · interceptor
 
@@ -1792,6 +1867,8 @@
   تفاوت DEFAULT، REQUEST و TRANSIENT Scope در NestJS و اثر Request Scope بر Performance چیست؟
 - [1759. When should you use Middleware, Guard and Interceptor?](topics/06-nest.md#1759-when-should-you-use-middleware-guard-and-interceptor)
   برای Authentication، Authorization، Logging و Transform Response در NestJS چه زمانی Middleware، Guard یا Interceptor انتخاب می‌کنید؟
+- [2023. How do you standardize NestJS bootstrap and observability across services?](topics/06-nest.md#2023-how-do-you-standardize-nestjs-bootstrap-and-observability-across-services)
+  چطور استاندارد مشترک راه‌اندازی و پایش NestJS برای تمام سرویس‌ها تعریف می‌کنی؟
 
 ### Tech Lead database and data access (3)
 
@@ -1832,7 +1909,7 @@
 - [1967. How do you manage configuration and secrets in a production NestJS project?](topics/06-nest.md#1967-how-do-you-manage-configuration-and-secrets-in-a-production-nestjs-project)
   در پروژه NestJS چگونه Database URL، JWT Secret، Timeout و تنظیمات Environment را مدیریت می‌کنید؟
 
-## JavaScript and TypeScript
+## JavaScript and Node.js
 
 ### JavaScript scope and closures (12)
 
@@ -1840,7 +1917,7 @@
 
 - [093. How can a closure retain memory?](topics/07-javascript.md#093-how-can-a-closure-retain-memory) ★
   Closure چیست و چه ربطی به حافظه دارد؟
-- [094. How does this differ in arrow functions and regular functions?](topics/07-javascript.md#094-how-does-this-differ-in-arrow-functions-and-regular-functions)
+- [094. How does this differ in arrow functions and regular functions?](topics/07-javascript.md#094-how-does-this-differ-in-arrow-functions-and-regular-functions) ★
   تفاوت this در تابع معمولی و arrow چیست؟
 - [665. JavaScript scope — Why does var often print the final counter?](topics/07-javascript.md#665-javascript-scope--why-does-var-often-print-the-final-counter)
   چرا var در حلقه و Callbackها معمولاً مقدار نهایی شمارنده را چاپ می‌کند؟
@@ -1867,7 +1944,7 @@
 
 **Keywords** prototype · Object.is · strict equality · shallow copy · deep copy · structuredClone · descriptor · Symbol · Immutability · کپی · پروتوتایپ
 
-- [095. How do shallow and deep copies differ?](topics/07-javascript.md#095-how-do-shallow-and-deep-copies-differ)
+- [095. How do shallow and deep copies differ?](topics/07-javascript.md#095-how-do-shallow-and-deep-copies-differ) ★
   فرق کپی سطحی و عمیق چیست؟
 - [671. Equality and coercion — Why prefer strict equality?](topics/07-javascript.md#671-equality-and-coercion--why-prefer-strict-equality)
   چرا از عملگر مقایسه دقیق === استفاده کنیم؟
@@ -1978,7 +2055,7 @@
 - [1689. What is Currying in JavaScript?](topics/07-javascript.md#1689-what-is-currying-in-javascript)
   Currying چیست و چه کاربردی دارد؟
 
-### Promises, async and event loop (29)
+### Promises, async and event loop (33)
 
 **Keywords** Promise · async · await · event loop · nextTick · setImmediate · microtask · concurrency · AbortSignal · async iterator · generator · پرامیس · ایونت لوپ · همزمانی
 
@@ -2040,6 +2117,14 @@
   Generator Function چیست و چگونه کار می‌کند؟
 - [1693. Why is AbortController different from Promise.race when cancelling an operation?](topics/07-javascript.md#1693-why-is-abortcontroller-different-from-promiserace-when-cancelling-an-operation)
   چرا AbortController با Promise.race برای Cancel کردن یک عملیات تفاوت دارد؟
+- [2021. How do you standardize asynchronous JavaScript across engineering teams?](topics/07-javascript.md#2021-how-do-you-standardize-asynchronous-javascript-across-engineering-teams)
+  چطور استاندارد برنامه‌نویسی غیرهمگام در چند تیم JavaScript تعریف می‌کنی؟
+- [2026. How should a Node.js platform handle unrecoverable process errors?](topics/07-javascript.md#2026-how-should-a-nodejs-platform-handle-unrecoverable-process-errors)
+  در پلتفرم Node چه راهبردی برای مدیریت خطاهای غیرقابل بازیابی پیشنهاد می‌دهی؟
+- [2043. What is the execution order of synchronous code, promises, queueMicrotask and timers?](topics/07-javascript.md#2043-what-is-the-execution-order-of-synchronous-code-promises-queuemicrotask-and-timers)
+  کد زیر چه خروجی و چه ترتیب اجرایی دارد؟ تفاوت microtask و macrotask را با تحلیل دقیق توضیح دهید.
+- [2044. How do you propagate cooperative cancellation through asynchronous child operations?](topics/07-javascript.md#2044-how-do-you-propagate-cooperative-cancellation-through-asynchronous-child-operations)
+  چرا Promiseها cancellation بومی و عمومی ندارند؟ طراحی یک عملیات async قابل لغو با AbortController را توضیح دهید؛ اگر چند درخواست فرزند وجود داشته باشد، لغو و آزادسازی منابع را چگونه مدیریت می‌کنید؟
 
 ### Memory management (8)
 
@@ -2062,78 +2147,20 @@
 - [1690. How does WeakRef differ from a normal Strong Reference?](topics/07-javascript.md#1690-how-does-weakref-differ-from-a-normal-strong-reference)
   تفاوت WeakRef و Reference معمولی چیست؟
 
-### TypeScript generics and type narrowing (10)
-
-**Keywords** TypeScript · generic · keyof · type guard · unknown · any · never · discriminated union · جنریک · تایپ اسکریپت
-
-- [090. How do TypeScript generics preserve type information?](topics/07-javascript.md#090-how-do-typescript-generics-preserve-type-information-) ★
-  Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
-- [096. How do unknown, any and never differ in TypeScript?](topics/07-javascript.md#096-how-do-unknown-any-and-never-differ-in-typescript) ★
-  فرق unknown و any و never چیست؟
-- [725. TypeScript generics — Why use two type parameters for map?](topics/07-javascript.md#725-typescript-generics--why-use-two-type-parameters-for-map)
-  چرا برای map عمومی در TypeScript دو پارامتر نوع تعریف کنیم؟
-- [726. TypeScript generics — What does keyof produce?](topics/07-javascript.md#726-typescript-generics--what-does-keyof-produce)
-  keyof در TypeScript چه نوعی تولید می‌کند؟
-- [727. TypeScript generics — How does indexed access T[K] work?](topics/07-javascript.md#727-typescript-generics--how-does-indexed-access-tk-work)
-  Indexed Access Type یعنی T[K] چطور عمل می‌کند؟
-- [728. TypeScript generics — When is a default type useful?](topics/07-javascript.md#728-typescript-generics--when-is-a-default-type-useful)
-  چه زمانی Default Type برای Generic مفید است؟
-- [729. Type narrowing — What is a discriminated union?](topics/07-javascript.md#729-type-narrowing--what-is-a-discriminated-union)
-  Discriminated Union چیست؟
-- [730. Type narrowing — Why prefer unions over optional fields?](topics/07-javascript.md#730-type-narrowing--why-prefer-unions-over-optional-fields)
-  چرا برای مدل‌سازی حالت‌های متفاوت Union بهتر از فیلدهای Optional است؟
-- [731. Type narrowing — What is a type predicate?](topics/07-javascript.md#731-type-narrowing--what-is-a-type-predicate)
-  Type Predicate در TypeScript چیست؟
-- [732. Type narrowing — Why is a type assertion risky?](topics/07-javascript.md#732-type-narrowing--why-is-a-type-assertion-risky)
-  چرا Type Assertion ممکن است خطرناک باشد؟
-
-### Utility types and type safety (12)
-
-**Keywords** TypeScript · utility types · Partial · Record · Pick · Omit · Readonly · strictNullChecks · satisfies · interface · تایپ · اینترفیس
-
-- [097. When do you use interfaces, type aliases and utility types?](topics/07-javascript.md#097-when-do-you-use-interfaces-type-aliases-and-utility-types)
-  فرق interface و type و Utility Type چیست؟
-- [733. Type transformations — What does Readonly enforce?](topics/07-javascript.md#733-type-transformations--what-does-readonly-enforce)
-  Readonly چه چیزی را در TypeScript تضمین می‌کند؟
-- [734. Type transformations — What does Required change?](topics/07-javascript.md#734-type-transformations--what-does-required-change)
-  Required چه چیزی را در Type تغییر می‌دهد؟
-- [735. Type transformations — When is Record a good choice?](topics/07-javascript.md#735-type-transformations--when-is-record-a-good-choice)
-  چه زمانی Record انتخاب خوبی است؟
-- [736. Type transformations — How does a mapped type work?](topics/07-javascript.md#736-type-transformations--how-does-a-mapped-type-work)
-  Mapped Type در TypeScript چطور عمل می‌کند؟
-- [737. Type transformations — What does conditional infer extract?](topics/07-javascript.md#737-type-transformations--what-does-conditional-infer-extract)
-  infer در Conditional Type چه چیزی را استخراج می‌کند؟
-- [738. Type transformations — How does Awaited help?](topics/07-javascript.md#738-type-transformations--how-does-awaited-help)
-  Awaited چه کمکی به نوع خروجی Promise می‌کند؟
-- [739. Type safety — Why enable strictNullChecks?](topics/07-javascript.md#739-type-safety--why-enable-strictnullchecks)
-  چرا strictNullChecks را فعال کنیم؟
-- [740. Type safety — What does noUncheckedIndexedAccess add?](topics/07-javascript.md#740-type-safety--what-does-nouncheckedindexedaccess-add)
-  noUncheckedIndexedAccess چه تغییری در بررسی نوع ایجاد می‌کند؟
-- [741. Type safety — What does as const preserve?](topics/07-javascript.md#741-type-safety--what-does-as-const-preserve)
-  as const چه اطلاعاتی را حفظ می‌کند؟
-- [742. Type safety — How does satisfies differ from an annotation?](topics/07-javascript.md#742-type-safety--how-does-satisfies-differ-from-an-annotation)
-  تفاوت satisfies با Type Annotation چیست؟
-- [743. Type safety — Can TypeScript validate incoming JSON alone?](topics/07-javascript.md#743-type-safety--can-typescript-validate-incoming-json-alone)
-  آیا TypeScript به‌تنهایی JSON ورودی را اعتبارسنجی می‌کند؟
-
-### Modules and builds (6)
+### Modules and builds (4)
 
 **Keywords** CommonJS · ESM · import · export · module · tsconfig · path alias · ماژول
 
 - [744. Modules and builds — CommonJS or ESM?](topics/07-javascript.md#744-modules-and-builds--commonjs-or-esm)
   تفاوت CommonJS و ESM چیست؟
-- [745. Modules and builds — What does import type remove?](topics/07-javascript.md#745-modules-and-builds--what-does-import-type-remove)
-  import type چه چیزی را از خروجی حذف می‌کند؟
-- [746. Modules and builds — Why can path aliases fail at runtime?](topics/07-javascript.md#746-modules-and-builds--why-can-path-aliases-fail-at-runtime)
-  چرا Path Alias ممکن است موقع اجرا خطا بدهد؟
 - [747. Modules and builds — Why avoid circular module imports?](topics/07-javascript.md#747-modules-and-builds--why-avoid-circular-module-imports)
   چرا از Circular Import دوری کنیم؟
-- [748. Modules and builds — What is a declaration file?](topics/07-javascript.md#748-modules-and-builds--what-is-a-declaration-file)
-  فایل Declaration چیست؟
 - [1694. What are the differences between CommonJS and ES Modules in Node.js?](topics/07-javascript.md#1694-what-are-the-differences-between-commonjs-and-es-modules-in-nodejs)
   تفاوت CommonJS و ES Modules در Node.js چیست؟
+- [2020. How do you publish a JavaScript library for both CommonJS and ESM consumers?](topics/07-javascript.md#2020-how-do-you-publish-a-javascript-library-for-both-commonjs-and-esm-consumers)
+  چند تیم برای کتابخانهٔ عمومی JavaScript هم CommonJS و هم ESM می‌خواهند. راهبرد انتشار چیست؟
 
-### Node.js runtime and event handling (3)
+### Node.js runtime and event handling (4)
 
 **Keywords** event delegation · event bubbling · EventEmitter · libuv · thread pool · worker threads · child process · non blocking I/O · IPC · همزمانی
 
@@ -2143,6 +2170,8 @@
   Event Delegation چیست و چه مزیتی دارد؟
 - [1695. How do Worker Threads and Child Processes differ in Node.js?](topics/07-javascript.md#1695-how-do-worker-threads-and-child-processes-differ-in-nodejs)
   تفاوت Worker Threads و Child Processes در Node.js چیست؟
+- [2062. How does Node.js differ from JavaScript running in a browser?](topics/07-javascript.md#2062-how-does-nodejs-differ-from-javascript-running-in-a-browser)
+  Node.js چیست و چه تفاوتی با JavaScript مرورگر دارد؟
 
 ### JavaScript must-know runtime concepts (9)
 
@@ -2328,7 +2357,7 @@
 - [824. Legacy modernization — What enables rollback after cutover?](topics/08-architecture.md#824-legacy-modernization--what-enables-rollback-after-cutover)
   چه چیزی برگشت بعد از Cutover را ممکن می‌کند؟
 
-### CQRS and projections (6)
+### CQRS and projections (7)
 
 **Keywords** CQRS · read model · write model · projection · materialized view · مدل خواندن · مدل نوشتن
 
@@ -2344,6 +2373,8 @@
   Client چطور تا رسیدن نتیجه نوشتن خودش به Read Model منتظر بماند؟
 - [809. CQRS read models — What is the migration path for a new read model?](topics/08-architecture.md#809-cqrs-read-models--what-is-the-migration-path-for-a-new-read-model)
   چطور به یک Read Model جدید مهاجرت کنیم؟
+- [2067. How do event sourcing and CQRS differ and when should they be combined?](topics/08-architecture.md#2067-how-do-event-sourcing-and-cqrs-differ-and-when-should-they-be-combined)
+  تفاوت Event Sourcing و CQRS چیست و چه زمانی از آن‌ها استفاده می‌کنید؟
 
 ### Node.js workload placement (6)
 
@@ -2362,7 +2393,7 @@
 - [814. Node workload placement — How do you prevent background jobs starving requests?](topics/08-architecture.md#814-node-workload-placement--how-do-you-prevent-background-jobs-starving-requests)
   چطور از اشغال منابع API توسط Jobهای پس‌زمینه جلوگیری کنیم؟
 
-### Multi-tenancy (5)
+### Multi-tenancy (6)
 
 **Keywords** multi tenancy · tenant · isolation · noisy neighbor · چند مستاجری · جداسازی مشتری
 
@@ -2376,8 +2407,10 @@
   Noisy Neighbor در چندمستأجری چیست؟
 - [819. Multi-tenancy — How do you migrate one tenant?](topics/08-architecture.md#819-multi-tenancy--how-do-you-migrate-one-tenant)
   چطور یک Tenant را به منبع جدید منتقل کنیم؟
+- [2054. How do shared schema, schema-per-tenant and database-per-tenant models compare?](topics/08-architecture.md#2054-how-do-shared-schema-schema-per-tenant-and-database-per-tenant-models-compare)
+  برای multi-tenant SaaS، مدل shared database/shared schema، schema per tenant و database per tenant را از نظر isolation، هزینه، migration و عملیات مقایسه کنید.
 
-### Architecture decisions and governance (21)
+### Architecture decisions and governance (23)
 
 **Keywords** ADR · technical lead · tradeoff · service ownership · API evolution · circuit breaker · تیم لید · مدیر فنی · تصمیم معماری
 
@@ -2423,6 +2456,10 @@
   چرا Deadline درخواست را بین سرویس‌ها منتقل کنیم؟
 - [844. Reliability trade-offs — When is fallback incorrect?](topics/08-architecture.md#844-reliability-trade-offs--when-is-fallback-incorrect)
   چه زمانی Fallback پاسخ اشتباه تولید می‌کند؟
+- [2018. What should an architecture decision record for a new microservice contain?](topics/08-architecture.md#2018-what-should-an-architecture-decision-record-for-a-new-microservice-contain)
+  برای تصمیم دربارهٔ Microservice جدید یک ADR باید چه اطلاعاتی داشته باشد؟
+- [2055. How do you migrate a legacy API contract without downtime using expand-contract?](topics/08-architecture.md#2055-how-do-you-migrate-a-legacy-api-contract-without-downtime-using-expand-contract)
+  یک سیستم باید APIهای قدیمی را بدون downtime به قرارداد جدید منتقل کند. راهبرد expand-contract، backward compatibility، versioning، dual read/write و حذف امن فیلد قدیمی را طراحی کنید.
 
 ### DDD interview essentials (7)
 
@@ -2595,7 +2632,7 @@
 - [886. Configuration — How do you rotate credentials safely?](topics/09-devops.md#886-configuration--how-do-you-rotate-credentials-safely)
   چطور Credential را بدون اختلال Rotate کنیم؟
 
-### Docker build and runtime (10)
+### Docker build and runtime (11)
 
 **Keywords** Docker · image · container · multi stage · npm ci · Dockerfile · registry · داکر · کانتینر
 
@@ -2619,8 +2656,10 @@
   چرا کانتینر را با کاربر non-root اجرا کنیم؟
 - [896. Container runtime — Where should application logs go?](topics/09-devops.md#896-container-runtime--where-should-application-logs-go)
   لاگ‌های برنامه داخل Container کجا ارسال شوند؟
+- [2025. How do you roll out a Node.js runtime upgrade across dozens of services?](topics/09-devops.md#2025-how-do-you-roll-out-a-nodejs-runtime-upgrade-across-dozens-of-services)
+  چطور یک راهبرد ارتقای نسخهٔ Node.js در ده‌ها سرویس تعریف می‌کنی؟
 
-### Storage and batch workloads (10)
+### Storage and batch workloads (11)
 
 **Keywords** PV · PVC · StatefulSet · Job · CronJob · storage · volume · مایگریشن جاب · فضای ذخیره
 
@@ -2644,8 +2683,10 @@
   چرا Job باید Idempotent باشد؟
 - [906. Batch workloads — How do you bound failed jobs?](topics/09-devops.md#906-batch-workloads--how-do-you-bound-failed-jobs)
   چطور تلاش‌ها و زمان یک Job ناموفق را محدود کنیم؟
+- [1993. Why use Docker volumes for database data?](topics/09-devops.md#1993-why-use-docker-volumes-for-database-data)
+  چرا برای دادهٔ پایگاه داده در Docker از Volume استفاده می‌کنیم؟
 
-### CI/CD and release strategies (12)
+### CI/CD and release strategies (14)
 
 **Keywords** CI CD · pipeline · rolling update · canary · blue green · rollback · feature flag · انتشار · استقرار
 
@@ -2673,8 +2714,12 @@
   Release Guardrail چیست؟
 - [916. Release strategies — Why separate deploy from release?](topics/09-devops.md#916-release-strategies--why-separate-deploy-from-release)
   چرا Deployment کد را از فعال‌سازی قابلیت جدا می‌کنیم؟
+- [1992. How do continuous integration, delivery and deployment differ?](topics/09-devops.md#1992-how-do-continuous-integration-delivery-and-deployment-differ)
+  CI و CD چه تفاوتی دارند؟
+- [2038. How do you design shared CI/CD standards for thirty services?](topics/09-devops.md#2038-how-do-you-design-shared-cicd-standards-for-thirty-services)
+  برای ۳۰ سرویس استاندارد CI/CD طراحی کن که انتشار سریع و امن باشد.
 
-### Troubleshooting and operations (16)
+### Troubleshooting and operations (18)
 
 **Keywords** CrashLoopBackOff · ImagePullBackOff · kubectl · logs · GitOps · IaC · runbook · incident · عیب یابی · عملیات
 
@@ -2710,6 +2755,10 @@
   چرا Postmortem بدون مقصرسازی برگزار کنیم؟
 - [936. Operational readiness — How do you verify recovery readiness?](topics/09-devops.md#936-operational-readiness--how-do-you-verify-recovery-readiness)
   چطور آمادگی واقعی برای بازیابی را بررسی کنیم؟
+- [2040. How do you build a blameless incident-learning culture?](topics/09-devops.md#2040-how-do-you-build-a-blameless-incident-learning-culture)
+  چطور برای Incidentهای بزرگ فرهنگ یادگیری بدون سرزنش ایجاد می‌کنی؟
+- [2056. How do you diagnose deployment-induced errors and use SLOs to decide rollback?](topics/09-devops.md#2056-how-do-you-diagnose-deployment-induced-errors-and-use-slos-to-decide-rollback)
+  یک deployment جدید باعث افزایش error rate شده است. از logs، metrics و distributed traces چگونه برای تشخیص علت استفاده می‌کنید؟ SLI، SLO و error budget را به یک تصمیم عملیاتی وصل کنید.
 
 ## Databases
 
@@ -2859,7 +2908,7 @@
 - [993. MVCC maintenance — Why avoid casual VACUUM FULL?](topics/10-database.md#993-mvcc-maintenance--why-avoid-casual-vacuum-full)
   چرا VACUUM FULL را بی‌مقدمه اجرا نکنیم؟
 
-### Constraints and normalization (11)
+### Constraints and normalization (12)
 
 **Keywords** primary key · foreign key · unique · CHECK · normalization · denormalization · 3NF · نرمال سازی · کلید خارجی
 
@@ -2885,8 +2934,10 @@
   Update Anomaly چیست؟
 - [1003. Normalization — When is historical duplication correct?](topics/10-database.md#1003-normalization--when-is-historical-duplication-correct)
   چه زمانی تکرار اطلاعات تاریخی در جدول درست است؟
+- [1989. How do primary keys and foreign keys differ?](topics/10-database.md#1989-how-do-primary-keys-and-foreign-keys-differ)
+  تفاوت کلید اصلی (Primary Key) و کلید خارجی (Foreign Key) چیست؟
 
-### Partitioning, replicas and recovery (10)
+### Partitioning, replicas and recovery (11)
 
 **Keywords** partition · replication · replica · primary · WAL · PITR · تقسیم داده · ریپلیکا · بازیابی
 
@@ -2910,6 +2961,8 @@
   چرا Replication Slot می‌تواند دیسک را پر کند؟
 - [1013. Replication — What is point-in-time recovery?](topics/10-database.md#1013-replication--what-is-point-in-time-recovery)
   Point-in-Time Recovery چیست؟
+- [2017. How do you design retention, archival and deletion of sensitive data?](topics/10-database.md#2017-how-do-you-design-retention-archival-and-deletion-of-sensitive-data)
+  چطور برای دادهٔ حساس سیاست نگهداری، آرشیو و حذف طراحی می‌کنی؟
 
 ### Connections and pooling (5)
 
@@ -3038,7 +3091,7 @@
 - [1933. How does VACUUM relate to MVCC in PostgreSQL?](topics/10-database.md#1933-how-does-vacuum-relate-to-mvcc-in-postgresql)
   VACUUM چیست و چرا MVCC به آن نیاز دارد؟
 
-### Replication, sharding and partitioning essentials (7)
+### Replication, sharding and partitioning essentials (8)
 
 **Keywords** replication · read replica · sharding · partitioning · partition pruning · shard key · replication lag · RPO
 
@@ -3056,10 +3109,12 @@
   Replication Lag چیست و چطور تضمین می‌کنید کاربر تغییرات خودش را بعد از Write ببیند؟
 - [1940. How do you choose a partition key and partition strategy for a large table?](topics/10-database.md#1940-how-do-you-choose-a-partition-key-and-partition-strategy-for-a-large-table)
   برای یک جدول بزرگ چگونه Partition Key و نوع Partitioning مناسب را تعیین می‌کنید؟
+- [2049. How do you partition a multi-billion-row table by time or tenant?](topics/10-database.md#2049-how-do-you-partition-a-multi-billion-row-table-by-time-or-tenant)
+  برای یک جدول چندمیلیاردی، partitioning را بر اساس زمان یا tenant بررسی کنید. partition pruning، local/global index، hot partition، retention و هزینه migration را تحلیل کنید.
 
 ## Caching and Redis
 
-### Caching strategies and economics (13)
+### Caching strategies and economics (15)
 
 **Keywords** cache aside · write through · write behind · L1 · L2 · hit ratio · کش · نرخ هیت
 
@@ -3089,8 +3144,12 @@
   اگر Redis قطع شود چه می‌کنیم؟
 - [1123. Two-level caching — How do you prevent cache recovery overload?](topics/11-cache.md#1123-two-level-caching--how-do-you-prevent-cache-recovery-overload)
   چطور هنگام بازگشت کش از بار اضافی روی DB جلوگیری کنیم؟
+- [2015. How do you migrate a multi-terabyte cache without a miss storm?](topics/11-cache.md#2015-how-do-you-migrate-a-multi-terabyte-cache-without-a-miss-storm)
+  چطور مهاجرت یک کش چندترابایتی با ترافیک بالا را بدون Miss Storm انجام می‌دهی؟
+- [2016. How do you maintain consistency across CDN, process-local and Redis caches?](topics/11-cache.md#2016-how-do-you-maintain-consistency-across-cdn-process-local-and-redis-caches)
+  چطور برای چند لایه کش شامل CDN، حافظهٔ محلی و Redis سیاست سازگاری تعیین می‌کنی؟
 
-### Cache keys, TTL and invalidation (15)
+### Cache keys, TTL and invalidation (16)
 
 **Keywords** cache key · TTL · expiry · invalidation · jitter · stale data · انقضا · کلید کش · حذف کش
 
@@ -3124,6 +3183,8 @@
   اگر پیام Invalidation نرسد چه کنیم؟
 - [1048. Invalidation — How do you reject a late stale fill?](topics/11-cache.md#1048-invalidation--how-do-you-reject-a-late-stale-fill)
   چطور پر کردن دیرهنگام کش با داده قدیمی را رد کنیم؟
+- [2051. How do you prevent cache poisoning and cross-tenant cache-key collisions?](topics/11-cache.md#2051-how-do-you-prevent-cache-poisoning-and-cross-tenant-cache-key-collisions)
+  چگونه از cache poisoning، key collision منطقی، stampede و دسترسی tenant به داده cacheشده tenant دیگر جلوگیری می‌کنید؟ طراحی key و مرزهای امنیتی را شرح دهید.
 
 ### Stampede and negative caching (11)
 
@@ -3222,7 +3283,7 @@
 - [1088. Lease safety — What protects a critical financial update?](topics/11-cache.md#1088-lease-safety--what-protects-a-critical-financial-update)
   چه چیزی از تغییر حساس مالی محافظت می‌کند؟
 
-### Redis persistence and HA (15)
+### Redis persistence and HA (16)
 
 **Keywords** RDB · AOF · Sentinel · replica · Redis Cluster · CROSSSLOT · hash slot · MOVED · ASK · ماندگاری · کلاستر ردیس
 
@@ -3256,8 +3317,10 @@
   چرا برای همه کلیدها یک Hash Tag مشترک استفاده نکنیم؟
 - [1103. Redis Cluster — How do MOVED and ASK differ?](topics/11-cache.md#1103-redis-cluster--how-do-moved-and-ask-differ)
   تفاوت MOVED و ASK چیست؟
+- [2014. How do you govern Redis usage for disposable caches and critical financial state?](topics/11-cache.md#2014-how-do-you-govern-redis-usage-for-disposable-caches-and-critical-financial-state)
+  چند تیم از Redis هم برای کش موقت و هم برای وضعیت مالی استفاده می‌کنند. چه سیاست معماری می‌گذاری؟
 
-### Eviction and diagnostics (11)
+### Eviction and diagnostics (12)
 
 **Keywords** eviction · LRU · LFU · maxmemory · SLOWLOG · SCAN · hot key · حذف کلید · حافظه ردیس
 
@@ -3283,6 +3346,8 @@
   چطور کندی سمت Client را از کندی Redis جدا کنیم؟
 - [1113. Cache diagnostics — How do you identify a hot key?](topics/11-cache.md#1113-cache-diagnostics--how-do-you-identify-a-hot-key)
   چطور Hot Key را تشخیص دهیم؟
+- [2050. How do Redis volatile-lru, allkeys-lru, volatile-ttl and noeviction differ?](topics/11-cache.md#2050-how-do-redis-volatile-lru-allkeys-lru-volatile-ttl-and-noeviction-differ)
+  Redis eviction policyهای volatile-lru، allkeys-lru، volatile-ttl و noeviction چه تفاوتی دارند؟ برای cache عمومی و داده‌ای که از دست رفتن آن مجاز نیست چه سیاستی مناسب است؟
 
 ### HTTP caching (5)
 
@@ -3715,7 +3780,7 @@
 
 ## Node.js Performance
 
-### Latency and profiling (12)
+### Latency and profiling (13)
 
 **Keywords** p95 · p99 · latency · throughput · CPU profile · flame graph · تاخیر · پروفایل
 
@@ -3743,8 +3808,10 @@
   تفاوت Self Time و Total Time چیست؟
 - [1228. Node profiling — How do you validate a CPU optimization?](topics/13-performance.md#1228-node-profiling--how-do-you-validate-a-cpu-optimization)
   چطور موفقیت یک بهینه‌سازی CPU را بررسی کنیم؟
+- [1998. How do you benchmark a NestJS migration from Express to Fastify?](topics/13-performance.md#1998-how-do-you-benchmark-a-nestjs-migration-from-express-to-fastify)
+  چطور ثابت می‌کنی مهاجرت NestJS از Express به Fastify واقعاً مفید است؟
 
-### Event loop and worker pools (19)
+### Event loop and worker pools (20)
 
 **Keywords** event loop · ELU · libuv · worker thread · cluster · CPU bound · I/O bound · concurrency · parallelism · ایونت لوپ · ورکر
 
@@ -3786,6 +3853,8 @@
   Concurrency و Parallelism در Node.js چه تفاوتی دارند؟
 - [1980. How do CPU-bound and I/O-bound workloads differ?](topics/13-performance.md#1980-how-do-cpu-bound-and-io-bound-workloads-differ)
   CPU-bound و I/O-bound چه تفاوتی دارند و هرکدام در Node.js چطور مدیریت می‌شوند؟
+- [2013. When is moving a CPU-bound Node.js workload to Go or Rust justified?](topics/13-performance.md#2013-when-is-moving-a-cpu-bound-nodejs-workload-to-go-or-rust-justified)
+  چه زمانی انتقال یک قابلیت CPU-bound از Node به Go یا Rust منطقی است؟
 
 ### Heap, GC and memory (11)
 
@@ -3928,7 +3997,7 @@
 - [1293. Capacity limits — Why can retries worsen overload?](topics/13-performance.md#1293-capacity-limits--why-can-retries-worsen-overload)
   چرا Retry ممکن است Overload را بدتر کند؟
 
-### Logging, regressions and complexity (15)
+### Logging, regressions and complexity (16)
 
 **Keywords** logging · performance regression · benchmark · algorithmic complexity · Map · پیچیدگی · لاگ
 
@@ -3962,10 +4031,12 @@
   چه زمانی Join را به دیتابیس بسپاریم؟
 - [1308. Algorithmic bottlenecks — How do you preserve duplicate relationships?](topics/13-performance.md#1308-algorithmic-bottlenecks--how-do-you-preserve-duplicate-relationships)
   چطور روابط دارای کلید تکراری را در Map حفظ کنیم؟
+- [2012. How do you balance theoretical complexity and real data-structure performance?](topics/13-performance.md#2012-how-do-you-balance-theoretical-complexity-and-real-data-structure-performance)
+  در مقیاس بزرگ چگونه انتخاب ساختمان داده را میان پیچیدگی نظری و کارایی واقعی متعادل می‌کنی؟
 
 ## Web Security
 
-### Authentication and account recovery (11)
+### Authentication and account recovery (12)
 
 **Keywords** authentication · MFA · passkey · account recovery · rate limit · احراز هویت · بازیابی حساب
 
@@ -3991,8 +4062,10 @@
   بعد از تغییر رمز با نشست‌های فعال چه کنیم؟
 - [1328. Account recovery — Why rate-limit reset delivery?](topics/14-security.md#1328-account-recovery--why-rate-limit-reset-delivery)
   چرا ارسال پیام بازیابی رمز را Rate Limit کنیم؟
+- [2053. How do you protect a public API from credential stuffing and volumetric abuse?](topics/14-security.md#2053-how-do-you-protect-a-public-api-from-credential-stuffing-and-volumetric-abuse)
+  یک API عمومی در معرض credential stuffing و حملات حجمی است. طراحی دفاعی شامل rate limit چندبعدی، account lockout امن، bot detection، WAF، audit و جلوگیری از denial of service ارائه کنید.
 
-### Passwords and session cookies (11)
+### Passwords and session cookies (12)
 
 **Keywords** password · hash · salt · Argon2id · bcrypt · HttpOnly · SameSite · Secure · رمز عبور · کوکی
 
@@ -4018,8 +4091,10 @@
   چرا بعد از Login شناسه Session را عوض کنیم؟
 - [1333. Session cookies — Absolute timeout or idle timeout?](topics/14-security.md#1333-session-cookies--absolute-timeout-or-idle-timeout)
   تفاوت Absolute Timeout و Idle Timeout در Session چیست؟
+- [1994. How do cookies, server-side sessions and bearer tokens differ?](topics/14-security.md#1994-how-do-cookies-server-side-sessions-and-bearer-tokens-differ)
+  تفاوت Cookie، Session و Bearer Token چیست؟
 
-### JWT and OAuth (16)
+### JWT and OAuth (19)
 
 **Keywords** JWT · access token · refresh token · OAuth · OIDC · PKCE · توکن · اکسس توکن
 
@@ -4055,8 +4130,14 @@
   چرا Redirect URI را محدود کنیم؟
 - [1348. OAuth and OIDC — What are state and nonce for?](topics/14-security.md#1348-oauth-and-oidc--what-are-state-and-nonce-for)
   پراپرتی‌های state و nonce چه کاربردی دارند؟
+- [1997. How do you design refresh-token rotation with concurrent requests?](topics/14-security.md#1997-how-do-you-design-refresh-token-rotation-with-concurrent-requests)
+  چطور برای سرویس مبتنی بر OAuth، Refresh Token Rotation را در حضور درخواست‌های همزمان طراحی می‌کنی؟
+- [2057. How do you design centralized authentication for multiple microservices?](topics/14-security.md#2057-how-do-you-design-centralized-authentication-for-multiple-microservices)
+  چگونه برای چندین Microservice سیستم احراز هویت امن و متمرکز طراحی می‌کنید؟
+- [2058. How do you respond to stolen access and refresh tokens?](topics/14-security.md#2058-how-do-you-respond-to-stolen-access-and-refresh-tokens)
+  اگر Access Token و Refresh Token کاربران به سرقت بروند، چگونه حادثه را مدیریت می‌کنید؟
 
-### Authorization and tenancy (10)
+### Authorization and tenancy (11)
 
 **Keywords** authorization · RBAC · ABAC · least privilege · BOLA · IDOR · tenant isolation · مجوز · سطح دسترسی
 
@@ -4080,6 +4161,8 @@
   چطور جلوی نمایش فیلدهای بیش از حد مجاز را بگیریم؟
 - [1358. Object authorization — How do you test revoked access?](topics/14-security.md#1358-object-authorization--how-do-you-test-revoked-access)
   چطور قطع دسترسی کاربر را تست کنیم؟
+- [2005. How do you design tenant isolation for data and shared resources?](topics/14-security.md#2005-how-do-you-design-tenant-isolation-for-data-and-shared-resources)
+  برای یک پلتفرم چندمستاجری چه مدل جداسازی داده و منابع طراحی می‌کنی؟
 
 ### CORS, CSRF and XSS (16)
 
@@ -4155,7 +4238,7 @@
 - [1388. Outbound requests — How do you handle provider credentials?](topics/14-security.md#1388-outbound-requests--how-do-you-handle-provider-credentials)
   Credential سرویس خارجی را چطور مدیریت کنیم؟
 
-### Secrets, auditing and threat modeling (20)
+### Secrets, auditing and threat modeling (22)
 
 **Keywords** secret rotation · audit log · SBOM · supply chain · threat model · مدیریت اسرار · حسابرسی
 
@@ -4199,6 +4282,10 @@
   چطور یک کنترل امنیتی را در CI اعتبارسنجی کنیم؟
 - [1408. Threat modeling — What is residual risk?](topics/14-security.md#1408-threat-modeling--what-is-residual-risk)
   Residual Risk چیست؟
+- [2004. How do you set shared security standards across many backend services?](topics/14-security.md#2004-how-do-you-set-shared-security-standards-across-many-backend-services)
+  چطور برای ۲۰ سرویس استاندارد امنیتی مشترک تعریف می‌کنی بدون اینکه مانع سرعت تیم‌ها شوی؟
+- [2006. How do you design an organization-wide remediation after a data breach?](topics/14-security.md#2006-how-do-you-design-an-organization-wide-remediation-after-a-data-breach)
+  بعد از افشای داده در یک سرویس، چگونه برنامهٔ اصلاح سازمانی طراحی می‌کنی؟
 
 ### Identity and authorization essentials (10)
 
@@ -4225,7 +4312,7 @@
 - [1810. What is an Access Control List (ACL)?](topics/14-security.md#1810-what-is-an-access-control-list-acl)
   ACL یا Access Control List چیست؟
 
-### Cryptography and transport essentials (10)
+### Cryptography and transport essentials (11)
 
 **Keywords** encryption · hashing · encoding · Base64 · TLS · HTTPS · MITM · certificate
 
@@ -4249,8 +4336,10 @@
   TLS چیست و TLS با HTTPS چه تفاوتی دارد؟
 - [1832. How do Encryption, Hashing, Encoding and Base64 differ?](topics/14-security.md#1832-how-do-encryption-hashing-encoding-and-base64-differ)
   تفاوت Encryption، Hashing، Encoding و Base64 چیست و هرکدام کجا کاربرد دارند؟
+- [2069. How do encryption, hashing, encoding and Base64 differ?](topics/14-security.md#2069-how-do-encryption-hashing-encoding-and-base64-differ)
+  تفاوت Encryption، Hashing، Encoding و Base64 چیست؟
 
-### Web attacks and security controls (16)
+### Web attacks and security controls (17)
 
 **Keywords** SQL injection · XSS · CSRF · CORS · SSRF · rate limiting · throttling · secrets management · zero trust · defense in depth
 
@@ -4286,6 +4375,8 @@
   Defense in Depth چیست؟
 - [1816. What is Zero Trust in service-to-service security?](topics/14-security.md#1816-what-is-zero-trust-in-service-to-service-security)
   Zero Trust در معماری Distributed System چیست؟
+- [2052. How do CSRF, XSS, SSRF and SQL injection differ and how do defenses complement each other?](topics/14-security.md#2052-how-do-csrf-xss-ssrf-and-sql-injection-differ-and-how-do-defenses-complement-each-other)
+  تفاوت CSRF، XSS، SSRF و SQL Injection را توضیح دهید. برای هرکدام یک مسیر دفاعی چندلایه در یک backend مدرن ارائه کنید.
 
 ## Testing
 
@@ -4417,7 +4508,7 @@
 - [1459. Migration tests — How do you evaluate lock impact?](topics/15-testing.md#1459-migration-tests--how-do-you-evaluate-lock-impact)
   چطور تأثیر قفل DDL را بررسی کنیم؟
 
-### API and event contract tests (11)
+### API and event contract tests (12)
 
 **Keywords** contract test · consumer driven · OpenAPI · broker · retry · outbox · تست قرارداد · تست پیام
 
@@ -4443,6 +4534,8 @@
   چطور Outbox Relay را تست کنیم؟
 - [1469. Message tests — Why test with an actual broker?](topics/15-testing.md#1469-message-tests--why-test-with-an-actual-broker)
   چرا با Broker واقعی تست بگیریم؟
+- [2008. How do you design a cross-team testing strategy for event-driven systems?](topics/15-testing.md#2008-how-do-you-design-a-cross-team-testing-strategy-for-event-driven-systems)
+  برای یک پلتفرم رویدادمحور چندتیمی چه راهبرد تست سرتاسری پیشنهاد می‌دهی؟
 
 ### Property-based tests and coverage (10)
 
@@ -4469,7 +4562,7 @@
 - [1479. Coverage — Which coverage gate matters most?](topics/15-testing.md#1479-coverage--which-coverage-gate-matters-most)
   کدام معیار Coverage اهمیت بیشتری دارد؟
 
-### Load and resilience testing (10)
+### Load and resilience testing (11)
 
 **Keywords** load test · stress test · spike test · soak test · chaos · تست فشار · تست بار
 
@@ -4493,8 +4586,10 @@
   چطور Graceful Degradation را بررسی کنیم؟
 - [1489. Resilience tests — How do you limit experiment impact?](topics/15-testing.md#1489-resilience-tests--how-do-you-limit-experiment-impact)
   چطور تأثیر آزمایش خرابی را محدود کنیم؟
+- [2009. How do you establish a responsible chaos engineering program?](topics/15-testing.md#2009-how-do-you-establish-a-responsible-chaos-engineering-program)
+  چطور یک برنامهٔ Chaos Engineering مسئولانه راه‌اندازی می‌کنی؟
 
-### Time, isolation and quality leadership (17)
+### Time, isolation and quality leadership (18)
 
 **Keywords** flaky test · test isolation · timezone · test fixture · fixture · regression · تست ناپایدار · رگرسیون
 
@@ -4532,6 +4627,8 @@
   در بازبینی کد Test به چه چیزهایی توجه کنیم؟
 - [1984. What is a test fixture and how should it be designed?](topics/15-testing.md#1984-what-is-a-test-fixture-and-how-should-it-be-designed)
   Test Fixture چیست و چطور داده‌های تست را مدیریت می‌کنیم؟
+- [2007. How do you fix a CI suite so slow that teams bypass tests?](topics/15-testing.md#2007-how-do-you-fix-a-ci-suite-so-slow-that-teams-bypass-tests)
+  مدت CI از ۵ به ۴۵ دقیقه رسیده و تیم‌ها به دور زدن تست‌ها روی آورده‌اند. چه تصمیمی می‌گیری؟
 
 ### Testing interview essentials (10)
 
@@ -4587,7 +4684,7 @@
 - [1515. Staging — How do you unstage without losing edits?](topics/16-git.md#1515-staging--how-do-you-unstage-without-losing-edits)
   چطور بدون از دست دادن ویرایش‌ها یک فایل را Unstage کنیم؟
 
-### Commits, branches and remotes (16)
+### Commits, branches and remotes (18)
 
 **Keywords** commit · branch · remote · fetch · pull · upstream · amend · کامیت · برنچ
 
@@ -4623,6 +4720,10 @@
   چرا Switch کردن Branch ممکن است شکست بخورد؟
 - [1530. Branching — Do branches duplicate the whole repository?](topics/16-git.md#1530-branching--do-branches-duplicate-the-whole-repository)
   آیا ساخت Branch کل Repository را کپی می‌کند؟
+- [1985. How does Git differ from GitHub?](topics/16-git.md#1985-how-does-git-differ-from-github)
+  تفاوت Git با GitHub چیست؟
+- [2001. How do you reduce merge conflicts from long-lived branches across teams?](topics/16-git.md#2001-how-do-you-reduce-merge-conflicts-from-long-lived-branches-across-teams)
+  چند تیم به دلیل شاخه‌های طولانی‌مدت هر هفته با Merge Conflict مواجه می‌شوند. راهبرد اصلاح چیست؟
 
 ### Merge and conflicts (11)
 
@@ -4748,7 +4849,7 @@
 - [1580. History investigation — How do you inspect first-parent history?](topics/16-git.md#1580-history-investigation--how-do-you-inspect-first-parent-history)
   چطور تاریخچه First Parent را بررسی کنیم؟
 
-### Bisect, cherry-pick and versions (11)
+### Bisect, cherry-pick and versions (13)
 
 **Keywords** bisect · cherry-pick · tag · SemVer · release · بای سکت · چری پیک · تگ
 
@@ -4774,8 +4875,12 @@
   چطور Docker Image را به Release مشخص مرتبط کنیم؟
 - [1590. Tags and versions — Why keep a changelog?](topics/16-git.md#1590-tags-and-versions--why-keep-a-changelog)
   چرا Changelog نگه داریم؟
+- [2003. How do you govern Git releases and backports across supported versions?](topics/16-git.md#2003-how-do-you-govern-git-releases-and-backports-across-supported-versions)
+  برای انتشار Artifact و Hotfix چند نسخهٔ پشتیبانی‌شده چه استاندارد Git پیشنهاد می‌دهی؟
+- [2041. How do you isolate a monorepo regression with git bisect and dependency-aware tests?](topics/16-git.md#2041-how-do-you-isolate-a-monorepo-regression-with-git-bisect-and-dependency-aware-tests)
+  در یک monorepo، تغییر یک package باعث شکست build چند سرویس شده است. چگونه با git bisect، تست‌های هدفمند و بررسی dependency graph، commit ایجادکننده regression را پیدا می‌کنید؟
 
-### Repository and pull request workflow (10)
+### Repository and pull request workflow (13)
 
 **Keywords** gitignore · gitattributes · Git LFS · pull request · PR · merge queue · پول ریکوئست · بازبینی
 
@@ -4799,6 +4904,12 @@
   چه زمانی Squash Merge مناسب است؟
 - [1600. Pull request workflow — How do you measure review bottlenecks?](topics/16-git.md#1600-pull-request-workflow--how-do-you-measure-review-bottlenecks)
   چطور گلوگاه‌های Code Review را اندازه بگیریم؟
+- [1996. How do you respond when credentials leak into Git history?](topics/16-git.md#1996-how-do-you-respond-when-credentials-leak-into-git-history)
+  کلید یک سرویس در تاریخچهٔ Git و چند نسخهٔ کپی‌شده منتشر شده است. ترتیب اقدامات چیست؟
+- [2002. How do you accelerate CI in a large monorepo without weakening merge checks?](topics/16-git.md#2002-how-do-you-accelerate-ci-in-a-large-monorepo-without-weakening-merge-checks)
+  در Monorepo با صدها Package چگونه سرعت CI را بالا می‌بری بدون اینکه صحت Merge کاهش یابد؟
+- [2042. How do merge commits, squash merges and rebase merges affect multi-release collaboration?](topics/16-git.md#2042-how-do-merge-commits-squash-merges-and-rebase-merges-affect-multi-release-collaboration)
+  تفاوت merge commit، squash merge و rebase merge را از نظر traceability، حفظ اطلاعات همکاری، release و backport مقایسه کنید. برای تیمی با چند release branch چه سیاستی پیشنهاد می‌دهید؟
 
 ### Git internals and recovery essentials (13)
 
@@ -4863,3 +4974,165 @@
   Git Workflow چیست و چه نقشی در همکاری تیم دارد؟
 - [1831. What is a Commit Strategy for a software team?](topics/16-git.md#1831-what-is-a-commit-strategy-for-a-software-team)
   Commit Strategy چیست و چطور Commitهای قابل Review و Rollback می‌سازید؟
+
+## TypeScript
+
+### TypeScript foundations and type safety (20)
+
+**Keywords** TypeScript · unknown · any · never · void · interface · type alias · strict · type narrowing · structural typing · تایپ اسکریپت
+
+- [096. How do unknown, any and never differ in TypeScript?](topics/17-typescript.md#096-how-do-unknown-any-and-never-differ-in-typescript) ★
+  فرق unknown و any و never چیست؟
+- [097. When do you use interfaces, type aliases and utility types?](topics/17-typescript.md#097-when-do-you-use-interfaces-type-aliases-and-utility-types) ★
+  فرق interface و type و Utility Type چیست؟
+- [729. Type narrowing — What is a discriminated union?](topics/17-typescript.md#729-type-narrowing--what-is-a-discriminated-union) ★
+  Discriminated Union چیست؟
+- [730. Type narrowing — Why prefer unions over optional fields?](topics/17-typescript.md#730-type-narrowing--why-prefer-unions-over-optional-fields)
+  چرا برای مدل‌سازی حالت‌های متفاوت Union بهتر از فیلدهای Optional است؟
+- [731. Type narrowing — What is a type predicate?](topics/17-typescript.md#731-type-narrowing--what-is-a-type-predicate)
+  Type Predicate در TypeScript چیست؟
+- [732. Type narrowing — Why is a type assertion risky?](topics/17-typescript.md#732-type-narrowing--why-is-a-type-assertion-risky)
+  چرا Type Assertion ممکن است خطرناک باشد؟
+- [739. Type safety — Why enable strictNullChecks?](topics/17-typescript.md#739-type-safety--why-enable-strictnullchecks) ★
+  چرا strictNullChecks را فعال کنیم؟
+- [740. Type safety — What does noUncheckedIndexedAccess add?](topics/17-typescript.md#740-type-safety--what-does-nouncheckedindexedaccess-add)
+  noUncheckedIndexedAccess چه تغییری در بررسی نوع ایجاد می‌کند؟
+- [741. Type safety — What does as const preserve?](topics/17-typescript.md#741-type-safety--what-does-as-const-preserve)
+  as const چه اطلاعاتی را حفظ می‌کند؟
+- [742. Type safety — How does satisfies differ from an annotation?](topics/17-typescript.md#742-type-safety--how-does-satisfies-differ-from-an-annotation)
+  تفاوت satisfies با Type Annotation چیست؟
+- [743. Type safety — Can TypeScript validate incoming JSON alone?](topics/17-typescript.md#743-type-safety--can-typescript-validate-incoming-json-alone) ★
+  آیا TypeScript به‌تنهایی JSON ورودی را اعتبارسنجی می‌کند؟
+- [2070. How do any, unknown, never and void differ in a public TypeScript SDK?](topics/17-typescript.md#2070-how-do-any-unknown-never-and-void-differ-in-a-public-typescript-sdk)
+  تفاوت any، unknown، never و void در طراحی SDK عمومی TypeScript چیست؟
+- [2071. How does structural typing differ from nominal typing and how do branded types help?](topics/17-typescript.md#2071-how-does-structural-typing-differ-from-nominal-typing-and-how-do-branded-types-help)
+  Structural Typing و Nominal Typing چه تفاوتی دارند و Branded Type چطور جلوی اشتباه شناسه‌ها را می‌گیرد؟
+- [2074. How do interface merging, type aliases and extension differ?](topics/17-typescript.md#2074-how-do-interface-merging-type-aliases-and-extension-differ)
+  تفاوت Interface و Type Alias از نظر Declaration Merging، Extension و API عمومی چیست؟
+- [2080. How do covariance and contravariance affect function types?](topics/17-typescript.md#2080-how-do-covariance-and-contravariance-affect-function-types)
+  Covariance و Contravariance در TypeScript چه تأثیری روی قرارداد Function دارند؟
+- [2081. How do overloads, unions and generics differ in public function signatures?](topics/17-typescript.md#2081-how-do-overloads-unions-and-generics-differ-in-public-function-signatures)
+  Function Overload، Union Type و Generic را برای طراحی امضای تابع چطور انتخاب می‌کنید؟
+- [2082. Why can intersections of object types become impossible?](topics/17-typescript.md#2082-why-can-intersections-of-object-types-become-impossible)
+  Intersection و Union چه تفاوتی دارند و چرا Intersection می‌تواند نوع غیرممکن بسازد؟
+- [2083. What does exactOptionalPropertyTypes change in API update contracts?](topics/17-typescript.md#2083-what-does-exactoptionalpropertytypes-change-in-api-update-contracts)
+  exactOptionalPropertyTypes چیست و در DTO مربوط به PATCH چه مشکلی حل می‌کند؟
+- [2084. How do readonly, deep immutability and runtime freezing differ?](topics/17-typescript.md#2084-how-do-readonly-deep-immutability-and-runtime-freezing-differ)
+  Readonly سطح Type، DeepReadonly و Object.freeze چه تفاوتی دارند؟
+- [2092. How do enums, literal unions and const objects differ at runtime?](topics/17-typescript.md#2092-how-do-enums-literal-unions-and-const-objects-differ-at-runtime)
+  Enum، Literal Union و as const object در TypeScript چه تفاوتی در Runtime دارند؟
+
+### TypeScript generics and type-safe APIs (12)
+
+**Keywords** generic · keyof · indexed access · inference · NoInfer · branded type · event bus · repository · جنریک
+
+- [090. How do TypeScript generics preserve type information?](topics/17-typescript.md#090-how-do-typescript-generics-preserve-type-information-) ★
+  Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
+- [725. TypeScript generics — Why use two type parameters for map?](topics/17-typescript.md#725-typescript-generics--why-use-two-type-parameters-for-map) ★
+  چرا برای map عمومی در TypeScript دو پارامتر نوع تعریف کنیم؟
+- [726. TypeScript generics — What does keyof produce?](topics/17-typescript.md#726-typescript-generics--what-does-keyof-produce)
+  keyof در TypeScript چه نوعی تولید می‌کند؟
+- [727. TypeScript generics — How does indexed access T[K] work?](topics/17-typescript.md#727-typescript-generics--how-does-indexed-access-tk-work)
+  Indexed Access Type یعنی T[K] چطور عمل می‌کند؟
+- [728. TypeScript generics — When is a default type useful?](topics/17-typescript.md#728-typescript-generics--when-is-a-default-type-useful)
+  چه زمانی Default Type برای Generic مفید است؟
+- [2072. How do you preserve key and value inference in a generic collection mapper?](topics/17-typescript.md#2072-how-do-you-preserve-key-and-value-inference-in-a-generic-collection-mapper)
+  چطور یک تابع Generic برای تبدیل مجموعه Entityها به Map نوع‌امن طراحی می‌کنید؟
+- [2073. When should you use NoInfer or explicit generic type arguments?](topics/17-typescript.md#2073-when-should-you-use-noinfer-or-explicit-generic-type-arguments)
+  چه زمانی باید Type Inference را با NoInfer یا Type Argument صریح محدود کنیم؟
+- [2079. How do you design a type-safe event bus using generic mapped contracts?](topics/17-typescript.md#2079-how-do-you-design-a-type-safe-event-bus-using-generic-mapped-contracts) ★
+  چگونه API نوع‌امن برای Event Handlerهای متفاوت با Generic و Mapped Type طراحی می‌کنید؟
+- [2085. How does the infer keyword extract types from generic and promise contracts?](topics/17-typescript.md#2085-how-does-the-infer-keyword-extract-types-from-generic-and-promise-contracts)
+  چطور infer را برای استخراج Typeهای داخلی Generic یا Promise به کار می‌برید؟
+- [2086. How do generic constraints differ from type assertions?](topics/17-typescript.md#2086-how-do-generic-constraints-differ-from-type-assertions)
+  Generic Constraint چه فرقی با Type Assertion دارد و چطور API امن ایجاد می‌کند؟
+- [2090. How do you balance advanced TypeScript typing with readability?](topics/17-typescript.md#2090-how-do-you-balance-advanced-typescript-typing-with-readability)
+  چطور بین Typeهای پیچیده TypeScript و خوانایی کتابخانه مشترک تعادل برقرار می‌کنید؟
+- [2099. How do you model a safe generic repository without leaking persistence-specific details?](topics/17-typescript.md#2099-how-do-you-model-a-safe-generic-repository-without-leaking-persistence-specific-details)
+  چگونه یک Repository Generic نوع‌امن طراحی می‌کنید که جزئیات ORM را به Domain نشت ندهد؟
+
+### TypeScript mapped and conditional types (10)
+
+**Keywords** mapped types · conditional types · infer · Awaited · Record · Readonly · template literal · key remapping · utility types
+
+- [733. Type transformations — What does Readonly enforce?](topics/17-typescript.md#733-type-transformations--what-does-readonly-enforce)
+  Readonly چه چیزی را در TypeScript تضمین می‌کند؟
+- [734. Type transformations — What does Required change?](topics/17-typescript.md#734-type-transformations--what-does-required-change)
+  Required چه چیزی را در Type تغییر می‌دهد؟
+- [735. Type transformations — When is Record a good choice?](topics/17-typescript.md#735-type-transformations--when-is-record-a-good-choice)
+  چه زمانی Record انتخاب خوبی است؟
+- [736. Type transformations — How does a mapped type work?](topics/17-typescript.md#736-type-transformations--how-does-a-mapped-type-work) ★
+  Mapped Type در TypeScript چطور عمل می‌کند؟
+- [737. Type transformations — What does conditional infer extract?](topics/17-typescript.md#737-type-transformations--what-does-conditional-infer-extract) ★
+  infer در Conditional Type چه چیزی را استخراج می‌کند؟
+- [738. Type transformations — How does Awaited help?](topics/17-typescript.md#738-type-transformations--how-does-awaited-help)
+  Awaited چه کمکی به نوع خروجی Promise می‌کند؟
+- [2075. How do mapped types and conditional types complement each other?](topics/17-typescript.md#2075-how-do-mapped-types-and-conditional-types-complement-each-other)
+  Mapped Types و Conditional Types چه تفاوتی دارند و چطور باهم کار می‌کنند؟
+- [2076. How do distributive conditional types work and how can you stop distribution?](topics/17-typescript.md#2076-how-do-distributive-conditional-types-work-and-how-can-you-stop-distribution)
+  Distributive Conditional Type چیست و چطور توزیع روی Union را کنترل می‌کنید؟
+- [2077. How do template literal types validate string-based contracts?](topics/17-typescript.md#2077-how-do-template-literal-types-validate-string-based-contracts)
+  Template Literal Type چگونه برای مسیر API و کلید Event قرارداد نوع‌امن ایجاد می‌کند؟
+- [2078. How does key remapping work in TypeScript mapped types?](topics/17-typescript.md#2078-how-does-key-remapping-work-in-typescript-mapped-types)
+  Key Remapping در Mapped Types چطور برای ساخت DTO یا API جدید استفاده می‌شود؟
+
+### TypeScript runtime contracts and domain modeling (4)
+
+**Keywords** schema validation · unknown · type guard · result type · state machine · contract testing · API types
+
+- [2087. How do you keep runtime schemas and TypeScript types consistent across services?](topics/17-typescript.md#2087-how-do-you-keep-runtime-schemas-and-typescript-types-consistent-across-services)
+  چطور Type Safety را بین سرویس‌های مستقل بدون Coupling شدید و تکرار Type و Schema برقرار می‌کنید؟
+- [2093. Why can custom type guards be unsound and how do you validate unknown data?](topics/17-typescript.md#2093-why-can-custom-type-guards-be-unsound-and-how-do-you-validate-unknown-data)
+  چرا Type Guard سفارشی می‌تواند ناامن باشد و چطور داده unknown را درست Validate می‌کنید؟
+- [2097. How do you model business success and failure without unsafe exceptions in TypeScript?](topics/17-typescript.md#2097-how-do-you-model-business-success-and-failure-without-unsafe-exceptions-in-typescript)
+  چطور نتیجه موفق و خطای دامنه را با TypeScript به‌صورت نوع‌امن مدل می‌کنید؟
+- [2098. How do you make state-machine transitions exhaustive and type-safe?](topics/17-typescript.md#2098-how-do-you-make-state-machine-transitions-exhaustive-and-type-safe)
+  چطور Transitionهای یک State Machine را با TypeScript نوع‌امن و Exhaustive تعریف می‌کنید؟
+
+### TypeScript compiler, modules and package design (9)
+
+**Keywords** tsconfig · project references · TypeScript package · import type · module resolution · NodeNext · strict · compiler · API compatibility
+
+- [745. Modules and builds — What does import type remove?](topics/17-typescript.md#745-modules-and-builds--what-does-import-type-remove)
+  import type چه چیزی را از خروجی حذف می‌کند؟
+- [746. Modules and builds — Why can path aliases fail at runtime?](topics/17-typescript.md#746-modules-and-builds--why-can-path-aliases-fail-at-runtime)
+  چرا Path Alias ممکن است موقع اجرا خطا بدهد؟
+- [748. Modules and builds — What is a declaration file?](topics/17-typescript.md#748-modules-and-builds--what-is-a-declaration-file)
+  فایل Declaration چیست؟
+- [2088. How do you preserve backwards compatibility for TypeScript packages?](topics/17-typescript.md#2088-how-do-you-preserve-backwards-compatibility-for-typescript-packages)
+  چطور سازگاری TypeScript Package را با مصرف‌کننده‌های قدیمی حفظ می‌کنید؟
+- [2089. How do you migrate a large monorepo from any to strict TypeScript?](topics/17-typescript.md#2089-how-do-you-migrate-a-large-monorepo-from-any-to-strict-typescript)
+  چطور Monorepo بزرگ با any فراوان را به strict TypeScript مهاجرت می‌دهید؟
+- [2091. How do TypeScript project references speed up large monorepo builds?](topics/17-typescript.md#2091-how-do-typescript-project-references-speed-up-large-monorepo-builds)
+  Project References و Incremental Build در TypeScript چه کمکی به Monorepo می‌کنند؟
+- [2094. How do you test TypeScript API contracts at compile time?](topics/17-typescript.md#2094-how-do-you-test-typescript-api-contracts-at-compile-time)
+  چطور برای API عمومی TypeScript تست نوع در زمان کامپایل می‌نویسید؟
+- [2095. How do isolatedModules and verbatimModuleSyntax affect TypeScript compilation?](topics/17-typescript.md#2095-how-do-isolatedmodules-and-verbatimmodulesyntax-affect-typescript-compilation)
+  isolatedModules و verbatimModuleSyntax چه تأثیری بر Import و Build TypeScript دارند؟
+- [2096. How do you configure TypeScript modules for native Node.js ESM?](topics/17-typescript.md#2096-how-do-you-configure-typescript-modules-for-native-nodejs-esm)
+  برای اجرای TypeScript با ES Modules در Node.js چطور module و moduleResolution را تنظیم می‌کنید؟
+
+### TypeScript expert interview scenarios (10)
+
+**Keywords** TypeScript expert · const type parameters · correlated union · variadic tuple · recursive conditional type · phantom type · variance · decorators · conditional exports · resource management
+
+- [2100. [Expert] How do const type parameters preserve literal inference in framework APIs?](topics/17-typescript.md#2100-expert-how-do-const-type-parameters-preserve-literal-inference-in-framework-apis)
+  در طراحی API یک Framework، چطور با Const Type Parameter و satisfies نوع Literal دقیق را بدون as const پراکنده حفظ می‌کنید؟
+- [2101. [Expert] How do you preserve correlations inside unions when dispatching event handlers?](topics/17-typescript.md#2101-expert-how-do-you-preserve-correlations-inside-unions-when-dispatching-event-handlers)
+  چطور مشکل Correlated Union را در Dispatcher رویدادها حل می‌کنید تا Payload و Handler همیشه از یک نوع Event باشند؟
+- [2102. [Expert] How do variadic tuples preserve the signature of higher-order functions?](topics/17-typescript.md#2102-expert-how-do-variadic-tuples-preserve-the-signature-of-higher-order-functions)
+  Variadic Tuple Types چطور امضای تابع را هنگام ساخت Wrapper، Partial Application یا Middleware حفظ می‌کنند؟
+- [2103. [Expert] How do you control recursive conditional types and compiler performance?](topics/17-typescript.md#2103-expert-how-do-you-control-recursive-conditional-types-and-compiler-performance)
+  چطور Recursive Conditional Typeهای پیچیده را بدون Type Instantiation بیش‌ازحد و کند شدن Compiler طراحی می‌کنید؟
+- [2104. [Expert] How do you enforce exact object shapes at an API boundary?](topics/17-typescript.md#2104-expert-how-do-you-enforce-exact-object-shapes-at-an-api-boundary)
+  در TypeScript چطور با Excess Property Checks و Structural Typing، قرارداد دقیق DTO را enforce می‌کنید؟
+- [2105. [Expert] How can phantom types model resource lifecycles without runtime guarantees?](topics/17-typescript.md#2105-expert-how-can-phantom-types-model-resource-lifecycles-without-runtime-guarantees)
+  Phantom Type و Typestate چطور برای مدل کردن چرخه عمر Transaction یا Connection استفاده می‌شوند و چه محدودیتی دارند؟
+- [2106. [Expert] Where can variance and mutable collections make TypeScript unsound?](topics/17-typescript.md#2106-expert-where-can-variance-and-mutable-collections-make-typescript-unsound)
+  چطور Variance، Bivariance و Collectionهای قابل تغییر می‌توانند در یک SDK معتبر از نظر Compiler باعث خطای Runtime شوند؟
+- [2107. [Expert] How do legacy and standard TypeScript decorators affect NestJS dependency injection?](topics/17-typescript.md#2107-expert-how-do-legacy-and-standard-typescript-decorators-affect-nestjs-dependency-injection)
+  تفاوت Legacy Decorators و Standard Decorators در TypeScript چیست و مهاجرت NestJS مبتنی بر Metadata چه چالش‌هایی دارد؟
+- [2108. [Expert] How do you publish a dual ESM/CommonJS package with correct declaration resolution?](topics/17-typescript.md#2108-expert-how-do-you-publish-a-dual-esmcommonjs-package-with-correct-declaration-resolution)
+  چطور Package دوگانه ESM و CommonJS را منتشر می‌کنید تا Type Resolution، Runtime Resolution و Declarationها سازگار باشند؟
+- [2109. [Expert] How do using and await using implement explicit resource management?](topics/17-typescript.md#2109-expert-how-do-using-and-await-using-implement-explicit-resource-management)
+  using و await using در TypeScript چطور Cleanup منابع را مدیریت می‌کنند و هنگام شکست عملیات چه رفتاری دارند؟

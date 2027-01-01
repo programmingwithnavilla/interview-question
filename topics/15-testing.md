@@ -1236,6 +1236,41 @@ Test Fixture چیست و چطور داده‌های تست را مدیریت م�
 
 **کلیدواژه‌ها** test fixture setup teardown test data builder seed داده تست
 
----
+## 2007. How do you fix a CI suite so slow that teams bypass tests?
 
+مدت CI از ۵ به ۴۵ دقیقه رسیده و تیم‌ها به دور زدن تست‌ها روی آورده‌اند. چه تصمیمی می‌گیری؟
+
+> زمان هر مرحله، صف، نرخ Flaky Test و میزان خطاهای فراریافته را اندازه می‌گیرم. تست‌های ضروری و سریع را در Merge Gate نگه می‌دارم، اجرای ایزوله را موازی و انتخاب تست را وابسته به تغییر می‌کنم. تست‌های گستردهٔ قبل از انتشار را حذف نمی‌کنم. با سنجهٔ زمان تحویل، پوشش ریسک و خطای واقعی اثربخشی سیاست را بررسی می‌کنم.
+
+**Example** زمان PR را با Parallelism و تست هدفمند کم می‌کنم اما تست قرارداد و Gate ضروری برای مسیر پرداخت باقی می‌ماند.
+
+**Follow-up** CI lead time، test gate، flaky tests، change impact، quality leadership.
+
+**کلیدواژه‌ها** CI lead time، test gate، flaky tests، change impact، quality leadership
+
+## 2008. How do you design a cross-team testing strategy for event-driven systems?
+
+برای یک پلتفرم رویدادمحور چندتیمی چه راهبرد تست سرتاسری پیشنهاد می‌دهی؟
+
+> تست واحد رفتار Handler، تست یکپارچگی DB/Broker و تست قرارداد Schema و معنا را پایه قرار می‌دهم. چند جریان بحرانی مانند سفارش تا پرداخت را سرتاسری بررسی می‌کنم. سناریوی پیام تکراری، تأخیر، ترتیب اشتباه و از کار افتادن مصرف‌کننده در نقاط حساس را آزمایش می‌کنم. مالکیت رخداد، هزینهٔ اجرا و خطاهای فراریافته معیار انتخاب تست هستند.
+
+**Example** جریان OrderCreated تا PaymentConfirmed را با Broker و DB واقعی در محیط ایزوله تست می‌کنم و حالت Duplicate و Crash قبل ACK را هم اجرا می‌کنم.
+
+**Follow-up** event driven testing، contract testing، broker، E2E، duplicate delivery.
+
+**کلیدواژه‌ها** event driven testing، contract testing، broker، E2E، duplicate delivery
+
+## 2009. How do you establish a responsible chaos engineering program?
+
+چطور یک برنامهٔ Chaos Engineering مسئولانه راه‌اندازی می‌کنی؟
+
+> برای هر آزمایش فرضیه، شاخص سلامت سیستم، دامنهٔ اثر، شرایط توقف و مسیر بازیابی را مشخص می‌کنم. از محیط ایزوله و خرابی‌های کنترل‌شده شروع می‌کنم و پس از شواهد کافی دامنه را گسترش می‌دهم. تجربهٔ کاربر و دادهٔ حساس در اولویت هستند و نتیجه باید به اقدام اصلاحی دارای مالک و مهلت منجر شود.
+
+**Example** ابتدا قطع یک Replica در staging را آزمایش می‌کنم، سپس با SLO guardrail و توقف خودکار دامنه آزمایش Production را محدود می‌کنم.
+
+**Follow-up** chaos engineering، blast radius، steady state، rollback، resilience.
+
+**کلیدواژه‌ها** chaos engineering، blast radius، steady state، rollback، resilience
+
+---
 برای مطالعهٔ بیشتر · [Nest Testing](https://docs.nestjs.com/fundamentals/testing) · [Jest](https://jestjs.io/docs/mock-function-api)

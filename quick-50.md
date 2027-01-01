@@ -232,9 +232,9 @@ WHERE id = $2 AND version = $3 RETURNING version;
 
 جست‌وجوی دودویی را روی آرایهٔ مرتب پیاده کنید.
 
-وسط آرایهٔ مرتب رو با عدد موردنظر مقایسه می‌کنم. اگر عدد بزرگ‌تر باشه می‌دانم سمت چپ و خود وسط دیگر جواب نیستن. هر بار نصف بازه حذف می‌شه، پس زمان O(log n) است و در نسخهٔ حلقه‌ای فقط O(1) حافظهٔ اضافه لازم دارم.
+Binary Search برای آرایه‌ای که بر اساس همان Comparator مرتب شده استفاده می‌شود. دو اندیس left و right را روی بازه بسته نگه می‌دارم و عنصر mid را با هدف مقایسه می‌کنم. اگر برابر باشد پاسخ اندیس mid است؛ اگر مقدار هدف بزرگ‌تر از عنصر میانی باشد همه اندیس‌های سمت چپ و خود mid حذف می‌شوند و left=mid+1 می‌شود. برای مقدار کوچک‌تر right=mid-1 است. با این ناوردا در صورت وجود هدف، همیشه داخل بازه باقی می‌ماند و اندازه بازه هر بار حدود نصف می‌شود. زمان O(log n) و حافظه نسخه حلقه‌ای O(1) است. برای آرایه خالی یا هدف ناموجود -1 برمی‌گردانم؛ برای یافتن اولین تکرار باید Lower Bound استفاده شود.
 
-**Example** برای [2,5,8,12,16] و هدف ۱۲ ابتدا ۸ رو می‌بینم، سپس بازهٔ اندیس ۳ تا ۴ و پاسخ ۳. بازه بسته است و با mid±1 کوچک می‌شه. ورودی خالی یا نبود هدف، منفی یک می‌ده.
+**Example** در [2,5,8,12,16] با هدف ۱۲، اول mid=2 مقدار 8، سپس بازه [3,4] و mid=3 مقدار 12 بررسی می‌شود. نتیجه اندیس 3 است.
 
 ```js
 function binary(a,x) {
@@ -258,9 +258,9 @@ function binary(a,x) {
 
 آرایه نامرتب است، برای سرچ اول مرتب کنیم؟
 
-بستگی دارد چند بار قرار است جست‌وجو کنیم. برای یک بار، پیمایش O(n) از مرتب‌سازی مقایسه‌ای O(n log n) ارزان‌تر است. برای جست‌وجوهای بازه‌ای زیاد یک بار مرتب می‌کنم و بعد هر بار O(log n) هزینه می‌دم. اگر فقط وجود یک مقدار مهم باشه، Set هم گزینهٔ خوبی است.
+برای یک جست‌وجو روی Array نامرتب، Linear Search با زمان O(n) و فضای O(1) معمولاً ارزان‌تر از Sort مقایسه‌ای با زمان O(n log n) است. اگر q جست‌وجوی دقیق یا Range Query داشته باشم، یک بار Sort و سپس Binary Search هزینه O(n log n + q log n) ایجاد می‌کند، در حالی که پیمایش تکراری O(nq) است. اگر فقط membership یا Lookup دقیق نیاز باشد، HashSet یا Map با ساخت مورد انتظار O(n)، Lookup مورد انتظار O(1) و فضای O(n) مناسب‌تر است. داده مرتب برای بازه، نزدیک‌ترین مقدار، ترتیب خروجی و حافظه محدود ارزش دارد. هزینه Updateهای بعدی و نیاز به حفظ اندیس اصلی را هم در انتخاب لحاظ می‌کنم.
 
-**Example** برای عضویت دقیق ۱۰هزار کد در یک میلیون رکورد، با حافظهٔ کافی Set رو یک بار می‌سازم و هر بررسی به طور میانگین O(1) است. اگر اندیس اولیه مهمه Map از مقدار به فهرست اندیس‌ها می‌سازم.
+**Example** برای ۱۰هزار کد روی یک میلیون رکورد اگر فقط وجود کدها مهم است از Set استفاده می‌کنم؛ اگر بازه قیمت یا ترتیب نیاز باشد، Array مرتب و Binary Search مناسب‌تر است.
 
 **Follow-up questions**
 
@@ -271,9 +271,9 @@ function binary(a,x) {
 
 مرتب‌سازی عددی و چندمعیاره در JavaScript چطور است؟
 
-در JavaScript sort بدون comparator اعداد رو مثل رشته مقایسه می‌کنه و ممکنه ۱۰ رو قبل از ۲ بگذارد. برای صعودی از (a,b) => a-b استفاده می‌کنم. اگر آرایهٔ اولیه باید بماند، اول یک کپی می‌گیرم.
+Array.sort در JavaScript به‌صورت پیش‌فرض مقادیر را به رشته تبدیل و مقایسه می‌کند، بنابراین ترتیب عددی لزوماً درست نیست. برای اعداد صعودی Comparator برابر a-b و برای نزولی b-a است. Comparator باید علامت منفی، صفر یا مثبت سازگار برگرداند و رابطه مقایسه Transitive باشد. در چند کلید، ابتدا معیار اصلی و در تساوی معیار دوم را اعمال می‌کنم. sort ورودی را تغییر می‌دهد؛ برای حفظ آن کپی یا toSorted در Runtime پشتیبان استفاده می‌کنم. Sort استاندارد JavaScript پایدار است، اما الگوریتم یا پیچیدگی دقیق مشخص نمی‌کند؛ در تحلیل معمول مرتب‌سازی مقایسه‌ای انتظار O(n log n) را لحاظ می‌کنم.
 
-**Example** در رتبه‌بندی، امتیاز بیشتر جلوتر و هنگام تساوی شناسهٔ کوچک‌تر جلوتر است. با کپی آرایه ورودی رو حفظ می‌کنم. استاندارد JS مرتب‌سازی پایدار می‌خواد ولی الگوریتم و پیچیدگی مشخصی تحمیل نمی‌کنه.
+**Example** [10,2,1] با مرتب‌سازی عددی به [1,2,10] تبدیل می‌شود. در لیست سفارش ابتدا score نزولی و با تساوی id صعودی مقایسه می‌شود تا ترتیب قابل پیش‌بینی باشد.
 
 ```js
 const nums = [10,2,1]
@@ -290,9 +290,9 @@ const rank = rows => [...rows].sort((a,b)=>b.score-a.score || a.id-b.id)
 
 اولین و آخرین وقوع عدد تکراری را چطور پیدا کنیم؟
 
-یک بار اولین خانه‌ای رو پیدا می‌کنم که مقدارش حداقل x است و بار دوم اولین خانه‌ای که از x بزرگ‌تر است. اگر این دو اندیس برابر باشن، x وجود ندارد. وگرنه اندیس دوم منهای یک آخرین وقوع است. هر دو جست‌وجو با هم O(log n) زمان می‌برند.
+برای یافتن اولین و آخرین وقوع در Array مرتب، دو جست‌وجوی مرزی انجام می‌دهم. Lower Bound اولین اندیسی است که مقدار آن بزرگ‌تر یا مساوی x باشد و Upper Bound اولین اندیسی که مقدارش بزرگ‌تر از x است. بازه جست‌وجو را نیمه‌باز [left,right) نگه می‌دارم تا جواب بتواند n هم باشد. اگر Lower Bound و Upper Bound برابر شوند، هیچ وقوعی نداریم و -1,-1 برمی‌گردانم؛ در غیر این صورت بازه جواب از Lower Bound تا Upper Bound−1 است. تعداد وقوع هم تفاضل همین دو مرز است. زمان کل O(log n) و فضای O(1) است، حتی اگر هدف بارها تکرار شده باشد.
 
-**Example** برای [1,2,2,2,4] و x=2 مرزها ۱ و ۴ هستن، پس جواب [1,3] است. بازه نیمه‌باز است و اگر مرزها برابر باشن هدف وجود ندارد. زمان O(log n) و حافظه O(1).
+**Example** در [1,2,2,2,4] و x=2، Lower Bound=1 و Upper Bound=4 است. اولین اندیس 1، آخرین اندیس 3 و تعداد تکرار 3 می‌شود.
 
 ```js
 function bound(a,x,upper=false){
@@ -319,9 +319,9 @@ function range(a,x){
 
 Quick Sort و Merge Sort و Heap Sort را مقایسه کنید.
 
-اگر ترتیب اقلام مساوی مهم باشه Merge Sort پایدار انتخاب خوبی است ولی برای آرایه بافر O(n) می‌خواد. Heap Sort زمان بدترین حالت O(n log n) و حافظهٔ کم دارد. Quick Sort معمولاً سریع است ولی با تقسیم‌های نامتوازن ممکنه به O(n²) برسد.
+Merge Sort آرایه را نصف و قسمت‌های مرتب را ادغام می‌کند. زمان آن در بهترین، میانگین و بدترین حالت O(n log n) است و برای پیاده‌سازی معمول روی Array به O(n) بافر نیاز دارد. Heap Sort ابتدا Max Heap می‌سازد و سپس ریشه را به انتهای بخش نامرتب می‌برد؛ زمان بدترین حالت O(n log n) و فضای اضافی نسخه In-place برابر O(1) است ولی معمولاً پایدار نیست. Quick Sort با Partition حول Pivot کار می‌کند، زمان مورد انتظار با Pivot تصادفی O(n log n) و بدترین حالت O(n²) است. نسخه In-place با Recursion معمولاً فضای پشته مورد انتظار O(log n) و بدترین O(n) دارد. Merge Sort پایدار، Quick Sort دارای Locality مناسب و Heap Sort دارای تضمین زمانی و فضای کم است.
 
-**Example** برای ادغام فایل‌های مرتب روی دیسک از Merge خارجی استفاده می‌کنم. برای حافظهٔ محدود Heap و اگر سرعت میانگین مهم باشه Quick با محور تصادفی مناسبه. Quick و Heap معمولاً پایدار نیستن. در Quick فضای پشته هم حساب می‌شه.
+**Example** برای مرتب‌سازی گزارش روی چند کلید مساوی از Stable Merge Sort و برای حافظه محدود با تضمین بدترین حالت از Heap Sort استفاده می‌کنم. برای داده RAM و Pivot مناسب Quick Sort اغلب سریع است.
 
 **Follow-up questions**
 
@@ -332,9 +332,9 @@ Quick Sort و Merge Sort و Heap Sort را مقایسه کنید.
 
 ادغام دو آرایهٔ مرتب و پیاده‌سازی Merge Sort چگونه است؟
 
-برای ادغام، یک اشاره‌گر ابتدای هر آرایه می‌ذارم و هر بار کوچک‌تر رو برمی‌دارم. ادغام دو آرایه O(n+m) است. در Merge Sort آرایه رو تا بخش‌های تک‌عضوی نصف می‌کنیم و همین ادغام رو در هر سطح انجام می‌دیم. کل زمان O(n log n) می‌شه.
+برای Merge دو Array مرتب با اندازه m و n، دو اشاره‌گر به ابتدای آن‌ها می‌گذارم و در هر مرحله کوچک‌ترین مقدار فعلی را وارد خروجی و اشاره‌گر همان طرف را جلو می‌برم. پس از اتمام یکی، باقی‌مانده طرف دیگر را یکجا اضافه می‌کنم. Invariant این است که خروجی همیشه مرتب و شامل کوچک‌ترین عناصر مصرف‌شده است. زمان Merge برابر O(m+n) و فضای خروجی O(m+n) است. Merge Sort داده را تا زیرآرایه‌های تک‌عضوی تقسیم و در هر سطح Merge خطی انجام می‌دهد؛ عمق O(log n)، زمان O(n log n) و اوج حافظه نسخه با بافر O(n) است. در تساوی ابتدا عنصر چپ انتخاب می‌شود تا پایداری حفظ شود.
 
-**Example** ادغام [1,4] و [2,3] خروجی [1,2,3,4] می‌ده. در تساوی، انتخاب از چپ ترتیب قبلی رو نگه می‌دارد. اوج حافظهٔ کمکی O(n) است. استفاده از shift تکراری ممکنه هزینهٔ جابه‌جایی اضافه کند.
+**Example** ادغام [1,4] و [2,3] با مقایسه 1 و 2 شروع می‌شود و نتیجه [1,2,3,4] است. آرایه خالی بدون مقایسه اضافی به طرف دیگر Merge می‌شود.
 
 ```js
 function merge(a,b){
@@ -360,9 +360,9 @@ function mergeSort(a){
 
 در آرایهٔ مرتب چرخیده، عدد را با زمان لگاریتمی پیدا کنید.
 
-نکته اینجاست که اگر مقادیر یکتا باشن، دست‌کم یکی از دو نیمه مرتب است. اول آن نیمه رو پیدا می‌کنم و می‌بینم هدف در محدوده‌اش هست یا نه. با حذف نیم دیگر در هر مرحله زمان O(log n) و حافظه O(1) می‌شه.
+در آرایه مرتب صعودی چرخیده با عناصر یکتا، در هر بازه حداقل یکی از نیمه‌ها مرتب است. اگر a[left] <= a[mid]، نیمه چپ مرتب است و با مقایسه هدف با حدود آن تصمیم می‌گیرم کدام نیمه حذف شود؛ در غیر این صورت نیمه راست مرتب است. ابتدا برابری mid و هدف را بررسی می‌کنم. با حذف تقریباً نصف بازه در هر مرحله، زمان O(log n) و فضای O(1) است. اگر مقدار تکراری مجاز باشد، حالت a[left]=a[mid]=a[right] می‌تواند تشخیص نیمه مرتب را مبهم کند و نیاز به کوچک کردن تدریجی مرزها داشته باشد؛ در بدترین حالت زمان O(n) می‌شود. نسخه نمونه برای عناصر یکتا نوشته شده است.
 
-**Example** در [4,5,6,7,0,1,2] برای صفر، وسط ۷ است. بخش [4,7] مرتب است و صفر در آن نیست، پس به راست می‌روم و اندیس ۴ رو می‌یابم. با تکرارهای مبهم بدترین زمان می‌تونه خطی شود.
+**Example** در [4,5,6,7,0,1,2] با هدف صفر، نیمه چپ تا 7 مرتب است ولی صفر در آن قرار ندارد؛ بنابراین به نیمه راست می‌روم و اندیس 4 را پیدا می‌کنم.
 
 ```js
 function rotated(a,x){
@@ -389,9 +389,67 @@ function rotated(a,x){
 
 ده مقدار بزرگ‌تر از جریان چند میلیون عدد را چگونه نگه داریم؟
 
-لازم نیست چند میلیون عدد رو مرتب کنم. یک min-heap ده‌تایی نگه می‌دارم. وقتی پر شد، ریشه کوچک‌ترین عدد بین ده عدد برتر است. فقط عددی که از ریشه بزرگ‌تر باشه وارد این جمع می‌شه. برای k عضو زمان O(n log k) و فضا O(k) است.
+برای پیدا کردن K مقدار بزرگ از Stream، یک Min Heap با حداکثر K عضو نگه می‌دارم. تا پر شدن Heap، هر عدد را درج می‌کنم. پس از آن ریشه کوچک‌ترین عضو Top K فعلی است و هر ورودی کوچک‌تر یا مساوی آن نمی‌تواند مجموعه برتر را تغییر دهد. اگر ورودی بزرگ‌تر باشد، ریشه را حذف و مقدار جدید را درج می‌کنم. هر درج یا حذف O(log K)، مجموع زمان O(n log(K+1)) و فضای O(K) است. اگر خروجی باید مرتب باشد، فقط K عضو نهایی را مرتب می‌کنم. برای K=0 خروجی خالی است و اگر کمتر از K مقدار برسد همه آن‌ها خروجی‌اند.
 
-**Example** برای k=3 و ورودی [5,1,9,7,2] ابتدا ریشه ۱ است، ۷ جای آن می‌آید و ۲ رد می‌شه. نتیجه ۵،۷،۹ است. اگر خروجی مرتب بخواهند این k عضو رو جدا مرتب می‌کنم.
+**Example** برای [5,1,9,7,2] و K=3، ابتدا Heap شامل 1،5،9 است. 7 جای 1 را می‌گیرد و 2 رد می‌شود؛ Top 3 نهایی 9،7،5 است.
+
+```js
+class AlgoHeap {
+  constructor(compare = (a, b) => a - b) {
+    this.items = [];
+    this.compare = compare;
+  }
+  get size() { return this.items.length; }
+  peek() { return this.items[0]; }
+
+  push(value) {
+    const a = this.items;
+    a.push(value);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(a[p], a[i]) <= 0) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+
+  pop() {
+    const a = this.items;
+    if (!a.length) return undefined;
+    const root = a[0], tail = a.pop();
+    if (!a.length) return root;
+    a[0] = tail;
+    let i = 0;
+    while (true) {
+      const left = 2 * i + 1, right = left + 1;
+      let best = i;
+      if (left < a.length && this.compare(a[left], a[best]) < 0) best = left;
+      if (right < a.length && this.compare(a[right], a[best]) < 0) best = right;
+      if (best === i) break;
+      [a[i], a[best]] = [a[best], a[i]];
+      i = best;
+    }
+    return root;
+  }
+}
+
+function topKValues(values, k) {
+  if (!Number.isInteger(k) || k < 0) throw new RangeError("Invalid k");
+  if (k === 0) return [];
+  const heap = new AlgoHeap();
+  for (const value of values) {
+    if (heap.size < k) heap.push(value);
+    else if (value > heap.peek()) {
+      heap.pop();
+      heap.push(value);
+    }
+  }
+  const result = [];
+  while (heap.size) result.push(heap.pop());
+  return result.reverse();
+}
+```
 
 **Follow-up questions**
 
@@ -401,9 +459,9 @@ function rotated(a,x){
 
 بازه‌های زمانی هم‌پوشان را چطور یکی کنیم؟
 
-اول بازه‌ها رو بر اساس زمان شروع مرتب می‌کنم. اگر بازهٔ بعدی با آخرین بازهٔ خروجی تداخل داشت، پایان رو برابر بزرگ‌ترِ دو پایان می‌ذارم. وگرنه یک بازهٔ تازه به خروجی اضافه می‌کنم. هزینهٔ اصلی همان مرتب‌سازی است.
+برای ادغام Intervalها ابتدا آن‌ها را براساس Start مرتب می‌کنم. سپس آخرین بازه Mergeشده را نگه می‌دارم. در بازه بسته، اگر Start بعدی <= End فعلی باشد دو بازه هم‌پوشانی یا تلاقی دارند و End جدید برابر Max دو End است. در غیر این صورت بازه قبلی را نهایی و بازه جدید را اضافه می‌کنم. مرتب بودن Startها تضمین می‌کند لازم نیست به بازه‌های قبلی برگردم. زمان O(n log n) و فضای خروجی O(n) است؛ اگر ورودی از قبل مرتب باشد Sweep فقط O(n) است. برای بازه‌های نیمه‌باز [s,e) قانون تداخل Start < End است مگر اینکه بخواهم بازه‌های متصل را هم یکی کنم.
 
-**Example** برای [1,6] و [2,3] و [5,8] پاسخ [1,8] است. جایگزینی سادهٔ پایان با ۳ اشتباه است. برای بازه‌های نیمه‌باز و تلاقی واقعی، از شرط کوچک‌ترِ اکید استفاده می‌کنم. زمان O(n log n) و خروجی O(n).
+**Example** [1,6] و [2,3] و [5,8] با Merge به [1,8] تبدیل می‌شوند. در نیمه‌باز [1,2) و [2,3) جلسه‌ها تداخل واقعی ندارند.
 
 ```js
 function intervals(rows){
@@ -615,12 +673,16 @@ Dependency Injection یعنی مسئولیت ساخت و تأمین Dependencyه
 **Example** فرض کن CheckoutService به PaymentGateway نیاز داره. اگر خودش با new بانک مشخصی رو بسازه، عوض کردن بانک یا تست Checkout سخت می‌شه. با DI برای Production یک Real Gateway و برای تست یک Mock Provider به همون Token می‌دیم، بدون تغییر منطق CheckoutService.
 
 ```ts
-const PAY = Symbol('PAY')
-interface Gateway { pay(amount: number): Promise<string> }
+const PAY = Symbol("PAY");
+interface Gateway {
+  pay(amount: number): Promise<string>;
+}
 @Injectable()
 class Checkout {
   constructor(@Inject(PAY) private readonly gateway: Gateway) {}
-  run(n: number) { return this.gateway.pay(n) }
+  run(n: number) {
+    return this.gateway.pay(n);
+  }
 }
 // Module providers: [Checkout, { provide: PAY, useClass: BankGateway }]
 // Test override: overrideProvider(PAY).useValue(fakeGateway)
@@ -654,7 +716,7 @@ NestJS برای Middleware، Guard و بیشتر اجزای ورودی Lifecycle
 
 **Follow-up** Pipeهای Global، Controller، Route و Parameter، ترتیب معکوس پارامترها در Pipeهای سطح Parameter، تفاوت Global Filter و APP_FILTER.
 
-## [JavaScript and TypeScript](topics/07-javascript.md)
+## [JavaScript and Node.js](topics/07-javascript.md)
 
 ### 088. How do JavaScript Proxy and Reflect work?
 
@@ -695,25 +757,6 @@ function attach(socket,bus){
 ```
 
 **Follow-up** heapUsed، RSS، external و arrayBuffers، Heap Snapshot و هزینه گرفتن Snapshot در Production.
-
-### 090. How do TypeScript generics preserve type information?
-
-Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
-
-Generic در TypeScript اجازه می‌ده رابطه Type ورودی و خروجی رو بدون از دست دادن Type Safety بیان کنیم. برخلاف any، Compiler می‌تونه نوع واقعی رو Infer کنه و با Constraintهایی مثل extends بررسی کنه Type ورودی قابلیت لازم رو داره. Generic در Runtime به‌تنهایی Validation داده ایجاد نمی‌کنه.
-
-**Example** یک تابع getProperty<T, K extends keyof T> تعریف می‌کنم که Object و نام فیلد رو بگیره و مقدار از نوع T[K] رو برگردونه. اگر User فقط id و name داشته باشه، ارسال کلید amount در زمان Compile خطاست.
-
-```ts
-function pickField<T, K extends keyof T>(obj:T,key:K):T[K]{
-  return obj[key]
-}
-const order = {id:42,status:'paid'}
-const id = pickField(order,'id') // number
-// pickField(order,'amount') // compile error
-```
-
-**Follow-up** Generic Constraint، keyof، Type Inference، Type Erasure و Runtime Validation.
 
 ## [Application Architecture](topics/08-architecture.md)
 
@@ -804,9 +847,9 @@ ORDER BY created_at DESC,id DESC LIMIT 20;
 
 Cache Aside چگونه کار می‌کند و چطور دادهٔ کهنه را کم کنیم؟
 
-اول دنبال کالا در کش می‌گردم. اگر نبود از DB می‌خوانم و با TTL در کش می‌ذارم. در ویرایش، اول تغییر رو commit می‌کنم و بعد کلید کش رو حذف می‌کنم. برای مبلغ قطعی خرید باز هم به منبع اصلی رجوع می‌کنم چون احتمال خواندن مقدار قدیمی هست.
+در Cache-aside مسئول مدیریت کش خود Application است. ابتدا Cache Key مناسب را بررسی می‌کنم و در Hit مقدار معتبر را برمی‌گردانم. در Miss از Database می‌خوانم و نتیجه را با TTL در Redis قرار می‌دهم. در مسیر Write ابتدا تغییر DB را Commit و سپس Cache Invalidation را انجام می‌دهم تا خواننده بعدی مقدار جدید را بگیرد. چون DB و Cache یک تراکنش مشترک ندارند، حذف کلید ممکن است شکست بخورد یا یک خواننده قدیمی مقدار قبلی را بعد از حذف دوباره ذخیره کند. برای کاهش ناسازگاری از Outbox و Retry پایدار، Version Check و TTL محدود استفاده می‌کنم. برای موجودی یا قیمت نهایی پرداخت، مرجع معتبر تصمیم‌گیری خود Database است.
 
-**Example** اگر خوانندهٔ قدیمی بعد از حذف کلید دوباره مقدار قبلی رو بنویسد، TTL تنها عمر خطا رو محدود می‌کنه. برای قیمت حساس، نسخهٔ داده رو کنترل و مبلغ نهایی رو از منبع معتبر محاسبه می‌کنم.
+**Example** برای price:tenant:42 ابتدا Redis را می‌خوانم. اگر موجود نبود از DB می‌گیرم و TTL کوتاه می‌گذارم. بعد از تغییر قیمت، Cache را با Event پایدار باطل می‌کنم و مبلغ سفارش را دوباره از DB اعتبارسنجی می‌کنم.
 
 **Follow-up questions**
 
@@ -850,3 +893,24 @@ class CheckoutService {
 **Example** فرض کن p99 ثبت سفارش از ۲۰۰ms به ۹۰۰ms رسیده. Trace نشون می‌ده Query فقط ۳۰ms طول می‌کشه ولی درخواست ۷۰۰ms منتظر Connection هست. Transactionهای طولانی و Pool Saturation رو اصلاح و تعداد Connectionهای هر Pod رو با ظرفیت DB هماهنگ می‌کنم. اگر کمبود ظرفیت تأیید شد، Scale Out رو بر اساس بار واقعی انتخاب می‌کنم.
 
 **Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.
+
+## [TypeScript](topics/17-typescript.md)
+
+### 090. How do TypeScript generics preserve type information?
+
+Generic در TypeScript چیست و چه مزیتی نسبت به any دارد؟
+
+Generic در TypeScript اجازه می‌ده رابطه Type ورودی و خروجی رو بدون از دست دادن Type Safety بیان کنیم. برخلاف any، Compiler می‌تونه نوع واقعی رو Infer کنه و با Constraintهایی مثل extends بررسی کنه Type ورودی قابلیت لازم رو داره. Generic در Runtime به‌تنهایی Validation داده ایجاد نمی‌کنه.
+
+**Example** یک تابع getProperty<T, K extends keyof T> تعریف می‌کنم که Object و نام فیلد رو بگیره و مقدار از نوع T[K] رو برگردونه. اگر User فقط id و name داشته باشه، ارسال کلید amount در زمان Compile خطاست.
+
+```ts
+function pickField<T, K extends keyof T>(obj:T,key:K):T[K]{
+  return obj[key]
+}
+const order = {id:42,status:'paid'}
+const id = pickField(order,'id') // number
+// pickField(order,'amount') // compile error
+```
+
+**Follow-up** Generic Constraint، keyof، Type Inference، Type Erasure و Runtime Validation.

@@ -1,6 +1,52 @@
 # Architecture — DDD, Data-driven & TDD
 
-۱۵ سؤال برای مرور Domain-driven Design، Data-driven Design/Decision Making و Test-driven Development. در [HTML](index.html) از Architecture Essentials استفاده کن.
+19 سؤال برای مرور Domain-driven Design، Data-driven Design/Decision Making، Test-driven Development و تصمیم‌های معماری در سیستم‌های بزرگ. در [HTML](index.html) از Architecture Essentials استفاده کن.
+
+## CQRS and projections
+
+### 2067. How do event sourcing and CQRS differ and when should they be combined?
+
+تفاوت Event Sourcing و CQRS چیست و چه زمانی از آن‌ها استفاده می‌کنید؟
+
+Event Sourcing روش نگهداری State است که رویدادهای تغییر را به عنوان مرجع اصلی ثبت و وضعیت را با Replay بازسازی می‌کند. CQRS روش تفکیک مدل Write و Read برای نیازهای متفاوت Query و Business Rule است. می‌توان CQRS را با دیتابیس معمولی و بدون Event Sourcing استفاده کرد یا Event Sourcing را بدون مدل خواندن مستقل پیاده کرد. ترکیب آن‌ها وقتی مفید است که تاریخچه قابل بازسازی، Audit یا چند Projection لازم باشد. هزینه‌ها شامل Schema Evolution، Versioning، Replay، Eventual Consistency و نگهداری مدل‌های مشتق‌شده است.
+
+**Example** در سامانه حسابداری Eventهای مالی Append-only ثبت می‌شوند و Read Model گزارش از آن‌ها ساخته می‌شود؛ CRUD ساده معمولاً به چنین پیچیدگی‌ای نیاز ندارد.
+
+**Follow-up** event sourcing، CQRS، event store، projection، replay، eventual consistency.
+
+## Multi-tenancy
+
+### 2054. How do shared schema, schema-per-tenant and database-per-tenant models compare?
+
+برای multi-tenant SaaS، مدل shared database/shared schema، schema per tenant و database per tenant را از نظر isolation، هزینه، migration و عملیات مقایسه کنید.
+
+در Shared Database/Shared Schema، ستون tenant_id و قیدهای Tenant-aware و در صورت امکان RLS برای جداسازی لازم است؛ هزینه و مهاجرت کمتر اما ریسک Query اشتباه بیشتر است. Schema-per-tenant مرز نام‌ها را بهتر می‌کند ولی تعداد Schema و Migrationها پیچیدگی ایجاد می‌کنند. Database-per-tenant جداسازی، Backup/Restore و ظرفیت اختصاصی بهتر دارد اما هزینه Provisioning، Pool و عملیات بالاتر است. هیچ مدلی جای Tenant Context معتبر، Authorization، Audit و تست Cross-Tenant را نمی‌گیرد. می‌توان Tenantها را بر اساس ریسک و ظرفیت به مدل متفاوت منتقل کرد.
+
+**Example** Tenant کوچک را در Shared Schema با RLS و سهمیه نگه می‌دارم؛ برای مشتری با نیاز بازیابی مستقل ممکن است Database اختصاصی مناسب‌تر باشد.
+
+**Follow-up** shared schema، schema per tenant، database per tenant، SaaS، RLS، isolation.
+
+## Architecture decisions and governance
+
+### 2018. What should an architecture decision record for a new microservice contain?
+
+برای تصمیم دربارهٔ Microservice جدید یک ADR باید چه اطلاعاتی داشته باشد؟
+
+مسئله، نیازهای کارکردی و غیرکارکردی، گزینه‌های جایگزین، فرض‌های ظرفیت، مرز مالکیت داده و اثر بر سازگاری و خرابی ثبت می‌شوند. نتیجه، Trade-off پذیرفته‌شده، هزینهٔ عملیاتی، روش مهاجرت، مسیر بازگشت و معیار بازبینی تصمیم را مشخص می‌کند. تصمیم باید قابل ارزیابی باشد، نه فقط توصیف فناوری انتخابی.
+
+**Example** ADR جداسازی پرداخت را با گزینه Modular Monolith، نیاز مقیاس، اثر Consistency، هزینه تیم، معیار موفقیت و زمان بازبینی ثبت می‌کند.
+
+**Follow-up** ADR، architecture decision record، trade off، service boundary.
+
+### 2055. How do you migrate a legacy API contract without downtime using expand-contract?
+
+یک سیستم باید APIهای قدیمی را بدون downtime به قرارداد جدید منتقل کند. راهبرد expand-contract، backward compatibility، versioning، dual read/write و حذف امن فیلد قدیمی را طراحی کنید.
+
+ابتدا مصرف‌کنندگان نسخه قبلی و قراردادهای واقعی را شناسایی می‌کنم. در Expand فیلد و Schema جدید را سازگار اضافه می‌کنم و کد قدیم همچنان کار می‌کند. سپس Backfill نرخ‌دار و در صورت نیاز Dual Read/Write با مرجع حقیقت مشخص و سازوکار تطبیق انجام می‌دهم؛ Dual Write غیراتمیک می‌تواند داده را ناسازگار کند. با Feature Flag خواندن جدید را مرحله‌ای فعال و اختلاف خروجی و خطا را پایش می‌کنم. بعد از تأیید مهاجرت مصرف‌کنندگان و گذشت دوره سازگاری، در Contract فیلد قدیمی حذف می‌شود. Rollback کد و برگشت داده جداگانه طراحی می‌شوند.
+
+**Example** برای تغییر amount از عدد اعشاری به amountMinor ابتدا ستون جدید را اضافه و Backfill می‌کنم، سپس مصرف‌کنندگان را نسخه‌به‌نسخه منتقل و فقط در پایان ستون قدیمی را حذف می‌کنم.
+
+**Follow-up** expand contract، API versioning، backward compatibility، dual read، migration.
 
 ## DDD interview essentials
 
