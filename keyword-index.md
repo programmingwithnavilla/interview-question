@@ -117,7 +117,7 @@
 - [011. How do RabbitMQ exchanges route messages?](topics/01-messaging.md#011-how-do-rabbitmq-exchanges-route-messages)
   Exchange در RabbitMQ چه نقشی دارد؟
 - [179. RabbitMQ routing — How do star and hash bindings differ?](topics/01-messaging.md#179-rabbitmq-routing--how-do-star-and-hash-bindings-differ)
-  تفاوت * و # در Binding یک Topic Exchange چیست؟
+  تفاوت \* و # در Binding یک Topic Exchange چیست؟
 - [180. RabbitMQ routing — Can two queues share a direct routing key?](topics/01-messaging.md#180-rabbitmq-routing--can-two-queues-share-a-direct-routing-key)
   آیا دو صف RabbitMQ می‌توانند Routing Key یکسانی داشته باشند؟
 - [181. RabbitMQ routing — How do you detect an unroutable publish?](topics/01-messaging.md#181-rabbitmq-routing--how-do-you-detect-an-unroutable-publish)
@@ -1793,6 +1793,45 @@
 - [1759. When should you use Middleware, Guard and Interceptor?](topics/06-nest.md#1759-when-should-you-use-middleware-guard-and-interceptor)
   برای Authentication، Authorization، Logging و Transform Response در NestJS چه زمانی Middleware، Guard یا Interceptor انتخاب می‌کنید؟
 
+### Tech Lead database and data access (3)
+
+**Keywords** QueryRunner · transaction · N+1 · DataLoader · EXPLAIN · composite index · cursor pagination · TypeORM
+
+- [1956. How do you use QueryRunner for manual transaction control in NestJS and TypeORM?](topics/06-nest.md#1956-how-do-you-use-queryrunner-for-manual-transaction-control-in-nestjs-and-typeorm)
+  در NestJS و TypeORM برای کنترل دستی Commit، Rollback و Connection یک Transaction چگونه از QueryRunner استفاده می‌کنید؟
+- [1957. How do you diagnose and eliminate N+1 queries in a NestJS API?](topics/06-nest.md#1957-how-do-you-diagnose-and-eliminate-n1-queries-in-a-nestjs-api)
+  مشکل N+1 Query در NestJS و TypeORM چیست و چگونه آن را تشخیص می‌دهید و برطرف می‌کنید؟
+- [1965. How would you optimize a slow tenant document list endpoint in NestJS?](topics/06-nest.md#1965-how-would-you-optimize-a-slow-tenant-document-list-endpoint-in-nestjs)
+  Endpoint لیست اسناد در NestJS با دیتابیس بزرگ کند شده. چطور Query، Index، Pagination و Serialization را بهینه می‌کنید؟
+
+### Tech Lead modular architecture and messaging (3)
+
+**Keywords** modular monolith · microservices · RabbitMQ · EventEmitter · publisher confirm · ACK · idempotent consumer · inbox · outbox
+
+- [1959. How would you choose a modular monolith for a small NestJS product with coupled domains?](topics/06-nest.md#1959-how-would-you-choose-a-modular-monolith-for-a-small-nestjs-product-with-coupled-domains)
+  برای محصول NestJS با تیم کوچک و Domainهای وابسته، Modular Monolith یا Microservices را چطور انتخاب می‌کنید؟
+- [1960. How would you implement reliable asynchronous communication using NestJS and RabbitMQ?](topics/06-nest.md#1960-how-would-you-implement-reliable-asynchronous-communication-using-nestjs-and-rabbitmq)
+  برای ارتباط قابل‌اطمینان بین دو سرویس NestJS چرا از RabbitMQ استفاده می‌کنید و تفاوت آن با EventEmitter چیست؟
+- [1964. How would you implement an idempotent RabbitMQ consumer after a database commit in NestJS?](topics/06-nest.md#1964-how-would-you-implement-an-idempotent-rabbitmq-consumer-after-a-database-commit-in-nestjs)
+  در NestJS RabbitMQ اگر Consumer بعد از Commit و قبل از ACK متوقف شود، چگونه جلوی اجرای تکراری عملیات را می‌گیرید؟
+
+### Tech Lead diagnostics, security and configuration (6)
+
+**Keywords** memory leak · event listener · JWT · authentication · authorization · timeout · Pod memory · observability · OpenTelemetry · tenant isolation · RLS · ConfigModule · ConfigService · secrets
+
+- [1958. How can Event Listener registration cause a memory leak in a long-lived NestJS service?](topics/06-nest.md#1958-how-can-event-listener-registration-cause-a-memory-leak-in-a-long-lived-nestjs-service)
+  چطور ثبت مکرر Event Listener در یک سرویس طولانی‌عمر NestJS باعث Memory Leak می‌شود و چطور آن را رفع می‌کنید؟
+- [1961. How would you design JWT authentication and authorization in a NestJS API?](topics/06-nest.md#1961-how-would-you-design-jwt-authentication-and-authorization-in-a-nestjs-api)
+  در NestJS امضای JWT چه چیزی را تضمین می‌کند، Payload رمزنگاری شده است و Refresh Token و Authorization چگونه مدیریت می‌شوند؟
+- [1962. How would you investigate intermittent API timeouts with growing Pod memory and low CPU?](topics/06-nest.md#1962-how-would-you-investigate-intermittent-api-timeouts-with-growing-pod-memory-and-low-cpu)
+  در Production یک NestJS API گاهی Timeout می‌دهد، CPU پایین است اما Memory Pod به‌مرور رشد می‌کند. چگونه Root Cause را پیدا می‌کنید؟
+- [1963. How would you implement observability for NestJS microservices in production?](topics/06-nest.md#1963-how-would-you-implement-observability-for-nestjs-microservices-in-production)
+  برای Observability سامانه Microservice با NestJS در Production چه Logging، Metrics و Distributed Tracing طراحی می‌کنید؟
+- [1966. How do you prevent cross-tenant data leakage in a NestJS multi-tenant application?](topics/06-nest.md#1966-how-do-you-prevent-cross-tenant-data-leakage-in-a-nestjs-multi-tenant-application)
+  در یک سامانه Multi-tenant با NestJS چطور Tenant Isolation را در دیتابیس، Cache و Jobها تضمین می‌کنید؟
+- [1967. How do you manage configuration and secrets in a production NestJS project?](topics/06-nest.md#1967-how-do-you-manage-configuration-and-secrets-in-a-production-nestjs-project)
+  در پروژه NestJS چگونه Database URL، JWT Secret، Timeout و تنظیمات Environment را مدیریت می‌کنید؟
+
 ## JavaScript and TypeScript
 
 ### JavaScript scope and closures (12)
@@ -3293,9 +3332,9 @@
 - [1135. Liskov substitution — Why avoid stronger preconditions?](topics/12-patterns.md#1135-liskov-substitution--why-avoid-stronger-preconditions)
   چرا پیاده‌سازی فرزند نباید پیش‌شرط قوی‌تری داشته باشد؟
 - [1136. Liskov substitution — Why avoid weaker postconditions?](topics/12-patterns.md#1136-liskov-substitution--why-avoid-weaker-postconditions)
-  چرا پیاده‌سازی فرزند نباید پس‌شرط ضعیف‌تری داشته باشد؟
+  Postcondition در LSP چیست و چرا پیاده‌سازی جدید نباید تضمین نتیجه را ضعیف‌تر کند؟
 - [1137. Liskov substitution — How can exceptions violate a contract?](topics/12-patterns.md#1137-liskov-substitution--how-can-exceptions-violate-a-contract)
-  Exception چطور ممکن است قرارداد کلاس پایه را نقض کند؟
+  Exception چطور باعث نقض اصل LSP و قرارداد کلاس پایه می‌شود؟
 - [1138. Liskov substitution — How do contract tests help?](topics/12-patterns.md#1138-liskov-substitution--how-do-contract-tests-help)
   Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 - [1139. Interface segregation — Why avoid a large gateway interface?](topics/12-patterns.md#1139-interface-segregation--why-avoid-a-large-gateway-interface)
@@ -3305,15 +3344,15 @@
 - [1141. Interface segregation — Can one class implement both?](topics/12-patterns.md#1141-interface-segregation--can-one-class-implement-both)
   آیا یک کلاس می‌تواند هر دو Interface را پیاده کند؟
 - [1142. Interface segregation — Why avoid throwing unsupported by default?](topics/12-patterns.md#1142-interface-segregation--why-avoid-throwing-unsupported-by-default)
-  چرا متدهای Unsupported را به‌طور پیش‌فرض با خطا رها نکنیم؟
+  چرا در ISP نباید Interface را با متدهایی پیاده کنیم که همیشه UnsupportedError می‌دهند؟
 - [1143. Interface segregation — What changes in unit tests?](topics/12-patterns.md#1143-interface-segregation--what-changes-in-unit-tests)
-  تفکیک Interface چه تأثیری روی Unit Test دارد؟
+  تفکیک Interface در ISP چگونه نوشتن Mock و Unit Test را آسان‌تر می‌کند؟
 - [1144. Dependency inversion — Which dependency should be inverted?](topics/12-patterns.md#1144-dependency-inversion--which-dependency-should-be-inverted)
-  طبق DIP کدام وابستگی باید وارونه شود؟
+  در DIP دقیقاً جهت کدام وابستگی تغییر می‌کند؟
 - [1145. Dependency inversion — Is DI the same as DIP?](topics/12-patterns.md#1145-dependency-inversion--is-di-the-same-as-dip) ★
   آیا DI و DIP یک مفهوم هستند؟
 - [1146. Dependency inversion — What is the composition root?](topics/12-patterns.md#1146-dependency-inversion--what-is-the-composition-root)
-  Composition Root چیست؟
+  Composition Root چیست و در NestJS وابستگی‌ها کجا به هم متصل می‌شوند؟
 - [1147. Dependency inversion — How does a service locator differ?](topics/12-patterns.md#1147-dependency-inversion--how-does-a-service-locator-differ)
   Service Locator چه تفاوتی با Constructor Injection دارد؟
 - [1148. Dependency inversion — When is an abstraction unnecessary?](topics/12-patterns.md#1148-dependency-inversion--when-is-an-abstraction-unnecessary)
@@ -3587,9 +3626,9 @@
 - [1897. What is the Anti-Corruption Layer pattern?](topics/12-patterns.md#1897-what-is-the-anti-corruption-layer-pattern)
   Anti-Corruption Layer چیست و چه مشکلی هنگام Integration حل می‌کند؟
 
-### Design principles and practical decisions (12)
+### Design principles and practical decisions (23)
 
-**Keywords** design pattern · GoF · coupling · cohesion · abstraction · encapsulation · composition · inheritance · polymorphism · separation of concerns · DRY · KISS · YAGNI · tradeoff
+**Keywords** design pattern · GoF · coupling · cohesion · abstraction · encapsulation · composition · inheritance · polymorphism · separation of concerns · DRY · KISS · YAGNI · tight coupling · loose coupling · temporal coupling · Law of Demeter · leaky abstraction · overengineering · tradeoff
 
 - [1834. What is a Design Pattern and why do we use it?](topics/12-patterns.md#1834-what-is-a-design-pattern-and-why-do-we-use-it)
   Design Pattern چیست و چه زمانی در پروژه از آن استفاده می‌کنیم؟
@@ -3615,6 +3654,28 @@
   Polymorphism چیست و چه ارتباطی با Design Patternها دارد؟
 - [1900. What is Separation of Concerns?](topics/12-patterns.md#1900-what-is-separation-of-concerns)
   Separation of Concerns چیست و چه ارتباطی با SRP دارد؟
+- [1968. What is the DRY principle (Don't Repeat Yourself)?](topics/12-patterns.md#1968-what-is-the-dry-principle-dont-repeat-yourself)
+  اصل DRY چیست و چه زمانی تکرار کد را باید حذف کنیم؟
+- [1969. What is the KISS principle (Keep It Simple)?](topics/12-patterns.md#1969-what-is-the-kiss-principle-keep-it-simple)
+  اصل KISS چیست و چطور در معماری Backend رعایت می‌شود؟
+- [1970. What is the YAGNI principle (You Aren't Gonna Need It)?](topics/12-patterns.md#1970-what-is-the-yagni-principle-you-arent-gonna-need-it)
+  اصل YAGNI چیست و چه تفاوتی با KISS دارد؟
+- [1971. What is tight coupling and how can you recognize it?](topics/12-patterns.md#1971-what-is-tight-coupling-and-how-can-you-recognize-it)
+  Tight Coupling چیست و چطور آن را در یک پروژه تشخیص می‌دهید؟
+- [1972. What is loose coupling and how do you achieve it?](topics/12-patterns.md#1972-what-is-loose-coupling-and-how-do-you-achieve-it)
+  Loose Coupling چیست و چگونه در معماری Backend به آن می‌رسیم؟
+- [1973. What is temporal coupling in service design?](topics/12-patterns.md#1973-what-is-temporal-coupling-in-service-design)
+  Temporal Coupling چیست و چه ربطی به ارتباط synchronous دارد؟
+- [1974. What is the Law of Demeter?](topics/12-patterns.md#1974-what-is-the-law-of-demeter)
+  Law of Demeter چیست و چه ارتباطی با Encapsulation دارد؟
+- [1975. What is encapsulation and why does it matter in domain models?](topics/12-patterns.md#1975-what-is-encapsulation-and-why-does-it-matter-in-domain-models)
+  Encapsulation چیست و چرا در Domain Model اهمیت دارد؟
+- [1976. What is abstraction in software design?](topics/12-patterns.md#1976-what-is-abstraction-in-software-design)
+  Abstraction چیست و کجا در Backend به آن نیاز داریم؟
+- [1977. What is a leaky abstraction?](topics/12-patterns.md#1977-what-is-a-leaky-abstraction)
+  Leaky Abstraction چیست و چطور می‌توان از آن جلوگیری کرد؟
+- [1978. What is overengineering and how do you identify it during code review?](topics/12-patterns.md#1978-what-is-overengineering-and-how-do-you-identify-it-during-code-review)
+  Overengineering چیست و یک Technical Lead چطور آن را تشخیص می‌دهد؟
 
 ### Supporting and enterprise patterns (3)
 
@@ -3683,9 +3744,9 @@
 - [1228. Node profiling — How do you validate a CPU optimization?](topics/13-performance.md#1228-node-profiling--how-do-you-validate-a-cpu-optimization)
   چطور موفقیت یک بهینه‌سازی CPU را بررسی کنیم؟
 
-### Event loop and worker pools (17)
+### Event loop and worker pools (19)
 
-**Keywords** event loop · ELU · libuv · worker thread · cluster · CPU bound · ایونت لوپ · ورکر
+**Keywords** event loop · ELU · libuv · worker thread · cluster · CPU bound · I/O bound · concurrency · parallelism · ایونت لوپ · ورکر
 
 - [135. How do worker threads, cluster and libuv differ?](topics/13-performance.md#135-how-do-worker-threads-cluster-and-libuv-differ) ★
   فرق Worker Threads و Cluster و libuv چیست؟
@@ -3721,10 +3782,14 @@
   چه زمانی Transfer List کمک می‌کند؟
 - [1243. Worker threads — What if a worker exits mid-job?](topics/13-performance.md#1243-worker-threads--what-if-a-worker-exits-mid-job)
   اگر Worker وسط Job متوقف شد چه کنیم؟
+- [1979. What is the difference between concurrency and parallelism in Node.js?](topics/13-performance.md#1979-what-is-the-difference-between-concurrency-and-parallelism-in-nodejs)
+  Concurrency و Parallelism در Node.js چه تفاوتی دارند؟
+- [1980. How do CPU-bound and I/O-bound workloads differ?](topics/13-performance.md#1980-how-do-cpu-bound-and-io-bound-workloads-differ)
+  CPU-bound و I/O-bound چه تفاوتی دارند و هرکدام در Node.js چطور مدیریت می‌شوند؟
 
-### Heap, GC and memory (10)
+### Heap, GC and memory (11)
 
-**Keywords** heap · GC · RSS · heapUsed · heap snapshot · memory leak · buffer · نشت حافظه · مموری لیک
+**Keywords** heap · GC · RSS · heapUsed · heap snapshot · memory leak · memory pressure · memory bloat · buffer · نشت حافظه · مموری لیک
 
 - [1244. Heap diagnostics — Why compare post-GC baselines?](topics/13-performance.md#1244-heap-diagnostics--why-compare-post-gc-baselines)
   چرا کف مصرف حافظه بعد از GC را مقایسه کنیم؟
@@ -3746,6 +3811,8 @@
   چرا بی‌دلیل Heap Size را بالا نبریم؟
 - [1253. Allocation pressure — Can a small buffer retain a large allocation?](topics/13-performance.md#1253-allocation-pressure--can-a-small-buffer-retain-a-large-allocation)
   آیا یک Buffer کوچک می‌تواند تخصیص بزرگ‌تری را زنده نگه دارد؟
+- [1982. How do memory leaks, high memory usage and memory pressure differ?](topics/13-performance.md#1982-how-do-memory-leaks-high-memory-usage-and-memory-pressure-differ)
+  Memory Leak چه تفاوتی با مصرف بالای RAM و Memory Pressure دارد؟
 
 ### Streams and serialization (16)
 
@@ -3809,9 +3876,9 @@
 - [1273. Database bottlenecks — How do you distinguish N+1 from slow SQL?](topics/13-performance.md#1273-database-bottlenecks--how-do-you-distinguish-n1-from-slow-sql)
   چطور مشکل N+1 را از SQL کند تشخیص دهیم؟
 
-### Batch processing and parallel fan-out (10)
+### Batch processing and parallel fan-out (11)
 
-**Keywords** batch · CSV · parallel · fanout · critical path · پردازش دسته ای · موازی
+**Keywords** batch · CSV · parallel · fanout · critical path · bounded concurrency · concurrency limit · پردازش دسته ای · موازی
 
 - [1274. Batch processing — Why not load the entire input?](topics/13-performance.md#1274-batch-processing--why-not-load-the-entire-input)
   چرا تمام فایل ورودی را یک‌جا در حافظه نخوانیم؟
@@ -3833,6 +3900,8 @@
   Critical Path چیست؟
 - [1283. Parallel fan-out — When can redundant requests help?](topics/13-performance.md#1283-parallel-fan-out--when-can-redundant-requests-help)
   چه زمانی ارسال درخواست اضافه به Replica کمک می‌کند؟
+- [1981. How do you limit asynchronous concurrency in Node.js?](topics/13-performance.md#1981-how-do-you-limit-asynchronous-concurrency-in-nodejs)
+  چطور تعداد عملیات Async همزمان را در Node.js محدود کنیم؟
 
 ### Load testing and capacity (10)
 
@@ -4249,9 +4318,9 @@
 - [1419. Test case design — What does a negative test prove?](topics/15-testing.md#1419-test-case-design--what-does-a-negative-test-prove)
   تست منفی چه چیزی را ثابت می‌کند؟
 
-### Unit tests and Jest mocks (16)
+### Unit tests and Jest mocks (17)
 
-**Keywords** Jest · mock · stub · fake · spyOn · mockClear · mockReset · mockRestore · fake timer · ماک · موک
+**Keywords** Jest · mock · stub · fake · spy · spyOn · mockClear · mockReset · mockRestore · fake timer · ماک · موک
 
 - [146. How do mocks, stubs and fakes differ?](topics/15-testing.md#146-how-do-mocks-stubs-and-fakes-differ) ★
   Mock و Stub و Fake چه فرقی دارند؟
@@ -4285,6 +4354,8 @@
   Fake Timer چه کمکی به تست می‌کند؟
 - [1434. Async tests — Why can pending promises remain after advancing timers?](topics/15-testing.md#1434-async-tests--why-can-pending-promises-remain-after-advancing-timers)
   چرا بعد از جلو بردن Timer ممکن است Promiseها هنوز Pending باشند؟
+- [1983. What is a Spy and how does it differ from a Stub and a Mock?](topics/15-testing.md#1983-what-is-a-spy-and-how-does-it-differ-from-a-stub-and-a-mock)
+  Spy در تست چیست و با Stub و Mock چه تفاوتی دارد؟
 
 ### NestJS and HTTP integration tests (15)
 
@@ -4423,9 +4494,9 @@
 - [1489. Resilience tests — How do you limit experiment impact?](topics/15-testing.md#1489-resilience-tests--how-do-you-limit-experiment-impact)
   چطور تأثیر آزمایش خرابی را محدود کنیم؟
 
-### Time, isolation and quality leadership (16)
+### Time, isolation and quality leadership (17)
 
-**Keywords** flaky test · test isolation · timezone · fixture · regression · تست ناپایدار · رگرسیون
+**Keywords** flaky test · test isolation · timezone · test fixture · fixture · regression · تست ناپایدار · رگرسیون
 
 - [147. How do you diagnose a flaky test?](topics/15-testing.md#147-how-do-you-diagnose-a-flaky-test) ★
   تست ناپایدار را چگونه درست می‌کنید؟
@@ -4459,6 +4530,8 @@
   چه زمانی تست Flaky را موقتاً قرنطینه کنیم؟
 - [1504. Quality leadership — What should a test review look for?](topics/15-testing.md#1504-quality-leadership--what-should-a-test-review-look-for)
   در بازبینی کد Test به چه چیزهایی توجه کنیم؟
+- [1984. What is a test fixture and how should it be designed?](topics/15-testing.md#1984-what-is-a-test-fixture-and-how-should-it-be-designed)
+  Test Fixture چیست و چطور داده‌های تست را مدیریت می‌کنیم؟
 
 ### Testing interview essentials (10)
 

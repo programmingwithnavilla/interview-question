@@ -40,6 +40,7 @@ const collectionLabels = {
   review: 'Quick review',
   must: 'Must Review',
   javascript: 'JavaScript 30',
+  nestlead: 'NestJS Tech Lead 20',
   patterns: 'Pattern Essentials',
   database: 'Database Essentials',
   architecture: 'Architecture Essentials',
@@ -48,7 +49,7 @@ const collectionLabels = {
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', patterns:'◆', database:'◆', architecture:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', nestlead:'◆', patterns:'◆', database:'◆', architecture:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
 const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
@@ -73,6 +74,7 @@ function collectionIncludes(question, collection=state.collection) {
     case 'review': return question.starred
     case 'must': return question.must
     case 'javascript': return question.id>=1666&&question.id<=1695
+    case 'nestlead': return Boolean(question.nestLeadOrder)
     case 'patterns': return question.topic===11&&question.supplemental
     case 'database': return question.topic===9&&question.supplemental
     case 'architecture': return question.topic===7&&question.supplemental
@@ -92,6 +94,7 @@ function filterOptions() {
     review: state.collection==='review',
     supplemental: state.collection==='drills',
     seniorJavaScript: state.collection==='javascript',
+    nestLead: state.collection==='nestlead',
     patternEssentials: state.collection==='patterns',
     databaseEssentials: state.collection==='database',
     architectureEssentials: state.collection==='architecture',
@@ -129,7 +132,7 @@ function renderNavigation() {
   $('#menu').value=state.topic===null?'':String(state.topic)
 }
 function renderSubtopics() {
-  const collectionTopics={patterns:11,database:9,architecture:7}
+  const collectionTopics={patterns:11,database:9,architecture:7,nestlead:5}
   const scopedTopic=state.topic??collectionTopics[state.collection]??null
   const topicGroups=scopedTopic===null?subtopics:subtopics.filter(group=>group.topic===scopedTopic)
   const scopeBank=bank.filter(question=>collectionIncludes(question)&&(!state.withCode||question.code))
@@ -147,7 +150,8 @@ function renderKeywords() {
   let keywords=popularKeywords
   if(group) keywords=group.keywords
   else if(state.topic!==null)keywords=subtopics.filter(g=>g.topic===state.topic).flatMap(g=>g.keywords.slice(0,2))
-  else if(state.collection==='patterns')keywords=['SOLID','strategy pattern','factory method','adapter pattern','decorator pattern','proxy pattern','bridge pattern','composite pattern','unit of work','circuit breaker pattern','bulkhead pattern','transactional outbox pattern','CQRS pattern']
+  else if(state.collection==='patterns')keywords=['SOLID','SRP','OCP','LSP','ISP','DIP','Coupling','Cohesion','DRY','KISS','YAGNI','strategy pattern','factory method']
+  else if(state.collection==='nestlead')keywords=['request lifecycle','useFactory','request scope','forwardRef','ValidationPipe','QueryRunner','N+1','RabbitMQ','JWT','memory leak','observability','tenant isolation','ConfigModule']
   else if(state.collection==='database')keywords=['Index','EXPLAIN','EXPLAIN ANALYZE','Transaction','ACID','Isolation Level','Lock','Deadlock','MVCC','Replication','Sharding','Partitioning']
   else if(state.collection==='architecture')keywords=['DDD','Data-driven','TDD','Strategic DDD','Tactical DDD','Bounded Context','Ubiquitous Language','Aggregate','Domain Service','Red Green Refactor','BDD']
   const scope={...filterOptions(),mode:'keywords'}
@@ -188,6 +192,7 @@ function makeHighlighter(query) {
 function orderResults(results) {
   if(input.value.trim())return results
   if(state.collection==='javascript')return [...results].sort((a,b)=>a.question.id-b.question.id)
+  if(state.collection==='nestlead')return [...results].sort((a,b)=>a.question.nestLeadOrder-b.question.nestLeadOrder)
   if(state.collection==='recent') {
     const order=new Map(recent.map((id,index)=>[id,index]))
     return [...results].sort((a,b)=>order.get(a.question.id)-order.get(b.question.id))
@@ -216,8 +221,9 @@ function renderResults(resetScroll) {
     const question=result.question
     const group=groupsById.get(question.subtopic)
     let heading=''
-    const groupKey=state.collection==='javascript'?(question.id<=1675?'Main 10':'Additional 20'):group.id
-    if(grouped&&lastGroup!==groupKey)heading='<div class="result-group">'+escapeHtml(state.collection==='javascript'?groupKey:group.name)+'</div>'
+    const reviewGroup=state.collection==='javascript'?(question.id<=1675?'Main 10':'Additional 20'):state.collection==='nestlead'?(question.nestLeadOrder<=6?'NestJS Core and DI':question.nestLeadOrder<=10?'Validation and Database':question.nestLeadOrder<=13?'Architecture and Distributed Systems':'Performance and Production'):''
+    const groupKey=reviewGroup||group.id
+    if(grouped&&lastGroup!==groupKey)heading='<div class="result-group">'+escapeHtml(reviewGroup||group.name)+'</div>'
     lastGroup=groupKey
     return heading+resultRow(result,index,query,highlight)
   }).join(''):'<div class="empty-list">No matching questions</div>'

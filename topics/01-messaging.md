@@ -4,9 +4,9 @@
 
 معماری رویدادمحور چیست و چه زمانی انتخابش می‌کنیم؟
 
-> Event-driven Architecture رو وقتی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن و لازم نباشه ناشر منتظر نتیجه همه اون‌ها بمونه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هر کدوم رفتار خودشون رو دارن. مزیت اصلی کاهش Temporal Coupling و امکان Scale مستقل هست. در عوض Eventual Consistency، مدیریت خطا، Ordering و Idempotency رو باید از ابتدا طراحی کنیم.
+> Event-driven Architecture رو زمانی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن، بدون اینکه Producer به نحوه اجرا یا نتیجه Consumerها وابسته باشه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هرکدوم مستقل مسئولیت خودشون رو انجام می‌دن. مزیت اصلی این معماری کاهش Temporal Coupling، افزایش Extensibility و امکان Scale مستقل Consumerهاست. در مقابل، باید چالش‌هایی مثل Eventual Consistency، مدیریت خطا، Message Ordering و Idempotency رو از ابتدا طراحی کنیم.
 
-**Example** اگر بعد از پرداخت، انبار، حسابداری و سیستم امتیازدهی همگی باید کار کنن، یک Integration Event منتشر می‌کنم. اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
+**Example** فرض کن بعد از پرداخت سفارش، انبار، حسابداری، سیستم امتیازدهی و Notification باید عملیات خودشون رو انجام بدن. به‌جای اینکه PaymentService مستقیماً تمام این سرویس‌ها رو فراخوانی کنه، یک Integration Event مثل OrderPaid منتشر می‌کنم و هر سرویس مستقل اون رو مصرف می‌کنه. در این حالت اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
 
 **Follow-up** Event vs Command، Pub/Sub، Outbox، Idempotent Consumer و Saga.
 
@@ -442,9 +442,9 @@ Log Compaction در Kafka چطور کار می‌کند؟
 
 **Scenario** پیام order.eu.paid باید به حسابداری اروپا و بایگانی همهٔ سفارش‌ها برسد. دو صف با binding جدا می‌سازم.
 
-تفاوت * و # در Binding یک Topic Exchange چیست؟
+تفاوت \* و # در Binding یک Topic Exchange چیست؟
 
-> در topic الگوی order.* فقط یک بخش بعدی و order.# هر تعداد بخش بعدی رو می‌پذیرد.
+> در topic الگوی order.\* فقط یک بخش بعدی و order.# هر تعداد بخش بعدی رو می‌پذیرد.
 
 **Follow-up questions** #180 آیا دو صف RabbitMQ می‌توانند Routing Key یکسانی داشته باشند؟ · #181 چطور بفهمیم پیام منتشرشده به هیچ صفی مسیریابی نشده؟
 
@@ -454,7 +454,7 @@ Log Compaction در Kafka چطور کار می‌کند؟
 
 > بله. هر صف منطبق نسخه‌ای می‌گیره. رقابت مصرف‌کننده‌ها داخل هر صف است.
 
-**Follow-up questions** #179 تفاوت * و # در Binding یک Topic Exchange چیست؟ · #181 چطور بفهمیم پیام منتشرشده به هیچ صفی مسیریابی نشده؟
+**Follow-up questions** #179 تفاوت \* و # در Binding یک Topic Exchange چیست؟ · #181 چطور بفهمیم پیام منتشرشده به هیچ صفی مسیریابی نشده؟
 
 ## 181. RabbitMQ routing — How do you detect an unroutable publish?
 
@@ -1548,10 +1548,14 @@ async handlePaid(@Payload() event: OrderPaid, @Ctx() ctx: RmqContext) {
 **Example** برای سرویس ایمیل با خرابی موقت، attempts: 4 و backoff: { type: 'exponential', delay: 1000 } در نظر می‌گیرم. تلاش اول هم جزو آن چهار مورد است.
 
 ```ts
-await queue.add('send-receipt', { orderId: 42 }, {
-  attempts: 4,
-  backoff: { type: 'exponential', delay: 1000 },
-});
+await queue.add(
+  "send-receipt",
+  { orderId: 42 },
+  {
+    attempts: 4,
+    backoff: { type: "exponential", delay: 1000 },
+  },
+);
 ```
 
 **Follow-up** Retry Budget، Failed Jobs و خطای دائمی.

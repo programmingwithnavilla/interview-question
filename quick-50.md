@@ -8,9 +8,9 @@
 
 معماری رویدادمحور چیست و چه زمانی انتخابش می‌کنیم؟
 
-Event-driven Architecture رو وقتی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن و لازم نباشه ناشر منتظر نتیجه همه اون‌ها بمونه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هر کدوم رفتار خودشون رو دارن. مزیت اصلی کاهش Temporal Coupling و امکان Scale مستقل هست. در عوض Eventual Consistency، مدیریت خطا، Ordering و Idempotency رو باید از ابتدا طراحی کنیم.
+Event-driven Architecture رو زمانی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن، بدون اینکه Producer به نحوه اجرا یا نتیجه Consumerها وابسته باشه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هرکدوم مستقل مسئولیت خودشون رو انجام می‌دن. مزیت اصلی این معماری کاهش Temporal Coupling، افزایش Extensibility و امکان Scale مستقل Consumerهاست. در مقابل، باید چالش‌هایی مثل Eventual Consistency، مدیریت خطا، Message Ordering و Idempotency رو از ابتدا طراحی کنیم.
 
-**Example** اگر بعد از پرداخت، انبار، حسابداری و سیستم امتیازدهی همگی باید کار کنن، یک Integration Event منتشر می‌کنم. اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
+**Example** فرض کن بعد از پرداخت سفارش، انبار، حسابداری، سیستم امتیازدهی و Notification باید عملیات خودشون رو انجام بدن. به‌جای اینکه PaymentService مستقیماً تمام این سرویس‌ها رو فراخوانی کنه، یک Integration Event مثل OrderPaid منتشر می‌کنم و هر سرویس مستقل اون رو مصرف می‌کنه. در این حالت اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
 
 **Follow-up** Event vs Command، Pub/Sub، Outbox، Idempotent Consumer و Saga.
 
@@ -609,9 +609,9 @@ class Checkout {
 
 ترتیب Middleware، Guard، Interceptor، Pipe و Filter چیست؟
 
-در HTTP Request Lifecycle نست، اول Middleware اجرا می‌شه، بعد Guardها تصمیم می‌گیرن Request اجازه ادامه داره یا نه. بعد بخش قبل از Handler در Interceptor اجرا می‌شه، Pipeها ورودی رو Transform و Validate می‌کنن و در نهایت متد Controller اجرا می‌شه. موقع برگشت Interceptorها به ترتیب معکوس اجرا می‌شن. Exception Filter فقط وقتی وارد عمل می‌شه که یک Exception مدیریت‌نشده بهش برسه.
+در HTTP Request Lifecycle نست، Middleware اول Request رو آماده می‌کنه، بعد Guard تصمیم می‌گیره درخواست اجازه ادامه داره یا نه. Interceptor بخش Before رو اجرا می‌کنه و Pipeها ورودی Handler رو Validate/Transform می‌کنن، بعد Controller و Use Case اجرا می‌شن. Guard و مسیر ورود Interceptor از Global به Controller و Route هست و مسیر برگشت Interceptor معکوس اجرا می‌شه. Exception Filter برای Exception مدیریت‌نشده وارد عمل می‌شه و اولویت Filter از Route به Controller و Global هست؛ یک Exception به همه Filterها به شکل زنجیره‌ای تحویل داده نمی‌شه. Interceptor می‌تونه با Cache Response حتی Handler رو اجرا نکنه.
 
-**Example** در ثبت سفارش Middleware یک Request ID می‌سازه، AuthGuard هویت رو چک می‌کنه، Interceptor زمان‌گیری رو شروع می‌کنه، ValidationPipe فیلدهای سفارش رو بررسی می‌کنه و بعد Controller متد CheckoutService رو صدا می‌زنه.
+**Example** در ثبت سفارش Middleware یک Request ID می‌سازه، AuthGuard هویت رو چک می‌کنه، Interceptor زمان‌گیری رو شروع می‌کنه، ValidationPipe فیلدهای سفارش رو بررسی می‌کنه و بعد Controller متد CheckoutService رو صدا می‌زنه. چون Guard قبل از Pipe هست، تصمیم امنیتی Guard رو بر مبنای DTOیی که هنوز Transform نشده قرار نمی‌دم.
 
 ```text
 Middleware → Guards → Interceptors (before) → Pipes → Handler
@@ -796,7 +796,7 @@ Cache Aside چگونه کار می‌کند و چطور دادهٔ کهنه را
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-SOLID پنج Design Principle برای کاهش Coupling و کنترل تغییرات نرم‌افزاره. Single Responsibility Principle یا SRP مسئولیت‌هایی با دلیل تغییر متفاوت رو جدا می‌کنه. Open/Closed Principle یا OCP امکان توسعه Behavior با Extension Point مناسب رو می‌ده. Liskov Substitution Principle یا LSP می‌گه Implementation باید قرارداد Base Type رو حفظ کنه. Interface Segregation Principle یا ISP، Interfaceها رو متناسب با نیاز Client کوچک می‌کنه. Dependency Inversion Principle یا DIP باعث می‌شه لایه‌های High-level و Low-level به Abstraction وابسته باشن.
+SOLID مجموعه پنج اصل طراحی نرم‌افزار است که هدف آن کاهش وابستگی بین اجزا و ساده‌تر کردن تغییرات آینده است. در یک سیستم پرداخت، SRP یعنی محاسبه مبلغ، پردازش پرداخت و ارسال رسید مسئولیت‌های جداگانه داشته باشند. OCP یعنی افزودن درگاه جدید با اضافه کردن پیاده‌سازی جدید ممکن باشد. LSP تضمین می‌کند همه درگاه‌ها قرارداد رفتاری مشترکی را رعایت کنند. ISP قابلیت‌هایی مانند پرداخت و بازپرداخت را در Interfaceهای متناسب با نیاز مصرف‌کننده قرار می‌دهد. DIP هم باعث می‌شود منطق پرداخت به Abstraction وابسته باشد و انتخاب درگاه واقعی خارج از Business Logic انجام شود. نتیجه این طراحی، امکان توسعه و تست مستقل هر بخش است.
 
 **Example** Checkout فقط به PaymentGateway وابسته‌ست. MellatGateway و SamanGateway از طریق DI قابل جایگزینی هستن، Refund یک Capability جداست و محاسبه مبلغ و ارسال رسید هرکدوم مسئولیت مستقل دارن.
 
@@ -822,8 +822,8 @@ class CheckoutService {
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-اول Baseline می‌گیرم و p95/p99، Throughput، Error Rate، CPU، RSS/heapUsed و Event Loop Delay رو به تفکیک Endpoint و Pod بررسی می‌کنم. بعد Distributed Trace کمک می‌کنه Latency به Queue Wait، Database، Network یا CPU تفکیک بشه. CPU Profile برای محاسبه سنگین و Heap Snapshot برای Retention مفیدن. تغییر رو بر اساس Bottleneck انجام می‌دم و با همان Workload و Error Budget دوباره اندازه می‌گیرم.
+اول مشخص می‌کنم کندی محدود به یک Endpoint، یک Pod یا کل سیستم هست و از چه زمانی شروع شده. p95/p99، Throughput و Error Rate رو کنار CPU، RSS، Heap، Event Loop Delay و وضعیت Connection Pool بررسی می‌کنم. با Distributed Trace زمان Request رو به Queue Wait، Database، Network و پردازش داخل Node تقسیم می‌کنم. اگر CPU یا Event Loop مسئله باشه CPU Profile می‌گیرم و اگر حافظه در حال رشده Heap Snapshot و مسیر Retention رو بررسی می‌کنم. بعد روی Bottleneck واقعی تغییر می‌دم و قبل و بعدش رو با Workload یکسان می‌سنجم.
 
-**Example** اگر API پرداخت ۹۰۰ms طول می‌کشه ولی Query واقعی ۳۰ms و Pool Wait حدود ۷۰۰ms هست، اول Transaction طولانی و Connection Saturation رو اصلاح می‌کنم. اضافه کردن Index به Query سریع مشکل اصلی رو حل نمی‌کنه.
+**Example** فرض کن p99 ثبت سفارش از ۲۰۰ms به ۹۰۰ms رسیده. Trace نشون می‌ده Query فقط ۳۰ms طول می‌کشه ولی درخواست ۷۰۰ms منتظر Connection هست. Transactionهای طولانی و Pool Saturation رو اصلاح و تعداد Connectionهای هر Pod رو با ظرفیت DB هماهنگ می‌کنم. اگر کمبود ظرفیت تأیید شد، Scale Out رو بر اساس بار واقعی انتخاب می‌کنم.
 
 **Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.

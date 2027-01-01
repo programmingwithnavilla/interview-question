@@ -4,9 +4,9 @@
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-> اول Baseline می‌گیرم و p95/p99، Throughput، Error Rate، CPU، RSS/heapUsed و Event Loop Delay رو به تفکیک Endpoint و Pod بررسی می‌کنم. بعد Distributed Trace کمک می‌کنه Latency به Queue Wait، Database، Network یا CPU تفکیک بشه. CPU Profile برای محاسبه سنگین و Heap Snapshot برای Retention مفیدن. تغییر رو بر اساس Bottleneck انجام می‌دم و با همان Workload و Error Budget دوباره اندازه می‌گیرم.
+> اول مشخص می‌کنم کندی محدود به یک Endpoint، یک Pod یا کل سیستم هست و از چه زمانی شروع شده. p95/p99، Throughput و Error Rate رو کنار CPU، RSS، Heap، Event Loop Delay و وضعیت Connection Pool بررسی می‌کنم. با Distributed Trace زمان Request رو به Queue Wait، Database، Network و پردازش داخل Node تقسیم می‌کنم. اگر CPU یا Event Loop مسئله باشه CPU Profile می‌گیرم و اگر حافظه در حال رشده Heap Snapshot و مسیر Retention رو بررسی می‌کنم. بعد روی Bottleneck واقعی تغییر می‌دم و قبل و بعدش رو با Workload یکسان می‌سنجم.
 
-**Example** اگر API پرداخت ۹۰۰ms طول می‌کشه ولی Query واقعی ۳۰ms و Pool Wait حدود ۷۰۰ms هست، اول Transaction طولانی و Connection Saturation رو اصلاح می‌کنم. اضافه کردن Index به Query سریع مشکل اصلی رو حل نمی‌کنه.
+**Example** فرض کن p99 ثبت سفارش از ۲۰۰ms به ۹۰۰ms رسیده. Trace نشون می‌ده Query فقط ۳۰ms طول می‌کشه ولی درخواست ۷۰۰ms منتظر Connection هست. Transactionهای طولانی و Pool Saturation رو اصلاح و تعداد Connectionهای هر Pod رو با ظرفیت DB هماهنگ می‌کنم. اگر کمبود ظرفیت تأیید شد، Scale Out رو بر اساس بار واقعی انتخاب می‌کنم.
 
 **Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.
 
@@ -16,9 +16,9 @@
 
 فرق Worker Threads و Cluster و libuv چیست؟
 
-> Worker Threads برای اجرای JavaScript موازی در Threadهای جدا داخل یک Process هستن و هر Worker محیط V8/Event Loop خودش رو داره. Cluster چند Process مستقل Node.js با حافظه جدا ایجاد می‌کنه که می‌تونن روی Port مشترک ترافیک بگیرن. libuv Thread Pool برای بعضی APIهای داخلی مثل File System، Crypto و DNS lookup استفاده می‌شه. Network I/O معمولاً با Kernel مدیریت می‌شه.
+> در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن.
 
-**Example** برای محاسبه CPU-bound گزارش، Worker Pool محدود می‌ذارم. برای افزایش ظرفیت HTTP چند Pod/Process می‌ذارم و تعداد کل Connectionهای DB رو متناسب تنظیم می‌کنم. I/O معمولی نیازی به Worker اضافی نداره.
+**Example** برای گزارش‌گیری CPU-bound از Worker Pool محدود استفاده می‌کنم، اما برای سرویس HTTP پرترافیک چند Pod قرار می‌دم و Pool دیتابیس رو با تعداد Replicaها تنظیم می‌کنم. برای Query یا HTTP معمولی معمولاً Worker Thread اضافه لازم نیست.
 
 **Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC و Horizontal Scaling.
 
@@ -28,9 +28,9 @@
 
 چطور فایل چند گیگابایتی را با حافظهٔ محدود انتقال دهیم؟
 
-> Stream داده رو مرحله‌ای منتقل می‌کنه تا مجبور نباشم کل فایل رو در RAM نگه دارم. Backpressure سرعت Producer رو با توان Consumer هماهنگ می‌کنه. با pipeline جریان Error، پایان و Destroy منابع بهتر مدیریت می‌شه. highWaterMark یک Threshold برای Buffering هست و Memory Limit قطعی کل Pipeline نیست. Disconnect و Cancellation رو هم پوشش می‌دم.
+> وقتی فایل حجیم رو کامل در Buffer بخونم، حافظه هر Request متناسب با اندازه فایل رشد می‌کنه. Stream اجازه می‌ده داده رو در قطعه‌های کوچک دریافت و به مقصد ارسال کنم. Backpressure سرعت خواندن منبع رو با توان Writable هماهنگ می‌کنه تا صف داخلی نامحدود نشه. pipeline هم Error، پایان و Cleanup Streamها رو مدیریت می‌کنه. highWaterMark آستانه Buffering هست و برای سقف واقعی حافظه باید تعداد Streamهای همزمان و بافرهای همه مراحل رو در نظر بگیرم.
 
-**Example** در API دانلود گزارش ۳GB از createReadStream و pipeline به HTTP Response استفاده می‌کنم. اگر Client کندتر بخونه، Bufferها به شکل کنترل‌شده رفتار می‌کنن و خواندن سریع‌تر از ظرفیت مصرف متوقف/کند می‌شه.
+**Example** در API دانلود سند چند گیگابایتی از createReadStream و pipeline به HTTP Response استفاده می‌کنم. اگر Client کند باشه سرعت دریافت داده از Disk متناسب کم می‌شه و ۳GB وارد RAM Process نمی‌شه. برای قطع اتصال Client و خطای Stream هم Cleanup انجام می‌شه.
 
 ```js
 const {pipeline}=require('node:stream/promises')
@@ -48,9 +48,9 @@ async function download(path,res){
 
 چرا async کردن تابع سنگین مشکل را حل نمی‌کند؟
 
-> async/await اجرای ادامه Function رو برای Promise Suspend می‌کنه، ولی کد Synchronous داخل Function هنوز روی همون Thread اجرا می‌شه. اگر JSON.parse بزرگ، Loop سنگین یا Sync I/O داشته باشم، Event Loop نمی‌تونه سایر Callbackها رو اجرا کنه. برای کار CPU-bound از Worker Pool یا تقسیم حساب‌شده به Chunk استفاده می‌کنم.
+> async/await باعث می‌شه Function بتونه هنگام انتظار برای Promise اجرای خودش رو موقتاً متوقف کنه و Thread آزاد بشه. اما کد Synchronous قبل و بعد از await روی همان Event Loop اجرا می‌شه. مثالش JSON.parse یا Loop سنگین داخل یک async Function هست که سایر Requestها رو تا پایان محاسبه معطل می‌کنه. برای CPU-bound سنگین Worker Thread یا Job مستقل در نظر می‌گیرم و برای محاسبه قابل تقسیم از Chunkهای محدود و Yield واقعی به Event Loop استفاده می‌کنم.
 
-**Example** یک Endpoint با JSON بزرگ حتی اگر async باشه p99 بقیه درخواست‌ها رو بالا می‌بره. ابتدا محدودیت اندازه و Profile می‌گیرم و بعد Parsing جریانی یا Worker رو انتخاب می‌کنم.
+**Example** اگر یک Endpoint فایل JSON ۱۰۰MB رو parse کنه، async بودن Handler کمکی به آزاد شدن Thread هنگام parse نمی‌کنه. حجم ورودی رو محدود می‌کنم و Parse مرحله‌ای یا Worker متناسب با Workload ارزیابی می‌کنم.
 
 **Follow-up** Call Stack، Microtask starvation، CPU-bound vs I/O-bound، Event Loop Delay.
 
@@ -60,7 +60,7 @@ async function download(path,res){
 
 p99 و throughput و میانگین چه تفاوتی دارند؟
 
-> Latency زمان تکمیل یک Request هست و Throughput تعداد عملیات تکمیل‌شده در واحد زمان. Average به Outlier حساسه و توزیع را کامل نشون نمی‌ده. p99 مقداریه که تقریباً ۹۹ درصد نمونه‌ها کمتر یا مساوی اونن. Threshold باید بر اساس SLO و Endpoint مشخص بشه و Error Rate هم کنار Latency گزارش بشه.
+> Latency زمان تکمیل هر Request هست، Throughput تعداد Requestهای پردازش‌شده در واحد زمانه و Percentile مثل p99 رفتار کندترین بخش کاربران رو قابل مشاهده می‌کنه. p99 برابر مقداریه که حدود ۹۹ درصد نمونه‌ها حداکثر در اون زمان تکمیل شدن. Average ممکنه تعداد کمی Timeout یا Request خیلی کند رو پنهان کنه. در بررسی Performance معمولاً p50 و p95/p99 رو کنار Throughput و Error Rate می‌ذارم تا سرعت به قیمت افزایش خطا ارزیابی نشه.
 
 **Example** در ۱۰۰هزار درخواست با p99=800ms تقریباً هزار مورد در Tail کند قرار دارن. اگر Throughput زیاد شده ولی p99 و Timeout بدتر شدن، ظرفیت واقعی مورد قبول SLO افزایش پیدا نکرده.
 
@@ -72,7 +72,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 چرا صدک‌های Latency را به تفکیک Endpoint اندازه بگیریم؟
 
-> توزیع Latency در Endpointهای مختلف متفاوته و ترکیب همه درخواست‌ها می‌تونه کندی مسیر کم‌ترافیک ولی مهم رو پنهان کنه. با Histogram و Label محدود مثل route template، method و status داده قابل تحلیل جمع می‌کنم و Cardinality رو کنترل می‌کنم.
+> اگر p99 تمام Endpointها رو در یک Metric ترکیب کنیم، کندی یک مسیر کم‌ترافیک زیر حجم Requestهای سریع پنهان می‌شه. Latency رو بر اساس Route Template و Method و در صورت نیاز Status Group دسته‌بندی می‌کنم. URL خام یا userId رو Label نمی‌کنم چون Cardinality بالا و هزینه مانیتورینگ ایجاد می‌کنه. این تفکیک کمک می‌کنه Bottleneck مسیر واقعی پیدا بشه.
 
 **Example** GET /catalog هشتاد میلی‌ثانیه‌ست و حجم زیادی داره، اما POST /checkout p99 سه ثانیه‌ست. p99 کل API ممکنه مسئله Checkout رو کمتر نشون بده.
 
@@ -82,7 +82,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 آیا می‌توان p99 چند Pod را میانگین گرفت؟
 
-> p99 یک Quantile از توزیع داده‌ست و میانگین p99 چند Pod معمولاً p99 کل Requests نیست. Weight تعداد Request هم به‌تنهایی توزیع Tail رو بازسازی نمی‌کنه. باید Raw Samples یا Histogram با Bucketهای سازگار رو تجمیع و بعد Quantile محاسبه کنم.
+> p99 یک عدد آماری از Distribution نمونه‌هاست و میانگین p99 چند Pod معمولاً p99 کل Service رو نمی‌ده، خصوصاً وقتی تعداد Requestها بین Podها متفاوت باشه. برای محاسبه Percentile تجمعی، Histogram Bucketهای سازگار یا نمونه‌های قابل ترکیب رو Aggregate می‌کنم و بعد p99 می‌گیرم. Percentile هر Pod رو هم جدا برای پیدا کردن Instance کند حفظ می‌کنم.
 
 **Example** Pod A با ۱۰۰ درخواست کند و Pod B با ۱۰هزار درخواست سریع دارن. به جای Average کردن p99ها، Histogramهای هر دو رو جمع و p99 تجمیعی می‌گیرم.
 
@@ -92,7 +92,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 چطور زمان انتظار در صف را از زمان پردازش جدا کنیم؟
 
-> Queue Time فاصله ورود کار تا شروع پردازشه؛ Service Time از شروع واقعی اجرا تا پایان عملیات اندازه‌گیری می‌شه. با Timestampهای جدا و Trace Span برای Pool Wait، Queue Wait و Execution Time علت افزایش Latency رو مشخص می‌کنم.
+> زمان کل Request می‌تونه شامل انتظار داخل Queue یا Pool و زمان اجرای واقعی Operation باشه. برای تشخیص این دو، زمان ورود، زمان دریافت Resource و زمان پایان رو جدا Instrument می‌کنم. اگر Service Time ثابت ولی Queue Wait رو به افزایشه، احتمال Saturation منبع مشترک یا Concurrency نامناسب وجود داره. در چنین شرایطی بهینه کردن خود Query شاید اثری روی مشکل اصلی نداشته باشه.
 
 **Example** در Query درخواست ۵۰۰ms منتظر گرفتن Connection و فقط ۲۰ms اجرای SQL داره. اول Pool Saturation و Transactionهای باز رو بررسی می‌کنم.
 
@@ -102,7 +102,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 چرا Latency را از سمت Client هم اندازه بگیریم؟
 
-> Client Latency شامل DNS، Connection/TLS، مسیر شبکه، Gateway، Queue و زمان خواندن Response هست. Server Metric فقط بخش داخلی رو می‌بینه. با Trace و Real User یا Synthetic Monitoring اختلاف این دو رو بررسی می‌کنم.
+> Latency اندازه‌گیری‌شده داخل Server فقط بخشی از تجربه Client هست. Client ممکنه زمان DNS، TCP/TLS، Connection Pool Wait، Gateway، Network و دریافت Body رو هم تحمل کنه. با OpenTelemetry و Client-side Timing، زمان End-to-End رو با Server Span مقایسه می‌کنم. اگر Server سریع اما Client کند باشه، مسیر ارتباط، Connection Reuse و Payload از اولویت‌های بررسیه.
 
 **Example** در سرور ۱۲۰ms ثبت می‌شه ولی Client ۹۰۰ms می‌بینه. Network/TLS، CDN Cache Miss یا دانلود Payload بزرگ رو بررسی می‌کنم.
 
@@ -112,7 +112,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 کدام خطاها باید در گزارش Latency لحاظ شوند؟
 
-> Latency Report رو با Status و Outcome جدا می‌کنم و Failureها، Timeout و Cancellation رو هم ثبت می‌کنم. اگر فقط Requestهای موفق سریع اندازه‌گیری بشن، Overload و Tail Experience واقعی پنهان می‌مونه. 4xx و 5xx رو با معنای متفاوت تحلیل می‌کنم.
+> در گزارش Latency فقط موفقیت‌ها رو لحاظ کردن می‌تونه تصویر اشتباهی بده، چون Timeout و Errorهای کند از نمودار حذف می‌شن. من Success Latency، Error Latency، Error Rate و Timeout رو جدا و کنار هم گزارش می‌کنم. Requestی که زود با 500 Fail می‌شه نیز موفقیت Performance نیست. معیار SLO باید از سمت تجربه واقعی Client تعریف بشه.
 
 **Example** در Load Test، API ۳۰٪ Request رو Timeout می‌کنه و p95 موفق‌ها خوبه. Error Rate و زمان انتظار Requestهای ناموفق نشان می‌ده SLO نقض شده.
 
@@ -122,7 +122,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 چرا ممکن است یک هسته CPU عامل محدودیت سرویس Node.js باشد؟
 
-> JavaScript هر Event Loop روی یک Thread اجرا می‌شه. یک CPU-bound Callback می‌تونه یک Core رو Saturate کنه حتی اگر مجموع CPU ماشین چند Core پایین به نظر برسه. برای تشخیص CPU per-process/thread، ELU و Event Loop Delay رو بررسی می‌کنم.
+> یک Event Loop در Node.js معمولاً اجرای JavaScript اصلی رو روی یک Thread انجام می‌ده، پس یک Handler CPU-bound می‌تونه یک Core رو کامل درگیر کنه در حالی که بقیه Coreها ظرفیت آزاد دارن. در Dashboard میانگین CPU کل ماشین ممکنه درصد کمی نشون بده. CPU هر Process یا Thread، Event Loop Delay و Profile رو بررسی می‌کنم و برای کار محاسباتی Worker Pool یا توزیع Processها رو در نظر می‌گیرم.
 
 **Example** روی ماشین ۸ Core، CPU کل ۱۵٪ ولی یک Thread نزدیک سقف و p99 بالا هست. Profile می‌گیرم و محاسبه سنگین رو به Worker Pool می‌سپارم.
 
@@ -132,7 +132,7 @@ p99 و throughput و میانگین چه تفاوتی دارند؟
 
 CPU Profile چه اطلاعاتی ثبت می‌کند؟
 
-> CPU Profile با Sampling یا Instrumentation مسیرهای اجرا و زمان CPU مصرف‌شده Functionها رو ثبت می‌کنه. می‌تونم Hot Path و هزینه Self/Inclusive رو پیدا کنم. زمان انتظار I/O لزوماً به شکل CPU Time در Profile دیده نمی‌شه، بنابراین Trace هم مفیده.
+> CPU Profile با Sample گرفتن از Call Stack در طول زمان مشخص می‌کنه Process وقت CPU خودش رو بیشتر داخل کدوم Functionها صرف کرده. از روی Self Time و Total Time می‌تونم مسیرهایی مثل JSON Serialization، Regex، Loop یا Crypto رو پیدا کنم. Profile رو در Workload نماینده می‌گیرم و بعد از تغییر با شرایط یکسان مقایسه می‌کنم. برای زمان انتظار DB یا Network به Trace و Metric مربوط به I/O هم نیاز دارم.
 
 **Example** در API گزارش، Profile نشون می‌ده JSON.stringify و mapping رکوردها بیشترین زمان CPU رو گرفتن. ابتدا Payload و الگوریتم Transformation رو اصلاح می‌کنم.
 
@@ -150,7 +150,7 @@ node --cpu-prof --cpu-prof-dir=./profiles dist/main.js
 
 عرض هر قسمت در Flame Graph نشان‌دهنده چیست؟
 
-> در Flame Graph مبتنی بر Sampling، عرض Frame معمولاً سهم Sampleهای مربوط به اون Stack رو نشون می‌ده؛ Frame وسیع به معنی سهم بیشتر از زمان نمونه‌گیریه. ارتفاع Depth فراخوانی رو نشان می‌ده و محور افقی Flame Graph کلاسیک ترتیب زمانی نیست.
+> در Flame Graph عرض هر Frame معمولاً نسبت Sampleهایی رو نشون می‌ده که اون Function یا Stack در اون‌ها دیده شده. Frame پهن‌تر می‌تونه مصرف CPU بیشتری رو مشخص کنه. محور افقی معمولاً Timeline اجرای واقعی نیست و ارتفاع رابطه Call Stack رو نشون می‌ده. برای پیدا کردن Bottleneck هم Frameهای پهن در بالا و هم مسیر فراخوانی اون‌ها از Caller رو بررسی می‌کنم.
 
 **Example** اگر serializeOrder پهن‌ترین Stack باشه، بررسی می‌کنم هزینه در خود تابع یا در Calleeهایی مثل JSON.stringify هست.
 
@@ -162,7 +162,7 @@ node --cpu-prof --cpu-prof-dir=./profiles dist/main.js
 
 تفاوت Self Time و Total Time چیست؟
 
-> Self Time هزینه مستقیم خود Function رو می‌سنجه و Total/Inclusive Time هزینه Function همراه Calleeها رو شامل می‌شه. تابع واسطه ممکنه Total زیاد ولی Self کم داشته باشه. برای Optimization باید Hot Function واقعی رو پیدا کنم.
+> Self Time زمانی هست که CPU مستقیماً در خود Function صرف شده و Total Time زمان همون Function به همراه Callهای فرزندشه. ممکنه Controller Total Time بالایی داشته باشه چون یک Parser سنگین رو صدا زده، ولی Self Timeش پایین باشه. به همین خاطر روی Functionی که Self Time بالا یا مسیر فرزند پرهزینه داره تمرکز می‌کنم و قبل از Refactor با نمونه Profile واقعی علت رو تأیید می‌کنم.
 
 **Example** OrdersController Total بالایی داره، ولی Self کم و jsonEncoder Self زیاد داره. بهینه‌سازی Controller نتیجه زیادی نمی‌ده؛ Encoder رو هدف می‌گیرم.
 
@@ -172,7 +172,7 @@ node --cpu-prof --cpu-prof-dir=./profiles dist/main.js
 
 چطور موفقیت یک بهینه‌سازی CPU را بررسی کنیم؟
 
-> بهینه‌سازی CPU رو با Workload نماینده، محیط و Version یکسان قبل/بعد مقایسه می‌کنم. باید Warm-up و Variance رو در نظر بگیرم و p95/p99، RPS، CPU، Memory و correctness رو کنار هم بررسی کنم. Microbenchmark به تنهایی کافی نیست.
+> برای اعتبارسنجی CPU Optimization قبل و بعد رو با Node Version، Dataset، تنظیمات و Workload یکسان تست می‌کنم. CPU Time per Request، Throughput، p99، Memory Allocation و Error Rate رو کنار هم می‌سنجم. ممکنه یک تغییر CPU رو کم کنه ولی حافظه یا Latency خارج از انتظار رشد کنه. در آخر CPU Profile جدید رو بررسی می‌کنم تا مطمئن بشم Bottleneck واقعاً کاهش پیدا کرده.
 
 **Example** بعد جایگزینی nested find با Map، روی داده تولیدی زمان پردازش و ظرفیت API رو اندازه می‌گیرم و Test حفظ Order و Duplicateها رو اجرا می‌کنم.
 
@@ -182,7 +182,7 @@ node --cpu-prof --cpu-prof-dir=./profiles dist/main.js
 
 Event Loop Delay چیست؟
 
-> Event Loop Delay نشان می‌ده Callback زمان‌بندی‌شده چقدر دیرتر از فرصت مورد انتظار اجرا می‌شه. افزایشش می‌تونه از CPU-bound Callback، GC Pause، Blocking I/O یا Scheduler Pressure باشه. با monitorEventLoopDelay می‌تونم Distribution Lag رو اندازه بگیرم و با CPU و Trace تفسیر کنم.
+> Event Loop Delay یا Lag نشون می‌ده Event Loop چقدر دیر می‌تونه کار زمان‌بندی‌شده رو اجرا کنه. اگر یک Callback طولانی، GC Pause یا عملیات Sync داشته باشم، Timerها و I/O Callbackهای منتظر دیرتر اجرا می‌شن. در Node با monitorEventLoopDelay توزیع Delay رو ثبت می‌کنم و p95/p99 اون رو کنار CPU، ELU و Latency API بررسی می‌کنم. Delay بالا نشونه وجود فشار یا Blocking هست و برای پیدا کردن Function مشکل‌دار ممکنه به CPU Profile نیاز داشته باشم.
 
 **Example** اگر p99 Event Loop Delay همزمان با p99 API بالا بره و CPU Profile یک JSON.parse سنگین نشون بده، Parsing یا اندازه ورودی رو کنترل می‌کنم.
 
@@ -194,7 +194,7 @@ Event Loop Delay چیست؟
 
 Event Loop Utilization چیست؟
 
-> Event Loop Utilization نسبت زمانی رو می‌ده که Event Loop در بازه اندازه‌گیری Active بوده نسبت به Active+Idle. این Metric مشابه CPU Utilization به نظر می‌رسه ولی CPU Time نیست؛ Blocking Sync Operation هم می‌تونه ELU رو بالا ببره. برای تحلیل باید Delay و CPU رو هم ببینم.
+> Event Loop Utilization یا ELU نسبت زمان Active به مجموع Active و Idle در Event Loop هست. این Metric می‌گه Loop در چه سهمی از زمان مشغول بوده، اما Active Time لزوماً CPU Time نیست؛ یک Sync Call که Thread رو در انتظار نگه می‌داره هم Active محسوب می‌شه. برای نتیجه‌گیری ELU رو کنار Event Loop Delay و CPU Process نگاه می‌کنم. ELU و Delay بالا همراه CPU بالا احتمال پردازش سنگین JavaScript رو بیشتر می‌کنه.
 
 **Example** ELU نزدیک ۱ و CPU پایین ممکنه نشونه Sync I/O یا عملیات Blocking باشه. ELU بالا همراه CPU بالا معمولاً به پردازش سنگین JS نزدیک‌تره.
 
@@ -218,7 +218,7 @@ timer.unref();
 
 چطور مقدار Event Loop Lag را اندازه بگیریم؟
 
-> در Node.js از monitorEventLoopDelay در node:perf_hooks استفاده می‌کنم. Sampling Resolution و Interval گزارش رو تنظیم می‌کنم، Histogram رو به میلی‌ثانیه تبدیل و p95/p99 بازه رو صادر و Reset می‌کنم. ابزار باید Overhead کم و Label محدود داشته باشه.
+> برای اندازه‌گیری Lag از monitorEventLoopDelay در node:perf_hooks استفاده می‌کنم. بعد از enable کردن Histogram، در بازه مشخص p95 یا p99 رو می‌خونم، چون خروجی Histogram بر حسب Nanosecond هست برای گزارش ms بر یک میلیون تقسیم می‌کنم و Histogram رو برای بازه بعد Reset می‌کنم. Resolution باید متناسب با دقت لازم باشه. در Shutdown هم Timer و Monitor رو آزاد می‌کنم.
 
 **Example** در Prometheus Histogram لگ هر Pod رو کنار CPU و GC Duration مانیتور می‌کنم. نمونه‌گیری ۲۰ms ممکنه Delayهای خیلی کوچک رو خوب تفکیک نکنه.
 
@@ -242,7 +242,7 @@ timer.unref();
 
 چرا Garbage Collection ممکن است باعث Lag شود؟
 
-> Garbage Collector برای بعضی فازها Main Thread رو Pause می‌کنه. Allocation زیاد یا Heap دارای Objectهای زنده فراوان می‌تونه Pause و CPU مربوط به GC رو زیاد کنه. V8 بعضی کارهای GC رو Concurrent/Incremental انجام می‌ده، اما Pause به‌طور کامل حذف نمی‌شه.
+> Garbage Collector در V8 برای آزاد کردن Objectهای غیرقابل دسترس کار می‌کنه؛ بخشی از مراحل GC می‌تونه اجرای JavaScript رو موقتاً متوقف کنه. اگر Allocation Rate بالا باشه یا تعداد Objectهای زنده رشد کنه، فشار GC ممکنه Event Loop Delay و p99 رو بالا ببره. GC Duration رو کنار روند Heap و Allocation Profile می‌بینم تا بفهمم مشکل Memory Leak، Object Churn یا فقط افزایش طبیعی بار هست.
 
 **Example** در API import اگر برای هر سطر چند Clone بزرگ بسازم، GC زیاد و p99 Event Loop Delay بالا می‌ره. Allocation Profile و Heap Metric رو بررسی می‌کنم.
 
@@ -252,7 +252,7 @@ timer.unref();
 
 چطور مدت اجرای Callbackهای طولانی را کاهش دهیم؟
 
-> Callbackهای بلند کار سایر درخواست‌ها رو عقب می‌ندازن. می‌تونم حجم کار هر Callback رو محدود و Chunkها رو در Taskهای بعدی با setImmediate ادامه بدم یا CPU کار سنگین رو به Worker Pool بفرستم. microtask chain نامحدود ممکنه I/O رو Starve کنه.
+> Callback طولانی فرصت اجرای درخواست‌های دیگه رو از Event Loop می‌گیره. ابتدا پیچیدگی الگوریتم و اندازه Input رو بررسی می‌کنم، بعد کار قابل تقسیم رو به Chunkهای کوچک با setImmediate یا روش Yield مناسب تقسیم می‌کنم. اگر کار CPU-bound سنگین هست، Worker Pool مناسب‌تره. Yield کردن صرفاً با Promise.resolve ممکنه Microtaskهای پشت سر هم بسازه و به I/O فرصت کافی نده.
 
 **Example** در تبدیل ۵۰ هزار Record، پردازش به Batchهای کوتاه تقسیم می‌شه و بین Batchها به Event Loop فرصت اجرا می‌دم. برای گزارش بسیار سنگین Job/Worker انتخاب بهتریه.
 
@@ -272,7 +272,7 @@ async function processInChunks(items, processItem) {
 
 کدام عملیات معمولاً از Thread Pool مربوط به libuv استفاده می‌کنند؟
 
-> libuv Thread Pool برای عملیات خاصی از Node مانند بسیاری از Async File System APIها، dns.lookup و برخی Crypto/Zlib APIها استفاده می‌شه. همه I/Oها از Pool نمی‌رن؛ Network Socket معمولاً توسط Kernel و Event Loop مدیریت می‌شه. Pool مشترک بین کارهای مرتبط ظرفیت محدودی داره.
+> libuv Thread Pool در Node.js برای عملیات مشخصی مثل بخش زیادی از APIهای Async فایل، بعضی Cryptoها مثل pbkdf2 و scrypt، zlib و dns.lookup به کار می‌ره. Network Socket معمولاً از I/O غیرمسدودکننده سیستم عامل استفاده می‌کنه و برای هر Connection یک Worker نیاز نداره. این Pool در Process مشترکه و اندازه پیش‌فرض معمولاً چهار Thread هست. وقتی چند API سنگین همزمان ازش استفاده کنن باید Concurrency رو کنترل کنم.
 
 **Example** اگر همزمان هزار pbkdf2 async انجام بدم، fs.readFile هم ممکنه به خاطر Queue Pool دیر شروع بشه.
 
@@ -284,7 +284,7 @@ async function processInChunks(items, processItem) {
 
 آیا هر Socket یک Thread اشغال می‌کند؟
 
-> Network Socket در Node معمولاً Non-blocking هست و libuv از امکانات OS برای readiness/completion استفاده می‌کنه. هر Socket یک Thread اختصاصی اشغال نمی‌کنه. البته DNS lookup یا Crypto مرتبط ممکنه Work Pool/CPU مصرف کنن.
+> در Node.js یک Socket شبکه لزوماً یک Thread اختصاصی نمی‌گیره. libuv روی سازوکار I/O سیستم عامل مثل epoll، kqueue یا IOCP تکیه می‌کنه و Event Loop وقتی عملیات آماده یا کامل شد Callback مربوطه رو اجرا می‌کنه. برای تعداد زیاد Connection، محدودیت File Descriptor، Buffer Memory، TLS و هزینه Callbackها اهمیت داره. DNS lookup و بعضی عملیات Crypto می‌تونن Resource جداگانه مصرف کنن.
 
 **Example** ۱۰هزار WebSocket Connection می‌تونه روی تعداد کمی Thread مدیریت بشه، به شرطی که Buffer، heartbeat و CPU Callbackها کنترل بشن.
 
@@ -294,7 +294,7 @@ async function processInChunks(items, processItem) {
 
 چرا APIهای نامرتبط ممکن است برای Thread رقابت کنند؟
 
-> وقتی چند API از libuv Thread Pool مشترک استفاده می‌کنن، Jobهای سنگین می‌تونن Threadها رو اشغال و کار کوتاه دیگر رو در Queue معطل کنن. علائم شامل افزایش Latency API Pool-dependent بدون افزایش مشابه CPU JS هست.
+> چند API که ظاهراً ارتباطی با هم ندارن ممکنه از libuv Pool مشترک استفاده کنن. اگر تعداد زیادی pbkdf2 سنگین Queue بشه، fs.readFile یا dns.lookup هم برای گرفتن Thread منتظر می‌مونن. این حالت رو با زمان انتظار عملیات Pool-dependent و میزان Concurrency تشخیص می‌دم، حتی اگر Event Loop JavaScript سالم باشه. محدود کردن کار سنگین یا انتقالش به Process جدا به جلوگیری از تداخل کمک می‌کنه.
 
 **Example** Batch رمزنگاری PBKDF2 در کنار File Download باعث کند شدن fs.readFile می‌شه. Concurrency محدود یا جداسازی Workload در Process/Worker معماری رو بهتر می‌کنه.
 
@@ -304,7 +304,7 @@ async function processInChunks(items, processItem) {
 
 چه زمانی اندازه Thread Pool را تغییر دهیم؟
 
-> UV_THREADPOOL_SIZE رو بر اساس تعداد Core/Quota، نوع کار و تست Saturation تغییر می‌دم و قبل از راه‌اندازی Process تنظیم می‌کنم. افزایش Thread برای کار CPU-bound بیش از ظرفیت می‌تونه Context Switching و Memory مصرفی رو بیشتر کنه. اول Concurrency و Workload رو بررسی می‌کنم.
+> UV_THREADPOOL_SIZE تعداد Threadهای Pool libuv رو تنظیم می‌کنه و بهتره قبل از Startup Process مشخص بشه. بزرگ‌تر کردن Pool ممکنه برای بعضی عملیات I/O که زمان انتظار بالایی دارن مفید باشه، اما در CPU-bound اگر Threadها از CPU Quota بیشتر باشن هزینه Context Switching و Memory افزایش پیدا می‌کنه. اول نوع Workload و Bottleneck رو اندازه می‌گیرم و چند مقدار رو زیر بار نماینده مقایسه می‌کنم.
 
 **Example** اگر بسیاری از عملیات fs منتظر I/O هستن، چند اندازه Pool رو زیر بار واقعی مقایسه می‌کنم. برای KDF CPU-intensive صرفاً زیاد کردن Pool احتمالاً مشکل رو منتقل می‌کنه.
 
@@ -316,7 +316,7 @@ async function processInChunks(items, processItem) {
 
 چطور کارهای کوتاه را از تأخیر کارهای حجیم محافظت کنیم؟
 
-> برای محافظت از Taskهای کوتاه، کار سنگین رو دسته‌بندی و Concurrency مربوطه رو محدود می‌کنم تا Pool مشترک کامل پر نشه. Bulkhead یا Process جدا برای Workload پرهزینه به Isolation کمک می‌کنه. زمان Queue Wait و Service Time رو ثبت می‌کنم.
+> برای اینکه عملیات کوتاه پشت کارهای حجیم معطل نشن، Batchهای سنگین رو با Concurrency Limit و Queue محدود مدیریت می‌کنم. اگر دو Workload Target Latency متفاوت دارن، Bulkhead یا Process جدا با Pool و Resource مستقل استفاده می‌کنم. Queue Wait و Service Time رو جدا ثبت می‌کنم تا ببینم آیا جداسازی واقعاً p99 درخواست‌های حساس رو بهتر کرده.
 
 **Example** برای Image Processing صف با ۴ Worker محدود در یک Process جدا می‌ذارم تا File Metadata و DNS Requestهای API تعاملی معطل نشن.
 
@@ -326,7 +326,7 @@ async function processInChunks(items, processItem) {
 
 چرا از Worker Pool استفاده کنیم؟
 
-> ساخت Worker برای هر Task هزینه Startup، V8 Isolate، Memory و Message Passing داره. Worker Pool تعداد ثابتی Worker رو Reuse می‌کنه و Queue و Concurrency رو کنترل می‌کنه. Failure Worker و Cancellation Job هم باید مدیریت بشه.
+> ساخت Worker Thread به ازای هر Request هزینه ساخت V8 Isolate، Memory و Startup داره. Worker Pool تعداد محدودی Worker رو آماده نگه می‌داره و Jobها رو از Queue کنترل‌شده به اون‌ها تحویل می‌ده. با این کار CPU Parallelism رو در حد ظرفیت استفاده می‌کنم و Backpressure دارم. برای Timeout، Crash Worker، پاسخ Job و Cleanup هم قرارداد مشخص در نظر می‌گیرم.
 
 **Example** برای تولید PDFهای CPU-bound یک Pool محدود دارم و Taskها با Job ID ارسال می‌شن. HTTP Handler سریع کار رو Queue می‌کنه یا منتظر نتیجه با Deadline می‌مونه.
 
@@ -338,7 +338,7 @@ async function processInChunks(items, processItem) {
 
 تعداد مناسب Worker Threadها را چطور تعیین کنیم؟
 
-> تعداد Worker رو بر اساس Coreهای قابل استفاده، CPU Quota، کار CPU-bound یا mixed و نیاز Main Thread تعیین می‌کنم. معمولاً Benchmark با تعداد محدود نزدیک ظرفیت Coreها شروع مناسبیه. تعداد بیشتر از Core برای CPU-bound ممکنه Throughput رو کم و p99 رو زیاد کنه.
+> تعداد Workerها رو با CPU قابل استفاده برای Process و نوع کار تعیین می‌کنم. اگر Pod محدودیت دو vCPU داره، ده Worker CPU-bound معمولاً ظرفیت واقعی بیشتری نمی‌سازه و رقابت Scheduler و مصرف RAM رو بالا می‌بره. برای Event Loop اصلی Headroom در نظر می‌گیرم، سپس چند اندازه Worker Pool رو با p99، Throughput و CPU Throttling Benchmark می‌کنم.
 
 **Example** Pod با ۲ vCPU، Main Thread و Workerها برای همون بودجه رقابت می‌کنن. با ۱ و ۲ Worker تست می‌کنم و Throughput و Latency API رو مقایسه می‌کنم.
 
@@ -348,7 +348,7 @@ async function processInChunks(items, processItem) {
 
 Structured Clone چه هزینه‌ای دارد؟
 
-> Message Passing در Worker Threads معمولاً Structured Clone انجام می‌ده. Copy کردن Object بزرگ هزینه CPU، Allocation و حافظه همزمان در فرستنده/گیرنده ایجاد می‌کنه. ساختارهای قابل Clone محدودیت دارن و Function/Prototype سفارشی به شکل معمول منتقل نمی‌شن.
+> وقتی Object رو با postMessage به Worker می‌فرستم، معمولاً Structured Clone برای انتقال داده انجام می‌شه و کپی یا Serialization می‌تونه هزینه CPU و حافظه داشته باشه. مخصوصاً ارسال Bufferهای حجیم در هر Job ممکنه سود Parallelism رو از بین ببره. حجم پیام و زمان انتقال رو اندازه می‌گیرم و در صورت مناسب بودن از TransferList یا SharedArrayBuffer با Synchronization صریح استفاده می‌کنم.
 
 **Example** اگر فایل ۱۰۰MB رو به Worker بفرستم، Copy Payload می‌تونه Latency زیادی قبل از محاسبه ایجاد کنه. Transfer List یا پردازش Stream/Chunk رو بررسی می‌کنم.
 
@@ -358,7 +358,7 @@ Structured Clone چه هزینه‌ای دارد؟
 
 چه زمانی Transfer List کمک می‌کند؟
 
-> Transfer List برای ArrayBuffer قابل انتقال مالکیت رو به گیرنده منتقل می‌کنه تا Copy کامل داده لازم نباشه. Buffer مبدا پس از Transfer ممکنه Detach بشه و استفاده دوباره مجاز نباشه. SharedArrayBuffer حافظه مشترک ایجاد می‌کنه و نیاز به Synchronization داره.
+> TransferList اجازه می‌ده مالکیت یک ArrayBuffer قابل انتقال از یک Worker به Worker دیگه منتقل بشه و نیاز به Copy تمام محتوا کمتر بشه. بعد از انتقال، Buffer اصلی در سمت فرستنده Detach می‌شه و نباید دوباره استفاده بشه. این روش برای داده حجیم و مالکیت مشخص مناسبه؛ برای Bufferهای Pool-backed باید محدودیت انتقال و اثر روی Viewهای مشترک رو بررسی کنم.
 
 **Example** برای یک Uint8Array با ArrayBuffer اختصاصی، worker.postMessage(bytes,[bytes.buffer]) ارسال می‌کنم و بعد دیگه از Buffer قبلی استفاده نمی‌کنم.
 
@@ -375,7 +375,7 @@ console.log(bytes.byteLength); // 0
 
 اگر Worker وسط Job متوقف شد چه کنیم؟
 
-> اگر Worker وسط Job Exit کنه، باید Taskهای In-flight شناخته‌شده رو Failed یا Retry قابل بازیابی کنم و Worker جایگزین بسازم. Retry فقط وقتی امنه که اثر تجاری Idempotent یا قابل Reconcile باشه. برای کار طولانی Durable Queue و Checkpoint کمک می‌کنه.
+> Worker ممکنه در وسط Job با Error یا Exit متوقف بشه. در Pool، هر Job رو با شناسه و وضعیت In-flight ثبت می‌کنم و هنگام Exit Promise متناظر رو Reject یا طبق Policy دوباره Queue می‌کنم. برای کار دارای Side Effect فقط وقتی Retry امنه انجامش می‌دم و Idempotency رو در نظر می‌گیرم. Worker تازه ساخته می‌شه و Deadline Job جلوی انتظار نامحدود رو می‌گیره.
 
 **Example** Job ساخت گزارش Worker Crash می‌کنه. نتیجه ناقص با temporary key ذخیره و بعد از Restart Job از وضعیت ثبت‌شده با همون ID تکرار می‌شه.
 
@@ -385,7 +385,7 @@ console.log(bytes.byteLength); // 0
 
 چرا کف مصرف حافظه بعد از GC را مقایسه کنیم؟
 
-> heapUsed در طول اجرای برنامه به شکل طبیعی بالا و پایین می‌ره. برای تشخیص Leak روند Baseline بعد از GC یا Workload ثابت رو در چند چرخه مقایسه می‌کنم. رشد مستمر Objectهای زنده همراه Retaining Path نشانه مهم‌تری از یک Peak هست.
+> بالا و پایین رفتن Heap بین GCها طبیعیه. برای تشخیص Memory Leak بهتره روند حافظه اشیای باقی‌مانده بعد از GC رو زیر Workload مشابه ببینم. اگر Baseline بعد از چند چرخه مرتب رشد کنه، احتمال Retention ناخواسته وجود داره. این روند رو با RSS، Count اشیای مشکوک و Heap Snapshot مقایسه می‌کنم؛ بالا بودن Heap به تنهایی برای نتیجه‌گیری کافی نیست.
 
 **Example** WebSocketها رو بارها Connect/Disconnect می‌کنم. اگر Heap بعد از دوره‌های GC همچنان بالا بره و Socket Retainer زیاد بشه، Listener Cleanup رو بررسی می‌کنم.
 
@@ -395,7 +395,7 @@ console.log(bytes.byteLength); // 0
 
 تفاوت RSS و heapUsed چیست؟
 
-> heapUsed حافظه Objectهای JS در Heap و heapTotal ظرفیت فعلی V8 Heap رو نشان می‌ده. RSS کل صفحات حافظه Resident Process شامل Heap، Stack، Native Allocation و Code هست. external و arrayBuffers برای Buffer/Native data هم مهمن. افزایش RSS همیشه Leak در JS Heap نیست.
+> heapUsed مقدار حافظه مصرفی Objectهای JavaScript داخل V8 Heap رو نشون می‌ده، heapTotal اندازه Heap تخصیص‌یافته و RSS کل حافظه Resident Process شامل Heap، Native Memory، Code و Stack رو شامل می‌شه. external و arrayBuffers هم برای بررسی Buffer و حافظه بیرون از Heap مهمن. اگر RSS رشد می‌کنه ولی heapUsed ثابت مونده، علاوه بر JS Objectها سراغ Buffer، Native Addon و Memory Allocator می‌رم.
 
 **Example** در Upload بزرگ heapUsed ثابت ولی external و RSS بالا می‌رن. Stream Buffering و Retention Native Bufferها رو بررسی می‌کنم.
 
@@ -412,7 +412,7 @@ console.log({ rss, heapUsed, external, arrayBuffers })
 
 Retained Size در تحلیل Heap چیست؟
 
-> Shallow Size اندازه خود Object و Retained Size اندازه حافظه‌ایه که در صورت حذف مسیرهای مربوط به اون Object ممکنه آزاد بشه؛ معمولاً بر اساس Dominator Graph محاسبه می‌شه. Object کوچک می‌تونه Retained Size زیادی داشته باشه.
+> Retained Size در Heap Snapshot یعنی با حذف یک Object مشخص، حدود چه مقدار حافظه از Objectهایی که فقط از طریق اون قابل دسترسی‌اند می‌تونه آزاد بشه. Shallow Size فقط خود Object رو می‌سنجه. ممکنه یک Map کوچک Retained Size خیلی بزرگی داشته باشه چون Reference به هزاران Session رو نگه می‌داره. برای پیدا کردن Leak از Dominator Tree و مسیر Retainer کمک می‌گیرم.
 
 **Example** یک Closure چند Byte منطقی ممکنه به Array بزرگی از داده Request Reference داشته باشه و از طریق Global Listener چند MB حافظه نگه داره.
 
@@ -422,7 +422,7 @@ Retained Size در تحلیل Heap چیست؟
 
 چطور دو Heap Snapshot را مقایسه کنیم؟
 
-> بعد از Warm-up و اجرای Workload مشکوک Snapshot اولیه می‌گیرم، همان چرخه رو چند بار تکرار و Snapshot دوم رو مقایسه می‌کنم. در Chrome DevTools Comparison، تعداد Instance، Retained Size و Retaining Path تغییرات مثبت رو می‌بینم. داده حساس Snapshot و هزینه ثبتش رو مدیریت می‌کنم.
+> برای بررسی Memory Leak، در وضعیت پایه یک Heap Snapshot می‌گیرم، Workload مشخصی رو اجرا می‌کنم و بعد از فرصت مناسب برای GC دوباره Snapshot می‌گیرم. در Comparison View تعداد و Retained Size Objectهای رشدکرده رو بررسی می‌کنم و Retaining Path رو تا GC Root دنبال می‌کنم. معمولاً Listener، Cache، Timer یا Closureی پیدا می‌شه که Reference رو زنده نگه داشته. بعد از اصلاح همان Workload رو تکرار می‌کنم.
 
 **Example** در Socket Gateway قبل و بعد از هزار Connect/Disconnect، تعداد Socket و Listener باقی‌مونده رو مقایسه می‌کنم و مسیر Reference به EventEmitter رو پیدا می‌کنم.
 
@@ -434,7 +434,7 @@ Retained Size در تحلیل Heap چیست؟
 
 چرا Heap Snapshot را روی نمونه ایزوله بگیریم؟
 
-> گرفتن Heap Snapshot ممکنه Main Thread رو Pause کنه و حافظه زیادی برای ساخت Snapshot مصرف کنه؛ حتی در شرایط کمبود RAM باعث OOM بشه. در محیط تست یا Replica ایزوله با ظرفیت کافی این کار رو انجام می‌دم و دسترسی به فایل Snapshot محدود هست.
+> گرفتن Heap Snapshot عملیاتی سنگین هست و می‌تونه اجرای Process رو برای مدتی متوقف کنه و حافظه قابل توجه اضافه مصرف کنه. اگر Pod نزدیک Memory Limit باشه حتی احتمال Restart وجود داره. برای بررسی Incident یک Replica کم‌ترافیک یا محیط نماینده انتخاب می‌کنم، ظرفیت کافی در نظر می‌گیرم و مسیر امن دسترسی به Snapshot رو رعایت می‌کنم، چون Objectهای حساس ممکنه داخلش باشن.
 
 **Example** در Production یک Pod قابل جایگزینی رو از ترافیک Drain و بعد Snapshot می‌گیرم تا درخواست کاربر قطع نشه و Secretهای حافظه رو محافظت می‌کنم.
 
@@ -444,7 +444,7 @@ Retained Size در تحلیل Heap چیست؟
 
 Allocation Rate چیست؟
 
-> Allocation Rate مقدار حافظه‌ایه که در واحد زمان Object و Buffer جدید برایش تخصیص پیدا می‌کنه. حتی اگر Heap نهایی رشد نکنه، Allocation زیاد باعث افزایش کار GC و CPU می‌شه. با Allocation Profiler و GC Metrics می‌سنجم.
+> Allocation Rate نشون می‌ده Process در واحد زمان چه مقدار Object یا حافظه جدید تخصیص می‌ده. حتی اگر بیشتر Objectها کوتاه‌عمر باشن و Leak نداشته باشیم، Allocation زیاد باعث دفعات بیشتر GC و مصرف CPU می‌شه. با Allocation Profiling مسیرهایی که Objectهای حجیم یا تعداد زیادی Object می‌سازن رو پیدا می‌کنم و ارتباطش رو با Throughput و GC Duration می‌سنجم.
 
 **Example** در هر API Response اگر چند بار Arrayهای بزرگ را map/filter و clone کنم، تعداد Allocation بالا می‌ره و GC بیشتر اجرا می‌شه.
 
@@ -454,7 +454,7 @@ Allocation Rate چیست؟
 
 چرا حتی اشیای کوتاه‌عمر ممکن است به کارایی ضربه بزنند؟
 
-> Objectهای کوتاه‌عمر معمولاً در Young Generation جمع‌آوری می‌شن و این فرایند بهینه‌ست، ولی ساخت تعداد زیاد Object در Hot Path می‌تونه GC Frequency، CPU و Pause رو بالا ببره. باید با Profile هزینه واقعی رو ثابت کنم.
+> Objectهای کوتاه‌عمر معمولاً نسبتاً سریع در نسل جوان Heap جمع‌آوری می‌شن، ولی اگر با نرخ بسیار زیاد ساخته بشن، هزینه Allocation و GC بالا می‌ره. مثلاً ساخت Arrayهای موقت متعدد برای هر Request می‌تونه Tail Latency رو افزایش بده. قبل از ایجاد Object Pool دستی، Allocation Profile می‌گیرم و کپی‌ها یا Transformationهای غیرضروری رو کم می‌کنم.
 
 **Example** در Transformation لیست ۱۰هزار Order، ساخت چند Intermediate Array باعث Allocation اضافی می‌شه؛ Projection مستقیم و یک Pass رو Benchmark می‌کنم.
 
@@ -464,7 +464,7 @@ Allocation Rate چیست؟
 
 چطور ساخت اشیای موقت را کاهش دهیم؟
 
-> برای کاهش Object Churn اول Hot Allocation Site رو پیدا می‌کنم. Intermediate Array غیرضروری، Deep Clone بزرگ و Serialization تکراری رو حذف می‌کنم و در صورت مناسب Batch/Stream استفاده می‌کنم. Object Pooling دستی همیشه سودمند نیست و ممکنه Objectها رو بیش از نیاز زنده نگه داره.
+> برای کاهش Object Churn اول با Profile می‌فهمم کدوم مسیرها Object و Buffer زیاد می‌سازن. معمولاً Projection کوچک‌تر دیتابیس، حذف map/filterهای تکراری روی داده حجیم و Streaming کمک می‌کنه. Reuse کردن Object فقط وقتی مناسبه که مالکیت و Mutation کنترل باشه، چون در Node چند Request می‌تونن State مشترک رو خراب کنن. نتیجه رو با Allocation Rate و Latency اندازه می‌گیرم.
 
 **Example** برای DTO، یک map با destructuring ساده به جای ساخت چند Copy متوالی استفاده می‌کنم و خروجی رو با Contract Test بررسی می‌کنم.
 
@@ -474,7 +474,7 @@ Allocation Rate چیست؟
 
 چرا بی‌دلیل Heap Size را بالا نبریم؟
 
-> افزایش Heap Size ممکنه دفعات GC یا OOM ناشی از ظرفیت رو موقتاً تغییر بده ولی Leak یا Allocation مشکل‌دار رو حل نمی‌کنه. Heap بزرگ‌تر می‌تونه مصرف RAM و بعضی Pauseها رو زیاد کنه و در Container به Memory Limit برخورد کنه.
+> بالا بردن max-old-space-size ممکنه زمان وقوع OOM رو عقب بندازه یا برای Workloadی که واقعاً Heap بزرگ لازم داره کمک کنه. اگر علت رشد Heap یک Reference نگه‌داشته‌شده باشه، Leak ادامه پیدا می‌کنه و ممکنه Pauseهای GC سنگین‌تر بشن. قبل از افزایش Heap، Memory Limit Container، RSS و Heap پس از GC رو بررسی می‌کنم و علت Retention یا Allocation رو پیدا می‌کنم.
 
 **Example** اگر heapUsed بعد از GC هر دقیقه بالا می‌ره، ابتدا Retaining Path و Cache Bound رو Fix می‌کنم. max-old-space-size رو فقط طبق Memory Budget و Profile تنظیم می‌کنم.
 
@@ -484,7 +484,7 @@ Allocation Rate چیست؟
 
 آیا یک Buffer کوچک می‌تواند تخصیص بزرگ‌تری را زنده نگه دارد؟
 
-> Buffer.subarray یا slice در Node می‌تونه View روی حافظه اصلی بسازه. حتی اگر View کوچیک باشه، Reference به Backing Allocation ممکنه بخش بزرگ‌تر حافظه رو قابل دسترسی نگه داره. وقتی فقط قسمت کوچیک بلندعمر لازم دارم، Copy مستقل رو بررسی می‌کنم.
+> در Buffer و TypedArray، یک View کوچک ممکنه به همون Backing Array بزرگ اشاره کنه. تا وقتی View زنده‌ست Allocation اصلی هم می‌تونه باقی بمونه. اگر فقط چند بایت از فایل حجیم رو برای Cache طولانی لازم دارم، یک Copy مستقل و کوچک می‌سازم تا Reference به Buffer بزرگ نگه ندارم. برای تصمیم این کار اندازه و طول عمر داده رو در نظر می‌گیرم.
 
 **Example** از فایل ۵۰MB فقط Header ۱KB رو در Cache ذخیره می‌کنم. Buffer.from(buffer.subarray(0,1024)) کپی جدا ایجاد می‌کنه تا Reference به Buffer بزرگ باقی نمونه.
 
@@ -503,7 +503,7 @@ const header = Buffer.from(view);    // copies only the 1 KB header
 
 پراپرتی highWaterMark در Stream چه چیزی را کنترل می‌کند؟
 
-> highWaterMark Threshold مربوط به Buffering Stream هست که بر Backpressure اثر می‌ذاره. در حالت Byte/Buffer بر حسب Bytes و در Object Mode بر حسب تعداد Objectهاست. سقف قطعی حافظه کل Pipeline نیست و Chunk بزرگ یا چند Buffer می‌تونن مصرف رو بالاتر ببرن.
+> highWaterMark آستانه Buffering در Stream هست. در Writable وقتی Buffer به این آستانه می‌رسه، write می‌تونه false برگردونه تا Producer قبل از ارسال بیشتر منتظر drain بمونه. در Readable هم روی میزان داده Bufferشده اثر داره. highWaterMark محدودیت قطعی حافظه نیست و یک Chunk می‌تونه از آستانه بزرگ‌تر باشه. اندازه مناسب رو با نوع داده، تعداد Streamهای همزمان و Throughput می‌سنجم.
 
 **Example** برای خواندن فایل با createReadStream و Writable کند، highWaterMark متناسب با Chunk و Latency تنظیم می‌کنم. صرفاً بزرگ‌تر کردنش می‌تونه RAM مصرفی همزمانی زیاد رو بالا ببره.
 
@@ -515,7 +515,7 @@ const header = Buffer.from(view);    // copies only the 1 KB header
 
 در Object Mode چه چیزی در Stream تغییر می‌کند؟
 
-> در Object Mode Stream می‌تونه مقدارهای JS به جز null رو منتقل کنه و highWaterMark بر تعداد Objectها اعمال می‌شه، نه اندازه حافظه اون‌ها. اندازه هر Object ممکنه متفاوت باشه و باید Budget داده رو جدا کنترل کنم.
+> در Object Mode، Stream به جای Byte با Objectهای JavaScript کار می‌کنه و highWaterMark تعداد Objectها رو محدود می‌کنه. اگر هر Object یک Payload بزرگ یا Reference به Buffer حجیم داشته باشه، تعداد کم هم می‌تونه Memory زیادی مصرف کنه. برای Pipeline پردازش پیام علاوه بر Object Count، حداکثر اندازه ورودی و تعداد Pipelineهای همزمان رو کنترل می‌کنم.
 
 **Example** CSV Parser رکورد به صورت Object می‌ده. highWaterMark=16 یعنی حدود ۱۶ Object در Buffer مدنظر هست و هر رکورد بسیار بزرگ همچنان ممکنه حافظه زیادی بگیره.
 
@@ -525,7 +525,7 @@ const header = Buffer.from(view);    // copies only the 1 KB header
 
 اگر stream.write مقدار false برگرداند یعنی چه؟
 
-> وقتی Writable.write مقدار false برمی‌گردونه، داده پذیرفته شده ولی Buffer به حد آستانه رسیده یا ازش عبور کرده. Producer باید نوشتن جدید رو متوقف و تا drain یا Error/Close منتظر بمونه. false به معنی Drop شدن داده نیست.
+> Writable.write وقتی false برمی‌گردونه به این معنیه که داده پذیرفته شده ولی Buffering به آستانه highWaterMark رسیده. Producer باید فعلاً نوشتن رو متوقف کنه و بعد از drain ادامه بده. اگر بدون توجه به false همچنان write کنم، داده داخل RAM جمع می‌شه. در عمل pipeline یا async iteration همراه Backpressure مدیریت این وضعیت رو ساده‌تر می‌کنه.
 
 **Example** در نوشتن دستی فایل، برای هر Chunk write می‌زنم و اگر false بود await once(writable,'drain') انجام می‌دم. pipeline برای مسیر معمول امن‌تر و ساده‌تره.
 
@@ -548,7 +548,7 @@ async function writeChunk(writable, chunk, signal) {
 
 چرا از pipeline به‌جای اتصال دستی Streamها استفاده کنیم؟
 
-> pipeline زنجیره چند Stream رو با Error Propagation، پایان و Cleanup مدیریت می‌کنه. pipe به‌تنهایی برای ساخت زنجیره ساده مفیده اما مدیریت Error/Destroy همه مراحل رو باید خودم کامل انجام بدم. pipeline Promise-based اجازه await و AbortSignal هم داره.
+> pipeline در Node Stream چند مرحله مثل Readable، Transform و Writable رو به هم وصل می‌کنه و مدیریت Error، پایان و Destroy منابع رو در مسیر Failure هماهنگ می‌کنه. در pipe دستی به Listenerهای Error و احتمال باقی موندن Resource باید دقت بیشتری داشته باشم. نسخه Promise-based pipeline اجازه می‌ده عملیات رو await کنم و با AbortSignal خاتمه کنترل‌شده در نظر بگیرم.
 
 **Example** برای فشرده کردن فایل و نوشتن خروجی، await pipeline(readable, createGzip(), writable) می‌زنم تا خطای هر Stage به Caller منتقل و منابع جمع بشن.
 
@@ -569,7 +569,7 @@ async function compress(input, output) {
 
 چطور بعد از قطع اتصال Client پردازش را متوقف کنیم؟
 
-> اگر Client Disconnect بشه باید کارهای مربوط به Response را Cancel و Streamها را Destroy کنم تا CPU و Connection بی‌جهت مصرف نشه. pipeline و AbortController کمک می‌کنن Signal به Stageهای پشتیبانی‌کننده منتقل بشه. Side Effect Commitشده نیاز به Reconciliation داره.
+> اگر Client هنگام دریافت گزارش قطع بشه، ادامه Query یا Stream ممکنه CPU، حافظه و Connection Pool رو بی‌دلیل درگیر کنه. Disconnect مناسب را روی Response یا Request تشخیص می‌دم، سپس AbortController یا Cancellation API رو به عملیات پایین‌دستی منتقل می‌کنم. Streamها و Resourceهای باز رو در finally آزاد می‌کنم و توجه دارم که AbortSignal فقط در Dependencyهایی اثر واقعی داره که از Cancellation پشتیبانی کنن.
 
 **Example** در دانلود گزارش req/res close رو با وضعیت completion بررسی می‌کنم و Query Cursor و Stream فایل رو در خروج زودهنگام آزاد می‌کنم.
 
@@ -591,7 +591,7 @@ async function download(file, res) {
 
 چرا JSON.stringify می‌تواند درخواست‌های دیگر را مسدود کند؟
 
-> JSON.stringify یک عملیات Synchronous هست و روی Object بزرگ به CPU و Allocation نیاز داره. روی Main Thread می‌تونه سایر Requestها رو مسدود و p99 رو زیاد کنه. Circular Reference خطا می‌ده و ساخت رشته کامل هم حافظه موقت مصرف می‌کنه.
+> JSON.stringify یک عملیات Synchronous روی JavaScript Thread هست. وقتی Object بزرگ، Nested یا دارای toJSON پرهزینه باشه، Serialization می‌تونه Event Loop رو برای مدت قابل توجهی متوقف کنه. مراقب DTO و حجم Response هستم، از Pagination و Projection داده استفاده می‌کنم و برای Exportهای بزرگ فرمت Streamable در نظر می‌گیرم. CPU Profile و اندازه Payload کمک می‌کنن هزینه واقعی رو پیدا کنم.
 
 **Example** Endpoint خروجی همه سفارش‌های یک سال رو به JSON بزرگ تبدیل می‌کنه. Projection، Pagination، NDJSON یا Export Job رو بر اساس Use Case انتخاب می‌کنم.
 
@@ -601,7 +601,7 @@ async function download(file, res) {
 
 چطور هزینه Serialization داده را کاهش دهیم؟
 
-> هزینه Serialization رو با حذف Fieldهای غیرضروری، DTO Projection در Query، جلوگیری از Transform تکراری و استفاده از Pagination/Stream کاهش می‌دم. Format فشرده یا Serializer تخصصی فقط بعد از Benchmark و بررسی Compatibility مناسبه.
+> برای کم کردن هزینه Serialization ابتدا فیلدهای غیرضروری و Relationهای حجیم رو از Query و DTO حذف می‌کنم. در API لیست از Pagination استفاده می‌کنم تا Node مجبور به ساخت یک Object Graph بزرگ نباشه. اگر Response ثابت و قابل Cache باشه، Serialization تکراری رو می‌شه کاهش داد. قبل و بعد اندازه Body، CPU Time، Allocation و Latency رو بررسی می‌کنم.
 
 **Example** به جای Load کردن Entityهای کامل Order با Relation، فقط id و status و amount برای لیست UI انتخاب می‌کنم و حجم Payload و CPU Profile رو مقایسه می‌کنم.
 
@@ -611,7 +611,7 @@ async function download(file, res) {
 
 چرا برای JSON حجیم از NDJSON جریانی استفاده کنیم؟
 
-> NDJSON هر Record رو به شکل یک JSON مستقل در یک Line قرار می‌ده. Client می‌تونه تدریجی Parse کنه و Server لازم نیست Array کامل در RAM بسازه. قرارداد خطا، پایان Stream و Content-Type باید مشخص باشه.
+> NDJSON هر رکورد رو در یک خط JSON مستقل ارسال می‌کنه و برای پردازش تدریجی dataset حجیم مناسبه. برخلاف آرایه JSON کامل، Consumer می‌تونه هر خط رو قبل از پایان کل Response بخونه و پردازش کنه. با Stream و Backpressure حافظه Server و Client رو محدود نگه می‌دارم. قرارداد خطا و قطع شدن Stream باید مشخص باشه چون پاسخ ممکنه بعد از ارسال بعضی رکوردها Fail بشه.
 
 **Example** برای Export میلیون رکورد، Cursor دیتابیس هر Batch رو به NDJSON منتقل می‌کنه و Writer با Backpressure خروجی می‌ده.
 
@@ -621,7 +621,7 @@ async function download(file, res) {
 
 با داده دارای Circular Reference ناخواسته چه کنیم؟
 
-> JSON عادی Circular Reference را Serialize نمی‌کنه. برای API بهتره Cycle رو با DTO یا Projection صریح حذف و Contract خروجی رو مشخص کنم؛ Serializer با placeholder یا reference IDs فقط وقتی Client اون Format رو می‌شناسه مفیده.
+> اگر Object Graph دارای Reference حلقوی باشه، JSON.stringify معمولاً خطای Circular Structure می‌ده. این وضعیت در Entityهای ORM با Relation دوطرفه رایجه. به جای ارسال مستقیم Domain Entity، DTO مشخص با فیلدهای لازم تعریف می‌کنم و Relation رو در صورت نیاز با ID نمایش می‌دم. حذف تصادفی فیلدها با Replacer عمومی می‌تونه قرارداد API رو مبهم کنه.
 
 **Example** Order.customer.orders دوباره به Order اشاره می‌کنه. در Response فقط customerId و فیلدهای لازم را Map می‌کنم تا Loop و Data Exposure ایجاد نشه.
 
@@ -631,7 +631,7 @@ async function download(file, res) {
 
 چطور اثر کاهش Payload را اندازه بگیریم؟
 
-> بهبود Payload رو با تعداد Bytes خام و فشرده، Serialization CPU، TTFB، زمان انتقال و Parse Client اندازه می‌گیرم. کاهش حجم ممکنه هزینه CPU Compression رو بالا ببره و نتیجه باید روی Endpoint واقعی سنجیده بشه.
+> بهبود Payload رو فقط با حجم قبل و بعد نمی‌سنجم. اندازه Uncompressed و Transferred، CPU Serialization، Network Time، p95 سمت Client و Error Rate رو برای یک Workload نماینده بررسی می‌کنم. اگر فیلد کم شده ولی Client مجبور به Requestهای بیشتر بشه، هزینه End-to-End ممکنه ثابت بمونه یا افزایش پیدا کنه. انتخاب DTO باید متناسب با Use Case مصرف‌کننده باشه.
 
 **Example** پس از حذف Fieldهای اضافه، Payload لیست از ۵۰۰KB به ۸۰KB می‌رسه؛ p95 API، bytes on wire و زمان Render Client رو مقایسه می‌کنم.
 
@@ -641,7 +641,7 @@ async function download(file, res) {
 
 چرا از اتصال TCP دوباره استفاده می‌کنیم؟
 
-> Reuse کردن Connection هزینه TCP handshake و در HTTPS هزینه TLS Setup رو برای Requestهای متوالی کاهش می‌ده. Connection Pool تعداد Socketهای فعال رو مدیریت می‌کنه. Keep-alive و Timeout سمت Client و Server باید متناسب باشن.
+> هر بار ایجاد Connection جدید ممکنه DNS، TCP Handshake و TLS Negotiation داشته باشه. با Connection Reuse یا Keep-Alive، درخواست‌های بعدی می‌تونن روی اتصال موجود ارسال بشن و Latency و هزینه CPU کمتر بشه. Agent یا Client Pool رو در Lifecycle سرویس Reuse می‌کنم و حداکثر Socket، Idle Timeout و Deadline رو مطابق ظرفیت Dependency تنظیم می‌کنم.
 
 **Example** PaymentClient به API بانک چند درخواست در دقیقه می‌فرسته. Client/Agent مشترک نگه می‌دارم تا برای هر درخواست Connection جدید ساخته نشه.
 
@@ -651,7 +651,7 @@ async function download(file, res) {
 
 چطور تعداد Socket خروجی برای هر Origin را محدود کنیم؟
 
-> در Node HTTP Agent می‌تونم maxSockets و maxTotalSockets رو طبق Workload تنظیم کنم. برای fetch مبتنی بر Undici، Dispatcher/Pool و connection limits مناسب استفاده می‌شه. Queue Wait و Timeout جدا می‌سنجم تا تعداد Socket بیش از ظرفیت مقصد نشه.
+> در HTTP Client می‌تونم تعداد Connectionهای همزمان به یک Origin رو با Pool یا Agent محدود کنم. در Node HTTP Agent گزینه maxSockets برای هر Origin هست و maxTotalSockets محدودیت کلی ایجاد می‌کنه. اگر تعداد درخواست‌ها از ظرفیت Connection بیشتر بشه، بخشی از اون‌ها منتظر می‌مونن. پس علاوه بر Socket Count، Queue Wait و Deadline رو هم کنترل می‌کنم تا Downstream زیر فشار از کار نیفته.
 
 **Example** Payment Service فقط ۲۰ اتصال مجاز به Provider داره؛ Pool رو محدود می‌کنم و درخواست اضافه با Deadline یا Queue کنترل‌شده منتظر می‌مونه.
 
@@ -673,7 +673,7 @@ const agent = new Agent({
 
 چرا یک Socket Keep-Alive ممکن است دیگر معتبر نباشد؟
 
-> Connection idle ممکنه توسط Server، Proxy یا Load Balancer بسته شده باشه، درحالی‌که Client هنوز اون Socket رو برای Reuse مناسب فرض کرده. Race هنگام بسته شدن ممکنه ECONNRESET ایجاد کنه. Keep-alive Timeoutها و Retry امن را هماهنگ می‌کنم.
+> یک Keep-Alive Socket ممکنه از دید Client هنوز قابل استفاده باشه ولی Load Balancer یا Server طرف مقابل به خاطر Idle Timeout اون رو بسته باشه. تلاش برای استفاده مجدد از چنین اتصالی گاهی به ECONNRESET منجر می‌شه. Idle Timeout دو سمت و Connection Pool رو بررسی می‌کنم و Retry رو فقط برای عملیات امن یا دارای Idempotency و داخل Deadline انجام می‌دم.
 
 **Example** اگر Provider بعد ۵ ثانیه Idle ارتباط رو می‌بنده، Idle Timeout Client و Pool رو تنظیم می‌کنم و فقط Request قابل Retry با Idempotency مجاز رو دوباره می‌فرستم.
 
@@ -683,7 +683,7 @@ const agent = new Agent({
 
 چرا بدنه پاسخ HTTP را کامل بخوانیم یا لغو کنیم؟
 
-> در HTTP Client اگر Response Body مصرف یا لغو نشه، ممکنه Connection تا زمان Cleanup آزاد نشه و Pool Saturate بشه. برای پاسخ موردنیاز Body رو کامل consume یا Stream می‌کنم و در حالت Skip به شکل مناسب cancel/destroy انجام می‌دم.
+> در HTTP Client اگر Body پاسخ رو کامل نخونم یا به شکل مناسب Cancel نکنم، Connection ممکنه برای Reuse آماده نشه و Resourceهای Pool اشغال بمونن. در مسیر success و error مشخص می‌کنم Body مصرف می‌شه یا Abort/Destroy مناسب انجام می‌دم. مخصوصاً Fetchهای پرتعداد با پاسخ بزرگ اگر Cleanup نداشته باشن ممکنه Pool Saturation و حافظه بالا ایجاد کنن.
 
 **Example** در fetch اگر status ناموفق بود، body رو با response.body?.cancel() یا خواندن محدود Error Body مدیریت می‌کنم تا منابع شبکه معطل نمونن.
 
@@ -693,7 +693,7 @@ const agent = new Agent({
 
 تفاوت Connection Timeout و Deadline کل درخواست چیست؟
 
-> Connect Timeout زمان بازشدن Connection (بسته به Client شامل مراحل مشخص) رو محدود می‌کنه. Total Deadline کل زمان منطقی درخواست شامل Wait، Handshake، ارسال و دریافت Body رو پوشش می‌ده. برای Retry هم از همون Budget کلی استفاده می‌کنم.
+> Connect Timeout سقف زمان برقراری Connection رو کنترل می‌کنه ولی Total Deadline باید کل Operation، از Pool Wait و DNS تا دریافت Response رو پوشش بده. اگر فقط Connect Timeout داشته باشم، یک Server که اتصال رو می‌پذیره اما جواب نمی‌ده ممکنه همچنان Request رو معطل کنه. Deadline کلی رو به Dependencyهای داخلی منتقل و در صورت پشتیبانی با AbortSignal عملیات رو لغو می‌کنم.
 
 **Example** Checkout 800ms Budget برای بانک داره؛ Connect ممکنه 100ms و Total 800ms باشه. اگر یه Attempt 600ms گرفت، Retry نباید Budget کلی رو رد کنه.
 
@@ -703,7 +703,7 @@ const agent = new Agent({
 
 در Connection Pool ابتدا کدام Metric را بررسی کنیم؟
 
-> برای Bottleneck دیتابیس اول Acquisition Wait و تعداد Connection Active/Idle/Pending رو کنار زمان واقعی Query و Transaction بررسی می‌کنم. Pool Wait زیاد می‌تونه نشانه Connection Leak، Query کند، Transaction طولانی یا Pool/DB محدود باشه.
+> وقتی API کند شده و Trace زمان DB بالایی نشون می‌ده، قبل از تغییر Query زمان انتظار دریافت Connection از Pool رو از Query Execution Time جدا می‌کنم. Pool Wait، Active/Idle Connection و طول Transactionها می‌گن آیا ظرفیت Connection در اشغاله یا SQL واقعاً کند اجرا می‌شه. افزایش Pool بدون بررسی ظرفیت Database می‌تونه تعداد Queryهای رقابتی و Lock Wait رو بیشتر کنه.
 
 **Example** در PostgreSQL Query p95=20ms ولی انتظار Pool=600ms هست. Long Transactionها و Client release رو بررسی می‌کنم قبل از افزایش max pool.
 
@@ -715,7 +715,7 @@ const agent = new Agent({
 
 چطور Connection آزاد نشده را پیدا کنیم؟
 
-> در Node Clientهای Borrowشده باید در finally به Pool برگردن. برای Leak، تعداد acquisition و release، pending wait، State اتصال در DB و Trace مسیر خطا رو بررسی می‌کنم.
+> Connection Leak وقتی اتفاق می‌افته که Client از Pool گرفته بشه ولی در همه مسیرها Release نشه. روند Active Connection، Idle Transaction، انتظار Acquire و Stack یا Trace مسیر دریافت Client رو بررسی می‌کنم. در کد getConnection رو با try/finally جفت می‌کنم تا Exception هم باعث باقی موندن Resource نشه. در TypeORM همین نکته برای QueryRunner.release مهمه.
 
 **Example** مسیر exception قبل client.release باعث اشغال Connection می‌شه. با try/finally و تست Failure، بعد از هر Request تعداد اتصال‌های فعال به سطح قبلی برمی‌گرده.
 
@@ -737,7 +737,7 @@ async function loadOrder(pool, id) {
 
 چرا تراکنش بیکار می‌تواند Throughput را کم کند؟
 
-> Transaction Idle ممکنه Lockها یا Snapshot قدیمی رو نگه داره، Connection Pool رو اشغال و در PostgreSQL Vacuum Cleanup رو مختل کنه. Transaction Boundary رو کوتاه و I/O خارجی رو خارج Transaction نگه می‌دارم.
+> Transaction باز حتی وقتی Query فعالی نداره ممکنه Connection و Lock نگه داره و در PostgreSQL بسته به وضعیت Transaction و Snapshot، مانع Cleanup بعضی نسخه‌های قدیمی داده بشه. از Sessionهای idle in transaction و Lock Wait مانیتور می‌گیرم. عملیات شبکه مثل تماس بانک رو خارج Transaction طولانی طراحی می‌کنم و Transaction رو فقط به تغییرات DB لازم محدود نگه می‌دارم.
 
 **Example** بعد از BEGIN برای سفارش منتظر API بانک می‌مونیم و Connection برای چند ثانیه اشغال می‌شه. الگوی Saga/Outbox رو برای مراحل خارجی جدا بررسی می‌کنم.
 
@@ -747,7 +747,7 @@ async function loadOrder(pool, id) {
 
 آیا کم کردن Queryهای هم‌زمان ممکن است سرعت را افزایش دهد؟
 
-> وقتی Concurrent Query از ظرفیت CPU/I/O/Lock دیتابیس بیشتر بشه، زمان انتظار و Context Switching افزایش پیدا می‌کنه و Throughput ممکنه افت کنه. محدود کردن Concurrency باعث کاهش Queue داخل DB و بهبود Tail می‌شه. باید با Benchmark اندازه مناسب پیدا کنیم.
+> Concurrency بیشتر تا وقتی Resource ظرفیت داشته باشه Throughput رو افزایش می‌ده. بعد از Saturation، Queryهای بیشتر برای CPU، Lock، Disk و Connection رقابت می‌کنن و زمان انتظار افزایش پیدا می‌کنه. با محدود کردن In-flight Queryها ممکنه p99 کمتر و Throughput مفید بیشتر بشه. اندازه کار همزمان و Pool رو با Load Test روی Database واقعی تنظیم می‌کنم.
 
 **Example** ImportWorker با ۲۰۰ Query همزمان p99 بالا و TPS کمتر داره؛ با ۲۰ Query همزمان زیر بار واقعی Throughput پایدارتر می‌شه.
 
@@ -757,7 +757,7 @@ async function loadOrder(pool, id) {
 
 چطور مشکل N+1 را از SQL کند تشخیص دهیم؟
 
-> N+1 یعنی به ازای هر Record اصلی Query اضافه اجرا می‌شه، پس Query Count با تعداد Record رشد می‌کنه. Slow SQL یک یا چند Query منفرد با Execution Time بالا هست. با Trace Query count و SQL timing و EXPLAIN مشکل رو جدا می‌کنم.
+> N+1 معمولاً یعنی برای گرفتن یک لیست یک Query اجرا کنم و بعد برای هر Record یک Query جدا بزنم. ممکنه همه Queryها سریع باشن ولی تعداد Round Trip زیاد Latency و بار DB رو بالا می‌بره. در Trace، تعداد Query به ازای Request و طول هر Query رو می‌بینم. برای N+1 از JOIN یا Batch Loading مناسب و برای SQL کند از EXPLAIN ANALYZE و Index/Query Optimization کمک می‌گیرم.
 
 **Example** لیست ۱۰۰ Order باعث ۱۰۱ Query customer می‌شه؛ از Join/Batch loading مناسب استفاده می‌کنم. اگر یک Query Join کند بود Index و Plan رو بررسی می‌کنم.
 
@@ -767,7 +767,7 @@ async function loadOrder(pool, id) {
 
 چرا تمام فایل ورودی را یک‌جا در حافظه نخوانیم؟
 
-> بارگذاری کل ورودی بزرگ Memory و GC Pressure ایجاد می‌کنه و قبل پردازش Latency رو بالا می‌بره. با Cursor، Stream و Batch محدود، مصرف حافظه متناسب با اندازه Batch و Backpressure کنترل می‌شه. Failure/Resume هم ساده‌تر قابل طراحی هست.
+> اگر برای Import فایل تمام داده رو وارد Array کنم، مصرف RAM با اندازه فایل رشد می‌کنه و GC Pressure بالا می‌ره. داده رو با Stream یا Cursor می‌خونم و در Batchهای محدود پردازش می‌کنم تا حافظه و تعداد عملیات همزمان مشخص بمونه. Checkpoint و Idempotency لازمه تا در صورت Failure از نقطه معتبر ادامه بدم. برای Backpressure سرعت Producer با ظرفیت DB تنظیم می‌شه.
 
 **Example** CSV یک میلیون سطری رو Stream می‌کنم و Batchهای محدود برای Validation و Insert می‌سازم، نه اینکه readFile و split کل فایل انجام بدم.
 
@@ -791,7 +791,7 @@ async function importRows(source, repository, batchSize = 500) {
 
 چطور Batch Size را انتخاب کنیم؟
 
-> Batch Size یک Trade-off بین Round-trip/Transaction overhead، RAM، Lock Duration و DB توان پردازشه. اندازه‌های مختلف رو روی داده واقعی Benchmark می‌کنم و سقف Payload و Timeout رو هم در نظر می‌گیرم.
+> Batch Size مناسب به اندازه رکورد، هزینه Round Trip، ظرفیت RAM، محدودیت Parameter و طول Lock/Transaction بستگی داره. اندازه خیلی کوچک Query و Commitهای زیادی ایجاد می‌کنه و خیلی بزرگ می‌تونه Memory و Lock Wait رو بالا ببره. چند اندازه نماینده رو در Load Test مقایسه می‌کنم و بر اساس Throughput پایدار، p99 و مصرف منابع انتخاب می‌کنم.
 
 **Example** برای Import سفارش ۱۰۰، ۵۰۰ و ۱۰۰۰ سطر رو تست می‌کنم. اگر ۱۰۰۰ سطر زمان Lock یا Retry Failure را زیاد کرد، Batch کوچک‌تر مناسب‌تره.
 
@@ -801,7 +801,7 @@ async function importRows(source, repository, batchSize = 500) {
 
 چرا برای هر رکورد یک تراکنش جدا نگیریم؟
 
-> هر Transaction هزینه Begin/Commit، Logging و Round-trip داره. ثبت هر رکورد در Transaction جدا برای حجم زیاد Throughput رو کم می‌کنه. Batch Transaction می‌تونه کاراتر باشه، ولی نباید اونقدر بزرگ بشه که Lock طولانی و Rollback حجیم ایجاد کنه.
+> Transaction جدا برای هر رکورد باعث زیاد شدن Round Trip و Commit overhead می‌شه و ممکنه زمان Import بسیار بالا بره. اگر Rule تجاری اجازه بده، رکوردهای یک Batch محدود رو در یک Transaction ثبت می‌کنم تا عملیات Set-based و تعداد Commit کمتر بشه. Scope Transaction نباید بیش از حد بزرگ باشه؛ Recovery، Lock Duration و رفتار رکورد خراب رو مشخص می‌کنم.
 
 **Example** ۱۰هزار رکورد رو با Batchهای ۵۰۰تایی Insert می‌کنم و هر Batch رو Commit می‌زنم. خطا و Resume رو در سطح Batch ثبت می‌کنم.
 
@@ -811,7 +811,7 @@ async function importRows(source, repository, batchSize = 500) {
 
 چطور پردازش دسته‌ای را بعد از شکست ادامه دهیم؟
 
-> برای Resume باید Checkpoint پایدار، شناسه/Sequence مشخص و عملیات Idempotent داشته باشم. Checkpoint بعد از Commit اثر تجاری ثبت می‌شه یا با همون Transaction هماهنگ می‌شه تا Retry سطر تکراری نسازه.
+> در پردازش Batch به جای نگه داشتن Progress فقط در RAM، Checkpoint یا شناسه آخرین رکورد موفق رو به شکل معتبر ذخیره می‌کنم. در Restart از همان نقطه ادامه می‌دم و عملیات مقصد رو تا حد امکان Idempotent طراحی می‌کنم چون ممکنه آخرین Batch Commit شده ولی Checkpoint ثبت نشده باشه. وقتی داده و Checkpoint در DB یکسان هستن، ثبت اتمیکشون احتمال اختلاف رو کمتر می‌کنه.
 
 **Example** ImportJob آخرین cursor یا batchId پردازش‌شده رو ذخیره می‌کنه. بعد از Restart از همون نقطه ادامه و با Unique Constraint موارد تکراری رو کنترل می‌کنم.
 
@@ -821,7 +821,7 @@ async function importRows(source, repository, batchSize = 500) {
 
 چطور رکوردهای نامعتبر داخل یک Batch را جدا کنیم؟
 
-> رکورد مشکل‌دار رو با شماره سطر، Error Code و ریشه خطا ثبت می‌کنم. برای داده‌ای که Atomicity کلی نیاز نداره، رکورد نامعتبر را جدا و موارد سالم رو Batch Persist می‌کنم. خطای Infrastructure رو با خرابی داده قاطی نمی‌کنم.
+> وجود یک رکورد خراب در Import نباید بدون Policy مشخص باعث Retry بی‌پایان کل فایل بشه. Validation اولیه، وضعیت هر Batch و خطای رکورد رو ثبت می‌کنم. بسته به نیاز اتمیک بودن، Batch کامل Rollback و بعد با اندازه کوچک‌تر بررسی می‌شه یا رکورد معیوب به مسیر Quarantine می‌ره. موفقیت جزئی و تعداد رکورد ردشده باید برای کاربر و عملیات قابل مشاهده باشه.
 
 **Example** اگر CSV شامل چند Email نامعتبره، اون سطرها در Validation Report می‌رن و بقیه ثبت می‌شن. قطع DB باعث Retry تمام Batch قابل بازیابی می‌شه.
 
@@ -831,7 +831,7 @@ async function importRows(source, repository, batchSize = 500) {
 
 Latency ایدئال اجرای سری چند عملیات چقدر است؟
 
-> وقتی چند عملیات مستقل به شکل ترتیبی اجرا بشن، Latency ایده‌آل تقریباً مجموع مدت اون‌هاست، به علاوه Overhead و Queueing. اگر Dependency بین مرحله‌ها وجود داشته باشه Serial Execution لازم می‌شه.
+> اگر Taskهای یک Operation کاملاً Serial اجرا بشن، زمان ایده‌آل مسیر تقریباً مجموع Latency تک‌تک اون‌هاست. قبل از Parallel کردن بررسی می‌کنم آیا Task دوم واقعاً به نتیجه اول وابسته‌ست یا فقط به خاطر نحوه کدنویسی پشت سرش اجرا می‌شه. Trace و Dependency Graph کمک می‌کنن بخش‌های قابل موازی‌سازی رو پیدا کنم، سپس ظرفیت Dependencyها و Failure Handling رو در نظر می‌گیرم.
 
 **Example** اگر getProfile=100ms و getOrders=200ms و getAlerts=50ms باشن، سه await ترتیبی حدود 350ms زمان می‌برن.
 
@@ -841,7 +841,7 @@ Latency ایدئال اجرای سری چند عملیات چقدر است؟
 
 Latency ایدئال اجرای موازی چند عملیات چقدر است؟
 
-> برای عملیات مستقل Concurrent، Latency ایده‌آل تقریباً زمان کندترین Operation به اضافه Overhead هست. این کاهش زمانی زمانی برقرار می‌مونه که Pool، شبکه و DB Saturate نشن و کارها Dependency نداشته باشن.
+> اگر چند Request مستقل بدون محدودیت Resource همزمان اجرا بشن، زمان ایده‌آل پایان اون‌ها تقریباً برابر کندترین Task به علاوه سربار Coordination هست. Promise.all برای عملیات مستقل I/O مناسبه، اما با Reject شدن یکی از Promiseها الزاماً بقیه Cancel نمی‌شن. برای Fan-out زیاد، Concurrency Limit و Deadline در نظر می‌گیرم تا سریع‌تر شدن یک Request به Saturation کل سیستم منجر نشه.
 
 **Example** همون سه API با Promise.all حدود 200ms طول می‌کشن، به شرطی که همزمانی ظرفیت مقصد رو پر نکنه.
 
@@ -860,7 +860,7 @@ async function dashboard(id, profileApi, ordersApi, alertsApi) {
 
 چرا Fan-out ممکن است صدک‌های بالای Latency را افزایش دهد؟
 
-> Fan-out زیاد احتمال مواجهه با Dependency کند را افزایش می‌ده، چون پاسخ کلی منتظر کندترین Call می‌مونه. علاوه بر این Concurrency زیاد می‌تونه Queueing مشترک و Retry Amplification بسازه. Timeout Budget و تعداد Branchها رو کنترل می‌کنم.
+> وقتی یک Request به چند Dependency همزمان وابسته باشه، پاسخ نهایی اغلب باید منتظر کندترین اون‌ها بمونه. با افزایش تعداد Callها احتمال برخورد با یک پاسخ کندتر بیشتر می‌شه و Tail Latency می‌تونه بالا بره. در کنار محدود کردن Fan-out، بررسی می‌کنم کدوم داده‌ها اختیاری هستن، امکان Batch یا Cache وجود داره و کجا Timeout یا Fallback منطقیه.
 
 **Example** Dashboard با ۲۰ API مستقل احتمال Tail Latency بالاتری نسبت به ۳ API داره. بخش غیرحیاتی رو Optional/Deferred و تعداد Callها رو کم می‌کنم.
 
@@ -870,7 +870,7 @@ async function dashboard(id, profileApi, ordersApi, alertsApi) {
 
 Critical Path چیست؟
 
-> Critical Path طولانی‌ترین مسیر Dependencyهای لازم برای تکمیل یک Operation هست. بهینه‌سازی Task خارج اون مسیر تا وقتی زمان کل رو تعیین نمی‌کنه، Latency کلی رو کم نمی‌کنه. Trace Spanها و Dependency Graph کمک می‌کنن مسیر رو پیدا کنم.
+> Critical Path طولانی‌ترین زنجیره از کارهای وابسته‌ایه که پایان Operation رو تعیین می‌کنه. اگر چند کار موازی دارم و فقط یکی کندتره، سریع‌تر کردن شاخه دیگر الزاماً زمان نهایی رو کاهش نمی‌ده. با Distributed Trace مسیر وابستگی Callها رو پیدا می‌کنم و اول زمان Wait یا Service Time روی Critical Path رو هدف می‌گیرم.
 
 **Example** در Checkout، قیمت و موجودی موازی ولی Payment به هر دو وابسته‌ست. زمان کل تقریباً max(price,stock)+payment هست.
 
@@ -880,7 +880,7 @@ Critical Path چیست؟
 
 چه زمانی ارسال درخواست اضافه به Replica کمک می‌کند؟
 
-> Hedged Request یعنی بعد از آستانه تأخیر، درخواست Read مشابه به Replica دیگری بفرستم و اولین نتیجه معتبر رو بگیرم. Tail Latency می‌تونه کاهش پیدا کنه ولی بار افزایش می‌یابه، پس فقط برای عملیات امن/Idempotent، Budget مشخص و Cancellation مناسب کاربرد داره.
+> Hedged Request یعنی وقتی یک Read بیشتر از Threshold مشخص طول کشید، همان درخواست رو به Replica دیگری هم ارسال کنم و اولین پاسخ معتبر رو استفاده کنم. این روش ممکنه Tail Latency رو کم کنه ولی بار اضافی روی Dependency ایجاد می‌کنه. فقط برای عملیات امن یا کاملاً Idempotent و با Budget، Deadline و Cancellation مناسب به کار می‌برم. Consistency پاسخ Replicaها هم باید با نیاز محصول سازگار باشه.
 
 **Example** برای Search Read کند پس از p95 Probe به Replica دیگر ارسال می‌کنم؛ بازنده رو در صورت پشتیبانی Cancel می‌کنم. برای Charge Payment بدون تضمین Idempotency استفاده نمی‌کنم.
 
@@ -890,7 +890,7 @@ Critical Path چیست؟
 
 Open Workload Model در تست بار چیست؟
 
-> در Open Workload Model ورود Requestها با نرخ زمانی مستقل از زمان پاسخ سیستم تعریف می‌شه. در Closed Workload تعداد کاربر ثابت معمولاً بعد از پایان Request بعدی رو شروع می‌کنن. برای مدل کردن RPS واقعی زیر Overload، Open Model اغلب مفیده.
+> در Open Workload Model نرخ شروع درخواست‌ها مستقل از سرعت پاسخ سرور تعیین می‌شه. اگر سرویس کند بشه، بار ورودی همچنان سعی می‌کنه با نرخ هدف وارد بشه و Queue و Overload دیده می‌شن. در Closed Model تعداد Userهای فعال مشخصه و هر User معمولاً بعد از پایان درخواست قبلی دوباره درخواست می‌ده. برای سرویس با RPS ورودی ثابت، Open Model نماینده بهتریه و Dropped Iteration رو هم گزارش می‌کنم.
 
 **Example** در k6 از constant-arrival-rate برای ۱۰۰۰ RPS استفاده می‌کنم تا اگر API کند شد نرخ ورودی به شکل مصنوعی کم نشه؛ Dropped Iteration را هم بررسی می‌کنم.
 
@@ -902,7 +902,7 @@ Open Workload Model در تست بار چیست؟
 
 Coordinated Omission چیست؟
 
-> Coordinated Omission وقتی رخ می‌ده که Load Generator در زمان Stall منتظر پاسخ می‌مونه و Requestهایی که باید در بازه Stall شروع می‌شدن اندازه‌گیری نمی‌شن. نتیجه می‌تونه Tail Latency کمتر از تجربه واقعی نشان بده. از Arrival Rate مستقل یا Corrected Histogram مناسب استفاده می‌کنم.
+> Coordinated Omission وقتی پیش میاد که Load Generator به خاطر کندی سیستم، Requestهای مورد انتظار در اون بازه رو شروع یا اندازه‌گیری نمی‌کنه. مثلاً اگر بعد از هر Response درخواست بعدی رو بفرسته، هنگام Stall تعداد نمونه‌هایی که باید وارد صف می‌شدن از دست می‌رن و p99 ممکنه بهتر از واقعیت به نظر برسه. از Arrival Rate مستقل و ثبت Dropped Iteration برای آشکار شدن چنین وضعیتی کمک می‌گیرم.
 
 **Example** اگر سرور ۱ ثانیه Freeze شه و Generator فقط یک Request ثبت کنه، ۹۹ عملیات بالقوه معطل نادیده گرفته می‌شن. مدل ورود مستقل این مشکل رو بهتر آشکار می‌کنه.
 
@@ -914,7 +914,7 @@ Coordinated Omission چیست؟
 
 چرا مرحله Warm-up را در تست عملکرد می‌گذاریم؟
 
-> Warm-up کمک می‌کنه JIT Compilation، Cache، Connection Pool و Lazy Initialization به وضعیت نماینده برسن. نتایج Warm-up رو جدا از Steady-state گزارش می‌کنم و Cold Start رو هم اگر برای محصول مهمه مستقل اندازه می‌گیرم.
+> Node.js هنگام شروع کار ممکنه هزینه JIT Compilation، ایجاد Connection، Cache Miss و Initialization اولیه داشته باشه. با Warm-up قبل از اندازه‌گیری Steady-state اجازه می‌دم سیستم به وضعیت نماینده برسه. اگر Cold Start خودش سناریوی مهم محصوله، اون رو جدا اندازه می‌گیرم. شرایط Warm-up، Dataset و مدت Test باید در مقایسه نسخه‌ها ثابت بمونه.
 
 **Example** قبل Load Test نود یک بازه چند دقیقه Workload ثابت اجرا می‌کنم تا Connectionها و Cache گرم بشن، سپس Metricهای اصلی رو ثبت می‌کنم.
 
@@ -924,7 +924,7 @@ Coordinated Omission چیست؟
 
 چرا توزیع نامتوازن واقعی داده‌ها را در تست شبیه‌سازی کنیم؟
 
-> داده واقعی معمولاً Skew داره و دسترسی‌ها یکنواخت نیستن. Hot Key، Tenant بزرگ و Queryهای متنوع می‌تونن Cache Hit، Lock و DB Plan رو تغییر بدن. Dataset و توزیع بار نماینده انتخاب می‌کنم.
+> در Production درخواست‌ها معمولاً یکنواخت بین تمام داده‌ها توزیع نمی‌شن. تعداد کمی Product یا Tenant ممکنه بیشتر ترافیک رو داشته باشن و باعث Hot Key، Redis Cache Hit متفاوت یا Lock Contention بشن. برای Load Test از Dataset نماینده و توزیع مشابه رفتار واقعی استفاده می‌کنم. در مقایسه Cache و Index می‌سنجم نتیجه فقط محصول توزیع Random مصنوعی نباشه.
 
 **Example** اگر ۵٪ کالاها ۸۰٪ Readها رو دارن، Load Test کاملاً Random hit ratio و contention واقعی Redis/DB رو بازنمایی نمی‌کنه.
 
@@ -934,7 +934,7 @@ Coordinated Omission چیست؟
 
 چطور گلوگاه مولد بار را تشخیص دهیم؟
 
-> Generator خودش ممکنه CPU، Network، Socket یا Virtual User Limit رو Saturate کنه. اگر Throughput کمتر از هدفه ولی Server منابع آزاد داره، Metric Generator، dropped iteration و latency تولید رو بررسی می‌کنم.
+> گاهی Load Generator خودش به سقف CPU، Network، Connection یا تعداد Virtual User می‌رسه. در این حالت ممکنه Throughput هدف ایجاد نشه در حالی که سیستم Backend ظرفیت آزاد داره. Metricهای Client مثل Dropped Iteration، CPU، نرخ ارسال واقعی و Socket Error رو همراه Metric سرور بررسی می‌کنم. در صورت نیاز مولد بار رو از Server جدا یا توزیع‌شده اجرا می‌کنم.
 
 **Example** k6 روی لپ‌تاپ CPU ۱۰۰٪ و dropped iterations داره درحالی‌که API CPU ۴۰٪ هست. Generator توزیع‌شده یا ظرفیت بیشتر استفاده می‌کنم.
 
@@ -944,7 +944,7 @@ Coordinated Omission چیست؟
 
 حداکثر Throughput ناشی از ظرفیت CPU را چطور حساب کنیم؟
 
-> برای Workload CPU-bound، سقف تقریبی Throughput از CPU Capacity قابل استفاده تقسیم بر CPU Time هر عملیات به دست میاد. این یک برآورد ایده‌آله و GC، Scheduler، I/O و Quota می‌تونن ظرفیت قابل قبول رو کاهش بدن.
+> برای کار CPU-bound می‌تونم سقف ایده‌آل Throughput رو از ظرفیت CPU قابل استفاده تقسیم بر CPU Time هر Request برآورد کنم. مثلاً یک Core حدود یک ثانیه CPU در هر ثانیه داره، پس Requestی با ۵ms CPU حداکثر نظری حدود ۲۰۰RPS می‌ده. در اجرا GC، Scheduling، Shared Resource و SLO ظرفیت واقعی رو تغییر می‌دن. با Load Test نقطه امن پایین‌تر از سقف نظری رو تعیین می‌کنم.
 
 **Example** اگر هر Request حدود ۵ms CPU و یک Core کامل داشته باشم، سقف ایده‌آل ۲۰۰ Request/s هست. زیر SLO و Headroom عملی کمتر تعیین می‌کنم.
 
@@ -954,7 +954,7 @@ Coordinated Omission چیست؟
 
 چرا Headroom یا ظرفیت ذخیره داشته باشیم؟
 
-> Headroom ظرفیت استفاده‌نشده برای Burst، خرابی Instance، GC، Deploy و تغییر الگوی بار فراهم می‌کنه. نزدیک ۱۰۰٪ Saturation زمان انتظار به سرعت رشد می‌کنه. مقدار مناسب رو با SLO و تست سناریوی از دست رفتن Replica تعیین می‌کنم.
+> Headroom بخشی از ظرفیت رزرو سیستم برای Burst، GC، Rolling Deployment و خرابی Replica هست. اگر همه Podها نزدیک Saturation باشن، از دست رفتن یک Pod بار بقیه رو بیشتر و Queue Wait رو شدیدتر می‌کنه. مقدار Headroom رو بر اساس p99 در بار عادی و سناریوی N-1 Capacity می‌سنجم و HPA رو طوری تنظیم می‌کنم که Scale-up قبل از تمام شدن ظرفیت اتفاق بیفته.
 
 **Example** اگر هر Pod حداکثر ۵۰۰RPS قبل از p99 بد داره، بار هدف رو پایین‌تر می‌ذارم تا در Rolling Deploy یا Spike ظرفیت باقی بمونه.
 
@@ -964,7 +964,7 @@ Coordinated Omission چیست؟
 
 Saturation Knee در نمودار بار چیست؟
 
-> Saturation Knee نقطه‌ایه که با افزایش بار، Latency/Queue شروع به رشد شدید می‌کنه ولی Throughput به همان نسبت زیاد نمی‌شه. این نقطه با Load Test افزایشی و Metricهای CPU/DB/Queue مشخص می‌شه.
+> Saturation Knee نقطه‌ای در نمودار Throughput و Latency هست که با افزایش Offered Load، مقدار Throughput دیگه رشد متناسبی نداره و زمان انتظار سریع افزایش پیدا می‌کنه. معمولاً یکی از منابع مثل CPU، DB Pool یا Broker به سقف رسیده. با Load Test مرحله‌ای این نقطه رو پیدا می‌کنم و ظرفیت عملی سرویس رو با Headroom و SLO قبل از اون تعیین می‌کنم.
 
 **Example** API تا ۸۰۰RPS p95 پایدار داره، اما بالاتر از ۹۰۰RPS Pool Wait چند برابر و TPS تقریباً ثابت می‌شه. ظرفیت هدف رو قبل Knee تنظیم می‌کنم.
 
@@ -976,7 +976,7 @@ Saturation Knee در نمودار بار چیست؟
 
 صف با ظرفیت محدود چه کمکی می‌کند؟
 
-> Bounded Queue حداکثر کار منتظر را محدود می‌کنه تا Overload به رشد حافظه و زمان انتظار نامحدود تبدیل نشه. وقتی ظرفیت پر باشه باید Backpressure یا Reject/Load Shedding کنترل‌شده انجام بدیم و Policy Priority هم مشخص باشه.
+> Bounded Queue یعنی تعداد Jobهایی که می‌تونن داخل صف منتظر بمونن محدود باشه. اگر Producer سریع‌تر از Consumer باشه، صف بدون حد به رشد RAM و Latency نامحدود تبدیل می‌شه. وقتی صف پره، باید Backpressure، Reject کنترل‌شده یا انتقال به صف Durable متناسب با Requirement داشته باشم. Queue Depth، Wait Time و Drop/Reject Rate رو هم مانیتور می‌کنم.
 
 **Example** در Worker Pipeline حداکثر ۲۰۰ Job In-flight/Queued می‌پذیرم و اضافه‌ها Queue Durable یا 429/503 با Retry-After می‌گیرن.
 
@@ -986,7 +986,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چرا Retry ممکن است Overload را بدتر کند؟
 
-> Retry زیر Overload می‌تونه تعداد درخواست‌ها رو چند برابر کنه و Dependency کند رو بیشتر Saturate کنه. Timeout، Deadline، Exponential Backoff با Jitter، Retry Budget و Circuit Breaker کمک می‌کنن. فقط خطای Transient و عملیات قابل Retry رو تکرار می‌کنم.
+> در Overload، Retryهای فوری می‌تونن بار رو چند برابر کنن، چون درخواست قبلی ممکنه هنوز در Dependency در حال اجرا باشه. اگر هر Layer مستقل Retry کنه، تعداد Attemptها به شکل ضربی افزایش پیدا می‌کنه. Retry رو به یک Policy مشخص با Deadline، Backoff، Jitter و Budget محدود می‌کنم. فقط Failure قابل بازیابی و عملیات امن یا Idempotent رو تکرار می‌کنم.
 
 **Example** سه لایه Gateway، Service و SDK هر کدوم سه تلاش داشته باشن، یک درخواست ممکنه ده‌ها تماس پایین‌دستی ایجاد کنه. Retry Policy رو متمرکز می‌کنم.
 
@@ -996,7 +996,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چرا Logging مسیر پرترافیک را کند می‌کند؟
 
-> Logging در Hot Path می‌تونه CPU برای Stringify، Allocation، Formatting و I/O Output مصرف کنه. اگر Transport Blocking یا Buffer نامحدود باشه Latency بالا می‌ره. Structured Logging، Level مناسب و Backpressure برای مسیر ارسال اهمیت داره.
+> Logging در مسیر پرترافیک هزینه Formatting، Serialization، Allocation و انتقال خروجی داره. اگر Transport کند یا Blocking بشه، Log می‌تونه خودش Event Loop Delay یا مصرف RAM ایجاد کنه. Structured Logger با Log Level مناسب و Buffering محدود استفاده می‌کنم و Payloadهای بزرگ رو خلاصه می‌کنم. برای اطمینان، CPU Profile و p99 رو با تنظیمات مشابه Production مقایسه می‌کنم.
 
 **Example** ثبت کامل Response بزرگ در هر Request باعث افزایش JSON serialization و Disk I/O می‌شه. فقط فیلدهای ضروری رو ثبت می‌کنم و CPU Profile قبل/بعد می‌گیرم.
 
@@ -1006,7 +1006,7 @@ Saturation Knee در نمودار بار چیست؟
 
 در لاگ‌های پرتعداد چه فیلدهایی ثبت کنیم؟
 
-> Log پرتعداد باید فیلدهای لازم برای تحلیل مثل Timestamp، level، service، requestId، route template، status و duration داشته باشه. Payload کامل، داده محرمانه یا فیلدهای بزرگ رو حذف/Redact می‌کنم. برای Metric از Cardinality محدود استفاده می‌کنم.
+> برای Trace کردن Request، Log باید فیلدهای معنادار مثل timestamp، level، service، route، status، duration و requestId یا traceId داشته باشه. با Structured Logging امکان فیلتر و ارتباط با Trace بیشتر می‌شه. داده حساس مثل Token و اطلاعات مالی رو Redact می‌کنم و تمام Payload رو برای هر Request ثبت نمی‌کنم. Policy نگه‌داری و سطح Log رو با ارزش تشخیصی هماهنگ می‌کنم.
 
 **Example** در Checkout یک Log پایان Request با durationMs، status و traceId می‌ذارم. جزئیات Failure با Error Code و Stack داخلی در سطح مناسب ثبت می‌شه.
 
@@ -1016,7 +1016,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چه زمانی Sampling لاگ مناسب است؟
 
-> Sampling برای Log/Trace پرتعداد که ارزش تکراری پایین دارن مفیده. Sampling تصادفی یا Tail-based باید متناسب با هدف باشه و Failureهای مهم و Audit Eventهای الزامی رو حفظ کنه. نرخ نمونه رو صریح ثبت می‌کنم.
+> وقتی حجم Log یا Trace بسیار بالاست، Sampling کمک می‌کنه اطلاعات نماینده با هزینه کمتر نگه دارم. برای درخواست‌های موفق پرتکرار می‌تونم درصدی نمونه تصادفی بگیرم؛ برای Traceهای کند و Errorهای مهم Tail Sampling یا قواعد مشخص لازم دارم. Audit Eventهای دارای الزام نگه‌داری مسیر جدا می‌خوان. نرخ Sampling رو هم ثبت می‌کنم تا تحلیل به تعداد واقعی رخدادها اشتباه تعبیر نشه.
 
 **Example** از Request موفق Catalog یک درصد Trace می‌گیرم، اما Errorهای پرداخت و Traceهای Latency بالا طبق Policy حفظ می‌شن.
 
@@ -1026,7 +1026,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چطور اندازه بافر لاگ را محدود کنیم؟
 
-> اگر مقصد Logger کند بشه، Buffer بدون حد می‌تونه RAM رو اشغال کنه. Queue محدود، ارسال Batch، Backpressure و Policy Drop/Blocking بر اساس اهمیت Event تعریف می‌کنم. Drop Count و Queue Lag باید observable باشن.
+> اگر مقصد Log موقتاً از کار بیفته یا کند بشه، Buffer نامحدود می‌تونه به Memory Leak ظاهری و OOM تبدیل بشه. Queue محدود، Batch Sending و Policy مشخص برای Backpressure یا Drop تعریف می‌کنم. اطلاعات حیاتی Audit باید مسیر مطمئن متناسب با الزامات داشته باشه. Metric تعداد پیام Dropشده و Queue Lag کمک می‌کنه Failure مقصد Log قابل شناسایی باشه.
 
 **Example** در Log Pipeline، Debug Log پرتعداد هنگام فشار طبق سیاست Drop می‌شه و Metric شمارش Drop بالا می‌ره. Audit Log مسیر پایدار و Policy جدا داره.
 
@@ -1036,7 +1036,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چطور سربار ابزارهای مانیتورینگ را اندازه بگیریم؟
 
-> Overhead Instrumentation رو با اجرای Workload یکسان با تنظیمات مختلف Telemetry می‌سنجم و CPU، Allocation، Throughput و p99 رو مقایسه می‌کنم. باید Collector و Sampling واقعی مشابه Production باشه. هدف کاهش هزینه با حفظ Visibility لازمه.
+> Telemetry هم بخشی از Workload محسوب می‌شه و ساخت Span، Attribute، Log و Export ممکنه CPU و حافظه مصرف کنه. برای اندازه‌گیری Overhead، یک بار ثابت رو با تنظیمات مختلف Instrumentation و Collector نماینده اجرا می‌کنم. CPU Time، Allocation، Throughput و p99 رو مقایسه می‌کنم. Sampling و Attributeهای لازم رو طوری تنظیم می‌کنم که هزینه کاهش پیدا کنه و اطلاعات Incident ضروری باقی بمونه.
 
 **Example** وقتی Trace همه درخواست‌ها CPU رو ۲۰٪ افزایش می‌ده، نرخ Sampling و Attributeهای بزرگ رو کاهش و نتیجه Incident Visibility رو ارزیابی می‌کنم.
 
@@ -1046,7 +1046,7 @@ Saturation Knee در نمودار بار چیست؟
 
 چطور افت عملکرد ناشی از Release جدید را پیدا کنیم؟
 
-> برای Regression Release، ابتدا زمان آغاز افت و Version/Pod متأثر رو با Deploy Timeline و Metrics تطبیق می‌دم. در Canary یا محیط تست Version قدیم و جدید رو با Workload یکسان مقایسه و Trace/Profile Diff می‌کنم. اگر اثر مهمه Rollback/Flag طبق سازگاری انجام می‌شه.
+> وقتی بعد از Release عملکرد افت می‌کنه، ابتدا Deploy Timeline رو با p99، Error Rate و Version هر Pod تطبیق می‌دم. نسخه قبلی و جدید رو در Canary یا محیط تست با داده و نرخ یکسان مقایسه می‌کنم و Trace، Query Count و CPU Profile رو کنار هم می‌بینم. اگر ریسک کاربر بالاست و Schema سازگاره، Rollback یا Feature Flag می‌تونه اثر Incident رو محدود کنه. بعد علت دقیق رو اصلاح و همان Benchmark رو تکرار می‌کنم.
 
 **Example** بعد از Deploy جدید p99 Checkout دو برابر شده. فقط Podهای Image جدید مشکل دارن و Trace Query Count بالا رو نشان می‌ده؛ تغییر Repository رو بررسی می‌کنم.
 
@@ -1065,7 +1065,7 @@ git bisect reset
 
 چرا تعداد کوئری‌ها را به‌ازای هر Request مقایسه کنیم؟
 
-> Query Count per Request نشون می‌ده Regression از افزایش Round-tripها یا N+1 اومده یا زمان هر Query تغییر کرده. این Metric رو کنار total SQL time، pool wait و Rows scanned می‌سنجم.
+> تعداد Query به ازای Request یک Metric مهم برای پیدا کردن Regressionهای ORM هست. گاهی بعد از افزودن Relation یا Serializer، هر Query هنوز سریع اجرا می‌شه ولی تعدادش از چند Query به ده‌ها Query می‌رسه و بار DB و Latency بالا می‌ره. Query Count رو به تفکیک Route و Version در Trace مقایسه می‌کنم و برای مسیرهای حساس تست بودجه Query تعریف می‌کنم.
 
 **Example** بعد اضافه کردن relation در Serializer تعداد Queryها از ۳ به ۱۰۳ رسیده. با Projection یا Batch Load رابطه رو اصلاح می‌کنم و Metric را دوباره می‌سنجم.
 
@@ -1075,7 +1075,7 @@ git bisect reset
 
 چرا نسخه وابستگی‌ها را بررسی کنیم؟
 
-> Dependency Version می‌تونه الگوریتم، Serialization، Connection Reuse یا Runtime Behavior رو عوض کنه حتی اگر کد Business تغییر نکرده باشه. Diff Lockfile، Release Note و Profile Versionها کمک می‌کنه علت رو مشخص کنم.
+> تغییر Dependency ممکنه حتی بدون تغییر مستقیم Business Logic باعث تغییر رفتار Serialization، ORM Query، Promise Scheduling یا Connection Pool بشه. در Regression بعد از Deploy، Lockfile، Node Version و Release وابستگی‌ها رو بررسی می‌کنم و نسخه قبل و بعد رو با Test قابل تکرار مقایسه می‌کنم. اگر اختلاف از SDK یا Library مشخصی باشه، Fix یا نسخه سازگار رو با شواهد انتخاب می‌کنم.
 
 **Example** بعد Upgrade ORM، Query Plan و eager loading متفاوت شده. نسخه قبلی و جدید رو با Dataset یکسان A/B تست می‌کنم و Fix/Pin کنترل‌شده انجام می‌دم.
 
@@ -1085,7 +1085,7 @@ git bisect reset
 
 چه زمانی Microbenchmark گمراه‌کننده است؟
 
-> Microbenchmark عملکرد یک Operation در شرایط محدود رو اندازه می‌گیره. JIT، GC، Cache Warm-up، Engine Optimization و Dataset مصنوعی ممکنه نتیجه رو متفاوت از Workload واقعی کنن. برای تصمیم Production باید End-to-end Benchmark هم انجام بشه.
+> Microbenchmark برای مقایسه هزینه یک عملیات محدود مفیده، ولی ممکنه رفتار JIT، Warm-up، GC، Input واقعی و I/O سیستم رو نماینده نکنه. تابعی که در Loop مصنوعی سریع‌تره لزوماً p99 یک API واقعی رو بهتر نمی‌کنه. Benchmark رو با Dataset و Pattern استفاده واقعی اجرا می‌کنم و نتیجه رو با Load Test سطح Endpoint تأیید می‌کنم.
 
 **Example** Map در Loop مصنوعی سریع‌تره اما ساخت Map بزرگ برای هر Request شاید در اندازه واقعی هزینه بیشتری داشته باشه؛ با حجم داده واقعی تست می‌کنم.
 
@@ -1095,7 +1095,7 @@ git bisect reset
 
 چطور از تکرار Regression عملکرد جلوگیری کنیم؟
 
-> بعد از رفع Regression، Benchmark یا Test مربوط به علت رو قابل تکرار می‌کنم و Performance Budget روی Metric مناسب در CI/Canary قرار می‌دم. Baseline نسخه و Dataset رو نگه می‌دارم و Variance آزمایش رو در Threshold لحاظ می‌کنم.
+> بعد از رفع Performance Regression، یک Metric یا تست قابل تکرار برای همون Failure تعریف می‌کنم. مثلاً Query Count در مسیر لیست سفارش، p95 در Workload ثابت یا Allocation Rate روی Input حجیم. Threshold رو با Baseline و تغییرپذیری طبیعی محیط تنظیم می‌کنم تا Gate خودش Flaky نشه. در Code Review و Canary هم رفتار Version جدید رو با Budget مقایسه می‌کنم.
 
 **Example** بعد رفع N+1، تست Integration سقف Query Count برای ۱۰۰ Order رو بررسی می‌کنه و Load Test دوره‌ای p95/p99 رو پایش می‌کنه.
 
@@ -1105,7 +1105,7 @@ git bisect reset
 
 پیچیدگی روش ساده Join سفارش‌ها و مشتری‌ها در حافظه چقدر است؟
 
-> اگر برای هر عضو Array اول با find کل Array دوم رو جستجو کنم، برای n و m عضو تقریباً O(n*m) زمان دارم. وقتی اندازه‌ها نزدیک باشه رفتار Quadratic می‌شه و Event Loop CPU زیادی مصرف می‌کنه. برای Join مبتنی بر شناسه از Index یا Map مناسب استفاده می‌کنم.
+> وقتی برای هر Record مجموعه اول با Array.find کل مجموعه دوم رو می‌گردم، در بدترین حالت برای n و m رکورد هزینه O(n*m) ایجاد می‌شه. روی Dataset کوچک شاید مهم نباشه ولی با رشد داده CPU و Event Loop Delay افزایش پیدا می‌کنه. قبل از انتخاب راه‌حل، تعداد عناصر، تکرار Lookup و Memory Budget رو بررسی می‌کنم.
 
 **Example** برای هزار Order و هزار User، orders.map(order => users.find(...)) می‌تونه حدود یک میلیون بررسی انجام بده. ابتدا کاربران رو با id Index می‌کنم.
 
@@ -1115,7 +1115,7 @@ git bisect reset
 
 Map چطور پیچیدگی این Join را بهبود می‌دهد؟
 
-> ساخت Map از مجموعه دوم حدود O(m) هزینه و Lookup معمولاً زیرخطی/نزدیک ثابت داره. با یک Pass روی مجموعه اول مجموع هزینه میانگین به O(n+m) نزدیک می‌شه. باید Key یکتا، Duplicate و هزینه Memory رو در نظر بگیرم.
+> می‌تونم از مجموعه دوم یک Map بر اساس Key بسازم و بعد برای هر رکورد مجموعه اول Lookup انجام بدم. برای پیاده‌سازی رایج Map در V8، Lookup معمولاً هزینه متوسط نزدیک ثابت داره، بنابراین زمان الگوریتم معمولاً از O(n*m) به حدود O(n+m) می‌رسه و O(m) حافظه اضافه مصرف می‌کنه. اگر کلید تکراری یا رابطه one-to-many دارم، مقدار Map باید Collection مربوط به اون Key باشه.
 
 **Example** const userById = new Map(users.map(user => [user.id,user])) و بعد برای هر Order از userById.get(order.userId) استفاده می‌کنم.
 
@@ -1135,7 +1135,7 @@ console.log(result);
 
 هزینه حافظه Map در برابر کاهش زمان چیست؟
 
-> Map برای سریع‌تر کردن Lookup حافظه O(m) و هزینه ساخت Index مصرف می‌کنه. اگر داده کوچک یا فقط یک Lookup لازم باشه Array.find می‌تونه ساده‌تر و ارزان‌تر باشه. انتخاب رو با اندازه داده، تعداد Lookup و Memory Budget می‌سنجم.
+> ساخت Map برای Lookup هزینه حافظه اضافه و زمان اولیه ساخت داره. وقتی یک مجموعه بزرگ رو بارها جست‌وجو می‌کنم، این هزینه با کاهش Loopهای تکراری جبران می‌شه. برای چند عنصر یا فقط یک Lookup، Array.find می‌تونه ساده و کافی باشه. تصمیم رو بر اساس اندازه داده، تعداد Lookup و Memory/CPU Profile انجام می‌دم.
 
 **Example** در یک Batch هزار Order استفاده مکرر از Map مفیده، ولی برای یافتن یک Feature Flag در Array ده‌تایی ساخت Map لازم نیست.
 
@@ -1145,7 +1145,7 @@ console.log(result);
 
 چه زمانی Join را به دیتابیس بسپاریم؟
 
-> وقتی داده‌ها در همان Database هستن و Join/Filter در SQL قابل انجامه، Database از Index و Query Optimizer و اجرای Set-based استفاده می‌کنه و می‌تونه انتقال داده به Node رو کم کنه. برای Cross-source یا Transformation خاص، Application Join رو بر اساس هزینه انتخاب می‌کنم.
+> اگر هر دو مجموعه داده داخل یک Database هستن، SQL Join و Filter معمولاً اجازه می‌ده Query Optimizer از Index و اجرای Set-based استفاده کنه و فقط نتیجه لازم وارد Node بشه. اگر من تمام Tableها رو جدا وارد حافظه Node کنم، علاوه بر CPU هزینه Network و RAM دارم. Query Plan و حجم خروجی رو بررسی می‌کنم؛ برای داده‌های چند منبع مستقل ممکنه Application Join با Batch محدود مناسب‌تر باشه.
 
 **Example** برای لیست Order و Customer از JOIN با Projection لازم استفاده می‌کنم تا هزاران رکورد جدا وارد RAM نشن. Plan رو با EXPLAIN بررسی می‌کنم.
 
@@ -1155,7 +1155,7 @@ console.log(result);
 
 چطور روابط دارای کلید تکراری را در Map حفظ کنیم؟
 
-> Map با یک Value برای هر Key، در صورت Duplicate فقط آخرین مقدار رو حفظ می‌کنه. برای رابطه one-to-many باید Map<Key, Value[]> یا ساختار مناسب داشته باشم تا همه Recordهای مرتبط باقی بمونن. ترتیب و Missing Relationship رو هم طبق Contract مدیریت می‌کنم.
+> Map برای هر Key یک Value نگه می‌داره و set مجدد روی همان Key مقدار قبلی رو جایگزین می‌کنه. اگر رابطه one-to-many دارم، Map رو با Array یا Collection دیگری به‌عنوان مقدار طراحی می‌کنم تا همه رکوردهای مرتبط حفظ بشن. برای رابطه one-to-one هم رفتار Duplicate رو مشخص می‌کنم تا داده ناخواسته از بین نره. در تست، تعداد و ترتیب موردنیاز رکوردها رو بررسی می‌کنم.
 
 **Example** در Group کردن OrderItemها، هر productId ممکنه چند Item داشته باشه. به جای map.set(id,item)، Array مربوط به Key رو append می‌کنم.
 
@@ -1175,7 +1175,7 @@ console.log(itemsByOrder.get(1)); // both items
 
 کدام Payloadها بیشتر از Compression سود می‌برند؟
 
-> Payloadهای متنی تکرارشونده مثل JSON، HTML، CSS و JavaScript معمولاً از Compression سود زیادی می‌برن. فایل‌های از قبل فشرده مثل JPEG، MP4 یا ZIP اغلب Gain کمی دارن و CPU اضافه مصرف می‌کنن. انتخاب با Ratio، حجم و Client Latency سنجیده می‌شه.
+> Payload متنی مثل JSON معمولاً الگوهای تکراری زیادی داره و با gzip یا Brotli حجمش کمتر می‌شه. فایل‌هایی مثل JPEG، MP4 و ZIP قبلاً فشرده شدن و Compression مجدد اغلب سود کمی با هزینه CPU اضافه داره. برای فعال کردن Compression، Accept-Encoding، Content-Type و اندازه Response رو در نظر می‌گیرم و Latency سمت Client رو در کنار CPU سرور اندازه می‌گیرم.
 
 **Example** در API گزارش JSON چند صد KB رو gzip/br طبق Accept-Encoding فشرده می‌کنم، ولی برای دانلود ZIP دوباره Compression فعال نمی‌کنم.
 
@@ -1185,7 +1185,7 @@ console.log(itemsByOrder.get(1)); // both items
 
 چرا برای شروع Compression حداقل اندازه تعیین کنیم؟
 
-> Compression هزینه راه‌اندازی و CPU داره و برای Payloadهای کوچک ممکنه سود شبکه کمتر از سربار باشه. Minimum Threshold بر اساس اندازه Response و Benchmark تعیین می‌کنم و Header/Format قابل فشرده‌سازی رو هم بررسی می‌کنم.
+> هر بار Compression هزینه Initialization و پردازش دیتا داره. برای Responseهای خیلی کوچک ممکنه کاهش حجم به اندازه این هزینه ارزش نداشته باشه. Threshold مناسب رو با Benchmark روی Payloadهای واقعی و Network هدف پیدا می‌کنم. محتوایی که قبلاً فشرده شده یا به دلایل خاص نباید Compress بشه رو هم بر اساس Policy کنار می‌ذارم.
 
 **Example** برای JSONهای چند صد Byte، Compression ممکنه تغییر چشمگیری نداشته باشه. برای پاسخ‌های بزرگ‌تر از Threshold مناسب فعالش می‌کنم و p95 را مقایسه می‌کنم.
 
@@ -1195,7 +1195,7 @@ console.log(itemsByOrder.get(1)); // both items
 
 فایل‌های Static را کجا می‌توان فشرده کرد؟
 
-> Static Asset تغییرناپذیر رو می‌شه در Build یا CDN/Reverse Proxy از قبل با gzip و Brotli فشرده کرد تا هزینه CPU برای هر Request تکرار نشه. Cache-Control و Content-Encoding باید با محتوای واقعی و Client سازگار باشن.
+> برای Static Asset با Content Hash می‌شه در Build نسخه‌های gzip و Brotli تولید کرد و CDN یا Reverse Proxy بر اساس Accept-Encoding نسخه مناسب رو تحویل بده. به این ترتیب CPU برای فشرده کردن هر Request تکرار نمی‌شه و Cache می‌تونه اثر بیشتری داشته باشه. Content-Encoding، Vary، Cache-Control و نسخه فایل باید با هم سازگار باشن.
 
 **Example** Bundle frontend با Hash Content در CI نسخه .br و .gz تولید می‌کنه. CDN طبق Accept-Encoding نسخه مناسب رو با Cache immutable تحویل می‌ده.
 
@@ -1205,7 +1205,7 @@ console.log(itemsByOrder.get(1)); // both items
 
 چرا Vary را روی Accept-Encoding تنظیم می‌کنیم؟
 
-> اگر Response بسته به Accept-Encoding متفاوت باشه، Vary: Accept-Encoding به Cache اعلام می‌کنه نسخه gzip، Brotli و identity رو جدا نگه داره. در غیر این صورت ممکنه Client فرمت پشتیبانی‌نشده دریافت کنه. CDN باید Cache Key و ETag سازگار داشته باشه.
+> وقتی پاسخ بر اساس Accept-Encoding ممکنه با gzip، Brotli یا بدون Compression ارسال بشه، Header Vary: Accept-Encoding به Cache می‌گه این تفاوت در انتخاب پاسخ مهمه. بدون Cache Key سازگار، ممکنه یک Client نسخه‌ای دریافت کنه که پشتیبانی نمی‌کنه. CDN و Reverse Proxy رو بررسی می‌کنم که Variantها و Metadata مرتبط به درستی مدیریت بشن.
 
 **Example** Browser دارای Brotli پاسخ br می‌گیره، Client ساده نسخه identity. Vary از Reuse اشتباه یک نسخه برای دیگری جلوگیری می‌کنه.
 
@@ -1215,13 +1215,77 @@ console.log(itemsByOrder.get(1)); // both items
 
 چطور Compression Level مناسب را انتخاب کنیم؟
 
-> سطح Compression بر اساس نسبت کاهش حجم، Latency و CPU Budget انتخاب می‌شه. Level بالا معمولاً Ratio بهتر و زمان پردازش بیشتر داره، پس برای Dynamic Response و Static Build تنظیم متفاوت می‌ذارم و Benchmark می‌گیرم.
+> Compression Level بالاتر معمولاً فرصت بیشتری برای کاهش حجم ایجاد می‌کنه ولی CPU و زمان پردازش بیشتری می‌گیره. برای Dynamic Response باید Cost هر Request رو در نظر بگیرم و برای فایل ثابت می‌تونم زمان بیشتری در Build صرف کنم. چند سطح gzip یا Brotli رو با Payload واقعی، CPU Utilization و p99 سمت Client مقایسه می‌کنم و تنظیم مناسب رو انتخاب می‌کنم.
 
 **Example** برای JSON پرترافیک gzip Level متوسط رو تست می‌کنم و برای فایل ثابت در Build Brotli قوی‌تر رو بررسی می‌کنم. اگر CPU Saturate شد Compression در Proxy/CDN می‌تونه مناسب‌تر باشه.
 
 **Follow-up** zlib levels، Brotli quality، thread pool، precompression، benchmarking.
 
 **کلیدواژه‌ها** compression level gzip brotli zlib CPU
+
+## 1979. What is the difference between concurrency and parallelism in Node.js?
+
+Concurrency و Parallelism در Node.js چه تفاوتی دارند؟
+
+> Concurrency یعنی چند کار در بازه زمانی مشترک در حال پیشرفت باشن، حتی اگر یک Thread اون‌ها رو نوبتی مدیریت کنه. Parallelism یعنی چند کار واقعاً همزمان روی چند Core یا Thread اجرا بشن. Node با Event Loop و Non-blocking I/O اجازه می‌ده هزاران Request در حال انتظار شبکه باشن، در حالی که JavaScript اصلی روی یک Thread اجرا می‌شه. برای محاسبات CPU-bound می‌تونم با Worker Threads یا Processهای مستقل Parallelism ایجاد کنم. تعداد عملیات همزمان رو با ظرفیت منابع محدود می‌کنم.
+
+**Example** صد درخواست HTTP به بانک رو می‌شه همزمان منتظر نگه داشت، ولی اجرای صد JSON.parse حجیم روی Event Loop باعث توقف بقیه Requestها می‌شه. برای محاسبات حجیم Worker Pool با تعداد Worker متناسب CPU و Queue محدود انتخاب می‌کنم.
+
+**Follow-up** Event Loop، libuv، Non-blocking I/O، Worker Threads، Child Process و Backpressure.
+
+**کلیدواژه‌ها** concurrency parallelism nodejs single threaded asynchronous همزمانی موازی سازی
+
+## 1980. How do CPU-bound and I/O-bound workloads differ?
+
+CPU-bound و I/O-bound چه تفاوتی دارند و هرکدام در Node.js چطور مدیریت می‌شوند؟
+
+> CPU-bound یعنی بخش اصلی زمان یک Task صرف محاسبه می‌شه، مثل پردازش تصویر یا الگوریتم روی داده حجیم. I/O-bound بیشتر منتظر پاسخ Network، DB یا Disk هست. در Node عملیات I/O غیرمسدودکننده اجازه می‌ده Event Loop در زمان انتظار به درخواست‌های دیگه رسیدگی کنه، ولی محاسبه سنگین JavaScript می‌تونه Loop رو Block کنه. برای CPU سنگین Worker Threads یا Process جدا در نظر می‌گیرم و برای I/O تعداد درخواست‌های In-flight، Connection Pool و Timeout رو تنظیم می‌کنم.
+
+**Example** API دریافت وضعیت پرداخت I/O-bound هست و می‌تونه چندین درخواست معطل پاسخ بانک داشته باشه. ساخت گزارش PDF از هزاران رکورد CPU-bound هم می‌شه؛ اون رو به Worker Pool محدود انتقال می‌دم تا Latency مسیر دریافت وضعیت پرداخت افزایش پیدا نکنه.
+
+**Follow-up** Event Loop Delay، CPU Profile، Worker Pool، Connection Pool و Resource Saturation.
+
+**کلیدواژه‌ها** CPU-bound I/O-bound cpu intensive io intensive nodejs blocking عملیات محاسباتی
+
+## 1981. How do you limit asynchronous concurrency in Node.js?
+
+چطور تعداد عملیات Async همزمان را در Node.js محدود کنیم؟
+
+> async بودن یک Function به معنی نامحدود بودن ظرفیت سیستم نیست. اگر برای ده هزار رکورد یک Promise.all بسازم، ممکنه ده هزار عملیات و داده مرتبط همزمان در حافظه یا صف Connection Pool قرار بگیرن. از Concurrency Limit استفاده می‌کنم تا حداکثر تعداد Jobهای In-flight مشخص باشه. در Failure باید Deadline، Abort در صورت پشتیبانی و نحوه ذخیره Progress مشخص باشه. مقدار Limit رو بر اساس ظرفیت Dependency، Throughput و p99 تنظیم می‌کنم.
+
+**Example** برای Sync کردن تعداد زیادی Customer با سرویس خارجی، حداکثر چند درخواست همزمان اجرا می‌کنم. نمونه زیر Batchهای محدود رو پشت سرهم اجرا می‌کنه. برای Workload با زمان نامتوازن، Worker Queue با Slotهای ثابت می‌تونه از صبر برای کندترین عضو هر Batch جلوگیری کنه.
+
+```js
+async function syncInBatches(ids, syncCustomer, limit = 10) {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new RangeError('limit must be a positive integer');
+  }
+  for (let offset = 0; offset < ids.length; offset += limit) {
+    const results = await Promise.allSettled(
+      ids.slice(offset, offset + limit).map(id => syncCustomer(id))
+    );
+    if (results.some(result => result.status === 'rejected')) {
+      throw new Error('Batch failed; reconcile completed work before retry');
+    }
+  }
+}
+```
+
+**Follow-up** Promise.all، Promise.allSettled، Semaphore، Bounded Queue، Backpressure و Idempotency.
+
+**کلیدواژه‌ها** bounded concurrency limit parallel promises semaphore کنترل کانکارنسی محدودیت همزمانی
+
+## 1982. How do memory leaks, high memory usage and memory pressure differ?
+
+Memory Leak چه تفاوتی با مصرف بالای RAM و Memory Pressure دارد؟
+
+> Memory Leak یعنی Object یا Resourceی که دیگه لازم نیست همچنان از مسیر یک Reference قابل دسترسی بمونه یا آزاد نشه. مصرف بالای حافظه ممکنه برای Workload واقعی مثل Cache محدود، Buffer یا Dataset بزرگ طبیعی باشه. Memory Pressure زمانی ایجاد می‌شه که منابع حافظه برای بار فعلی کافی نباشن و GC، Stall یا OOM رخ بده. برای تشخیص به روند Heap بعد از GC، RSS، external، Allocation Rate و Retaining Path نگاه می‌کنم و رفتار رو بعد از کم شدن بار هم بررسی می‌کنم.
+
+**Example** اگر بعد از پایان Import، Heap به Baseline قبلی برگرده اما RSS کمی بالا بمونه، ممکنه Allocator حافظه رو نگه داشته باشه. اگر هر Import تعداد Listener و Retained Object رو بیشتر کنه و Baseline Heap دائماً رشد کنه، Heap Snapshot مقایسه‌ای می‌گیرم و مسیر Retention رو تا Listener یا Cache پیدا می‌کنم.
+
+**Follow-up** Garbage Collector، Heap Snapshot، RSS، external، EventEmitter و Cache Eviction.
+
+**کلیدواژه‌ها** memory leak memory pressure memory bloat heap growth retained objects نشت حافظه رشد رم
 
 ---
 

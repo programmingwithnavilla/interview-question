@@ -325,8 +325,17 @@ export function createSearch(bank, topics, subtopics) {
     'single responsibility principle':1836, 'open closed principle':1837,
     'liskov substitution principle':1838, 'interface segregation principle':1839,
     'dependency inversion principle':1840, 'dependency inversion':1840,
+    'postcondition':1136, 'postconditions':1136, 'weaker postconditions':1136,
+    'exception contract':1137, 'lsp exceptions':1137, 'unsupported operation':1142,
+    'unsupported error':1142, 'isp unit tests':1143, 'dependency direction':1144,
+    'di vs dip':1145, 'dependency injection vs dip':1145, 'composition root':1146,
     'coupling':1841, 'cohesion':1842, 'composition over inheritance':1844,
     'dry kiss yagni':1845, 'creational structural behavioral':1846,
+    'dry':1968, 'kiss':1969, 'yagni':1970, 'tight coupling':1971, 'loose coupling':1972,
+    'temporal coupling':1973, 'law of demeter':1974, 'encapsulation':1975,
+    'abstraction':1976, 'leaky abstraction':1977, 'overengineering':1978,
+    'concurrency parallelism':1979, 'cpu bound io bound':1980, 'bounded concurrency nodejs':1981,
+    'memory pressure':1982, 'test fixture':1984, 'test spy':1983,
     'singleton pattern':1847, 'simple factory':1848, 'factory method':1849,
     'abstract factory':1850, 'builder pattern':1851, 'prototype pattern':1852,
     'adapter pattern':1853, 'facade pattern':1854, 'decorator pattern':1855,
@@ -384,12 +393,21 @@ export function createSearch(bank, topics, subtopics) {
     'partition':1915, 'index scan':1919, 'index only scan':1919,
     'replica':1913, 'synchronous asynchronous replication':1934
   }))
+  const nestLeadTop = new Map(Object.entries({
+    'request lifecycle':79,'usefactory':83,'request scope':1758,'forwardref':1653,
+    'global exception filter':1750,'guard middleware':1759,'validationpipe':85,
+    'whitelist':85,'queryrunner':1956,'query runner':1956,'n+1':1957,
+    'memory leak':1958,'event listener memory leak':1958,'modular monolith':1959,
+    'event emitter rabbitmq':1960,'jwt':1961,'timeout low cpu memory':1962,
+    'observability':1963,'idempotent consumer':1964,'ack after commit':1964,
+    'tenant isolation':1966,'rls':1966,'configmodule':1967,'configservice':1967
+  }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, databaseEssentials=false, architectureEssentials=false, must=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, databaseEssentials=false, architectureEssentials=false, nestLead=false, must=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!databaseEssentials || (r.topic===9&&r.supplemental)) && (!architectureEssentials || (r.topic===7&&r.supplemental)) && (!must||r.must) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!databaseEssentials || (r.topic===9&&r.supplemental)) && (!architectureEssentials || (r.topic===7&&r.supplemental)) && (!nestLead||r.nestLeadOrder) && (!must||r.must) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null
@@ -427,7 +445,7 @@ export function createSearch(bank, topics, subtopics) {
         else if (fields[1].canonical.includes(' '+consecutive+' ')) score += 42
         else if (entry.group.name && fields[2].canonical.includes(' '+consecutive+' ')) score += 12
       }
-      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id || ((topic===11||patternEssentials)&&patternTop.get(whole)===question.id) || ((topic===9||databaseEssentials)&&databaseTop.get(whole)===question.id)) score+=110
+      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id || ((topic===11||patternEssentials)&&patternTop.get(whole)===question.id) || ((topic===9||databaseEssentials)&&databaseTop.get(whole)===question.id) || ((topic===5||nestLead)&&nestLeadTop.get(whole)===question.id)) score+=110
       if (question.priority) score+=5
       if (question.starred) score+=2
       const result = {question,score,matched}

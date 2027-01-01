@@ -66,7 +66,10 @@ Microservices and WebSocket gateways|86,650-659|microservices,MessagePattern,Eve
 Queues and scheduled jobs|660-664|queue,worker,Cron,background job,event emitter,صف,تسک زمان بندی
 Circular dependencies and refactoring|1651-1658|circular dependency,circular dependecy,forwardRef,ModuleRef,barrel file,refactoring,provider cycle,module cycle,وابستگی حلقوی,وابستگی دوری
 DI, scopes and execution context|1659-1665|IoC,DIP,DI,Dependency Injection,Dependency Inversion,Inject,Injection Token,useExisting,useClass,metadata,ExecutionContext,ArgumentsHost,Scope.REQUEST
-NestJS interview scenarios and concepts|1746-1759|performance,scalability,transactions,custom decorator,exception handling,module architecture,imports,providers,exports,EventEmitter,createParamDecorator,scope,middleware,guard,interceptor`,
+NestJS interview scenarios and concepts|1746-1759|performance,scalability,transactions,custom decorator,exception handling,module architecture,imports,providers,exports,EventEmitter,createParamDecorator,scope,middleware,guard,interceptor
+Tech Lead database and data access|1956-1957,1965|QueryRunner,transaction,N+1,DataLoader,EXPLAIN,composite index,cursor pagination,TypeORM
+Tech Lead modular architecture and messaging|1959-1960,1964|modular monolith,microservices,RabbitMQ,EventEmitter,publisher confirm,ACK,idempotent consumer,inbox,outbox
+Tech Lead diagnostics, security and configuration|1958,1961-1963,1966-1967|memory leak,event listener,JWT,authentication,authorization,timeout,Pod memory,observability,OpenTelemetry,tenant isolation,RLS,ConfigModule,ConfigService,secrets`,
 `JavaScript scope and closures|93-94,665-670,1667,1670-1671,1680|scope,closure,this,var,let,const,hoisting,TDZ,call,apply,bind,کلوژر,اسکوپ
 Equality, objects and prototypes|95,671-685,1669,1672,1676-1677,1683-1686|prototype,Object.is,strict equality,shallow copy,deep copy,structuredClone,descriptor,Symbol,Immutability,کپی,پروتوتایپ
 Proxy and collections|88,686-694,1678-1679|Proxy,Reflect,trap,Map,Set,WeakMap,WeakSet,پروکسی,پراکسی,مپ
@@ -127,15 +130,15 @@ Structural design patterns|130-131,1169-1183,1853-1859,1891|adapter,decorator,pr
 Command, Chain and Observer|133,1184-1198,1862-1865,1867-1871|command,chain of responsibility,observer,pub sub,mediator,iterator,memento,visitor,interpreter,handler,آبزرور,ناظر
 Repository, Unit of Work and Singleton|1199-1208,1847,1872-1874,1902-1903|repository,unit of work,specification,singleton,active record,data mapper,DAO,ریپازیتوری,سینگلتون
 Template and modular design|132,1209-1218,1866,1878,1886,1897|template method,modular architecture,module boundary,ports and adapters,anti corruption layer,coupling,cohesion,ماژول,وابستگی
-Design principles and practical decisions|1834,1841-1846,1883,1889,1892,1899-1900|design pattern,GoF,coupling,cohesion,abstraction,encapsulation,composition,inheritance,polymorphism,separation of concerns,DRY,KISS,YAGNI,tradeoff
+Design principles and practical decisions|1834,1841-1846,1883,1889,1892,1899-1900,1968-1978|design pattern,GoF,coupling,cohesion,abstraction,encapsulation,composition,inheritance,polymorphism,separation of concerns,DRY,KISS,YAGNI,tight coupling,loose coupling,temporal coupling,Law of Demeter,leaky abstraction,overengineering,tradeoff
 Supporting and enterprise patterns|1875-1877|null object,object pool,DTO,data transfer object,resource management
 Distributed and resilience patterns|1879-1882,1884-1885,1887,1894-1896|circuit breaker,bulkhead,retry,transactional outbox,saga,CQRS,event sourcing,payment gateway,notification service`,
 `Latency and profiling|134,138,1219-1228|p95,p99,latency,throughput,CPU profile,flame graph,تاخیر,پروفایل
-Event loop and worker pools|135,137,1229-1243|event loop,ELU,libuv,worker thread,cluster,CPU bound,ایونت لوپ,ورکر
-Heap, GC and memory|1244-1253|heap,GC,RSS,heapUsed,heap snapshot,memory leak,buffer,نشت حافظه,مموری لیک
+Event loop and worker pools|135,137,1229-1243,1979-1980|event loop,ELU,libuv,worker thread,cluster,CPU bound,I/O bound,concurrency,parallelism,ایونت لوپ,ورکر
+Heap, GC and memory|1244-1253,1982|heap,GC,RSS,heapUsed,heap snapshot,memory leak,memory pressure,memory bloat,buffer,نشت حافظه,مموری لیک
 Streams and serialization|136,1254-1263,1309-1313|stream,backpressure,highWaterMark,pipeline,JSON,NDJSON,compression,استریم,فشرده سازی
 HTTP and database pools|1264-1273|keep alive,connection pooling,pool timeout,SQL,N+1,کانکشن
-Batch processing and parallel fan-out|1274-1283|batch,CSV,parallel,fanout,critical path,پردازش دسته ای,موازی
+Batch processing and parallel fan-out|1274-1283,1981|batch,CSV,parallel,fanout,critical path,bounded concurrency,concurrency limit,پردازش دسته ای,موازی
 Load testing and capacity|1284-1293|load testing,stress,throughput,saturation,coordinated omission,تست بار,ظرفیت
 Logging, regressions and complexity|1294-1308|logging,performance regression,benchmark,algorithmic complexity,Map,پیچیدگی,لاگ`,
 `Authentication and account recovery|139,1314-1318,1324-1328|authentication,MFA,passkey,account recovery,rate limit,احراز هویت,بازیابی حساب
@@ -149,13 +152,13 @@ Identity and authorization essentials|1706,1711-1714,1716,1807-1810|authenticati
 Cryptography and transport essentials|1707,1715,1720-1721,1803-1806,1817,1832|encryption,hashing,encoding,Base64,TLS,HTTPS,MITM,certificate
 Web attacks and security controls|1708-1710,1717-1719,1722-1725,1811-1816|SQL injection,XSS,CSRF,CORS,SSRF,rate limiting,throttling,secrets management,zero trust,defense in depth`,
 `Test strategy and test design|144,1409-1419|unit test,integration test,E2E,test pyramid,boundary value,تست واحد,تست یکپارچه
-Unit tests and Jest mocks|146,1420-1434|Jest,mock,stub,fake,spyOn,mockClear,mockReset,mockRestore,fake timer,ماک,موک
+Unit tests and Jest mocks|146,1420-1434,1983|Jest,mock,stub,fake,spy,spyOn,mockClear,mockReset,mockRestore,fake timer,ماک,موک
 NestJS and HTTP integration tests|1435-1449|TestingModule,overrideProvider,Supertest,Testcontainers,repository,NestJS,تست نست,تست API
 Race conditions and migrations|1450-1459|race condition,concurrency,transaction,optimistic locking,migration,تداخل همزمانی,تست مایگریشن
 API and event contract tests|145,1460-1469|contract test,consumer driven,OpenAPI,broker,retry,outbox,تست قرارداد,تست پیام
 Property-based tests and coverage|1470-1479|property based,coverage,mutation testing,branch coverage,پوشش تست,تست ویژگی
 Load and resilience testing|1480-1489|load test,stress test,spike test,soak test,chaos,تست فشار,تست بار
-Time, isolation and quality leadership|147,1490-1504|flaky test,test isolation,timezone,fixture,regression,تست ناپایدار,رگرسیون
+Time, isolation and quality leadership|147,1490-1504,1984|flaky test,test isolation,timezone,test fixture,fixture,regression,تست ناپایدار,رگرسیون
 Testing interview essentials|1818-1827|testing strategy,unit test,integration test,E2E,contract testing,mocking,coverage,regression,test pyramid,authorization`,
 `Git objects and staging|1505-1515|HEAD,index,working tree,git add,git diff,staging,استیج,گیت
 Commits, branches and remotes|151,1516-1530|commit,branch,remote,fetch,pull,upstream,amend,کامیت,برنچ

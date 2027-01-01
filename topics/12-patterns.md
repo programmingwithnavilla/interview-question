@@ -4,7 +4,7 @@
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-> SOLID پنج Design Principle برای کاهش Coupling و کنترل تغییرات نرم‌افزاره. Single Responsibility Principle یا SRP مسئولیت‌هایی با دلیل تغییر متفاوت رو جدا می‌کنه. Open/Closed Principle یا OCP امکان توسعه Behavior با Extension Point مناسب رو می‌ده. Liskov Substitution Principle یا LSP می‌گه Implementation باید قرارداد Base Type رو حفظ کنه. Interface Segregation Principle یا ISP، Interfaceها رو متناسب با نیاز Client کوچک می‌کنه. Dependency Inversion Principle یا DIP باعث می‌شه لایه‌های High-level و Low-level به Abstraction وابسته باشن.
+> SOLID مجموعه پنج اصل طراحی نرم‌افزار است که هدف آن کاهش وابستگی بین اجزا و ساده‌تر کردن تغییرات آینده است. در یک سیستم پرداخت، SRP یعنی محاسبه مبلغ، پردازش پرداخت و ارسال رسید مسئولیت‌های جداگانه داشته باشند. OCP یعنی افزودن درگاه جدید با اضافه کردن پیاده‌سازی جدید ممکن باشد. LSP تضمین می‌کند همه درگاه‌ها قرارداد رفتاری مشترکی را رعایت کنند. ISP قابلیت‌هایی مانند پرداخت و بازپرداخت را در Interfaceهای متناسب با نیاز مصرف‌کننده قرار می‌دهد. DIP هم باعث می‌شود منطق پرداخت به Abstraction وابسته باشد و انتخاب درگاه واقعی خارج از Business Logic انجام شود. نتیجه این طراحی، امکان توسعه و تست مستقل هر بخش است.
 
 **Example** Checkout فقط به PaymentGateway وابسته‌ست. MellatGateway و SamanGateway از طریق DI قابل جایگزینی هستن، Refund یک Capability جداست و محاسبه مبلغ و ارسال رسید هرکدوم مسئولیت مستقل دارن.
 
@@ -30,7 +30,7 @@ class CheckoutService {
 
 فرق Strategy و Factory و Adapter چیست؟
 
-> Strategy یک خانواده Behavior قابل تعویض تحت Contract مشترک تعریف می‌کنه. Factory تصمیم مربوط به ساخت یا انتخاب Implementation رو متمرکز می‌کنه. Adapter قرارداد موجود یک Component خارجی رو به Contract مورد انتظار سیستم تبدیل می‌کنه. می‌تونم هر سه رو کنار هم استفاده کنم، چون مسائل متفاوتی حل می‌کنن.
+> Strategy برای تغییر الگوریتم یا رفتار یک عملیات طراحی شده است. Factory مسئول انتخاب و ساخت Object مناسب است و Adapter وظیفه تبدیل Interface ناسازگار به Interface موردنیاز سیستم را دارد. بنابراین Strategy مشخص می‌کند عملیات چگونه انجام شود، Factory مشخص می‌کند کدام پیاده‌سازی ساخته شود و Adapter ارتباط آن پیاده‌سازی را با یک سیستم یا کتابخانه خارجی ممکن می‌کند. این سه Pattern می‌توانند همزمان در یک سیستم استفاده شوند، چون هرکدام مسئله مستقلی را حل می‌کنند.
 
 **Example** ShippingFactory بر اساس نوع ارسال، StandardShipping یا ExpressShipping Strategy انتخاب می‌کنه. PostAdapter درخواست داخلی CalculateShipping رو به فرمت API شرکت پست تبدیل می‌کنه.
 
@@ -42,7 +42,7 @@ class CheckoutService {
 
 Decorator و Proxy و Facade چه فرقی دارند؟
 
-> Decorator یک Component رو با همون Interface Wrap می‌کنه و رفتار اضافه می‌کنه. Proxy به‌عنوان نماینده دسترسی به Target رو مدیریت می‌کنه، مثلاً Lazy Load، Permission یا ارتباط Remote. Facade یک Interface ساده و سطح بالاتر روی Subsystem پیچیده ارائه می‌ده. Intent الگو در انتخابش مهمه.
+> Decorator با قرار گرفتن دور یک Object، رفتار آن را گسترش می‌دهد و Interface اصلی را حفظ می‌کند. Proxy نیز نماینده Object اصلی است، اما هدف اصلی آن مدیریت نحوه دسترسی به Object است، مانند کنترل مجوز یا ایجاد آن در اولین استفاده. Facade یک Interface ساده‌تر و سطح بالاتر در اختیار مصرف‌کننده قرار می‌دهد تا برای انجام یک عملیات درگیر چندین Component داخلی نشود. از نظر ساختار، هر سه می‌توانند از Composition استفاده کنند. هدف و مسئولیتی که برای Wrapper تعریف شده است مشخص می‌کند کدام Pattern به کار رفته است.
 
 **Example** LoggingPaymentGateway زمان و نتیجه پرداخت رو ثبت می‌کنه، AuthorizationProxy اجازه Download رو بررسی می‌کنه و CheckoutFacade هماهنگی Order و Payment رو پشت یک API تجاری می‌ذاره.
 
@@ -54,7 +54,7 @@ Decorator و Proxy و Facade چه فرقی دارند؟
 
 چگونه مرز ماژول را حفظ می‌کنید؟
 
-> در Modular Architecture هر Module مالک داده و رفتار Domain خودش هست و بقیه Moduleها فقط از Public Contract اون استفاده می‌کنن. Boundary رو با imports/exports، Dependency Direction، Lint Rule و Architecture Test اجرا می‌کنم. دسترسی مستقیم به Repository داخلی Module دیگر، Coupling به Schema و دور زدن Invariant ایجاد می‌کنه.
+> Module Boundary مشخص می‌کند کدام رفتار و داده تحت مالکیت یک Module است و کدام بخش از آن برای سایر Moduleها قابل استفاده است. اجزای داخلی Module باید بتوانند مستقل تغییر کنند و مصرف‌کنندگان بیرونی فقط از Public Interface آن استفاده کنند. در NestJS با imports و exports دسترسی Providerها را مشخص می‌کنیم، ولی برای حفظ کامل Boundary باید جهت Importها و دسترسی به Repositoryهای داخلی را هم کنترل کنیم. Lint Rule و Architecture Test می‌توانند این محدودیت‌ها را بررسی کنند. نتیجه این است که تغییر Schema یا Business Rule یک Module به سایر بخش‌های سیستم سرایت نمی‌کند.
 
 **Example** OrdersModule به جای UPDATE مستقیم جدول Inventory، از reserve(productId, quantity) روی Public API انبار استفاده می‌کنه. تغییر ساختار داخلی انبار نباید OrdersService رو مجبور به تغییر کنه.
 
@@ -66,7 +66,7 @@ Decorator و Proxy و Facade چه فرقی دارند؟
 
 Observer با Pub/Sub چه تفاوتی دارد؟
 
-> Observer رابطه Subject و Observerها رو تعریف می‌کنه؛ Subject تغییر رو به Listenerهای ثبت‌شده اطلاع می‌ده. Pub/Sub معمولاً Publisher رو از Subscriber با Topic یا Broker جدا می‌کنه. هر دو برای واکنش به Event مفیدن، ولی Delivery، Persistence و Error Handling به Implementation بستگی داره. Observer درون Process اغلب مستقیم و Synchronous اجرا می‌شه.
+> Observer یک رابطه مستقیم بین Subject و Observerهای ثبت‌شده روی آن ایجاد می‌کند. زمانی که وضعیت Subject تغییر می‌کند، Observerها از طریق Callback یا Listener مطلع می‌شوند. در Pub/Sub، Publisher پیام را به یک Topic یا کانال منتشر می‌کند و Subscriberها از طریق واسطی مثل Broker پیام را دریافت می‌کنند. Publisher نیازی به شناخت گیرنده‌ها ندارد. تفاوت مهم، میزان Coupling و نحوه تحویل پیام است. Observer برای ارتباطات داخلی یک Process رایج است، در حالی که Pub/Sub می‌تواند ارتباط بین سرویس‌های مستقل را پوشش دهد. دوام پیام، ترتیب و Retry به امکانات پیاده‌سازی بستگی دارد.
 
 **Example** برای تغییر محلی Config از Observer/EventEmitter استفاده می‌کنم. برای ارسال Invoice بعد از OrderCreated بین سرویس‌ها از Broker، Outbox و Idempotent Consumer استفاده می‌کنم تا Crash باعث از دست رفتن Event نشه.
 
@@ -78,7 +78,7 @@ Observer با Pub/Sub چه تفاوتی دارد؟
 
 در اصل SRP منظور از علت تغییر چیست؟
 
-> در SRP، مسئولیت مجموعه رفتارهای منسجمیه که به یک گروه از تصمیم‌های تجاری یا فنی وابسته‌ن و با هم تغییر می‌کنن. اگر یک Class هم با تغییر قانون مالی و هم تغییر قالب سند یا روش ارسال تغییر کنه، دلایل تغییر مستقل داره. جدا کردن این مسئولیت‌ها Test و Ownership رو ساده‌تر می‌کنه.
+> در Single Responsibility Principle، دلیل تغییر یعنی نوع نیازی که باعث می‌شود یک Class یا Module تغییر کند. اگر یک Class هم مسئول اجرای قوانین مالی باشد و هم مسئول تولید فایل یا ارسال پیام، تغییر هرکدام از این نیازهای مستقل باعث تغییر همان Class می‌شود. این وضعیت احتمال Regression و تداخل توسعه‌دهندگان را افزایش می‌دهد. مسئولیت‌ها را بر اساس رفتارها و تصمیم‌هایی که به یک دلیل مشترک تغییر می‌کنند گروه‌بندی می‌کنیم تا هر بخش منسجم و مستقل‌تر باشد.
 
 **Example** InvoiceCalculator با قانون مالیات تغییر می‌کنه، InvoiceRenderer با قالب PDF و MailGateway با Provider ارسال. این سه رو در BillingUseCase هماهنگ می‌کنم.
 
@@ -90,7 +90,7 @@ Observer با Pub/Sub چه تفاوتی دارد؟
 
 چطور یک سرویس دارای چند مسئولیت را تقسیم کنیم؟
 
-> برای تقسیم Service اول دلیل تغییر و Invariantهاش رو پیدا می‌کنم. Business Logic رو در Componentهای Cohesive و I/O رو پشت Contract مناسب قرار می‌دم و Application Service ترتیب Use Case رو مدیریت می‌کنه. نباید هر متد رو بدون دلیل به Class جدا تبدیل کنم.
+> برای تقسیم یک Service بزرگ ابتدا مسئولیت‌های واقعی آن و قوانینی را که باید حفظ شوند مشخص می‌کنیم. رفتارهایی که به یک Business Rule یا داده مشترک مربوط‌اند در یک Component منسجم قرار می‌گیرند و جزئیات ارتباط با دیتابیس، شبکه یا فایل در Componentهای مناسب جدا می‌شوند. Application Service همچنان مسئول هماهنگی مراحل Use Case است. قبل از Refactor باید رفتار فعلی و Transaction Boundary مشخص باشد تا با جداسازی کلاس‌ها، منطق اصلی و سازگاری داده آسیب نبیند.
 
 **Example** InvoiceService بزرگ رو به TaxCalculator، InvoiceRenderer و NotificationGateway تقسیم می‌کنم. CreateInvoiceUseCase نتیجه رو Persist و ارسال رو زمان‌بندی می‌کنه.
 
@@ -115,7 +115,7 @@ class CreateInvoiceUseCase {
 
 آیا SRP یعنی هر کلاس فقط یک متد داشته باشد؟
 
-> SRP محدودیت تعداد متد نیست. Class می‌تونه چند Method داشته باشه که همگی یک مسئولیت و Invariant مشترک رو پوشش بدن. معیار من دلیل تغییر و ارتباط رفتارها با هم هست. جدا کردن رفتارهای منسجم به Classهای متعدد پیچیدگی و Indirection اضافه می‌کنه.
+> SRP درباره تعداد Methodهای یک Class تصمیم نمی‌گیرد. یک Class می‌تواند چندین Method داشته باشد، به شرط اینکه همه آن‌ها در خدمت یک مسئولیت مشخص باشند و تغییراتشان به یک دلیل مشترک وابسته باشد. برای تشخیص، به رابطه داده‌ها، Business Ruleها و رفتارهای داخل Class نگاه می‌کنیم. جدا کردن هر Method در یک Class مستقل می‌تواند انسجام مدل را کاهش دهد و کد را با فراخوانی‌های غیرضروری پیچیده کند.
 
 **Example** Order Aggregate می‌تونه addItem، removeItem و calculateTotal داشته باشه، چون این رفتارها به اعتبار و مبلغ Order مربوط می‌شن.
 
@@ -125,7 +125,7 @@ class CreateInvoiceUseCase {
 
 چطور Cohesion پایین یک کلاس را تشخیص دهیم؟
 
-> Low Cohesion وقتی دیده می‌شه که Methodهای یک Class روی داده و Dependencyهای کاملاً متفاوت کار کنن و تغییر یک Feature نامرتبط همون فایل رو درگیر کنه. الگوی تغییر Commitها و حجم Dependencyهای Constructor هم کمک می‌کنه.
+> Low Cohesion یعنی رفتارهای داخل یک Class ارتباط معناداری با هم ندارند. معمولاً می‌توان آن را از Methodهایی که روی داده‌ها و Dependencyهای کاملاً متفاوت کار می‌کنند یا از تغییر مداوم یک فایل برای Featureهای نامرتبط تشخیص داد. تعداد زیاد Dependencyهای Constructor هم می‌تواند نشانه‌ای برای بررسی باشد. هدف Refactor این است که رفتارهای مرتبط کنار هم قرار بگیرند و هر Component مسئول یک بخش قابل فهم از سیستم باشد.
 
 **Example** UserService هم ارسال ایمیل، Backup فایل و محاسبه Billing رو انجام می‌ده. این رفتارها رو بر اساس Domain و دلیل تغییر به Componentهای مستقل منتقل می‌کنم.
 
@@ -135,7 +135,7 @@ class CreateInvoiceUseCase {
 
 چه زمانی خرد کردن کلاس ضرر دارد؟
 
-> تقسیم Class زمانی آسیب می‌زنه که رفتارهایی با Invariant قوی یا State مشترک رو پراکنده کنه و هماهنگی زیادی بین Componentهای ریز لازم بشه. SRP رو با معیار تغییر اعمال می‌کنم و از Abstraction زودهنگام پرهیز می‌کنم.
+> تقسیم Class زمانی مشکل ایجاد می‌کند که رفتارهای وابسته به یک State یا Business Rule مشترک را از هم جدا کنیم. در این حالت برای حفظ Invariant، چند Component باید مرتب با یکدیگر هماهنگ شوند و مالکیت وضعیت مبهم می‌شود. این کار می‌تواند Coupling را افزایش دهد و کنترل Transaction را سخت‌تر کند. بنابراین مرز جداسازی را بر اساس دلیل تغییر و مالکیت داده انتخاب می‌کنیم و رفتارهایی را که برای حفظ یک قانون مشترک ضروری‌اند کنار هم نگه می‌داریم.
 
 **Example** addItem و removeItem هر دو باید Total و محدودیت موجودی Order رو حفظ کنن. جدا کردن هرکدوم به Service عمومی بدون Aggregate می‌تونه Invariant رو خراب کنه.
 
@@ -145,7 +145,7 @@ class CreateInvoiceUseCase {
 
 در اصل Open/Closed چه بخشی از کد باید ثابت بماند؟
 
-> OCP یعنی بخش باثبات سیستم در برابر نوع مشخصی از تغییر قابل Extension باشه، بدون اینکه برای هر تغییر منطق اصلی دوباره دست‌کاری بشه. Contract و Extension Point باید رفتار مورد انتظار رو دقیق بیان کنن. همه اجزای سیستم قرار نیست برای همه تغییرات بسته باشن.
+> در Open/Closed Principle ابتدا مشخص می‌کنیم چه بخشی از رفتار سیستم ثابت است و چه نوع تغییری قرار است مرتب اتفاق بیفتد. منطق ثابت در یک Component باقی می‌ماند و بخش متغیر از طریق یک Contract یا Extension Point در اختیار آن قرار می‌گیرد. با اضافه شدن یک Implementation جدید، Component اصلی همچنان از همان Contract استفاده می‌کند. عبارت Closed for Modification به پایداری منطق اصلی در برابر تغییرات مشخص مربوط است و به معنی ممنوع بودن اصلاح آن در همه شرایط نیست.
 
 **Example** DiscountPolicy تعریف می‌کنم و VIPDiscount و SeasonalDiscount رو به Registry اضافه می‌کنم. Checkout فقط Policyها رو با Contract مشترک فراخوانی می‌کنه.
 
@@ -157,7 +157,7 @@ class CreateInvoiceUseCase {
 
 چطور سیاست جدید تخفیف را ثبت کنیم؟
 
-> Policyهای جدید رو از طریق Registry، DI Token یا Factory در Composition Root ثبت می‌کنم تا Domain Logic وابسته به لیست Implementationهای مشخص نباشه. Conflict Rule، ترتیب و حالت ناشناخته Registry رو هم تعریف می‌کنم.
+> برای ثبت یک Policy جدید، ابتدا Interface مشترکی تعریف می‌کنیم که مشخص کند هر Policy چه ورودی و خروجی‌ای دارد. سپس پیاده‌سازی‌ها را خارج از منطق اصلی، مثلاً در Registry، Factory یا Provider Configuration، ثبت می‌کنیم. هنگام اجرای Use Case، بخش انتخاب‌کننده بر اساس نوع درخواست Policy مناسب را پیدا می‌کند و رفتار آن اجرا می‌شود. ترتیب، اولویت و نحوه برخورد با Policy ناشناخته باید مشخص باشد تا افزودن یک Policy رفتار قبلی را به‌صورت ناخواسته تغییر ندهد.
 
 **Example** برای PaymentStrategy، Token هر بانک رو در Module Configuration ثبت می‌کنم و GatewayResolver با bankCode پیاده‌سازی درست رو می‌گیره.
 
@@ -167,7 +167,7 @@ class CreateInvoiceUseCase {
 
 آیا OCP هر نوع تغییر کد را ممنوع می‌کند؟
 
-> OCP به معنی ممنوعیت تغییر Source Code نیست. وقتی Bug، Contract یا نیاز اصلی تغییر می‌کنه باید Code رو اصلاح کنیم. هدف جلوگیری از اصلاح مکرر اجزای باثبات برای Variationهای پیش‌بینی‌شده‌ست. Extension Point باید بر اساس تغییرات واقعی طراحی بشه.
+> Open/Closed Principle به معنی ممنوع بودن تغییر کد نیست. وقتی خود Requirement، Contract یا رفتار صحیح برنامه تغییر کرده است، اصلاح کد اصلی کاملاً طبیعی است. این اصل کمک می‌کند تغییرات تکرارشونده و شناخته‌شده را به بخش‌های قابل توسعه منتقل کنیم تا برای هر مورد جدید مجبور نباشیم قسمت باثبات سیستم را دوباره ویرایش کنیم. Extension Point باید بر اساس تغییرات واقعی طراحی شود، چون ساخت Abstraction برای هر تغییر احتمالی می‌تواند پیچیدگی غیرضروری ایجاد کند.
 
 **Example** اگر قانون مالیات کلی غلطه Calculator رو Fix می‌کنم؛ اگر فقط TaxPolicy کشور جدید اضافه شد، Implementation تازه ثبت می‌کنم.
 
@@ -177,7 +177,7 @@ class CreateInvoiceUseCase {
 
 چه زمانی switch از الگوی Strategy ساده‌تر است؟
 
-> Switch وقتی تعداد حالت‌ها کم و مجموعه بسته و معلومه، می‌تونه ساده و Explicit باشه. اگر مرتب نوع جدید اضافه می‌شه یا Branchها Logic مستقل بزرگ دارن، Strategy/Registry ارزش بیشتری پیدا می‌کنه. پیچیدگی انتخاب الگو رو با الگوی واقعی تغییر می‌سنجم.
+> زمانی که تعداد حالت‌ها محدود، رفتارها کوتاه و مجموعه حالات از قبل مشخص است، switch می‌تواند ساده و خوانا باشد. در TypeScript حتی می‌توان با یک Discriminated Union مطمئن شد تمام حالت‌ها بررسی شده‌اند. وقتی هر شاخه منطق پیچیده یا Dependencyهای مستقل دارد و حالت‌های جدید مرتب اضافه می‌شوند، Strategy ارزش بیشتری پیدا می‌کند. معیار انتخاب، سهولت فهم و تغییر رفتار در طول عمر پروژه است.
 
 **Example** برای سه OrderStatus ثابت از switch exhaustive استفاده می‌کنم. برای چندین Provider پرداخت که در Pluginهای آینده اضافه می‌شن، Gateway Registry مناسب‌تره.
 
@@ -187,7 +187,7 @@ class CreateInvoiceUseCase {
 
 چطور پیاده‌سازی‌های جدید یک قرارداد را تست کنیم؟
 
-> برای Extension از Contract Test مشترک استفاده می‌کنم تا هر Implementation همان رفتار تضمین‌شده رو حفظ کنه. تست‌های مخصوص هر Policy و Integration Registry هم لازمن تا افزودن Behavior جدید Extensionهای قبلی رو خراب نکنه.
+> یک Extension باید علاوه بر منطق اختصاصی خودش، قرارداد مشترکی را که Component اصلی بر اساس آن کار می‌کند رعایت کند. برای این منظور یک Contract Test مشترک تعریف می‌کنیم و همان مجموعه تست را روی تمام Implementationها اجرا می‌کنیم. سپس Business Ruleهای اختصاصی هر Implementation را جداگانه تست می‌کنیم. نحوه ثبت و انتخاب Implementation هم باید بررسی شود تا اضافه کردن گزینه جدید، رفتار گزینه‌های قبلی را تغییر ندهد.
 
 **Example** همه PaymentGatewayها باید Amount و Currency معتبر رو قبول کنن، نتیجه استاندارد بدن و حالت Duplicate طبق Contract مدیریت بشه.
 
@@ -197,7 +197,7 @@ class CreateInvoiceUseCase {
 
 Substitutability در اصل Liskov چیست؟
 
-> LSP می‌گه اگر یک Subtype به جای Base Type استفاده بشه، رفتار مورد انتظار Caller نباید نقض بشه. تطابق Interface کافی نیست؛ Precondition، Postcondition، Exception و Invariant هم باید سازگار باشن.
+> Substitutability یا قابلیت جایگزینی در LSP یعنی هرجا یک Client انتظار یک Base Type یا Interface را دارد، بتوانیم یکی از Implementationهای آن را جایگزین کنیم و رفتار مورد انتظار Client همچنان برقرار باشد. این موضوع فقط به یکسان بودن نام Methodها و Type خروجی مربوط نیست. شرایط معتبر ورودی، تضمین نتیجه، Invariantها و معنای خطاها نیز باید با قرارداد اصلی سازگار باشند. اگر مصرف‌کننده برای هر Implementation مجبور به نوشتن شرط جداگانه شود، معمولاً باید قرارداد یا نحوه پیاده‌سازی را بررسی کنیم.
 
 **Example** اگر PaymentGateway برای Amount مثبت تعهد نتیجه استاندارد داره، Gateway جدید نباید بدون اطلاع فقط مبلغ بالای حد خاص رو قبول کنه.
 
@@ -209,7 +209,7 @@ Substitutability در اصل Liskov چیست؟
 
 چرا پیاده‌سازی فرزند نباید پیش‌شرط قوی‌تری داشته باشد؟
 
-> Subtype نباید Precondition محدودکننده‌تری نسبت به Contract Base تعریف کنه، چون Caller ممکنه ورودی معتبر Base رو به Implementation جدید بده و شکست غیرمنتظره بگیره. اگر Capability فرق داره Contract رو مشخص‌تر می‌کنم.
+> Precondition شرطی است که باید قبل از اجرای یک Method برقرار باشد، مثلاً معتبر بودن محدوده ورودی. طبق LSP، یک Subtype نباید نسبت به قرارداد پایه ورودی‌های معتبر کمتری را بپذیرد. چون Caller قبلاً بر اساس شرایط Base Type تصمیم گرفته است که اجرای عملیات مجاز است. اگر Implementation جدید شرط محدودکننده اضافه کند، همان ورودی معتبر می‌تواند ناگهان باعث Failure شود. محدودیت‌های واقعی یک Capability باید در Contract مشخص شوند تا مصرف‌کننده قبل از فراخوانی از آن‌ها اطلاع داشته باشد.
 
 **Example** اگر Gateway Contract از پرداخت هر Amount مثبت پشتیبانی می‌کنه، پیاده‌سازی جدید با حداقل مبلغ متفاوت باید از Capability یا Validation قراردادی جدا استفاده کنه.
 
@@ -217,29 +217,53 @@ Substitutability در اصل Liskov چیست؟
 
 ## 1136. Liskov substitution — Why avoid weaker postconditions?
 
-چرا پیاده‌سازی فرزند نباید پس‌شرط ضعیف‌تری داشته باشد؟
+Postcondition در LSP چیست و چرا پیاده‌سازی جدید نباید تضمین نتیجه را ضعیف‌تر کند؟
 
-> Subtype نباید Postcondition تضمین‌شده Base رو ضعیف‌تر کنه. Caller بر اساس Promiseهای Contract تصمیم می‌گیره و نمی‌خواد با تغییر Implementation مجبور به شرط مخصوص هر Subtype بشه.
+> Postcondition تضمینی است که یک Method بعد از اجرای موفق در اختیار Caller قرار می‌دهد. در LSP، تمام Implementationهای یک Contract باید حداقل همان تضمین‌های تعریف‌شده را حفظ کنند. اگر نتیجه موفق به معنی تکمیل یک عملیات باشد، جایگزین کردن Implementation با نسخه‌ای که فقط شروع عملیات را تأیید می‌کند، قرارداد نتیجه را ضعیف می‌کند. Caller بر اساس همان تضمین تصمیم بعدی خود را گرفته است و ممکن است با تغییر Implementation وارد یک وضعیت نامعتبر شود. برای رفتارهایی با تضمین متفاوت، Contract مشخصی تعریف می‌کنیم تا معنی موفقیت برای همه طرف‌ها روشن باشد.
 
-**Example** اگر charge موفق باید transactionId معتبر برگردونه، Gateway جدید نباید Success بدون transactionId بده. نتیجه ناقص رو به خطای قراردادی Map می‌کنم.
+**Example** فرض کن DocumentService بعد از `storage.upload(file)`، وضعیت سند رو روی available می‌ذاره و لینک دانلودش رو برمی‌گردونه. اگر S3Storage منتظر اتمام Upload بمونه ولی QueueStorage قبل از ذخیره واقعی فایل Key برگردونه، لینک ممکنه 404 بده. برای حل مشکل یا QueueStorage تا تأیید ذخیره شدن منتظر می‌مونه، یا برای Upload غیرهمزمان یک Contract جدا با وضعیت pending تعریف می‌کنم.
 
-**Follow-up** LSP، invariants، result types، Contract Testing.
+```ts
+interface StorageGateway {
+  // Resolves only after the file is stored and readable.
+  upload(file: Buffer): Promise<string>;
+}
+interface AsyncUploadGateway {
+  // Resolves when the upload job has been accepted.
+  enqueue(file: Buffer): Promise<{ jobId: string; status: 'pending' }>;
+}
+```
+
+**Follow-up** Precondition شرط قبل از اجراست، Postcondition تضمین بعد از موفقیت، Invariant قانونی هست که در وضعیت‌های معتبر باید برقرار بمونه. Contract Testing و Result Type هم برای بررسی این تضمین‌ها مهمن.
+
+**کلیدواژه‌ها** LSP postcondition postconditions weaker postconditions تضمین نتیجه پس شرط تضمین بعد از اجرا
 
 ## 1137. Liskov substitution — How can exceptions violate a contract?
 
-Exception چطور ممکن است قرارداد کلاس پایه را نقض کند؟
+Exception چطور باعث نقض اصل LSP و قرارداد کلاس پایه می‌شود؟
 
-> Exception هم بخشی از رفتار Contract هست. اگر Implementation برای عملیات معتبر همیشه UnsupportedError بده یا خطاهایی با معنای جدید و غیرمستند ایجاد کنه، Caller قابل جایگزینی نخواهد بود. خطاهای Infrastructure رو به Domain/Application Error تعریف‌شده Map می‌کنم.
+> رفتار یک Method در شرایط خطا نیز بخشی از Contract آن است. اگر Caller نوع مشخصی از Failure را می‌شناسد و بر اساس آن تصمیم تجاری می‌گیرد، همه Implementationها باید همان معنای خطا را حفظ کنند. یک Adapter ممکن است خطاهای اختصاصی SDK خودش را دریافت کند، اما مسئول تبدیل آن‌ها به خطاها یا Result Typeهای شناخته‌شده Application است. در غیر این صورت تغییر Provider می‌تواند باعث شود Caller به جای رد کردن درخواست، آن را اشتباهاً Retry کند یا یک وضعیت نامعتبر ایجاد کند. وجود Exception طبیعی است. سازگاری معنای Failure شرط قابلیت جایگزینی است.
 
-**Example** یک Provider بدون Refund نباید RefundGateway رو صوری implements کنه. برای Bank Timeout هم خطای Timeout مشخص به Caller می‌دم.
+**Example** فرض کن CheckoutService خطای PaymentDeclinedError رو به معنی رد قطعی پرداخت می‌شناسه و سفارش رو unpaid نگه می‌داره. MellatAdapter هم همین خطا رو برای عدم موجودی برمی‌گردونه، ولی یک Adapter جدید Error اختصاصی BankSDK با کد DECLINED رو مستقیم Throw می‌کنه. Service دیگه اون رو به عنوان رد قطعی نمی‌شناسه. Adapter باید Decline رو به PaymentDeclinedError تبدیل کنه و Timeout با نتیجه نامشخص رو جداگانه گزارش بده تا Retry پرداخت با Idempotency و استعلام وضعیت انجام بشه.
 
-**Follow-up** LSP، error taxonomy، ISP، Unsupported Operation.
+```text
+Contract: a confirmed decline -> PaymentDeclinedError
+
+MellatAdapter -> PaymentDeclinedError -> Checkout: unpaid
+NewAdapter    -> BankSDKError        -> Checkout: unexpected failure
+
+Fixed adapter: BankSDKError (DECLINED) -> PaymentDeclinedError
+```
+
+**Follow-up** Error Contract، Exception Mapping، Domain/Application Error، Result Type، Transient Failure، Idempotency و Contract Testing.
+
+**کلیدواژه‌ها** LSP exception contract exceptions error mapping failure semantics خطاهای قرارداد تبدیل خطای بانک
 
 ## 1138. Liskov substitution — How do contract tests help?
 
 Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 
-> Contract Test یک Suite مشترک برای رفتار عمومی Interface تعریف می‌کنه و هر Implementation رو با همون Suite می‌سنجه. این تست‌ها کمک می‌کنن Subtypeهای جدید Invariant، نتیجه و Error Contract رو حفظ کنن.
+> Contract Test مجموعه‌ای از تست‌های مشترک برای یک Interface یا Abstraction است. این تست‌ها ورودی‌های معتبر، نتیجه موفق، Failureهای تعریف‌شده و قوانین رفتاری مهم را مشخص می‌کنند. تمام Implementationها باید از همان تست‌ها عبور کنند تا اطمینان داشته باشیم مصرف‌کننده هنگام جایگزینی آن‌ها با رفتار غیرمنتظره مواجه نمی‌شود. برای Adapterهایی که به Infrastructure واقعی وابسته‌اند، اجرای Contract Test در برابر سرویس یا محیط آزمایشی واقعی نیز اهمیت دارد.
 
 **Example** برای همه Gatewayها Test شارژ مبلغ معتبر، ورودی نامعتبر، خطای Timeout و Idempotency مشترک دارم و برای بانک واقعی Sandbox Integration هم اجرا می‌کنم.
 
@@ -249,7 +273,7 @@ Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 
 چرا از Interface بسیار بزرگ برای Gateway پرهیز کنیم؟
 
-> ISP می‌گه Client نباید به Methodهایی وابسته باشه که نیاز نداره. Interface بزرگ باعث Coupling، Mock پیچیده و Implementationهای ناقص می‌شه. Capabilityها رو بر اساس مصرف‌کننده و رفتار واقعی طراحی می‌کنم.
+> Interface Segregation Principle می‌گوید هر مصرف‌کننده باید فقط به قابلیت‌هایی وابسته باشد که برای انجام مسئولیت خودش لازم دارد. یک Gateway بزرگ ممکن است عملیات پرداخت، بازپرداخت و گزارش‌گیری را یکجا تعریف کند و در نتیجه مصرف‌کننده یا Provider به Methodهایی وابسته شود که به آن‌ها نیازی ندارد. جدا کردن Interfaceها بر اساس Capability باعث می‌شود قراردادها دقیق‌تر باشند، تغییر یک قابلیت بخش‌های نامرتبط را درگیر نکند و ساخت Mock نیز ساده‌تر شود. یک Class واقعی می‌تواند همزمان چند Interface مرتبط را پیاده‌سازی کند.
 
 **Example** PaymentGateway فقط charge و RefundGateway فقط refund داره. درگاه بدون Refund مجبور نیست متدی پیاده‌سازی کنه که همیشه Exception بده.
 
@@ -261,7 +285,7 @@ Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 
 چطور قابلیت‌های مختلف را در Interfaceهای جدا تعریف کنیم؟
 
-> Interface رو بر اساس Actionهای مرتبط و نیاز واقعی Client تعریف می‌کنم. وجود یک Capability مثل Refund، StatusQuery یا Capture الزاماً برای هر Provider مشترک نیست. با Composition می‌تونم Capabilityهای موجود رو ارائه بدم.
+> Capability یعنی یک رفتار مشخص که یک Component واقعاً توانایی انجام آن را دارد. برای مدل کردن Capabilityها بررسی می‌کنیم هر مصرف‌کننده دقیقاً کدام عملیات را نیاز دارد و کدام Providerها واقعاً از آن پشتیبانی می‌کنند. سپس Interfaceهای منسجم با قرارداد ورودی، خروجی و خطای روشن تعریف می‌کنیم. لازم نیست برای هر Method یک Interface جدا داشته باشیم. عملیات‌هایی که با هم یک قابلیت واقعی را تشکیل می‌دهند می‌توانند در یک Contract قرار بگیرند.
 
 **Example** StripeAdapter سه Contract ChargeGateway، RefundGateway و PaymentStatusGateway رو پیاده‌سازی می‌کنه؛ Gateway محدود فقط ChargeGateway هست.
 
@@ -271,7 +295,7 @@ Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 
 آیا یک کلاس می‌تواند هر دو Interface را پیاده کند؟
 
-> یک Class می‌تونه چند Interface کوچک مرتبط رو پیاده‌سازی کنه، چون ISP درباره وابستگی Client به Contract موردنیازه و تعداد Classها رو تحمیل نمی‌کنه. DI می‌تونه یک Instance رو با چند Token ارائه بده.
+> یک Class می‌تواند چند Interface مستقل را همزمان پیاده‌سازی کند. اصل ISP به وابستگی مصرف‌کننده مربوط است. هر مصرف‌کننده فقط Contract موردنیاز خودش را می‌شناسد، حتی اگر در Runtime هر دو Contract به یک Object مشترک متصل شوند. این طراحی اجازه می‌دهد یک Provider چند قابلیت را ارائه دهد بدون اینکه همه Clientها مجبور به شناخت آن قابلیت‌ها باشند. در NestJS می‌توان برای Provider موجود چند Injection Token تعریف کرد و با useExisting همان Instance را به Tokenهای دیگر متصل کرد.
 
 **Example** MellatGateway هم ChargeGateway و هم StatusGateway رو implements می‌کنه و در NestJS با useExisting از یک Instance مشترک استفاده می‌کنم.
 
@@ -279,43 +303,91 @@ Contract Test چطور در بررسی اصل Liskov کمک می‌کند؟
 
 ## 1142. Interface segregation — Why avoid throwing unsupported by default?
 
-چرا متدهای Unsupported را به‌طور پیش‌فرض با خطا رها نکنیم؟
+چرا در ISP نباید Interface را با متدهایی پیاده کنیم که همیشه UnsupportedError می‌دهند؟
 
-> متد Unsupported در Interface معمولاً نشون می‌ده Contract Capability رو دقیق مدل نکرده. Caller فکر می‌کنه Operation طبق Interface مجازه اما در زمان اجرا Failure می‌گیره. اگر عدم پشتیبانی رفتار قانونی است باید صریح در Contract مدل بشه.
+> مشکل متدی که همیشه UnsupportedError می‌دهد این است که Interface اعلام می‌کند Component آن قابلیت را ارائه می‌دهد، اما پیاده‌سازی در عمل قادر به انجام آن نیست. بنابراین مصرف‌کننده ممکن است یک Dependency ظاهراً معتبر دریافت کند و تنها در Runtime متوجه عدم پشتیبانی شود. در ISP قابلیت‌های مستقل را در Interfaceهای جدا تعریف می‌کنیم تا هر Provider فقط قراردادهایی را پیاده‌سازی کند که واقعاً قادر به اجرای آن‌هاست. اگر عدم پشتیبانی بخشی از رفتار تعریف‌شده یک API است، باید به‌صراحت در Contract مدل شود و Client از نحوه برخورد با آن آگاه باشد.
 
-**Example** برای Provider بدون Refund، RefundGateway ثبت نمی‌کنم و UI/API Capability رو قبل عملیات چک می‌کنه.
+**Example** CheckoutService فقط ChargeGateway دریافت می‌کنه و RefundService فقط RefundGateway. MellatAdapter می‌تونه هر دو Interface رو پیاده‌سازی کنه و GiftCardGateway فقط ChargeGateway رو. اینطوری RefundService نمی‌تونه اشتباهی یک Gateway مخصوص charge رو به عنوان Dependency خودش دریافت کنه. در زمان انتخاب Provider هم Capability موردنیاز رو بررسی می‌کنم.
 
-**Follow-up** ISP، LSP، optional capability، Domain Error.
+```ts
+interface ChargeGateway {
+  charge(amount: number): Promise<string>;
+}
+interface RefundGateway {
+  refund(transactionId: string): Promise<void>;
+}
+class GiftCardGateway implements ChargeGateway {
+  constructor(private cardApi: CardApi) {}
+  charge(amount: number) { return this.cardApi.charge(amount); }
+}
+```
+
+**Follow-up** ISP در طراحی Interface، LSP در حفظ رفتار Contract، Capability Interface، Unsupported Operation و انتخاب Provider.
+
+**کلیدواژه‌ها** ISP unsupported operation unsupported error capability interface refundgateway اینترفیس تفکیک قابلیت
 
 ## 1143. Interface segregation — What changes in unit tests?
 
-تفکیک Interface چه تأثیری روی Unit Test دارد؟
+تفکیک Interface در ISP چگونه نوشتن Mock و Unit Test را آسان‌تر می‌کند؟
 
-> Interface کوچک باعث می‌شه Unit Test فقط Dependency و رفتار مورد نیاز Case رو Stub یا Mock کنه. هر تغییر نامرتبط Gateway Mockها رو مجبور به Update نمی‌کنه. Contract Test هم برای Implementationهای واقعی جدا اجرا می‌شه.
+> تفکیک Interface باعث می‌شود یک Service فقط به Methodهای موردنیاز خودش وابسته باشد و همین موضوع Unit Test را ساده‌تر می‌کند. زمانی که Interface بزرگی داریم، برای ساخت یک Mock سازگار با آن ممکن است مجبور شویم Methodهای زیادی را تعریف کنیم، حتی اگر کد مورد تست هیچ استفاده‌ای از آن‌ها نکند. با قراردادی کوچک و مشخص، داده و رفتار آزمایشی محدود به Dependencyهای واقعی آن Use Case می‌شود. در نتیجه تغییر قابلیت‌های نامرتبط باعث تغییر Mockهای این Test نمی‌شود و تست بهتر هدف اصلی Business Logic را نشان می‌دهد.
 
-**Example** در Checkout فقط charge رو mock می‌کنم؛ تست Refund از Interface مستقل RefundGateway استفاده می‌کنه و هیچ Mock اضافه‌ای نیاز نداره.
+**Example** برای Unit Test ثبت سفارش، یک Mock می‌سازم که فقط charge رو پیاده‌سازی می‌کنه و نتیجه آزمایشی برمی‌گردونه. بعد بررسی می‌کنم Checkout مبلغ درست رو به Gateway فرستاده و شناسه تراکنش رو برگردونده. اگر متد Refund تغییر کنه، نیازی به تغییر این Test ندارم.
 
-**Follow-up** Test Double، Dependency Injection، ISP، contract verification.
+```ts
+import { expect, jest, test } from '@jest/globals';
+
+interface ChargeGateway {
+  charge(amount: number): Promise<string>;
+}
+class CheckoutService {
+  constructor(private gateway: ChargeGateway) {}
+  pay(amount: number) { return this.gateway.charge(amount); }
+}
+test('charges the order amount', async () => {
+  const gateway: ChargeGateway = {
+    charge: jest.fn<ChargeGateway['charge']>().mockResolvedValue('tx-123')
+  };
+  const checkout = new CheckoutService(gateway);
+  await expect(checkout.pay(1000)).resolves.toBe('tx-123');
+  expect(gateway.charge).toHaveBeenCalledWith(1000);
+});
+```
+
+**Follow-up** Test Double، Mock، Dependency Injection، Testability، ISP و Contract Test برای Adapter واقعی.
+
+**کلیدواژه‌ها** ISP unit tests mock smaller interface testability interface segregation testing تست واحد
 
 ## 1144. Dependency inversion — Which dependency should be inverted?
 
-طبق DIP کدام وابستگی باید وارونه شود؟
+در DIP دقیقاً جهت کدام وابستگی تغییر می‌کند؟
 
-> در DIP جهت وابستگی Source Code باید به سمت Policy و Abstraction باثبات باشه. High-level Module نباید Implementation جزئی Low-level مثل SDK بانک رو بشناسه. Contract رو نزدیک نیاز Use Case تعریف و Adapter جزئیات رو پیاده‌سازی می‌کنه.
+> در Dependency Inversion Principle جهت وابستگی Source Code بین لایه‌ها تغییر می‌کند. لایه High-level مسئول Business Rule است و لایه Low-level مسئول جزئیات فنی مانند ارتباط با بانک یا دیتابیس. اگر لایه High-level مستقیماً کلاس Infrastructure را Import کند، منطق اصلی به یک Implementation خاص وابسته می‌شود. با تعریف Abstraction موردنیاز در سمت Application، کلاس Application فقط آن قرارداد را می‌شناسد و Adapter زیرساخت نیز همان قرارداد را پیاده‌سازی می‌کند. در Runtime همچنان Application رفتار Adapter را فراخوانی می‌کند، اما در سطح طراحی و Import، Infrastructure به قرارداد لایه داخلی وابسته است.
 
-**Example** CheckoutService به PaymentGateway Port وابسته‌ست و MellatAdapter در Infrastructure اون رو implements می‌کنه. Container Token مناسب رو Resolve می‌کنه.
+**Example** فرض کن PaymentGateway در Application تعریف شده و MellatAdapter در Infrastructure قرار داره. اگر در آینده بانک رو با SamanAdapter جایگزین کنم، فقط Adapter و Provider Configuration تغییر می‌کنن. CheckoutService همچنان charge رو با همون Contract صدا می‌زنه. Diagram زیر تفاوت جهت وابستگی کد و فراخوانی در Runtime رو نشون می‌ده.
 
-**Follow-up** Dependency Inversion Principle، Dependency Injection، Ports and Adapters، Dependency Rule.
+```text
+Before DIP (source dependency):
+CheckoutService [Application] --> MellatAdapter [Infrastructure]
 
-**کلیدواژه‌ها** DIP Dependency Inversion Principle high level low level abstraction
+After DIP (source dependency):
+CheckoutService --> PaymentGateway <-- MellatAdapter
+                    [Application]     [Infrastructure]
+
+Runtime: CheckoutService --> injected MellatAdapter.charge()
+```
+
+**Follow-up** Dependency Direction، High-level Policy، Low-level Detail، Abstraction، Ports and Adapters، Dependency Rule و Composition Root.
+
+**کلیدواژه‌ها** DIP Dependency Inversion Principle dependency direction source code import high level low level abstraction جهت وابستگی
 
 ## 1145. Dependency inversion — Is DI the same as DIP?
 
 آیا DI و DIP یک مفهوم هستند؟
 
-> Dependency Injection و Dependency Inversion دو مفهوم متفاوتن. DI Mechanism تأمین Dependency از بیرون Class هست؛ DIP Design Principleیه که می‌گه Moduleهای High-level و Low-level به Abstraction وابسته باشن. ممکنه با DI همچنان یک Concrete Implementation رو Inject کنم و DIP رعایت نشده باشه.
+> Dependency Injection یک Mechanism است که تعیین می‌کند Class چگونه Dependency موردنیاز خود را دریافت کند. با انتقال مسئولیت ساخت وابستگی به یک Container یا Component بیرونی، Class می‌تواند بدون ساختن Dependency از آن استفاده کند. Dependency Inversion یک Design Principle از SOLID است که تعیین می‌کند لایه‌های High-level و Low-level به چه چیزی وابسته باشند. ممکن است یک Class از طریق Constructor یک Concrete Implementation دریافت کند و DI داشته باشد، اما همچنان به همان کلاس مشخص وابسته باشد. برای رعایت DIP، هر دو سمت به Abstraction وابسته می‌شوند و DI پیاده‌سازی مناسب را در زمان اجرا به مصرف‌کننده تحویل می‌دهد.
 
-**Example** به‌جای constructor(private gateway: MellatGateway)، Checkout به PaymentGateway Interface و یک Injection Token وابسته می‌شه. در تست Mock و در Production Adapter واقعی ثبت می‌کنم.
+**Example** اگر Constructor به شکل `constructor(private gateway: MellatGateway)` باشه، NestJS می‌تونه همان کلاس رو تزریق کنه و DI رعایت شده. برای رعایت DIP، Type وابستگی رو PaymentGateway قرار می‌دم. چون Interface در Runtime جاوااسکریپت وجود نداره، یک Symbol به عنوان Injection Token تعریف می‌کنم و Container در Production سرویس بانک و در Test یک Mock رو با همون Token تحویل می‌ده. منطق CheckoutService ثابت می‌مونه و نیاز به نصب یا فراخوانی SDK بانک داخل Unit Test ندارم.
 
 ```ts
 interface PaymentGateway {
@@ -330,25 +402,62 @@ class CheckoutService {
 // providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
 ```
 
-**Follow-up** IoC Container، Composition Root، token، Abstraction و Coupling.
+**Follow-up** DI یعنی نحوه تأمین Dependency، DIP یعنی جهت Dependency در طراحی. IoC Container، Injection Token، Composition Root، Mock و Coupling موضوع‌های تکمیلی مهمن.
 
 **کلیدواژه‌ها** DI DIP Dependency Injection vs Dependency Inversion
 
 ## 1146. Dependency inversion — What is the composition root?
 
-Composition Root چیست؟
+Composition Root چیست و در NestJS وابستگی‌ها کجا به هم متصل می‌شوند؟
 
-> Composition Root نقطه‌ای در برنامه‌ست که Object Graph و انتخاب Implementationها مشخص می‌شه. Domain/Application Code Abstraction رو مصرف می‌کنه و این نقطه Dependencyهای Concrete رو به هم وصل می‌کنه. در NestJS معمولاً Moduleهای Bootstrap و Provider Configuration این نقش رو دارن.
+> Composition Root نقطه‌ای نزدیک آغاز برنامه است که در آن Implementation وابستگی‌ها انتخاب می‌شود، Instanceهای موردنیاز ساخته می‌شوند و به اجزای سیستم متصل می‌شوند. وقتی یک Use Case به یک PaymentGateway نیاز دارد، فقط قرارداد آن را در Constructor تعریف می‌کند و انتخاب نوع درگاه یا نحوه ساخت آن خارج از Business Logic انجام می‌شود. Composition Root مشخص می‌کند کدام Implementation از PaymentGateway استفاده شود و چگونه به Use Case تحویل داده شود. مجموعه Instanceهای ساخته‌شده و ارتباط وابستگی بین آن‌ها Object Graph نام دارد. در NestJS، پیکربندی Providerها و ارتباط Moduleها در ساختاری که از AppModule شروع می‌شود این نقش را دارد و DI Container بر اساس آن اجزا را می‌سازد و تزریق می‌کند. در نتیجه تغییر Implementation یک Dependency در همین نقطه مدیریت می‌شود و منطق مصرف‌کننده مستقل باقی می‌ماند.
 
-**Example** AppModule، PAYMENT_GATEWAY رو با useClass: MellatGateway ثبت می‌کنه و CheckoutService نیازی به ساخت Gateway با new نداره.
+**Example** در یک پروژه NestJS، PaymentModule توکن PAYMENT_GATEWAY رو به MellatAdapter متصل و Export می‌کنه، CheckoutModule اون رو Import می‌کنه و CheckoutService با @Inject همون Token، Gateway رو دریافت می‌کنه. AppModule، CheckoutModule رو Import می‌کنه و main.ts برنامه رو Bootstrap می‌کنه. اگر بانک عوض بشه فقط Provider Configuration رو تغییر می‌دم. در TestingModule هم می‌تونم Provider همون Token رو با Mock جایگزین کنم.
 
-**Follow-up** DI Container، IoC، Provider registration، Scope.
+```ts
+// payment.port.ts: application contract and injection token
+export interface PaymentGateway {
+  charge(amount: number): Promise<string>;
+}
+export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
+
+// payment.module.ts: bind and expose infrastructure implementation
+@Module({
+  providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatAdapter }],
+  exports: [PAYMENT_GATEWAY]
+})
+class PaymentModule {}
+
+// checkout.service.ts: depend on the application contract
+@Injectable()
+class CheckoutService {
+  constructor(@Inject(PAYMENT_GATEWAY) private gateway: PaymentGateway) {}
+  pay(amount: number) { return this.gateway.charge(amount); }
+}
+
+@Module({ imports: [PaymentModule], providers: [CheckoutService] })
+class CheckoutModule {}
+
+@Module({ imports: [CheckoutModule] })
+class AppModule {}
+
+// main.ts
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(3000);
+}
+void bootstrap();
+```
+
+**Follow-up** Composition Root، Object Graph، Dependency Injection Container، Provider Registration، Bootstrap، useClass/useValue و تفاوت Service Locator.
+
+**کلیدواژه‌ها** composition root object graph provider registration bootstrap appmodule wiring dependency injection محل اتصال وابستگی ها
 
 ## 1147. Dependency inversion — How does a service locator differ?
 
 Service Locator چه تفاوتی با Constructor Injection دارد؟
 
-> Service Locator امکان Resolve کردن Dependency از داخل Class رو فراهم می‌کنه. در Constructor Injection وابستگی‌ها در امضای Constructor مشخص و قابل مشاهده‌ن. Locator در منطق اصلی ممکنه Dependency پنهان و تست سخت ایجاد کنه؛ Resolve پویا در موارد خاص می‌تونه توجیه داشته باشه.
+> Service Locator یک Component یا Registry است که به کلاس‌ها اجازه می‌دهد Dependency موردنیاز خود را در زمان اجرا پیدا کنند. در Constructor Injection خود Class اعلام می‌کند به چه وابستگی‌هایی نیاز دارد و Composition Root آن‌ها را تأمین می‌کند. بنابراین در Service Locator ممکن است یک Class داخل Methodهای خود Dependencyهایی را Resolve کند که از رابط عمومی آن قابل تشخیص نیستند. این وابستگی‌های پنهان می‌توانند تست و تحلیل رفتار را سخت‌تر کنند. برای Resolve پویای Pluginها یا Providerهایی با Scope خاص، بهتر است این مسئولیت در یک مرز مشخص از برنامه مدیریت شود.
 
 **Example** OrdersService به جای container.get('db') داخل متد، Repository رو در Constructor می‌گیره. Resolver پویا برای Pluginها در Composition Boundary باقی می‌مونه.
 
@@ -358,7 +467,7 @@ Service Locator چه تفاوتی با Constructor Injection دارد؟
 
 چه زمانی Abstraction اضافه لازم نیست؟
 
-> Abstraction زمانی ارزش داره که Boundary مستقل، تغییر Provider، تست یا رفتار متنوع واقعی وجود داشته باشه. برای یک Utility ساده و باثبات، Interface و Wrapper اضافه ممکنه هزینه فهم و نگه‌داری ایجاد کنه.
+> Abstraction زمانی ارزش دارد که بتواند مصرف‌کننده را از جزئیات متغیر یک Implementation مستقل کند. اگر رفتار یک Component ساده و باثبات است، تست آن وابستگی خارجی ندارد و نیازی به جایگزینی یا تعریف Boundary مستقل وجود ندارد، ایجاد Interface و Wrapper اضافی ممکن است فقط فهم کد را سخت‌تر کند. قبل از طراحی Abstraction بررسی می‌کنیم چه وابستگی یا نوع تغییری قرار است پشت آن پنهان شود و آیا قرارداد حاصل واقعاً برای Client معنی‌دار است.
 
 **Example** تابع normalizePhone رو مستقیم صدا می‌زنم؛ اتصال به API SMS رو پشت SmsGateway می‌ذارم چون I/O، Mock و Providerهای جایگزین داره.
 
@@ -368,7 +477,7 @@ Service Locator چه تفاوتی با Constructor Injection دارد؟
 
 در الگوی Strategy کدام قسمت تغییر می‌کند؟
 
-> Strategy Behavior یا Algorithm قابل تعویض رو از Context جدا می‌کنه. Context با Contract مشترک کار می‌کنه و جزئیات محاسبه هر Strategy رو نمی‌دونه. انتخاب Strategy ممکنه هنگام ساخت، در هر درخواست یا بر اساس Config انجام بشه.
+> در Strategy Pattern یک عملیات می‌تواند با چند Algorithm یا Behavior مختلف انجام شود. بخش ثابت عملیات در Context قرار می‌گیرد و هر الگوریتم یک Strategy جدا است که Interface مشترک را رعایت می‌کند. Context به جای اینکه منطق همه الگوریتم‌ها را در خودش داشته باشد، Strategy انتخاب‌شده را فراخوانی می‌کند. بنابراین می‌توان رفتار را در زمان ساخت یا اجرا تغییر داد، بدون اینکه Context به جزئیات هر روش وابسته شود.
 
 **Example** ShippingCalculator با StandardShipping و ExpressShipping هزینه و زمان تحویل رو طبق Contract مشترک محاسبه می‌کنه.
 
@@ -392,7 +501,7 @@ const calculate = (strategy: ShippingStrategy, weight: number) =>
 
 چه بخشی Strategy مناسب را انتخاب می‌کند؟
 
-> انتخاب Strategy به مسئولیتی که Context و Rule تصمیم دارن بستگی داره. Caller می‌تونه صریح Strategy رو بده یا Resolver/Factory بر اساس Config و Context انتخاب کنه. خود Strategy بهتره فقط Behavior خودش رو مدیریت کنه.
+> در Strategy Pattern باید انتخاب الگوریتم را از اجرای خود الگوریتم جدا کنیم. یک Strategy مسئول تعریف روش انجام عملیات خودش است و Context عملیات را از طریق Contract مشترک فراخوانی می‌کند. انتخاب Strategy می‌تواند توسط Caller، Factory یا Resolver بر اساس Config و نیاز درخواست انجام شود. اگر معیار انتخاب بخشی از Business Rule اصلی است، آن Rule باید در Component مناسب مالک تصمیم باقی بماند. با این جداسازی، افزودن الگوریتم جدید به تغییر منطق همه Strategyهای قبلی نیاز ندارد.
 
 **Example** Checkout بر اساس shippingMethod یک Strategy از Registry می‌گیره. Destination و Weight رو به Strategy پاس می‌ده و تصمیم انتخاب جدا باقی می‌مونه.
 
@@ -402,7 +511,7 @@ const calculate = (strategy: ShippingStrategy, weight: number) =>
 
 آیا یک تابع می‌تواند Strategy باشد؟
 
-> Strategy در JavaScript/TypeScript می‌تونه یک Function باشه، به شرطی که Contract ورودی و خروجی مشترک داشته باشه. اگر Dependency، State یا Lifecycle پیچیده داریم Class مناسب‌تر می‌شه. Pattern الزاماً Class hierarchy نمی‌خواد.
+> Strategy یک مفهوم طراحی است که رفتار قابل جایگزینی را از مصرف‌کننده آن جدا می‌کند. در JavaScript و TypeScript می‌توان این رفتار را به شکل یک Function با ورودی و خروجی مشخص تعریف کرد و همان Function را به Context داد. وقتی Strategy به State، چند Dependency یا Lifecycle مستقل نیاز دارد، تعریف Class می‌تواند ساختار واضح‌تری ایجاد کند. آنچه اهمیت دارد قرارداد مشترک و امکان جایگزینی رفتار است، نه شکل ظاهری پیاده‌سازی.
 
 **Example** type DiscountStrategy = (amount: number) => number و توابع vipDiscount و regularDiscount با همین Signature تعریف می‌شن.
 
@@ -412,7 +521,7 @@ const calculate = (strategy: ShippingStrategy, weight: number) =>
 
 با Strategy ناشناخته چه کنیم؟
 
-> برای Strategy ناشناخته بهتره رفتار صریح داشته باشیم. اگر Default از نظر Domain معتبره از اون استفاده می‌کنم، وگرنه Validation یا Domain Error می‌دم. انتخاب بی‌صدای Strategy نادرست در مسائل مالی خطرناکه.
+> زمانی که درخواست حاوی نوع Strategy ناشناخته است، باید رفتار سیستم از قبل مشخص باشد. اگر Business Rule یک Default معتبر تعریف کرده باشد، Resolver می‌تواند آن را انتخاب کند. در غیر این صورت لازم است ورودی را با Validation یا خطای مشخص رد کنیم. انتخاب بی‌صدای یک Strategy اشتباه می‌تواند نتیجه عملیات را عوض کند و در عملیات مالی یا امنیتی مشکل ایجاد کند. Registry باید نحوه رفتار با کلید ناشناخته و ثبت چند Strategy با کلید یکسان را تعریف کند.
 
 **Example** اگر bankCode معتبر نیست، Checkout خطای UNSUPPORTED_GATEWAY برمی‌گردونه و هیچ پرداختی آغاز نمی‌شه.
 
@@ -422,7 +531,7 @@ const calculate = (strategy: ShippingStrategy, weight: number) =>
 
 تفاوت Strategy و State چیست؟
 
-> Strategy برای انتخاب Algorithm قابل تعویضه و Context یا Caller می‌تونه Behavior مناسب رو تعیین کنه. State Pattern برای تغییر Behavior با وضعیت داخلی Object و Transitionهای مرتبط کاربرد داره. شکل پیاده‌سازی هر دو ممکنه مشابه Composition باشه، اما Intent متفاوت هست.
+> Strategy و State هر دو امکان تغییر رفتار یک Object از طریق Composition را فراهم می‌کنند. Strategy برای انتخاب یکی از چند روش انجام یک عملیات استفاده می‌شود و معمولاً انتخاب آن به نیاز Client یا Context بستگی دارد. State برای Objectی کاربرد دارد که در طول Lifecycle از وضعیت‌های مختلف عبور می‌کند و رفتار مجاز آن با State فعلی تغییر می‌کند. در State Pattern، Transition و قوانین تغییر وضعیت بخش مهم طراحی هستند. Strategy بیشتر روی تنوع الگوریتم تمرکز دارد.
 
 **Example** محاسبه هزینه ارسال با Strategy انتخاب می‌شه. Order در وضعیت pending اجازه pay و cancel داره ولی paid رفتار refund متفاوتی داره؛ این State هست.
 
@@ -432,7 +541,7 @@ const calculate = (strategy: ShippingStrategy, weight: number) =>
 
 چطور گذارهای مجاز State Machine را مدل کنیم؟
 
-> State Machine وضعیت‌های مجاز و Transitionها رو صریح مدل می‌کنه. هر Transition می‌تونه Guard، Effect و Error Contract داشته باشه. Invariant تجاری باید در Domain و Persistence به صورت سازگار حفظ بشه.
+> State Machine مدلی است که وضعیت‌های معتبر یک Object و مسیرهای مجاز تغییر بین آن‌ها را مشخص می‌کند. هر Transition از یک State مشخص و یک Action شروع می‌شود و باید شرایط لازم را بررسی کند تا به State بعدی برسد. اگر عملیات در وضعیت فعلی مجاز نباشد، سیستم خطای قابل پیش‌بینی برمی‌گرداند. علاوه بر مدل داخل حافظه، تغییر State و Side Effectهای وابسته باید در برابر درخواست‌های همزمان و Failure نیز سازگار باقی بمانند.
 
 **Example** Order pending می‌تونه paid یا cancelled بشه. Order paid فقط با refund workflow به refunded می‌ره. مستقیم تغییر status از cancelled به paid رو رد می‌کنم.
 
@@ -449,7 +558,7 @@ WHERE id=$1 AND status='pending' RETURNING id;
 
 چرا به‌جای چند Boolean از وضعیت صریح استفاده کنیم؟
 
-> چند Boolean مستقل می‌تونه ترکیب‌های نامعتبر ایجاد کنه؛ مثلاً paid=true و cancelled=true بدون مشخص بودن معنای تجاری. State Enum یا Discriminated Union وضعیت‌های مجاز رو صریح‌تر بیان می‌کنه و Exhaustive Handling ممکن می‌شه.
+> وقتی یک وضعیت تجاری را با چند Boolean مستقل نمایش دهیم، ممکن است ترکیب‌هایی ایجاد شوند که از نظر مدل معتبر نیستند. همچنین برای هر عملیات باید بررسی کنیم کدام ترکیب از Flagها قابل قبول است. استفاده از State مشخص مانند Enum یا Discriminated Union، وضعیت‌های مجاز و Transitionهای بین آن‌ها را واضح می‌کند. Flagهای مستقل زمانی مناسب‌اند که واقعاً ویژگی‌های مستقل یک Object باشند و هر ترکیب معتبر و معنی‌دار باشد.
 
 **Example** Job با status برابر queued، running، failed یا completed مدل می‌شه و فیلدهای موردنیاز هر حالت رو جدا مشخص می‌کنم.
 
@@ -459,7 +568,7 @@ WHERE id=$1 AND status='pending' RETURNING id;
 
 چطور State Transition را در برابر رقابت هم‌زمان محافظت کنیم؟
 
-> Transition فقط با بررسی State در حافظه امن نمی‌شه، چون دو Request می‌تونن همزمان State قبلی رو ببینن. از Transaction، conditional update یا Optimistic Lock با Version استفاده می‌کنم و Side Effect رو Idempotent یا Outbox-based می‌سازم.
+> مشکل Concurrency در State Machine این است که دو درخواست می‌توانند همزمان یک State قدیمی را بخوانند و هر دو تصور کنند Transition موردنظرشان مجاز است. بررسی State داخل حافظه به تنهایی این مسئله را حل نمی‌کند. باید هنگام Write هم تضمین کنیم State یا Version از زمان خواندن تغییر نکرده است، مثلاً با Conditional Update، Optimistic Lock یا Transaction و Lock مناسب. Side Effectهایی مثل انتشار Event نیز باید بعد از ثبت موفق Transition و به شکل قابل بازیابی یا Idempotent مدیریت شوند.
 
 **Example** UPDATE order SET status='paid' WHERE id=:id AND status='pending' باید فقط یک بار موفق بشه. درخواست دوم نتیجه قبلی یا Conflict می‌گیره.
 
@@ -477,7 +586,7 @@ RETURNING id, version;
 
 در صورت تکرار یک Transition چه اتفاقی بیفتد؟
 
-> رفتار Transition تکراری به Contract بستگی داره. اگر تکرار همون Command باید Idempotent باشه نتیجه قبلی رو برمی‌گردونم و Event/پرداخت مجدد تولید نمی‌کنم. Transition متفاوت از State ناسازگار رو کنترل‌شده رد می‌کنم.
+> وقتی یک Transition تکراری دریافت می‌شود، ابتدا باید مشخص کنیم درخواست همان عملیات قبلی است یا یک عملیات جدید از وضعیت نامعتبر. اگر همان Command قبلی با Identity ثابت دوباره تحویل داده شده باشد، Idempotency کمک می‌کند نتیجه قبلی برگردد و اثر تجاری دوباره ایجاد نشود. اگر Action جدید با State فعلی سازگار نباشد، سیستم آن را طبق Contract رد می‌کند. تغییر State و ثبت اطلاعات Idempotency باید در برابر اجرای همزمان هم سازگار باشند.
 
 **Example** PaymentCaptured تکراری در Order paid نباید دوباره مبلغ کسر کنه. eventId و State Version رو با Transaction بررسی می‌کنم.
 
@@ -487,7 +596,7 @@ RETURNING id, version;
 
 چه زمانی جدول Transition کافی است؟
 
-> اگر تعداد State و Transition محدود و رفتارها ساده باشن، Transition Table با Mapping state/action واضح‌تر از Class مجزا برای هر State هست. وقتی هر وضعیت رفتار پیچیده و Dependency متفاوت داره State Pattern شیءگرا قابل بررسیه.
+> Transition Table وقتی مناسب است که Stateها و Actionها محدود باشند و بتوان قوانین تغییر وضعیت را در یک Mapping خوانا بیان کرد. جدول مشخص می‌کند هر Action در هر State به چه وضعیت بعدی منتهی می‌شود یا مجاز نیست. اگر هر State منطق رفتاری پیچیده یا Dependency مستقل داشته باشد، تقسیم رفتارها به State Objectها می‌تواند بهتر باشد. معیار اصلی خوانایی مدل و امکان حفظ قوانین تغییر وضعیت است.
 
 **Example** برای TicketWorkflow یک Map از pending به confirmed/cancelled و confirmed به used/refunded دارم و Guardها را جدا تعریف می‌کنم.
 
@@ -497,7 +606,7 @@ RETURNING id, version;
 
 Simple Factory چه تصمیمی را متمرکز می‌کند؟
 
-> Simple Factory انتخاب Implementation و جزئیات ساخت Object رو در یک نقطه متمرکز می‌کنه تا Caller لازم نباشه Constructorهای مختلف یا Config پیچیده رو بشناسه. Simple Factory لزوماً GoF Factory Method نیست.
+> Simple Factory یک نقطه مشخص برای انتخاب و ایجاد Object فراهم می‌کند. مصرف‌کننده ورودی موردنیاز را به Factory می‌دهد و Factory بر اساس آن تشخیص می‌دهد کدام Implementation و چه Dependencyهایی برای ساخت لازم هستند. بنابراین Client با Constructor و تنظیمات همه کلاس‌های ممکن درگیر نمی‌شود. Simple Factory معمولاً یک Function یا Class ساده است. Factory Method کلاسیک یک الگوی جداست که نقطه قابل تغییر ساخت محصول را در ساختار سازنده تعریف می‌کند.
 
 **Example** NotificationFactory با type برابر sms یا email، Gateway مناسب با Config لازم برمی‌گردونه. Service از Contract مشترک استفاده می‌کنه.
 
@@ -521,7 +630,7 @@ function createSender(type: 'email' | 'sms'): Sender {
 
 Factory Method چطور نوع شیء ساخته‌شده را تغییر می‌دهد؟
 
-> Factory Method یک Extension Point برای ساخت Object تعریف می‌کنه که Subclass یا Implementation می‌تونه نوع Product رو تغییر بده؛ منطق استفاده از Product در سطح Base باقی می‌مونه. در TypeScript می‌تونم این Variation رو با Factory Function یا Composition ساده‌تر پیاده‌سازی کنم.
+> Factory Method یک Method ایجاد محصول در یک Creator تعریف می‌کند و اجازه می‌دهد سازنده‌های مختلف نوع محصول واقعی را تغییر دهند. منطق اصلی Creator می‌تواند محصول را از طریق Interface مشترک استفاده کند و جزئیات ساخت آن به Factory Method واگذار شود. در پیاده‌سازی کلاسیک این تغییر با Override در Subclass انجام می‌شود. وقتی Variation محدود به نحوه ساخت Object است، یک Factory Function تزریقی نیز می‌تواند در TypeScript همان هدف طراحی را به شکل Composition دنبال کند.
 
 **Example** ExportJobBase فرآیند Export رو اجرا می‌کنه و createWriter در CsvExportJob و JsonExportJob Writer متفاوت می‌سازه.
 
@@ -546,7 +655,7 @@ class CsvExportJob extends ExportJob {
 
 Abstract Factory چه چیزی می‌سازد؟
 
-> Abstract Factory یک خانواده از Componentهای مرتبط و سازگار رو می‌سازه، نه فقط یک Object مستقل. کاربردش وقتی هست که محصولات مختلف باید با Provider یا Environment یکسان استفاده بشن.
+> Abstract Factory یک Interface برای ساخت خانواده‌ای از محصولات مرتبط است. هر Factory واقعی مجموعه‌ای از Implementationهای سازگار را تولید می‌کند تا مصرف‌کننده بتواند یک خانواده کامل را بدون شناخت کلاس‌های Concrete انتخاب کند. ارزش این Pattern زمانی مشخص می‌شود که چند Component باید با یک Provider، Environment یا قرارداد مشترک سازگار باشند. با تغییر Abstract Factory، تمام محصولات مربوط به آن خانواده به‌صورت هماهنگ انتخاب می‌شوند.
 
 **Example** StorageProviderFactory برای S3، ObjectStore و SignedUrlService و MultipartUploader سازگار با S3 رو برمی‌گردونه؛ Provider محلی خانواده خودش رو داره.
 
@@ -570,7 +679,7 @@ class S3StorageFactory implements StorageFactory {
 
 تفاوت Factory و Builder چیست؟
 
-> Factory تمرکزش روی انتخاب یا ساخت Product مناسب هست. Builder فرآیند ساخت Object پیچیده رو مرحله‌ای تنظیم و قبل ساخت نهایی Validation می‌کنه. Factory می‌تونه Builder رو استفاده کنه ولی Intent متفاوته.
+> Factory فرآیند انتخاب یا ایجاد محصول مناسب را از مصرف‌کننده جدا می‌کند و معمولاً در یک فراخوانی محصول را تحویل می‌دهد. Builder برای Objectی استفاده می‌شود که ساخت آن چند مرحله یا گزینه وابسته به یکدیگر دارد. Builder اطلاعات را در طول مراحل جمع می‌کند و هنگام build، وضعیت نهایی را اعتبارسنجی و محصول را ایجاد می‌کند. بنابراین Factory بیشتر انتخاب نوع محصول و Builder نحوه ساخت تدریجی آن را مدیریت می‌کند.
 
 **Example** NotificationFactory نوع Sender رو انتخاب می‌کنه؛ ReportBuilder فیلتر، ستون‌ها و Format گزارش رو مرحله‌ای تنظیم می‌کنه.
 
@@ -580,7 +689,7 @@ class S3StorageFactory implements StorageFactory {
 
 چرا برای هر کلاس ساده یک Factory جدا نسازیم؟
 
-> Factory برای ایجاد ساده یک Class بدون Variation یا Config پیچیده، ممکنه Indirection غیرضروری ایجاد کنه. وقتی ساخت شامل انتخاب Provider، چند Dependency، Lifecycle یا Validation هست ارزش پیدا می‌کنه.
+> Factory زمانی مفید است که نحوه ساخت Object یک تصمیم مستقل باشد، مثلاً انتخاب Provider، ترکیب چند Dependency یا مدیریت تنظیمات پیچیده. اگر فقط یک Class ساده داریم که Constructor مشخصی دارد، اضافه کردن Factory جدا ممکن است مسئولیت تازه‌ای ایجاد نکند و مسیر ساخت را طولانی‌تر کند. در این شرایط ساخت مستقیم یا استفاده از DI Container کافی است. Factory را زمانی معرفی می‌کنیم که پنهان کردن جزئیات ساخت یا Variation آن برای Client ارزش مشخصی داشته باشد.
 
 **Example** برای Money Value Object از Constructor/Static Factory ساده استفاده می‌کنم؛ برای Client بانک با TLS، Token و Retry Policy از Provider Factory استفاده می‌کنم.
 
@@ -590,7 +699,7 @@ class S3StorageFactory implements StorageFactory {
 
 چرا از Builder Pattern استفاده کنیم؟
 
-> Builder برای ساخت Object دارای گزینه‌های زیاد، Optional Field و Invariant وابسته به چند فیلد کاربرد داره. API مرحله‌ای خواناتر از Constructor طولانی می‌شه و build می‌تونه Product نهایی معتبر و ترجیحاً Immutable بسازه.
+> Builder برای ساخت Objectهای پیچیده استفاده می‌شود، مخصوصاً وقتی Constructor تعداد زیادی پارامتر اختیاری، تنظیمات یا محدودیت وابسته به چند فیلد دارد. Builder تنظیمات را مرحله‌به‌مرحله جمع‌آوری می‌کند و Method نهایی build بعد از بررسی شرایط لازم، Object کامل را تحویل می‌دهد. به این ترتیب نحوه ساخت خواناتر می‌شود و احتمال جابه‌جا شدن آرگومان‌ها یا ایجاد ترکیب نامعتبر کاهش می‌یابد. بهتر است محصول نهایی مستقل از State قابل تغییر Builder باشد.
 
 **Example** EmailReportBuilder recipient، dateRange، format و attachment رو تنظیم و در build وجود Recipient و بازه معتبر رو چک می‌کنه.
 
@@ -621,7 +730,7 @@ class ReportBuilder {
 
 اعتبارسنجی وابسته به چند فیلد Builder کجا انجام شود؟
 
-> Validation ساده هر فیلد می‌تونه زود انجام بشه، اما Cross-field Validation معمولاً هنگام build که همه Optionها مشخصن لازمه. Product هم باید Invariant خودش رو حفظ کنه تا مسیر ساخت دیگر اون رو دور نزنه.
+> اعتبارسنجی هر فیلد مستقل را می‌توان هنگام دریافت همان مقدار انجام داد، اما بعضی قوانین فقط زمانی قابل بررسی هستند که چند گزینه با هم مشخص باشند. این Cross-field Validation معمولاً هنگام build انجام می‌شود، پیش از آنکه محصول نهایی به مصرف‌کننده تحویل داده شود. خود مدل محصول نیز باید Invariantهای اصلی را حفظ کند تا اگر مسیر دیگری برای ساخت آن وجود داشت، امکان ایجاد وضعیت نامعتبر فراهم نشود. Builder مسئول جمع‌آوری و آماده‌سازی اطلاعات ساخت است.
 
 **Example** ReportBuilder در build بررسی می‌کنه startDate <= endDate و اگر format=csv هست Template PDF تنظیم نشده باشه.
 
@@ -631,7 +740,7 @@ class ReportBuilder {
 
 چطور بین ساخت دو شیء از نشت وضعیت Builder جلوگیری کنیم؟
 
-> Builder Mutable نباید ناخواسته State ساخت قبلی رو به Build بعدی منتقل کنه. Builder رو یک‌بارمصرف، با Reset روشن یا Immutable طراحی می‌کنم. Product جدید باید در صورت نیاز Copy مستقل از State Builder داشته باشه.
+> یک Builder Mutable در طول مراحل ساخت، State موقت نگه می‌دارد. اگر همان Instance را برای ساخت محصول بعدی استفاده کنیم، ممکن است گزینه‌های قبلی ناخواسته وارد محصول جدید شوند. می‌توان Builder را یک‌بارمصرف تعریف کرد یا نحوه Reset و ساخت مستقل آن را مشخص کرد. همچنین Object نهایی نباید به Collection یا State قابل تغییر Builder وابسته بماند، چون تغییر بعدی Builder ممکن است محصول ساخته‌شده را هم تغییر دهد.
 
 **Example** در Singleton Service از یک Builder مشترک برای Reportهای Requestهای مختلف استفاده نمی‌کنم. هر Request Builder یا Options خودش رو می‌سازه.
 
@@ -641,7 +750,7 @@ class ReportBuilder {
 
 Fluent Interface چیست؟
 
-> Fluent Interface APIیه که Callها طوری زنجیره می‌شن که شبیه بیان Intent خوانده بشن. Methodها می‌تونن this یا Object جدید برگردونن. Builder ممکنه Fluent باشه، اما هر Fluent API Builder نیست.
+> Fluent Interface روشی برای طراحی API است که فراخوانی Methodها را خوانا و قابل زنجیره کردن می‌کند. هر Method می‌تواند همان Object یا Object جدیدی را برگرداند تا عملیات بعدی روی آن انجام شود. هدف این طراحی بیان روان‌تر Intent مصرف‌کننده است. Builder یکی از موارد استفاده Fluent Interface است، چون مراحل ساخت به‌صورت متوالی مشخص می‌شوند. با این حال هر API زنجیره‌ای Builder نیست و ممکن است صرفاً یک Query یا عملیات دیگر را تنظیم کند.
 
 **Example** ReportBuilder.withRange(start,end).withFormat('csv').build() خواناست. QueryBuilder TypeORM هم Fluent Interface داره.
 
@@ -651,7 +760,7 @@ Fluent Interface چیست؟
 
 چه زمانی Options Object از Builder ساده‌تر است؟
 
-> اگر Object فقط چند گزینه ساده و Validation مستقیم داره، Options Object همراه Type و Default معمولاً ساده‌تر از Builder هست. Builder وقتی ایجاد مرحله‌ای، Constraint پیچیده یا API Domain-specific ارزش داشته باشه مناسب‌تره.
+> Options Object زمانی مناسب است که ورودی‌های ساخت یک Object در یک مرحله مشخص باشند و Validation آن‌ها ساده باشد. یک Object دارای Type مشخص، نام فیلدها و Defaultهای روشن می‌تواند همان خوانایی موردنیاز را بدون Class اضافی فراهم کند. Builder زمانی ارزش بیشتری دارد که ترتیب مراحل، محدودیت ترکیب تنظیمات یا ساخت تدریجی بخشی از مسئله باشد. انتخاب را بر اساس پیچیدگی واقعی فرآیند ایجاد محصول انجام می‌دهیم.
 
 **Example** createMailer({host,port,secure}) کافیه؛ برای گزارش با ده Filter و Constraint ترکیبی Builder رو بررسی می‌کنم.
 
@@ -661,7 +770,7 @@ Fluent Interface چیست؟
 
 چه مسئولیت‌هایی در Adapter قرار می‌گیرند؟
 
-> Adapter مسئول تبدیل Contract داخلی به API یا Interface خارجی و برعکس هست. Mapping داده، واحد، Error Code و Translation پروتکل رو مدیریت می‌کنه و باید رفتار Contract مقصد رو حفظ کنه. Business Policy اصلی رو در Domain نگه می‌دارم.
+> Adapter یک واسط بین Contract موردنیاز سیستم و Interface متفاوت یک Component خارجی است. مسئولیت آن تبدیل ورودی و خروجی، معنی فیلدها، واحد اندازه‌گیری، خطاها و جزئیات پروتکل است تا مصرف‌کننده فقط Contract داخلی را ببیند. Adapter باید اطمینان حاصل کند رفتار واقعی سیستم خارجی با تضمین‌های قرارداد داخلی سازگار است. این جداسازی باعث می‌شود تغییر SDK یا Provider عمدتاً در لایه Infrastructure مدیریت شود.
 
 **Example** MellatAdapter مبلغ داخلی و orderId رو به Request بانک Map و Response بانک رو به PaymentResult استاندارد تبدیل می‌کنه.
 
@@ -689,7 +798,7 @@ class BankAdapter implements PaymentGateway {
 
 چه مسئولیت‌هایی باید بیرون Adapter بمانند؟
 
-> Adapter قرار نیست تصمیم Domain مثل مجاز بودن تخفیف یا تأیید سفارش رو بگیره. مسئولیتش Translation و ارتباط با سیستم خارجی طبق Contract هست. Retry زیرساختی ممکنه در Adapter/Decorator تعریف بشه اما معنای Retry و Idempotency با Use Case هماهنگه.
+> Adapter مسئول هماهنگ کردن دو Interface و ترجمه جزئیات ارتباط با سیستم خارجی است. تصمیم‌هایی مثل مجاز بودن سفارش، روش محاسبه قیمت یا تأیید پرداخت در Business Logic قرار می‌گیرند، چون به نیاز تجاری مربوط هستند. مدیریت فنی اتصال، تبدیل خطا و بعضی Retryهای زیرساختی می‌توانند در Adapter باشند، به شرطی که Deadline و Idempotency موردنیاز Use Case رعایت شوند. این مرز اجازه می‌دهد قواعد اصلی سیستم مستقل از Provider باقی بمانند.
 
 **Example** GatewayAdapter کد خطای بانک رو Map می‌کنه، اما اینکه سفارش در وضعیت pending یا failed بمونه رو Checkout Policy تعیین می‌کنه.
 
@@ -699,7 +808,7 @@ class BankAdapter implements PaymentGateway {
 
 چطور جلوی خطای خاموش تبدیل واحد و نوع داده را بگیریم؟
 
-> در Mapping بین سیستم‌ها باید Type، واحد، Timezone، Precision و فیلدهای اجباری رو صریح Validate کنم. Silent fallback ممکنه داده نادرست تولید کنه؛ خطاهای نامعتبر رو به Error قراردادی قابل مشاهده تبدیل می‌کنم.
+> Conversion در Adapter باید معنی داده را حفظ کند، چون ممکن است دو سیستم برای یک مفهوم از Type، واحد، Precision یا Timezone متفاوت استفاده کنند. قبل از تبدیل مشخص می‌کنیم کدام فیلدها الزامی‌اند و چه مقدارهایی معتبر هستند. اگر ورودی یا پاسخ خارجی قابل تبدیل نیست، یک Failure مشخص در Contract داخلی گزارش می‌شود. مقدار پیش‌فرض بی‌دلیل می‌تواند خطای واقعی را پنهان کند و داده ظاهراً معتبر اما اشتباه وارد Business Logic شود.
 
 **Example** بانک Amount رو به ریال می‌خواد و Domain از واحد کوچک پول استفاده می‌کنه. Conversion صریح و تست Contract برای حداقل/حداکثر مبلغ می‌ذارم.
 
@@ -709,7 +818,7 @@ class BankAdapter implements PaymentGateway {
 
 Object Adapter بهتر است یا ارث‌بری؟
 
-> Object Adapter با Composition یک Instance خارجی رو Wrap می‌کنه و Contract داخلی رو پیاده‌سازی می‌کنه. Class Adapter با Inheritance رفتار Target/Adaptee رو ترکیب می‌کنه که در JS/TS محدودیت و Coupling بیشتری داره. Composition برای SDKهای مستقل انعطاف بالاتری داره.
+> Object Adapter از طریق Composition یک Object خارجی را درون خودش نگه می‌دارد و فراخوانی‌ها را به Interface موردنیاز ترجمه می‌کند. Class Adapter برای تطبیق رفتار از Inheritance استفاده می‌کند و در نتیجه به ساختار کلاس پایه وابسته می‌شود. در TypeScript معمولاً Object Adapter انعطاف بیشتری دارد، چون می‌تواند یک SDK یا هر Instance سازگار را دریافت کند و به‌راحتی در تست جایگزین شود. با Composition کنترل Dependency و Lifecycle نیز واضح‌تر می‌شود.
 
 **Example** PaymentAdapter یک BankSdk در Constructor دریافت می‌کنه، پس تغییر SDK و Mock کردنش ساده‌تره و نیاز به extends BankSdk ندارم.
 
@@ -719,7 +828,7 @@ Object Adapter بهتر است یا ارث‌بری؟
 
 تفاوت Adapter و Facade چیست؟
 
-> Adapter قرارداد ناسازگار Component خارجی رو به Interface موردنیاز تبدیل می‌کنه. Facade دسترسی به مجموعه‌ای از عملیات پیچیده رو با Interface سطح بالاتر ساده می‌کنه. ممکنه Facade پشت خودش چند Adapter داشته باشه.
+> Adapter زمانی استفاده می‌شود که Interface موجود یک Component با Interface مورد انتظار Client متفاوت باشد. Adapter این تفاوت را ترجمه می‌کند تا Component قابل استفاده شود. Facade روی چند Component یا Subsystem یک API سطح بالاتر قرار می‌دهد تا مصرف‌کننده برای انجام یک عملیات درگیر مراحل داخلی نشود. Adapter مسئله سازگاری یک قرارداد را حل می‌کند و Facade پیچیدگی استفاده از یک مجموعه عملیات را کاهش می‌دهد.
 
 **Example** ShippingAdapter فرمت API پست رو تبدیل می‌کنه. ShippingFacade تمام مراحل قیمت، رزرو و ایجاد Label رو در یک عملیات هماهنگ می‌کنه.
 
@@ -729,7 +838,7 @@ Object Adapter بهتر است یا ارث‌بری؟
 
 چرا Decorator باید Interface شیء اصلی را حفظ کند؟
 
-> Decorator همون Interface Component رو حفظ می‌کنه تا Client بتونه Object اصلی و نسخه Decorated رو جایگزین کنه. این امکان Composition چند رفتار جانبی بدون تغییر Core Logic رو می‌ده. Contract نتیجه و خطا هم باید سازگار بمونه.
+> در Decorator Pattern، Object اصلی و Decorator باید تا حد نیاز Client از Interface مشترکی پیروی کنند. Decorator یک Reference به Component دیگر دارد، فراخوانی را به آن منتقل می‌کند و می‌تواند قبل یا بعد از اجرا رفتار تازه‌ای اضافه کند. حفظ قرارداد اجازه می‌دهد Client هر دو را به یک شکل استفاده کند و چند Decorator را روی هم قرار دهیم. نوع نتیجه، معنی خطا و سایر تضمین‌های Component اصلی نیز باید با رفتار جدید سازگار باقی بمانند.
 
 **Example** MetricsPaymentGateway هم PaymentGateway رو implements می‌کنه و بعد از اندازه‌گیری زمان، نتیجه delegate.charge رو برمی‌گردونه.
 
@@ -752,7 +861,7 @@ class MetricsGateway implements PaymentGateway {
 
 آیا ترتیب Decoratorها مهم است؟
 
-> ترتیب Decoratorها می‌تونه معنی رفتار رو عوض کنه، چون هر Wrapper عملیات بعدی رو احاطه می‌کنه. Retry بیرون Metrics همه Attemptها رو یک عملیات می‌بینه، Metrics داخل Retry هر Attempt رو جدا ثبت می‌کنه. ترتیب Policy باید صریح و تست‌شده باشه.
+> Decoratorها به شکل Wrapperهای تو در تو اجرا می‌شوند، بنابراین ترتیب قرار گرفتن آن‌ها تعیین می‌کند هر رفتار در کدام سطح عمل کند. اگر Metrics بیرون Retry باشد، زمان و نتیجه کل عملیات را ثبت می‌کند، در حالی که قرار گرفتن Metrics داخل Retry باعث ثبت هر Attempt می‌شود. همین تفاوت برای Timeout، Cache و Authorization نیز اهمیت دارد. ترتیب باید در Composition Root مشخص و با رفتار مورد انتظار تست شود تا ترکیب Decoratorها Policy را ناخواسته تغییر ندهد.
 
 **Example** Timeout بیرون Retry یک Deadline کلی می‌ده و Timeout داخل Retry برای هر Attempt جداست. برای Checkout هر دو Budget رو مشخص می‌کنم.
 
@@ -762,7 +871,7 @@ class MetricsGateway implements PaymentGateway {
 
 Decorator چطور ممکن است خطای اصلی را مخفی کند؟
 
-> Decorator اگر Error رو بدون تعریف Contract Swallow کنه یا Success جعلی برگردونه، رفتار اصلی تغییر می‌کنه و عیب‌یابی سخت می‌شه. برای Fallback باید تصمیم تجاری و Telemetry مشخص باشه و خطای اصلی در صورت نیاز Preserve بشه.
+> Decorator می‌تواند Error یک Component را دریافت کند و رفتار تکمیلی مانند Logging یا Fallback انجام دهد. خطر زمانی ایجاد می‌شود که Exception را بدون رعایت Contract پنهان کند یا نتیجه موفقی برگرداند در حالی که عملیات اصلی ناموفق بوده است. در این وضعیت Caller نمی‌تواند تصمیم درستی درباره State بعدی بگیرد. اگر Fallback مجاز است، معنی آن، نوع نتیجه و شرایط استفاده باید مشخص باشد و اطلاعات خطا برای Observability حفظ شود.
 
 **Example** LoggingDecorator خطای پرداخت رو ثبت و دوباره Throw می‌کنه. RetryDecorator فقط Errorهای Transient و عملیات Idempotent رو Retry می‌کنه.
 
@@ -772,7 +881,7 @@ Decorator چطور ممکن است خطای اصلی را مخفی کند؟
 
 چرا از تعداد نامحدود Decorator پرهیز کنیم؟
 
-> ترکیب بی‌محدودیت Wrapperها باعث Indirection، ترتیب اثر غیرشفاف، Allocation و مشکل Stack/Trace می‌شه. Behaviorهای ضروری رو در یک Composition Root با ترتیب مشخص تعریف و Benchmark و Test می‌کنم.
+> هر Decorator یک لایه اضافی در مسیر اجرای عملیات قرار می‌دهد. وقتی تعداد Wrapperها زیاد شود، دنبال کردن ترتیب اجرا، پیدا کردن منبع خطا و درک علت یک رفتار دشوارتر می‌شود. ممکن است چند Decorator حتی مسئولیت مشابهی داشته باشند یا Policy یکدیگر را تغییر دهند. فقط رفتارهای مشخص و مستقل را به صورت Decorator طراحی می‌کنیم و ترتیب آن‌ها را در Composition Root به شکل روشن ثبت می‌کنیم.
 
 **Example** برای Gateway فقط Metrics، Timeout و Retry کنترل‌شده ثبت می‌کنم و از چند Retry تو در تو که تعداد Request رو ضرب می‌کنن جلوگیری می‌کنم.
 
@@ -782,7 +891,7 @@ Decorator چطور ممکن است خطای اصلی را مخفی کند؟
 
 تفاوت Decorator زبان TypeScript با الگوی طراحی Decorator چیست؟
 
-> TypeScript Decorator یک قابلیت زبان برای Annotation/تغییر یا ثبت Metadata روی Class، Method یا Field هست و رفتار دقیق به مدل Decorator و Compiler بستگی داره. GoF Decorator Pattern ترکیب Objectها با Interface مشترک برای اضافه کردن Behavior در Runtime هست. هرکدوم رو متناسب با مسئله استفاده می‌کنم.
+> Decorator در TypeScript یک قابلیت زبان است که می‌تواند بسته به مدل Decorator، روی Class یا Member آن رفتار یا Metadata تعریف کند. در NestJS بسیاری از Decoratorها اطلاعاتی ثبت می‌کنند که Framework در مرحله دیگری از آن استفاده می‌کند. Decorator Pattern کلاسیک از Composition بین Objectها استفاده می‌کند و با حفظ Interface مشترک، رفتار یک Instance را در زمان اجرا گسترش می‌دهد. این دو مفهوم نام مشترکی دارند، اما Mechanism و مسئله طراحی آن‌ها متفاوت است.
 
 **Example** @Roles('admin') در NestJS Metadata ثبت می‌کنه و Guard تصمیم می‌گیره. LoggingGateway به‌عنوان Wrapper با PaymentGateway Interface، نمونه Design Pattern هست.
 
@@ -792,7 +901,7 @@ Decorator چطور ممکن است خطای اصلی را مخفی کند؟
 
 Virtual Proxy چیست؟
 
-> Virtual Proxy ایجاد یا Load کردن Object پرهزینه رو تا زمانی که واقعاً نیاز باشه به تأخیر می‌اندازه. Contract عمومی رو حفظ و اولین Access ممکنه هزینه ایجاد Resource داشته باشه. به Race همزمان و Lifecycle باید توجه کرد.
+> Virtual Proxy نماینده یک Object یا Resource پرهزینه است که ساخت یا Load کردن آن را تا اولین زمان نیاز به تأخیر می‌اندازد. Client ابتدا با Proxy کار می‌کند و Proxy هنگام درخواست واقعی، Target را ایجاد یا دریافت می‌کند. سپس فراخوانی را به Object اصلی منتقل می‌کند و در صورت نیاز آن را برای استفاده بعدی نگه می‌دارد. در استفاده همزمان باید Initialization و Lifecycle را کنترل کنیم تا چند درخواست باعث ساخت چند نسخه ناخواسته از Resource نشوند.
 
 **Example** برای SDK سنگین گزارش، Proxy در اولین فراخوانی getReport اتصال رو Initialize و Promise Initialization رو Reuse می‌کنه.
 
@@ -817,7 +926,7 @@ class LazyReportProxy implements ReportService {
 
 Protection Proxy چیست؟
 
-> Protection Proxy قبل از دسترسی به Target، Authorization یا Policy مناسب رو بررسی می‌کنه و فقط درخواست مجاز رو Forward می‌کنه. Enforcement باید بر اساس Identity و Resource معتبر باشه؛ Targetهای قابل دسترسی مستقیم هم باید Boundary امن داشته باشن.
+> Protection Proxy دسترسی به Target را تحت کنترل یک Policy مشخص قرار می‌دهد. Client درخواست را از طریق Interface Proxy ارسال می‌کند و Proxy هویت، مجوز و Resource موردنظر را بررسی می‌کند. اگر شرایط مجاز باشد، عملیات به Object اصلی منتقل می‌شود و در غیر این صورت Failure مناسب برمی‌گردد. این رفتار زمانی امنیت واقعی ایجاد می‌کند که مسیرهای دیگر دسترسی به Target نیز کنترل شده باشند و نتوان Policy را با فراخوانی مستقیم دور زد.
 
 **Example** DocumentProxy قبل از download، tenantId و Permission کاربر رو بررسی می‌کنه و در صورت عدم مجوز خطای مناسب می‌ده.
 
@@ -841,7 +950,7 @@ class ProtectedDocuments implements DocumentService {
 
 Remote Proxy چیست؟
 
-> Remote Proxy نماینده یک Service یا Object در Process/Host دیگه‌ست و ارتباط شبکه مثل Serialization و Transport رو پشت Contract ارائه می‌ده. Latency، Timeout و Partial Failure همچنان باید در Contract و Error Handling دیده بشن.
+> Remote Proxy یک Object محلی است که نماینده سرویس یا Resource واقع در Process یا Host دیگر خواهد بود. Client با Contract محلی کار می‌کند و Proxy مسئول تبدیل فراخوانی به پیام شبکه، ارسال درخواست و تبدیل نتیجه است. به این ترتیب جزئیات Transport از مصرف‌کننده جدا می‌شود. با این حال عملیات Remote دارای Latency، Timeout و Partial Failure است و Contract باید این وضعیت‌ها را مشخص کند تا Client تصور اشتباهی از رفتار فراخوانی داشته باشد.
 
 **Example** PaymentClientProxy درخواست charge رو روی gRPC می‌فرسته و Deadline و Error Code استاندارد رو مدیریت می‌کنه.
 
@@ -853,7 +962,7 @@ Remote Proxy چیست؟
 
 چرا مجوز دسترسی را پیش از خواندن Cache بررسی کنیم؟
 
-> اگر Cache قبل از Authorization پاسخ بده، ممکنه داده‌ای که برای کاربر دیگر Cache شده به Caller نامجاز برسه. مجوز جاری و Scope Resource باید قبل یا همراه Cache Access مشخص بشه. Cache Key شامل Scope لازم یا داده عمومی بدون وابستگی می‌شه.
+> اگر Proxy قبل از بررسی مجوز، داده‌ای را از Cache برگرداند، ممکن است محتوایی که تحت دسترسی یک کاربر ذخیره شده به کاربر دیگری نمایش داده شود. بنابراین Authorization باید قبل از تحویل پاسخ Cache بررسی شود و Cache Key نیز Scope مرتبط مثل Tenant یا سطح دسترسی را در نظر بگیرد. تغییر مجوز کاربر و اعتبار داده Cacheشده باید مدیریت شود. Cache برای سریع‌تر کردن عملیات طراحی می‌شود و نباید کنترل دسترسی را دور بزند.
 
 **Example** در CachedDocumentProxy ابتدا currentUser و tenant رو می‌سنجم و بعد Key tenant:documentId رو می‌خونم. تغییر مجوز هم Invalidation لازم داره.
 
@@ -863,7 +972,7 @@ Remote Proxy چیست؟
 
 چطور Proxy رفتار قابل انتظار شیء اصلی را حفظ کند؟
 
-> Proxy باید تا حد لازم Contract اصلی، نوع نتیجه، Exception و معنای عملیات رو حفظ کنه. اگر Lazy Load، Cache یا Remote Call رفتار متفاوتی از نظر Latency یا Consistency داره، اون رو در قرارداد مشخص می‌کنم. Transparency به معنی پنهان کردن Failure مهم نیست.
+> Transparency در Proxy یعنی مصرف‌کننده بتواند با همان Contract مورد انتظار خود کار کند و برای فراخوانی معمولی نیازی به شناخت ساختار داخلی Proxy نداشته باشد. Proxy باید ورودی، نتیجه و معنای عملیات Target را حفظ کند. اگر رفتاری مانند Lazy Loading، Cache یا شبکه تضمین‌های مهمی مثل Consistency یا نوع Failure را تغییر می‌دهد، این تفاوت باید در Contract قابل مشاهده باشد. شفاف بودن Proxy به معنای حذف هزینه‌ها یا Failureهای واقعی نیست.
 
 **Example** CacheProxy برای read از TTL مشخص استفاده می‌کنه و write رو طبق Policy Invalidate می‌کنه. Caller همچنان نتیجه استاندارد می‌گیره.
 
@@ -873,7 +982,7 @@ Remote Proxy چیست؟
 
 Command Pattern چه چیزی را Encapsulate می‌کند؟
 
-> Command یک Intent اجرایی با پارامترهای لازم رو به Object یا Message تبدیل می‌کنه. Handler مسئول اجرای رفتار و بررسی Invariant هست. این جداسازی Queue، Logging، Scheduling و Retry رو ممکن می‌کنه.
+> Command یک درخواست برای انجام عملیات را در قالب یک Object یا Message قابل انتقال بیان می‌کند. این Object شامل Intent و داده‌های لازم برای اجراست و Handler مسئول اجرای Business Logic و بررسی شرایط عملیات است. با جدا شدن درخواست از اجرای آن، می‌توان Command را ثبت، زمان‌بندی، Queue یا پردازش کرد. Caller لازم نیست جزئیات انجام عملیات را بداند و Handler می‌تواند Dependencyهای لازم را از طریق یک Contract مشخص دریافت کند.
 
 **Example** CreateOrderCommand شامل userId، items و idempotencyKey هست و CreateOrderHandler Transaction و ذخیره سفارش رو انجام می‌ده.
 
@@ -899,7 +1008,7 @@ class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
 چرا Command را از Handler جدا کنیم؟
 
-> با جدا کردن Command Data از Handler، ساخت و ارسال Intent به اجرای Business Logic وابسته نمی‌مونه. Handler می‌تونه از Dependencyهای لازم استفاده کنه و Middlewareهای Cross-cutting روی Bus قرار بگیرن. Contract ورودی باید دقیق باشه.
+> Command داده و هدف یک درخواست را مشخص می‌کند و Handler مسئول اجرای آن درخواست است. جدا کردن این دو اجازه می‌دهد همان Command از HTTP، Message Queue یا Scheduler به Handler استاندارد ارسال شود. Business Rule، Transaction و Dependencyهای موردنیاز در Handler مدیریت می‌شوند و Command به شکل ساده قابل Serialize باقی می‌ماند. همچنین رفتارهای مشترک مانند Validation، Logging یا Transaction Middleware می‌توانند در Command Bus و مرز اجرای Handler قرار بگیرند.
 
 **Example** در Nest CQRS، Controller CreateOrderCommand رو به CommandBus می‌ده و Handler مستقل مسئول Transaction و Repository هست.
 
@@ -909,7 +1018,7 @@ class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
 چه چیزی Retry کردن یک Command داخل صف را امن می‌کند؟
 
-> Command Queued باید Identity ثابت، Payload قابل Serialize و قرارداد Retry مشخص داشته باشه. برای جلوگیری از اثر تکراری، Idempotency رو در Handler و Persistence با Unique Constraint یا State Transition اتمیک پیاده می‌کنم.
+> Commandی که در Queue قرار می‌گیرد ممکن است بیش از یک بار تحویل داده شود، چون Worker می‌تواند بعد از انجام عملیات و پیش از تأیید پیام متوقف شود. ایمن بودن Retry به این بستگی دارد که Command شناسه یکتا و ثابت داشته باشد و Handler بتواند اجرای قبلی را تشخیص دهد. ثبت نتیجه یا Identity باید همراه با اثر تجاری به شکل سازگار انجام شود. همچنین باید Failureهای موقت، دائمی و نتیجه نامشخص مشخص شوند تا تکرار Command باعث عملیات مالی یا تغییر State دوباره نشود.
 
 **Example** SendInvoiceCommand دارای invoiceId و jobId هست. اگر Worker بعد از Send Crash شد، Provider Idempotency یا ثبت وضعیت قابل بازیابی مانع ارسال دوباره می‌شه.
 
@@ -919,7 +1028,7 @@ class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
 آیا هر Command از Undo پشتیبانی می‌کند؟
 
-> همه Commandها از نظر تجاری قابل Undo نیستن. بعضی Actionها Side Effect خارجی یا تغییر غیرقابل بازگشت دارن و باید Compensation جداگانه با Audit Trail تعریف بشه. Undo باید اثر عملیات رو بر اساس Invariantهای جاری اصلاح کنه.
+> Undo یعنی بازگرداندن اثر یک Command قبلی در چارچوب قوانین سیستم. بعضی عملیات می‌توانند با نگه داشتن وضعیت قبلی یا اجرای رفتار معکوس Undo شوند، اما اثرهایی مثل ارسال ایمیل یا انتقال وجه لزوماً قابل حذف مستقیم نیستند. برای این موارد Compensation تعریف می‌کنیم که یک عملیات تجاری جدید برای جبران اثر قبلی است. جبران باید شرایط فعلی سیستم را رعایت کند و تاریخچه عملیات نیز برای Audit حفظ شود.
 
 **Example** برای پرداخت Settled، حذف Ledger Entry انجام نمی‌دم؛ RefundCommand جدا با تراکنش معکوس و شناسه جدید ثبت می‌کنم.
 
@@ -929,7 +1038,7 @@ class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
 تفاوت Command و Event چیست؟
 
-> Command بیان می‌کنه چه کاری باید انجام بشه و معمولاً مقصد یا Handler منطقی مشخص داره. Event واقعیتی رو اعلام می‌کنه که قبلاً رخ داده و می‌تونه چند Consumer داشته باشه. اسم و Payload باید این Intent رو منعکس کنن.
+> Command بیان می‌کند که یک عملیات باید انجام شود و ممکن است موفق یا ناموفق باشد. معمولاً یک Handler منطقی مشخص مسئول بررسی و اجرای آن است. Event بیان می‌کند یک اتفاق قبلاً رخ داده و مصرف‌کنندگان مختلف می‌توانند بر اساس آن واکنش نشان دهند. در طراحی Message Contract، نام و زمان انتشار پیام باید تفاوت بین Intent و واقعیت ثبت‌شده را روشن کند. این تفکیک باعث می‌شود مسئولیت اجرای عملیات و اطلاع‌رسانی درباره نتیجه با هم اشتباه نشوند.
 
 **Example** ChargePaymentCommand درخواست شارژ هست؛ PaymentCaptured Event نتیجه رخ‌داده رو اعلام می‌کنه تا Order و Invoice واکنش بدن.
 
@@ -939,7 +1048,7 @@ class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
 
 Chain of Responsibility چطور Coupling را کم می‌کند؟
 
-> Chain of Responsibility درخواست رو از زنجیره Handlerهای مستقل عبور می‌ده. هر Handler تصمیم می‌گیره چه کاری انجام بده و در صورت نیاز به بعدی Delegate کنه. اضافه کردن Handler جدید بدون تغییر همه Consumerها ممکن می‌شه.
+> Chain of Responsibility درخواست را از مجموعه‌ای از Handlerهای مستقل عبور می‌دهد. هر Handler یک مسئولیت مشخص دارد و تصمیم می‌گیرد درخواست را پردازش کند، رد کند یا به Handler بعدی تحویل دهد. فرستنده درخواست لازم نیست تمام Handlerها را بشناسد و هر Handler نیز می‌تواند فقط روی وظیفه خودش تمرکز کند. ساخت و ترتیب زنجیره در یک نقطه مشخص تنظیم می‌شود و اضافه کردن مرحله جدید بدون بازنویسی همه مصرف‌کنندگان ممکن خواهد بود.
 
 **Example** در پردازش Request، Authentication، Authorization و Rate Limit به شکل Handlerهای جدا قرار می‌گیرن و Policy شکست زنجیره مشخصه.
 
@@ -951,7 +1060,7 @@ Chain of Responsibility چطور Coupling را کم می‌کند؟
 
 ترتیب Handlerها چه اثری بر هزینه زنجیره دارد؟
 
-> ترتیب Chain روی Latency و امنیت اثر داره. بررسی کم‌هزینه و Reject زودهنگام قبل از کار گران مفیده، ولی Dependencyهای منطقی مثل Authentication قبل Authorization باید حفظ بشن. Logging و Error Handling مناسب دور Pipeline قرار می‌گیرن.
+> ترتیب Handlerها تعیین می‌کند هر بررسی در چه مرحله‌ای انجام شود و چه اطلاعاتی در اختیار بررسی بعدی باشد. برخی مراحل باید به دلیل وابستگی منطقی قبل از بقیه اجرا شوند، مانند احراز هویت قبل از تصمیم‌گیری درباره مجوز. بررسی‌های کم‌هزینه و رد درخواست نامعتبر نیز می‌توانند از اجرای پردازش گران جلوگیری کنند. ترتیب زنجیره بخشی از رفتار سیستم است و باید بر اساس درستی، امنیت و سپس هزینه اجرا تعیین شود.
 
 **Example** قبل از Query سنگین، Format ورودی و Token رو بررسی می‌کنم؛ مالکیت Resource پس از خواندن داده لازم چک می‌شه.
 
@@ -961,7 +1070,7 @@ Chain of Responsibility چطور Coupling را کم می‌کند؟
 
 آیا همه Handlerهای Chain باید اجرا شوند؟
 
-> در Chain کلاسیک Handler می‌تونه Request رو Handle و جریان رو متوقف کنه یا به بعدی بده. در Pipeline بعضی Handlerها قبل/بعد لایه بعدی اجرا می‌شن. لازم نیست همه Handlerها همیشه اجرا بشن؛ قرارداد Chain رفتار Short-circuit رو تعیین می‌کنه.
+> در Chain of Responsibility نحوه ادامه جریان به Contract زنجیره بستگی دارد. یک Handler ممکن است درخواست را به صورت کامل پردازش کند یا با تشخیص Failure، اجرای مراحل بعدی را متوقف کند. در بعضی Pipelineها همه مراحل لازم به ترتیب اجرا می‌شوند و ممکن است رفتار قبل و بعد از مرحله بعدی نیز وجود داشته باشد. بنابراین تعریف روشن Short-circuit و رفتار Error اهمیت دارد تا مراحل الزامی اشتباهاً اجرا نشوند یا درخواست پس از پاسخ نهایی ادامه پیدا نکند.
 
 **Example** AuthGuard نامعتبر Request رو رد می‌کنه و Handler Domain اجرا نمی‌شه؛ Logging متمرکز می‌تونه Failure رو ثبت کنه.
 
@@ -971,7 +1080,7 @@ Chain of Responsibility چطور Coupling را کم می‌کند؟
 
 اگر در زنجیره احراز مجوز هیچ Handlerی اجازه نداد چه کنیم؟
 
-> برای Chain مربوط به Authorization اگر هیچ Policy مجوز صریح نداد، رفتار پیش‌فرض Deny هست. نتیجه unhandled نباید به اشتباه Permit تلقی بشه. Policyهای Public باید به‌صراحت تعریف بشن.
+> در زنجیره Authorization باید معنای نتیجه هر Handler روشن باشد. اگر هیچ Policy اجازه صریح عملیات را صادر نکرده است، رفتار پیش‌فرض Deny انتخاب می‌شود تا نبود مجوز به دسترسی ناخواسته تبدیل نشود. اگر Policy عمومی یا استثنا وجود دارد، لازم است به شکل مشخص تعریف شده باشد. همچنین باید ترتیب و ترکیب نتیجه Policyها تعیین شود تا یک اجازه عمومی نتواند یک منع مهم را بی‌دلیل خنثی کند.
 
 **Example** اگر Route جدید بدون Metadata مجوز ساخته شد، Guard سراسری درخواست رو رد می‌کنه مگر Route به‌عنوان Public ثبت شده باشه.
 
@@ -981,7 +1090,7 @@ Chain of Responsibility چطور Coupling را کم می‌کند؟
 
 چطور Chain of Responsibility را اشکال‌زدایی کنیم؟
 
-> برای Debug Chain اسم Handler، زمان اجرا و تصمیم عبور/رد رو با Correlation ID ثبت می‌کنم. اطلاعات حساس رو Redact می‌کنم و از Trace برای تشخیص اولین Handler مشکل‌دار استفاده می‌کنم.
+> عیب‌یابی Chain دشوار می‌شود وقتی درخواست از چند Handler عبور کند ولی مشخص نباشد هر مرحله چه تصمیمی گرفته است. برای هر مرحله نام Handler، وضعیت ورود و خروج، مدت اجرا و دلیل عبور یا توقف را به صورت قابل ردیابی ثبت می‌کنیم. Correlation ID یا Trace ID ارتباط این اطلاعات را در یک درخواست حفظ می‌کند. به این ترتیب می‌توانیم اولین Handlerی را پیدا کنیم که شرایط را تغییر داده یا Failure ایجاد کرده است و بدون ثبت اطلاعات حساس، مسیر اجرا را بررسی کنیم.
 
 **Example** در Request ناموفق Checkout، Trace نشون می‌ده RateLimiter 429 داده و اصلاً Payment Handler فراخوانی نشده.
 
@@ -991,7 +1100,7 @@ Chain of Responsibility چطور Coupling را کم می‌کند؟
 
 چه کسی مسئول Unsubscribe در Observer است؟
 
-> مالک Lifecycle Subscription باید مشخص باشه. معمولاً Componentی که Listener رو ثبت می‌کنه مسئول نگه‌داری Reference و Unsubscribe در زمان Dispose/Disconnect هست. Subject بلندعمر می‌تونه Reference Consumer رو زنده نگه داره.
+> Subscription یک رابطه دارای Lifecycle بین Subject و Observer ایجاد می‌کند. وقتی یک Consumer Listener ثبت می‌کند، باید مشخص باشد چه زمانی دیگر به آن Listener نیاز ندارد و کدام Component مسئول حذف آن است. معمولاً همان مالک Subscription باید Reference Listener یا Subscription Handle را نگه دارد و هنگام Dispose، Disconnect یا پایان Scope آن را آزاد کند. اگر Subject عمر طولانی داشته باشد، نگه داشتن Listener قدیمی می‌تواند مانع آزاد شدن Consumer و ایجاد Memory Leak شود.
 
 **Example** WebSocket Gateway برای هر Socket Listener ثبت و هنگام disconnect همون Function Reference رو با off حذف می‌کنه.
 
@@ -1007,7 +1116,7 @@ socket.once('close', () => bus.off('order.updated', listener));
 
 چرا Observerهای هم‌زمان Latency را زیاد می‌کنند؟
 
-> اگر Observerها Synchronous اجرا بشن، Subject تا پایان همه Listenerها منتظر می‌مونه و Listener سنگین Latency Event اصلی رو بالا می‌بره. Async کردن Callback به‌تنهایی CPU Work رو از Thread اصلی جدا نمی‌کنه.
+> در Observerهای Synchronous، فراخوانی اطلاع‌رسانی زمانی تمام می‌شود که Listenerهای ثبت‌شده اجرا شده باشند. اگر یکی از Observerها عملیات سنگین انجام دهد، زمان بازگشت Subject و در Node.js احتمالاً پاسخ‌گویی سایر درخواست‌ها نیز تحت تأثیر قرار می‌گیرد. برای کار مستقل می‌توان اجرای غیرهمزمان یا Queue مناسب طراحی کرد، اما async کردن تابع به تنهایی محاسبات CPU-bound را از Thread اصلی جدا نمی‌کند. نوع تحویل باید با نیاز به ترتیب، Reliability و زمان پاسخ سازگار باشد.
 
 **Example** بعد OrderCreated، محاسبه گزارش سنگین رو در Listener مستقیم اجرا نمی‌کنم؛ Job Queue یا Worker مناسب استفاده می‌کنم.
 
@@ -1017,7 +1126,7 @@ socket.once('close', () => bus.off('order.updated', listener));
 
 چطور خطای یک Observer را از بقیه جدا کنیم؟
 
-> اگر یک Listener خطا بده، بسته به Implementation ممکنه بقیه Listenerها اجرا نشن یا Promise Rejection بدون مدیریت بمونه. Error Isolation و سیاست Retry هر Consumer رو تعریف می‌کنم. Event حساس بین سرویس‌ها باید Delivery قابل بازیابی داشته باشه.
+> در یک مدل Observer، Failure یک Listener نباید بدون تصمیم مشخص روی سایر مصرف‌کنندگان اثر بگذارد. در اجرای Synchronous ممکن است Exception جریان اطلاع‌رسانی را متوقف کند و در اجرای Async نیز Rejection مدیریت‌نشده ایجاد شود. باید مشخص کنیم Failure کدام Listener برای عملیات اصلی حیاتی است و کدام واکنش می‌تواند مستقل Retry یا گزارش شود. برای واکنش‌های تجاری تضمین‌شده بین Processها، سازوکار Durable Delivery و پردازش Idempotent نیاز داریم.
 
 **Example** Notification Failure نباید ثبت موفق Order رو Rollback کنه. Event بعد Commit با Outbox منتشر و Failure Consumer جدا Retry می‌شه.
 
@@ -1027,7 +1136,7 @@ socket.once('close', () => bus.off('order.updated', listener));
 
 چرا به ترتیب پنهان Observerها وابسته نباشیم؟
 
-> Observerهای مستقل نباید به ترتیب ثبت یا سرعت Handler دیگری وابسته باشن، مگر قرارداد صریح Ordering داشته باشیم. وابستگی پنهان با اضافه کردن Subscriber جدید یا Async Delivery مشکل ایجاد می‌کنه.
+> Observerها معمولاً برای واکنش مستقل به یک رویداد ثبت می‌شوند. اگر یک Listener فرض کند Listener دیگری حتماً قبل از آن اجرا شده، یک وابستگی پنهان به ترتیب ایجاد می‌شود. تغییر ترتیب ثبت، اضافه شدن Observer جدید یا انتقال پردازش به حالت Async می‌تواند این فرض را بشکند. اگر مراحل واقعاً به نتیجه یکدیگر وابسته‌اند، بهتر است جریان آن‌ها به صورت Workflow یا Pipeline مشخص مدل شود و Ordering موردنیاز به‌صراحت در Contract قرار بگیرد.
 
 **Example** InvoiceSubscriber منتظر PaymentCaptured Event می‌مونه، نه اینکه فرض کنه PaymentSubscriber زودتر از اون اجرا شده.
 
@@ -1037,7 +1146,7 @@ socket.once('close', () => bus.off('order.updated', listener));
 
 One-shot Listener چیست؟
 
-> One-shot Listener بعد از اولین Event مربوطه به شکل خودکار حذف می‌شه. برای انتظار یک مرحله Lifecycle مفیده، ولی اگر Event هیچ‌وقت رخ نده باید Timeout و Cleanup رو در نظر بگیرم.
+> One-shot Listener نوعی Subscription است که پس از اولین دریافت Event موردنظر از لیست Listenerها حذف می‌شود. در Node.js معمولاً با متد once چنین رفتاری ایجاد می‌کنیم. این روش برای انتظار یک رخداد مشخص در Lifecycle مناسب است و از اجرای دوباره ناخواسته Callback جلوگیری می‌کند. اگر Event ممکن است هرگز دریافت نشود، وجود Timeout یا Cancellation ضروری است تا Listener و Referenceهای مربوط به آن برای همیشه باقی نمانند.
 
 **Example** برای Socket readiness از once('ready', handler) استفاده می‌کنم و هنگام close یا Deadline Listener اضافه رو پاک می‌کنم.
 
@@ -1047,7 +1156,7 @@ One-shot Listener چیست؟
 
 Repository دامنه چه متدهایی در اختیار برنامه قرار دهد؟
 
-> Repository در Domain یک Abstraction برای Load و Save کردن Aggregate طبق زبان مدل تجاری فراهم می‌کنه و جزئیات Query/ORM رو پنهان می‌کنه. Contract باید نیاز Use Case رو بیان کنه و Transaction Boundary صریح باشه.
+> Repository یک Abstraction برای دسترسی به Objectهای Domain و بازیابی یا ذخیره مدل تجاری است. مصرف‌کننده از Repository برای انجام نیازهای مشخص Use Case استفاده می‌کند و لازم نیست جزئیات SQL، ORM یا ساختار جدول‌ها را بداند. در DDD معمولاً Repository بر اساس Aggregate و زبان Domain تعریف می‌شود تا رفتارهای موردنیاز آن مدل را بیان کند. مرز Transaction و نحوه ذخیره تغییرات مرتبط هم باید واضح باشد تا دسترسی به داده قوانین Domain را دور نزند.
 
 **Example** OrderRepository متد findById و save(Order) داره. Application Service نیاز نداره QueryBuilder یا نام جدول رو بشناسه.
 
@@ -1067,7 +1176,7 @@ interface OrderRepository {
 
 Unit of Work چیست؟
 
-> Unit of Work مجموعه تغییرات چند Entity/Repository رو در یک مرز کاری هماهنگ می‌کنه و امکان Commit یا Rollback واحد می‌ده. ORMها ممکنه Mechanismهای متفاوتی داشته باشن؛ برای TypeORM با Transactional EntityManager همه Repositoryها باید Context مشترک استفاده کنن.
+> Unit of Work الگویی برای هماهنگی مجموعه تغییراتی است که باید در یک واحد کاری ثبت شوند. این الگو مشخص می‌کند تغییرات مربوط به یک Use Case چگونه جمع‌آوری یا به یک Context مشترک متصل شوند و در نهایت همه با هم Commit یا در صورت Failure Rollback شوند. در ORMها نحوه پیاده‌سازی متفاوت است. در TypeORM وقتی چند Repository در یک Transaction کار می‌کنند، باید Transactional EntityManager یکسان را استفاده کنند. این مرز مانع ثبت بخشی از یک عملیات چندمرحله‌ای می‌شود.
 
 **Example** در Checkout رزرو Inventory، ثبت Order و Outbox داخل یک DataSource.transaction انجام می‌شه. اگر یکی شکست خورد همه تغییرات DB Rollback می‌شن.
 
@@ -1091,7 +1200,7 @@ await dataSource.transaction(async manager => {
 
 چرا همه Repositoryها را یک Generic CRUD Wrapper نکنیم؟
 
-> Generic CRUD Wrapper وقتی فقط متدهای ORM رو بدون Abstraction مفید تکرار کنه، هزینه نگه‌داری اضافه می‌کنه و Intent Domain رو پنهان می‌کنه. برای Use Caseهای واقعی Repository Contract یا QueryService متناسب تعریف می‌کنم.
+> Generic CRUD Repository زمانی ارزش دارد که یک قرارداد واقعی و رفتار مشترک برای دسترسی به داده فراهم کند. اگر فقط همان Methodهای ORM را با نامی دیگر تکرار کند، یک لایه اضافه ایجاد می‌شود که همچنان جزئیات ORM را به مصرف‌کننده منتقل می‌کند. همچنین ممکن است دسترسی عمومی CRUD باعث دور زدن قوانین Domain شود. برای Write Model بهتر است Repository متناسب با Aggregate و نیاز Use Case تعریف شود و برای Queryهای پیچیده از Read Model یا Query Service استفاده کنیم.
 
 **Example** OrderRepository برای ذخیره Aggregate، OrdersReadService برای گزارش پیچیده و ORM مستقیم در Infrastructure استفاده می‌کنم.
 
@@ -1101,7 +1210,7 @@ await dataSource.transaction(async manager => {
 
 آیا برای گزارش‌گیری باید کل Aggregate را بارگذاری کنیم؟
 
-> Load کردن Aggregate کامل برای گزارش می‌تونه Memory، Serialization و Query Cost رو زیاد کنه. اگر فقط Projection Read-only لازم داریم Query Service یا Read Model مناسب‌تره و Invariantهای Write Aggregate همچنان در Domain حفظ می‌شن.
+> Aggregate برای اجرای Business Rule و حفظ سازگاری تغییرات طراحی می‌شود و ممکن است چند Entity یا رفتار مرتبط داشته باشد. گزارش‌گیری معمولاً فقط به تعدادی فیلد، Join یا Aggregate آماری نیاز دارد و نیازی به Load کامل مدل رفتاری ندارد. می‌توان برای Read Path یک Projection یا Query Service با خروجی متناسب با گزارش طراحی کرد. در این صورت انتقال داده، Hydration و Memory مصرفی کمتر می‌شود و قوانین Write Model همچنان در مرز خود باقی می‌مانند.
 
 **Example** برای داشبورد تعداد سفارش و مجموع فروش از SQL GROUP BY و DTO ساده استفاده می‌کنم؛ Order Aggregate فقط هنگام تغییر وضعیت Load می‌شه.
 
@@ -1111,7 +1220,7 @@ await dataSource.transaction(async manager => {
 
 Specification Pattern چیست؟
 
-> Specification یک Predicate تجاری قابل ترکیب رو مدل می‌کنه تا Rule انتخاب یا اعتبارسنجی رو در Domain به‌صورت قابل استفاده مجدد داشته باشیم. برای Query DB باید مشخص کنیم Predicate قابل Translate به SQL هست یا نه و بارگذاری همه داده مناسب نیست.
+> Specification Pattern یک شرط یا قاعده قابل بررسی را به Object یا Function مستقل تبدیل می‌کند. به جای اینکه یک Rule انتخاب یا اعتبارسنجی در چند نقطه تکرار شود، Specification می‌تواند آن را بیان و در صورت نیاز با AND، OR یا NOT ترکیب کند. این روش برای ساخت قانون قابل استفاده مجدد و تست مستقل آن مناسب است. اگر Specification قرار است روی دیتابیس اجرا شود، باید روشی برای تبدیل شرط آن به Query معتبر داشته باشیم تا مجبور به بارگذاری همه رکوردها نشویم.
 
 **Example** EligibleForDiscountSpecification با شرط customerType و amount تعریف می‌شه و می‌تونم با شرط campaignActive ترکیبش کنم.
 
@@ -1123,7 +1232,7 @@ Specification Pattern چیست؟
 
 Singleton در یک Process چه تضمینی می‌دهد؟
 
-> Singleton در Node.js معمولاً یک Instance در Scope Container یا Module/Process تعریف‌شده داره. این تضمین به Process، Worker Thread یا Pod دیگر تعمیم پیدا نمی‌کنه و ثبت جدا در Container هم Instance جدا می‌سازه.
+> Singleton تضمین می‌کند در محدوده مشخصی از برنامه فقط یک Instance از Object مربوطه ساخته یا استفاده شود. در Node.js این محدوده معمولاً یک Process، Module Cache یا DI Container مشخص است. Worker Thread، Process و Pod دیگر محیط اجرایی مستقلی دارند و Singleton آن‌ها می‌تواند Instance جداگانه‌ای باشد. بنابراین باید محدوده Singleton را مشخص کنیم و برای هماهنگی بین Replicaها از یک سازوکار مشترک بیرون از حافظه Process استفاده کنیم.
 
 **Example** ApiConfigService یک Singleton در Nest Context هست، اما سه Pod سه Instance مستقل دارن. برای Job یکتا به Coordination مشترک نیاز داریم.
 
@@ -1135,7 +1244,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چرا داده Request را در فیلد Singleton نگه نداریم؟
 
-> Singleton بین Requestهای همزمان Reuse می‌شه و State mutable وابسته به کاربر می‌تونه بین Requestها مخلوط بشه، حتی روی یک Main Thread چون await اجازه Interleaving می‌ده. Request Data رو Local Variable، parameter یا Context مناسب نگه می‌دارم.
+> Singleton یک Instance مشترک بین چند درخواست است. اگر اطلاعات مخصوص یک Request مثل User ID یا Tenant را در فیلد قابل تغییر Singleton ذخیره کنیم، درخواست بعدی می‌تواند همان فیلد را تغییر دهد. حتی در Node.js با یک Thread، عملیات Async بعد از await به درخواست‌های دیگر فرصت اجرا می‌دهند و State مشترک می‌تواند با هم تداخل پیدا کند. داده وابسته به Request را در Local Variable، Parameter، Context مناسب یا Provider با Scope موردنیاز نگه می‌داریم.
 
 **Example** اگر OrdersService فیلد currentUser داشته باشه و بعد await DB مقدار تغییر کنه، User اشتباه مصرف می‌شه. userId رو صریح به متد پاس می‌دم.
 
@@ -1145,7 +1254,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چرا طول عمر Singleton را به DI Container بسپاریم؟
 
-> Container-managed Lifetime ساخت، Scope، Dependency Resolution و Lifecycle Cleanup رو متمرکز می‌کنه و Test Override رو ساده‌تر می‌کنه. Singleton دستی با static global می‌تونه Dependency پنهان و مشکل Test Isolation داشته باشه.
+> در Container-managed Lifetime، مسئولیت ایجاد Object، تزریق وابستگی، تعیین Scope و مدیریت Lifecycle بر عهده DI Container است. این روش اجازه می‌دهد رفتار Singleton یا Request Scope در یک Configuration مشخص تعریف شود و مصرف‌کنندگان فقط Dependency خود را دریافت کنند. در Test نیز می‌توان همان Token را با Mock جایگزین کرد. Singleton دستی با متغیر Static سراسری معمولاً دسترسی و عمر Object را در خود Class پنهان می‌کند و کنترل Cleanup و Test Isolation را دشوارتر می‌سازد.
 
 **Example** DatabaseClient رو به‌عنوان Provider در Nest ثبت می‌کنم و onModuleDestroy برای Connectionهای تحت مالکیت تعریف می‌کنم.
 
@@ -1155,7 +1264,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چطور یکتایی یک عملیات را در کل Cluster تضمین کنیم؟
 
-> برای یکتایی در Cluster یا بین Podها باید Coordination در Storage یا سیستم مستقل داشته باشم. Unique Constraint، Leader Election، Lease با Fencing یا Queue Claim متناسب با مسئله استفاده می‌شه. Singleton داخل Process کافی نیست.
+> Singleton داخل Process فقط استفاده از یک Instance محلی را مدیریت می‌کند. وقتی چند Pod یا Process مستقل داریم، هر کدام می‌توانند همان عملیات را همزمان اجرا کنند. برای یکتایی در سطح Cluster ابتدا باید مشخص کنیم هدف فقط یک Worker فعال است یا فقط یک اثر تجاری موفق. بر اساس این نیاز می‌توان از Unique Constraint، Claim اتمیک رکورد، Consensus/Leader Election یا Lease همراه Fencing استفاده کرد. انتخاب باید Failure و از دست رفتن مالکیت Resource را نیز پوشش دهد.
 
 **Example** Job گزارش روزانه با scheduling key یکتا در DB ثبت می‌شه. چند Worker می‌تونن Race کنن اما فقط Claim معتبر Job رو پردازش می‌کنه.
 
@@ -1165,7 +1274,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چه زمانی به اشتراک گذاشتن Client مناسب است؟
 
-> Sharing یک Client زمانی خوبه که Library برای استفاده Concurrent طراحی شده و Connection Pool/Lifecycle رو مدیریت کنه. State مخصوص Request نباید روی Client مشترک تغییر کنه. برای Resource محدود باید Pool Size و Shutdown مشخص باشه.
+> Client مشترک زمانی مناسب است که Library برای استفاده همزمان طراحی شده و بتواند Resourceهایی مانند Connection Pool را Reuse کند. ساخت Client جدید برای هر درخواست می‌تواند Connection و هزینه Initialization اضافی ایجاد کند. Instance مشترک باید Lifecycle مشخص، Pool متناسب با بار و مسیر Shutdown داشته باشد. همچنین داده مخصوص Request باید از طریق Parameter یا Context مستقل به Client منتقل شود تا State قابل تغییر بین مصرف‌کنندگان تداخل ایجاد نکند.
 
 **Example** PrismaClient یا DB Pool رو معمولاً یک Provider مشترک به ازای Process نگه می‌دارم، نه اینکه برای هر HTTP Request Connection Pool جدید بسازم.
 
@@ -1175,7 +1284,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 در Template Method چه بخش‌هایی ثابت می‌مانند؟
 
-> Template Method اسکلت Algorithm و ترتیب مراحل ثابت رو در یک Base Operation نگه می‌داره و به Hookهای تعریف‌شده اجازه تغییر جزئیات می‌ده. در پیاده‌سازی کلاسیک از Inheritance استفاده می‌شه، ولی Composition هم می‌تونه ساختار مشابه بده.
+> Template Method اسکلت یک Algorithm و ترتیب مراحل اصلی آن را در یک Operation ثابت تعریف می‌کند. بعضی مراحل Implementation مشترک دارند و مراحل قابل تغییر از طریق Method یا Hook در اختیار Subclass قرار می‌گیرند. بخش اصلی الگوریتم تعیین می‌کند هر مرحله چه زمانی اجرا شود و مصرف‌کننده می‌تواند فقط جزئیات مشخص‌شده را تغییر دهد. این الگو برای فرآیندهایی مفید است که ساختار یکسان دارند ولی در بعضی مراحل رفتار متفاوتی نیاز دارند.
 
 **Example** ImportJob مراحل read، validate، persist و report رو ثابت اجرا می‌کنه و CsvImportJob و JsonImportJob جزئیات parse رو متفاوت دارن.
 
@@ -1187,7 +1296,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 کدام عملیات در زیرکلاس Template Method تغییر می‌کند؟
 
-> فقط Operationهایی باید قابل Override باشن که Variation مشخص و Contract روشن دارن. مراحل مربوط به Invariant، Authorization یا Cleanup بهتره ثابت یا تحت کنترل Base Algorithm بمونن. Hookها رو با تست مشترک اعتبارسنجی می‌کنم.
+> در Template Method فقط مرحله‌هایی باید قابل Override باشند که تغییر آن‌ها بخشی از نیاز طراحی است و Contract مشخصی دارند. مراحل حیاتی مربوط به Validation، Authorization، Transaction یا Cleanup باید تحت کنترل اسکلت اصلی باقی بمانند تا Subclass نتواند ترتیب لازم و Invariant را بشکند. Hookهای قابل Extension ورودی، نتیجه و خطای روشنی می‌خواهند و تمام Implementationها باید همان شرایط را رعایت کنند. این محدودیت ساختار الگوریتم را پایدار نگه می‌دارد.
 
 **Example** در ImportJob فرمت parse تغییر می‌کنه ولی سقف حجم، Validation، Transaction Boundary و reporting استاندارد حفظ می‌شن.
 
@@ -1197,7 +1306,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چرا Composition را به سلسله‌مراتب عمیق ارث‌بری ترجیح می‌دهیم؟
 
-> Hierarchy عمیق Inheritance باعث Coupling به Base Implementation و رفتارهای Overrideشده از چند سطح می‌شه و Test/Refactor رو سخت می‌کنه. اگر Variation به شکل مستقل قابل ترکیب باشه از Composition یا Strategy استفاده می‌کنم.
+> در یک سلسله‌مراتب عمیق Inheritance، رفتار یک Subclass ممکن است به Methodها، State و Overrideهای چند کلاس پایه وابسته باشد. تغییر Base Class می‌تواند روی تعداد زیادی کلاس دیگر اثر بگذارد و ترتیب واقعی اجرا به‌سختی قابل فهم باشد. Composition اجازه می‌دهد رفتارهای متغیر را در Componentهای مستقل قرار دهیم و فقط موارد موردنیاز را به Class تزریق کنیم. این روش به‌خصوص زمانی مفید است که Variationهای مختلف باید مستقل از هم ترکیب و تست شوند.
 
 **Example** ImportService به Parser، Validator و BatchWriter وابسته‌ست؛ لازم نیست برای هر ترکیب CSV و JSON و Database subclass جدید بسازم.
 
@@ -1207,7 +1316,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چه زمانی Pipeline از Template Method خواناتر است؟
 
-> Pipeline زمانی مناسب‌تره که هر Stage ورودی/خروجی مشخص داشته باشه و بتونه مستقل تست یا جایگزین بشه. Template Method برای اسکلت ثابت با تعداد Hook محدود مفیده. Pipeline برای جریان داده و Transformationهای قابل ترکیب خواناتر می‌شه.
+> Pipeline یک عملیات را به چند Stage با ورودی و خروجی مشخص تقسیم می‌کند. هر Stage داده را پردازش می‌کند و نتیجه را به مرحله بعدی منتقل می‌کند، بنابراین می‌توان مراحل را مستقل توسعه، تست یا جایگزین کرد. Template Method بیشتر زمانی مناسب است که یک اسکلت ثابت داریم و Subclass فقط تعدادی Hook را تغییر می‌دهد. اگر ترتیب مراحل و ترکیب آن‌ها بخش مهم تغییرات باشد، Pipeline معمولاً رابطه مراحل را شفاف‌تر نشان می‌دهد.
 
 **Example** در CSV Import، Parse Stream به Normalize، Validate و BatchPersist وصل می‌شه. هر Stage می‌تونه Backpressure و Error Contract مشخص داشته باشه.
 
@@ -1217,7 +1326,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چطور خطاهای جزئی واردات فایل را گزارش کنیم؟
 
-> برای Partial Failure ابتدا مشخص می‌کنم Import باید Atomic باشه یا رکوردهای سالم جدا Commit بشن. در مدل جزئی، شناسه/شماره سطر، Error Code و وضعیت موفق/ردشده رو ثبت و Retry قابل بازیابی تعریف می‌کنم.
+> در Import چندرکوردی ابتدا باید سیاست Failure مشخص شود. اگر عملیات باید Atomic باشد، خطای یک رکورد باعث Rollback کل مجموعه می‌شود. اگر موفقیت جزئی مجاز است، رکوردهای سالم و رکوردهای ردشده به شکل مستقل ثبت می‌شوند. برای هر Failure شناسه یا شماره سطر، دلیل خطا و وضعیت قابل Retry را مشخص می‌کنیم. پیشرفت Import باید قابل مشاهده و بازیابی باشد تا اجرای مجدد باعث ثبت تکراری داده نشود.
 
 **Example** از ۱۰۰ هزار سطر، ۲۵ سطر نامعتبر در Error Report قرار می‌گیرن و رکوردهای سالم با Batch Transaction ثبت می‌شن. Retry سطر با Key مشخص Duplicate نمی‌سازه.
 
@@ -1227,7 +1336,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 چرا Public Entry Point برای ماژول تعریف کنیم؟
 
-> Public Entry Point مشخص می‌کنه کد بیرونی از چه Interfaceها و Use Caseهایی اجازه وابستگی داره. این Boundary Internal Implementation و مسیرهای فایل رو از Consumer پنهان می‌کنه و Refactor Module رو کم‌ریسک‌تر می‌کنه.
+> Public Entry Point مشخص می‌کند سایر ماژول‌ها برای استفاده از یک Module باید به چه قراردادها و Use Caseهایی وابسته شوند. رفتارهای داخلی، Repository و مسیر فایل‌ها جزئیات پیاده‌سازی محسوب می‌شوند و می‌توانند در داخل Module تغییر کنند. با تعریف یک Public API کوچک و معنادار، Coupling به ساختار داخلی کاهش پیدا می‌کند و مالکیت داده مشخص باقی می‌ماند. قوانین Import و Export باید این Boundary را در سطح کد نیز حفظ کنند.
 
 **Example** OrdersModule فقط OrdersFacade و Contractهای عمومی رو Export می‌کنه. Module پرداخت مستقیماً orders/repositories/order.repository رو Import نمی‌کنه.
 
@@ -1237,7 +1346,7 @@ Singleton در یک Process چه تضمینی می‌دهد؟
 
 Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
 
-> Barrel File مثل index.ts ممکنه تمام Exportهای Module رو وارد Dependency Graph کنه. اگر یکی از فایل‌ها همون Barrel یا Module مقصد رو Import کنه Circular Import ایجاد می‌شه و در Runtime ممکنه Metadata یا Export قبل Initialization ناقص باشه.
+> Barrel File مانند index.ts چند Export را در یک نقطه جمع می‌کند تا Importها ساده‌تر شوند. اگر فایل‌های داخلی Module دوباره همان Barrel را Import کنند یا دو Barrel از طریق Exportهای داخلی به هم وابسته شوند، Circular Dependency ایجاد می‌شود. در زمان Load ماژول، ممکن است بعضی Exportها یا Metadata قبل از مقداردهی در دسترس قرار بگیرند و Failure رخ دهد. بهتر است فایل‌های داخل یک Module مسیر مستقیم Dependency را استفاده کنند و Barrel فقط API بیرونی لازم را Export کند.
 
 **Example** orders/index.ts، OrdersModule و OrdersService رو Export می‌کنه؛ OrdersService از همون index Contract رو Import می‌کنه. Import مستقیم Contract یا استخراج فایل public types رو بررسی می‌کنم.
 
@@ -1247,7 +1356,7 @@ Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
 
 چطور جهت مجاز وابستگی بین ماژول‌ها را اعمال کنیم؟
 
-> Dependency Direction رو با قواعد Architecture مشخص می‌کنم؛ مثلاً Domain به Infrastructure وابسته نشه، Application به Portهای Domain/خودش وابسته باشه و Adapterها بیرونی قرار بگیرن. ابزار Lint و Graph Test جلوی Import غیرمجاز رو می‌گیره.
+> Dependency Direction مشخص می‌کند کدام لایه یا Module اجازه دارد کدام بخش دیگر را Import کند. در معماری لایه‌ای مبتنی بر DIP، قوانین Business در لایه داخلی قرار می‌گیرند و Infrastructure از طریق Adapter به Contractهای داخلی وابسته می‌شود. این قاعده باید در ساختار فایل، API ماژول و ابزارهایی مانند Lint Rule یا Architecture Test قابل بررسی باشد. هدف این است که تغییر Implementation بیرونی باعث وابستگی مستقیم منطق داخلی به جزئیات فنی نشود.
 
 **Example** در Monorepo، Nx module boundaries یا eslint import/no-restricted-paths اجازه Import Entity داخلی Payment به Orders رو محدود می‌کنه.
 
@@ -1257,7 +1366,7 @@ Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
 
 چه زمانی Shared Module را تقسیم کنیم؟
 
-> Shared Module زمانی باید تقسیم بشه که Componentهای نامرتبط، Ownership نامشخص یا Dependencyهای سنگین رو به مصرف‌کننده‌ها تحمیل کنه. Commonها رو به Moduleهای Cohesive با Contract کوچک تقسیم می‌کنم و Shared Domain Model بی‌مرز نمی‌سازم.
+> Shared Module زمانی مشکل‌ساز می‌شود که به محل قرار دادن انواع Componentهای نامرتبط تبدیل شود و همه مصرف‌کنندگان مجبور باشند Dependencyهای سنگین یا مدل‌های تجاری غیرمرتبط را دریافت کنند. برای تقسیم آن بررسی می‌کنیم کدام رفتارها واقعاً مشترک‌اند، مالک هر Rule کیست و تغییرات هر بخش چه مصرف‌کنندگانی دارد. سپس اجزای مرتبط را در Moduleهای کوچک‌تر با Public Contract مشخص قرار می‌دهیم. این کار استفاده مجدد را حفظ می‌کند و گسترش Coupling در کل سیستم را محدود می‌سازد.
 
 **Example** CommonModule شامل Email، PDF، Auth و Database بود؛ اون رو به Notification، Document و Auth Module مستقل تقسیم می‌کنم تا Orders فقط مورد نیازش رو Import کنه.
 
@@ -1267,7 +1376,7 @@ Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
 
 چطور یک God Service را تشخیص دهیم؟
 
-> God Service معمولاً Constructor با Dependency زیاد، متدهای حوزه‌های مختلف و تغییرات مکرر از چند Feature مستقل داره. از Trace تغییرات، Unit Test پیچیده و Boundaryهای Domain برای تشخیص استفاده می‌کنم. Refactor رو مرحله‌ای و با تست انجام می‌دم.
+> God Service کلاسی است که مسئولیت تعداد زیادی از Use Caseها یا Domainهای مستقل را بر عهده گرفته است. Constructor بزرگ، Methodهایی با Dependencyهای متفاوت و تغییر مداوم همان فایل برای Featureهای نامرتبط از نشانه‌های آن هستند. معمولاً تست یک رفتار ساده نیز به آماده‌سازی تعداد زیادی Dependency نیاز پیدا می‌کند. برای اصلاح، مسئولیت‌ها و قواعد مشترک را مشخص می‌کنیم، تست رفتار فعلی را حفظ می‌کنیم و بخش‌های مستقل را مرحله‌به‌مرحله پشت Contractهای واضح جدا می‌کنیم.
 
 **Example** UserService ۳۰ متد برای Login، Profile، Permission و Subscription داره. AuthUseCase، ProfileService و SubscriptionModule رو جدا و Public API قبلی رو تدریجاً هدایت می‌کنم.
 
@@ -1279,7 +1388,7 @@ Barrel Fileها چطور Circular Dependency ایجاد می‌کنند؟
 
 Design Pattern چیست و چه زمانی در پروژه از آن استفاده می‌کنیم؟
 
-> Design Pattern به یک راهکار طراحی شناخته‌شده برای مسئله‌ای می‌گیم که در نرم‌افزارهای مختلف تکرار می‌شه. Pattern معمولاً مشخص می‌کنه مسئولیت‌ها و رابطه بین Componentها چطور طراحی بشن تا تغییرات آینده راحت‌تر مدیریت بشن. مثلاً ممکنه منطق ثبت سفارش ثابت باشه ولی سرویس پرداخت مرتب تغییر کنه. با دیدن این نوع Variation می‌تونم Contract مشترک و Strategy مناسب تعریف کنم. انتخاب Pattern باید بر اساس نیاز واقعی و میزان Coupling انجام بشه، چون هر Interface و Layer اضافه هزینه نگه‌داری داره.
+> Design Pattern یک راهکار شناخته‌شده برای حل یک مسئله تکرارشونده در طراحی نرم‌افزار است. الگو مشخص می‌کند اجزا چگونه مسئولیت‌های خود را تقسیم کنند، چه ارتباطی با یکدیگر داشته باشند و تغییرات چگونه در سیستم مدیریت شوند. یک Pattern معمولاً به صورت ساختار و روابط بین Componentها تعریف می‌شود و پیاده‌سازی آن می‌تواند در زبان‌ها و Frameworkهای مختلف متفاوت باشد. هدف استفاده از آن افزایش خوانایی، قابلیت توسعه و کنترل Coupling است. قبل از انتخاب Pattern باید مسئله واقعی و هزینه پیچیدگی اضافه‌شده را بررسی کنیم.
 
 **Example** اگر در Checkout برای اضافه کردن هر بانک ده نقطه از سیستم رو تغییر می‌دم، ساختار Gateway و انتخاب Provider رو بازطراحی می‌کنم. اگر یک عملیات ساده و ثابت دارم، Function مستقیم ممکنه کافی باشه.
 
@@ -1291,9 +1400,9 @@ Design Pattern چیست و چه زمانی در پروژه از آن استفا�
 
 SOLID چیست و پنج اصل آن چه مشکلی را حل می‌کنند؟
 
-> SOLID پنج اصل طراحی Object-oriented هست که کمک می‌کنه تغییر یک بخش از سیستم کمترین اثر ناخواسته رو روی بخش‌های دیگه داشته باشه. Single Responsibility Principle دلیل تغییر یک Component رو محدود می‌کنه، Open/Closed Principle توسعه رفتار رو ساده‌تر می‌کنه، Liskov Substitution Principle قرارداد جایگزینی Implementation رو حفظ می‌کنه، Interface Segregation Principle وابستگی Client به Methodهای اضافی رو کم می‌کنه و Dependency Inversion Principle جهت Dependencyها رو به سمت Abstraction می‌بره. در عمل این اصول به Testability و مستقل‌تر شدن Moduleها کمک می‌کنن.
+> SOLID شامل پنج اصل طراحی است که به ساخت نرم‌افزار قابل تغییر، قابل تست و قابل نگهداری کمک می‌کنند. Single Responsibility Principle بر مسئولیت منسجم هر Component تمرکز دارد. Open/Closed Principle امکان توسعه رفتارهای متغیر را بدون اصلاح مکرر منطق باثبات فراهم می‌کند. Liskov Substitution Principle به سازگاری رفتار Implementationهای قابل جایگزینی می‌پردازد. Interface Segregation Principle وابستگی Client را به Contract موردنیازش محدود می‌کند و Dependency Inversion Principle جهت وابستگی‌ها را به سمت Abstraction قرار می‌دهد. این اصول در کنار هم احتمال سرایت تغییر از یک بخش به بخش دیگر را کاهش می‌دهند.
 
-**Example** در سیستم پرداخت، محاسبه مبلغ از ارسال اعلان جداست، Gateway جدید بدون گسترش شرط‌های Checkout ثبت می‌شه، هر Gateway قرارداد پرداخت رو حفظ می‌کنه، Refund Interface جدا داره و CheckoutService از Abstraction پرداخت استفاده می‌کنه.
+**Example** در Checkout، محاسبه مالیات، درگاه پرداخت و ارسال اعلان مسئولیت‌های جدا دارن. ChargeGateway یک Abstraction مشترک برای چند بانک و یک Mock آزمایشی هست. وقتی بانک جدید اضافه می‌شه، منطق سفارش ثابت می‌مونه و تمام درگاه‌ها یک Contract Test مشترک رو پاس می‌کنن.
 
 **Follow-up** SRP، OCP، LSP، ISP، DIP، Coupling و Cohesion.
 
@@ -1303,9 +1412,9 @@ SOLID چیست و پنج اصل آن چه مشکلی را حل می‌کنند؟
 
 Single Responsibility Principle یا SRP چیست؟
 
-> SRP می‌گه یک Module یا Class باید مسئولیت منسجم و دلیل مشخصی برای تغییر داشته باشه. وقتی چند گروه با نیازهای مستقل مجبور باشن یک Service رو تغییر بدن، احتمال Coupling و Regression بیشتر می‌شه. معیار تعداد Method یا تعداد خط‌های کد نیست؛ ممکنه چند Method همگی برای حفظ یک Invariant تجاری لازم باشن. قبل از Split کردن، بررسی می‌کنم چه تغییراتی معمولاً با هم اتفاق می‌افتن و چه Dependencyهایی به Context متفاوت تعلق دارن.
+> Single Responsibility Principle یا SRP می‌گوید یک Class یا Module باید یک دلیل مشخص برای تغییر داشته باشد. یعنی رفتارهایی که به یک مسئولیت و مجموعه تصمیم‌های مشترک مربوط هستند کنار هم قرار بگیرند. اگر یک Service چند مسئولیت مستقل را انجام دهد، تغییر هرکدام از آن‌ها همان Service و تست‌های مرتبط با بقیه را درگیر می‌کند. معیار این اصل تعداد Method یا تعداد خطوط کد نیست، بلکه ارتباط بین رفتارهای داخل Component و دلایل تغییر آن‌هاست. رعایت SRP باعث افزایش Cohesion و ساده‌تر شدن تست و نگهداری می‌شود.
 
-**Example** در InvoiceService، محاسبه مالیات با تغییر قانون مالی عوض می‌شه، قالب PDF با نیاز گزارش و ارسال ایمیل با Provider ارتباطی. Calculator، Renderer و Gateway رو جدا می‌کنم و CreateInvoiceUseCase ترتیب کار رو مشخص می‌کنه.
+**Example** در InvoiceService، محاسبه مالیات رو به TaxCalculator، ساخت PDF رو به InvoiceRenderer و ارسال ایمیل رو به NotificationGateway می‌دم. CreateInvoiceUseCase ترتیب این کارها رو مدیریت می‌کنه. با تغییر قالب PDF فقط Renderer رو تغییر می‌دم و تست‌های محاسبه مالیات مستقل می‌مونن.
 
 **Follow-up** Cohesion، Separation of Concerns، Application Service، God Service و Aggregate.
 
@@ -1315,9 +1424,9 @@ Single Responsibility Principle یا SRP چیست؟
 
 Open/Closed Principle یا OCP چیست و چگونه در Backend رعایت می‌شود؟
 
-> OCP یعنی طراحی یک Component به شکلی باشه که برای Variation مشخص و تکرارشونده، بتونم Behavior تازه‌ای اضافه کنم بدون اینکه هر بار منطق باثبات اصلی رو بازنویسی کنم. معمولاً با Contract، Polymorphism، Strategy یا Registry این کار رو انجام می‌دم. اگر خود Requirement اصلی عوض بشه یا Bug داشته باشیم، طبیعتاً کد اصلی باید تغییر کنه. ارزش OCP جایی بیشتره که Extensionهای متعددی از یک رفتار داریم.
+> Open/Closed Principle یا OCP می‌گوید یک Component باید برای توسعه رفتارهای موردنیاز آماده باشد و منطق باثبات آن برای هر رفتار جدید به بازنویسی نیاز نداشته باشد. ابتدا رفتار ثابت و رفتار متغیر را شناسایی می‌کنیم. سپس برای بخش متغیر یک Extension Point، مانند Interface مشترک، تعریف می‌کنیم تا Implementation جدید قابل اضافه شدن باشد. بخش اصلی همچنان با همان Contract کار می‌کند. اگر Requirement اصلی یا قرارداد تغییر کند، اصلاح کد موجود لازم است. OCP در برابر تغییرات مشخص و قابل پیش‌بینی معنا پیدا می‌کند.
 
-**Example** سیستم تخفیف ابتدا RegularDiscount و VipDiscount داره. بعد از تعریف DiscountPolicy، اضافه کردن CampaignDiscount به معنی ثبت یک Implementation جدیده و CheckoutService همچنان فقط Policy رو اجرا می‌کنه.
+**Example** فرض کن Checkout باید تخفیف VIP و Campaign رو محاسبه کنه. اگر هر روش تخفیف رو داخل if/elseهای Checkout بنویسم، اضافه کردن روش سوم یعنی دستکاری Service اصلی. با DiscountPolicy، کلاس CampaignDiscount رو اضافه می‌کنم و Checkout همچنان فقط apply رو اجرا می‌کنه.
 
 ```ts
 interface DiscountPolicy { apply(amount: number): number }
@@ -1337,9 +1446,9 @@ function checkout(amount: number, policy: DiscountPolicy) {
 
 Liskov Substitution Principle یا LSP چیست و چه زمانی نقض می‌شود؟
 
-> LSP می‌گه هر Implementation از یک Base Type باید در جایی که Base Type انتظار می‌ره قابل استفاده باشه و Behavior قراردادی Caller رو خراب نکنه. فقط اینکه TypeScript کلاس رو implements قبول کنه کافی نیست. باید Precondition، Postcondition، Invariant و قرارداد خطا سازگار باشن. اگر Caller برای charge با ورودی معتبر انتظار نتیجه‌ای با transactionId داره، پیاده‌سازی جدید نباید برای همون ورودی بدون دلیل قراردادی نتیجه ناقص بده. برای اثبات این رفتار معمولاً Contract Test مشترک بین Implementationها می‌ذارم.
+> Liskov Substitution Principle یا LSP می‌گوید هر Implementation از یک Base Type باید بتواند جایگزین آن شود و رفتار مورد انتظار مصرف‌کننده را حفظ کند. برای اینکه این جایگزینی امن باشد، فقط تطابق نام Methodها و Type خروجی کافی نیست. Implementation جدید باید ورودی‌های معتبر قرارداد پایه را بپذیرد، تضمین‌های نتیجه را حفظ کند و خطاها و Invariantهای توافق‌شده را رعایت کند. اگر Caller برای اجرای همان عملیات به تشخیص نوع کلاس واقعی نیاز پیدا کند، قرارداد باید بررسی شود. Contract Test مشترک ابزاری برای سنجش این سازگاری رفتاری است.
 
-**Example** اگر RefundGateway تضمین refund معتبر داره، درگاه بدون Refund نباید این Interface رو صوری پیاده‌سازی کنه و همیشه UnsupportedError بده. فقط Capabilityهایی رو ارائه می‌کنم که واقعاً پشتیبانی می‌شن.
+**Example** فرض کن PaymentGateway تضمین می‌کنه در صورت موفقیت transactionId برگردونه. اگر یک درگاه جدید برای پرداخت موفق مقدار undefined بده، Caller دیگه نمی‌تونه روی قرارداد قبلی حساب کنه. درگاه باید پاسخ بانک رو به Contract مشترک تبدیل کنه؛ قابلیت Refund که همه بانک‌ها ندارن هم Interface جدا می‌خواد.
 
 **Follow-up** Behavioral Subtyping، Precondition، Postcondition، ISP، Contract Testing و Exception Contract.
 
@@ -1349,9 +1458,9 @@ Liskov Substitution Principle یا LSP چیست و چه زمانی نقض می�
 
 Interface Segregation Principle یا ISP چیست و چه مزیتی دارد؟
 
-> ISP می‌گه یک Client باید فقط به Contractهایی وابسته باشه که واقعاً بهشون نیاز داره. Interface خیلی بزرگ باعث می‌شه حتی Componentهای ساده Methodهای نامرتبط رو پیاده‌سازی یا Mock کنن، و تغییر یک قابلیت همه Clientها رو درگیر Refactor کنه. Interfaceها رو بر اساس Capability و نیاز Use Case طراحی می‌کنم. یک Class می‌تونه چند Interface کوچک و منسجم رو همزمان پیاده‌سازی کنه.
+> Interface Segregation Principle یا ISP می‌گوید وابستگی یک Client باید محدود به قابلیت‌هایی باشد که واقعاً برای انجام کار خودش نیاز دارد. یک Interface بزرگ که چند مسئولیت مستقل را یکجا تعریف می‌کند، مصرف‌کنندگان و پیاده‌سازی‌ها را به Methodهای نامرتبط وابسته می‌کند. تغییر یکی از آن قابلیت‌ها می‌تواند کلاس‌ها یا Mockهایی را که هیچ استفاده‌ای از آن ندارند درگیر کند. با تعریف Interfaceهای کوچک و منسجم بر اساس Capability، هر Client فقط قرارداد موردنیاز خود را دریافت می‌کند. یک Class می‌تواند چند Interface مرتبط را پیاده‌سازی کند.
 
-**Example** CheckoutService فقط به ChargeGateway نیاز داره و RefundService به RefundGateway. بانک ممکنه هر دو Capability رو داشته باشه، اما یک درگاه کارت هدیه ممکنه فقط Charge رو پشتیبانی کنه.
+**Example** در سیستم پرداخت، CheckoutService فقط charge می‌خواد، RefundService به refund و گزارش‌گیری به getStatus نیاز داره. اگر هر سه داخل یک Interface بزرگ باشن، درگاه هدیه‌ای که Refund نداره مجبور به پیاده‌سازی صوری اون می‌شه. با ChargeGateway و RefundGateway جدا، قراردادها دقیق می‌مونن و Mock تست Checkout هم فقط charge داره.
 
 ```ts
 interface ChargeGateway {
@@ -1374,9 +1483,9 @@ class Checkout {
 
 Dependency Inversion Principle یا DIP چیست و Dependency چگونه معکوس می‌شود؟
 
-> DIP می‌گه ماژول‌های High-level که Policy یا منطق تجاری رو دارن و ماژول‌های Low-level که جزئیات Infrastructure رو پیاده می‌کنن، هر دو باید به Abstraction وابسته باشن. اگر Checkout مستقیماً SDK بانک رو Import کنه، تغییر SDK روی منطق سفارش اثر می‌ذاره. Contract موردنیاز رو در لایه Application تعریف می‌کنم و Adapter بانک اون Contract رو پیاده‌سازی می‌کنه. Container در Runtime Implementation مناسب رو تأمین می‌کنه. این طراحی باعث می‌شه جهت وابستگی Source Code از Infrastructure به سمت Contract داخلی برگرده.
+> Dependency Inversion Principle یا DIP به جهت وابستگی بین منطق اصلی سیستم و جزئیات فنی مربوط است. لایه High-level مسئول Business Rule و لایه Low-level مسئول نحوه ارتباط با دیتابیس، بانک یا سایر منابع است. به جای وابستگی مستقیم Business Logic به یک کلاس Infrastructure، قرارداد موردنیاز در سمت Application تعریف می‌شود و Implementation فنی آن را پیاده‌سازی می‌کند. بنابراین هر دو طرف به Abstraction وابسته می‌شوند و تغییر Technology یا Provider الزاماً منطق تجاری را درگیر نمی‌کند. DI می‌تواند برای تزریق Implementation انتخاب‌شده استفاده شود و DIP ساختار این وابستگی را تعیین می‌کند.
 
-**Example** CheckoutService به PaymentGateway وابسته‌ست. MellatAdapter پیاده‌سازی Infrastructure و MockGateway پیاده‌سازی Test هست. در NestJS یک Symbol Token رو به یکی از این Providerها متصل می‌کنم. DI تأمین Instance رو انجام می‌ده و DIP جهت Coupling رو مشخص می‌کنه.
+**Example** CheckoutService به Interface به نام PaymentGateway وابسته می‌شه، MellatAdapter و MockGateway اون رو پیاده‌سازی می‌کنن. چون Interface در Runtime وجود نداره، در NestJS با Symbol Token و Provider مناسب Implementation رو تزریق می‌کنم. برای اضافه کردن بانک جدید منطق Checkout تغییر نمی‌کنه.
 
 **Follow-up** Dependency Injection، IoC، Composition Root، Ports and Adapters و Dependency Rule.
 
@@ -1386,9 +1495,9 @@ Dependency Inversion Principle یا DIP چیست و Dependency چگونه معک
 
 Coupling چیست و Tight Coupling چه مشکلی ایجاد می‌کند؟
 
-> Coupling میزان وابستگی بین Componentهاست. اگر تغییر Interface، Schema یا نحوه کار یک Service باعث تغییر گسترده Serviceهای دیگه بشه، Coupling بالاست. تلاش می‌کنم وابستگی‌ها رو به Contract باثبات و داده موردنیاز محدود کنم. همه Dependencyها بد نیستن؛ مثلاً ارتباط Order با Inventory ذاتاً بخشی از Use Case هست. مسئله اینه که از جزئیات داخلی همدیگه آگاه نباشن و مستقل‌تر قابل تغییر و تست باشن.
+> Coupling میزان وابستگی بین دو یا چند Component است. هرچه یک بخش برای انجام وظیفه خودش اطلاعات بیشتری از کلاس، Schema، State یا ترتیب اجرای بخش دیگر داشته باشد، تغییر مستقل آن‌ها دشوارتر می‌شود. وابستگی به یک Contract مشخص در نرم‌افزار طبیعی است. مسئله این است که تغییر جزئیات داخلی یک Component تا چه اندازه روی بقیه اثر دارد. با Public Interface، Encapsulation و تعیین مرز مالکیت داده می‌توان Coupling را کاهش داد. نتیجه مطلوب این است که بیشتر تغییرات در همان بخش مرتبط محدود باقی بمانند.
 
-**Example** اگر OrdersService مستقیماً Entity، Table و Repository داخلی Inventory رو Import کنه و رو Schema اون Query بزنه، تغییر ساختار انبار فروش رو هم خراب می‌کنه. با تعریف reserve و release در Public API انبار، وابستگی به رفتار مشخص محدود می‌شه.
+**Example** OrderModule برای بررسی موجودی فقط reserve(productId, quantity) رو از Inventory دریافت می‌کنه. Order مستقیم جدول Stock رو تغییر نمی‌ده. در نتیجه Inventory می‌تونه روش Lock یا Schema رو تغییر بده و تا وقتی Contract پابرجاست، Checkout نیاز به تغییر نداره.
 
 **Follow-up** Tight/Loose Coupling، Abstraction، Module Boundary، DIP و Temporal Coupling.
 
@@ -1398,9 +1507,9 @@ Coupling چیست و Tight Coupling چه مشکلی ایجاد می‌کند؟
 
 Cohesion چیست و تفاوت Cohesion و Coupling چیست؟
 
-> Cohesion میزان ارتباط و انسجام رفتارهای داخل یک Component هست. در Class یا Module با High Cohesion، رفتارها حول یک مسئولیت یا Domain مشخص شکل گرفتن و معمولاً با هم تغییر می‌کنن. Coupling رابطه بین Componentهای جدا رو بررسی می‌کنه. هدف رایج من High Cohesion و Low Coupling هست، یعنی داخل Module رفتار منسجم داشته باشه و بیرون از اون به Contract محدود وابسته بشن.
+> Cohesion میزان ارتباط رفتارهای داخل یک Component با یک مسئولیت مشترک است. در یک Class یا Module با High Cohesion، داده‌ها و Methodها برای رسیدن به هدفی مشخص کنار هم قرار گرفته‌اند و معمولاً با هم تغییر می‌کنند. Coupling رابطه بین Componentهای جداگانه را بررسی می‌کند. در یک طراحی مناسب، داخل هر Module انسجام بالایی داریم و وابستگی بین Moduleها از طریق قراردادهای محدود شکل می‌گیرد. این ترکیب، مسئولیت هر بخش را قابل فهم‌تر و تغییر و تست آن را مستقل‌تر می‌کند.
 
-**Example** در Order Aggregate، افزودن Item، محاسبه مبلغ و اعمال محدودیت سفارش به هم مربوطن. تولید PDF و ارسال SMS رو از اون جدا می‌کنم، چون مسئولیت متفاوتی دارن. NotificationModule هم فقط Event لازم رو دریافت می‌کنه.
+**Example** InventoryModule شامل رزرو، آزادسازی و کنترل موجودی هست، چون همگی Stock Invariant رو حفظ می‌کنن. NotificationModule مسئول ارسال پیام هست. تغییر فرمت ایمیل نباید کلاس‌های رزرو موجودی رو درگیر کنه.
 
 **Follow-up** SRP، Domain Boundary، Aggregate، God Service و Change Coupling.
 
@@ -1410,7 +1519,7 @@ Cohesion چیست و تفاوت Cohesion و Coupling چیست؟
 
 تفاوت Abstraction و Encapsulation در طراحی نرم‌افزار چیست؟
 
-> Abstraction یعنی Contract یا مدل ساده‌ای از رفتار موردنیاز به Caller ارائه بدم و جزئیات غیرضروری رو ازش پنهان کنم. Encapsulation یعنی State و Implementation داخلی یک Component در مرز مشخص مدیریت بشن و تغییرات فقط از طریق رفتارهای معتبر صورت بگیرن. Abstraction کمک می‌کنه وابستگی‌ها به رفتار مشترک شکل بگیرن و Encapsulation کمک می‌کنه Invariant داخلی از بین نره. هر دو به کاهش Coupling کمک می‌کنن ولی روی جنبه‌های متفاوتی از طراحی تمرکز دارن.
+> Abstraction یعنی قابلیت‌های مهم یک Component را در قالب Contractی قابل فهم ارائه کنیم تا مصرف‌کننده برای استفاده از آن نیازی به شناخت جزئیات اجرا نداشته باشد. Encapsulation یعنی State و Implementation داخلی Component تحت کنترل خودش باشند و دسترسی یا تغییر آن‌ها از مسیرهای مشخص انجام شود. Abstraction تعیین می‌کند مصرف‌کننده چه رفتاری را می‌بیند و Encapsulation تعیین می‌کند چه جزئیاتی درون مرز Component محافظت می‌شوند. با کنار هم قرار گرفتن این دو مفهوم، Client به رفتار موردنیاز وابسته می‌شود و قوانین داخلی سیستم حفظ می‌شوند.
 
 **Example** PaymentGateway یک Abstraction برای پرداخت هست. در Order، items و status رو به صورت کنترل‌شده با addItem و markPaid تغییر می‌دم تا هر Caller نتونه مستقیم وضعیت سفارش رو به مقدار نامعتبر تغییر بده.
 
@@ -1422,7 +1531,7 @@ Cohesion چیست و تفاوت Cohesion و Coupling چیست؟
 
 Composition over Inheritance چیست و چه زمانی Composition انتخاب بهتری است؟
 
-> Inheritance یک رابطه Subtype ایجاد می‌کنه و Subclass به Contract و تا حدی رفتار Base Class وابسته می‌شه. اگر چند محور مستقل تغییر داشته باشم، Hierarchy می‌تونه تعداد Classهای زیادی تولید کنه. در Composition، Componentهای کوچک رو کنار هم قرار می‌دم و Behavior موردنیاز رو Delegate می‌کنم. این باعث می‌شه ترکیب Implementationها و تست مستقل راحت‌تر بشه. اگر یک رابطه Subtype واقعی و Contract باثبات دارم، Inheritance هم می‌تونه طراحی مناسبی باشه.
+> Inheritance یک رابطه Subtype ایجاد می‌کند که در آن Subclass قرارداد و بخشی از رفتار Base Class را به ارث می‌برد. وقتی Behaviorهای مستقل با Inheritance ترکیب شوند، ممکن است برای هر ترکیب به Subclass جدید نیاز داشته باشیم و وابستگی به پیاده‌سازی کلاس پایه افزایش پیدا کند. در Composition، یک Class رفتار لازم را از Componentهای دیگر دریافت می‌کند و به آن‌ها Delegate می‌کند. این روش اجازه می‌دهد هر Behavior مستقلاً جایگزین و تست شود. Inheritance زمانی مناسب است که رابطه واقعی Subtype وجود داشته باشد و Contract آن طبق LSP قابل حفظ باشد.
 
 **Example** برای ارسال اعلان بهتره EmailSender یا SmsSender و RetryPolicy یا Metrics جدا ترکیب بشن. در این صورت نیازی به Classهایی مثل EmailWithRetryAndLoggingSender، SmsWithRetrySender و ده‌ها ترکیب دیگه نیست.
 
@@ -1442,9 +1551,9 @@ class NotificationService {
 
 DRY، KISS و YAGNI چیستند و چه زمانی باید بین آن‌ها تعادل ایجاد کنیم؟
 
-> DRY یعنی دانش یا قانون واحد سیستم رو در چند نقطه مستقل تکرار نکنم، چون تغییر همزمان همه نسخه‌ها خطاپذیره. KISS بر ساده نگه داشتن طراحی تا حد نیاز مسئله تأکید داره. YAGNI می‌گه برای قابلیت فرضی آینده پیچیدگی اضافه نسازیم. گاهی دو قطعه کد ظاهراً مشابه قراره مستقل تغییر کنن؛ یکی کردن اون‌ها با Abstraction اشتباه ممکنه Coupling ایجاد کنه. بنابراین اول مسئله و مسیر تغییر رو می‌فهمم و بعد تصمیم به Reuse می‌گیرم.
+> DRY، KISS و YAGNI سه اصل مرتبط برای کنترل پیچیدگی نرم‌افزار هستند. DRY می‌گوید یک Business Rule یا دانش مشترک باید یک منبع معتبر داشته باشد تا تغییر آن در چند نقطه مستقل تکرار نشود. KISS بر انتخاب طراحی ساده و قابل فهمی تأکید دارد که نیاز واقعی را پوشش دهد. YAGNI می‌گوید قابلیت‌هایی را که هنوز به آن‌ها نیاز مشخصی نداریم، پیشاپیش پیاده‌سازی نکنیم. این سه اصل کمک می‌کنند هم تکرار واقعی منطق را کاهش دهیم و هم به دلیل نیازهای فرضی، Abstraction و زیرساخت اضافی نسازیم.
 
-**Example** قانون محاسبه Tax در سه Endpoint تکرار شده و باید در TaxCalculator مشترک قرار بگیره. اما Validation User و Invoice فقط به طور اتفاقی مشابه‌ن؛ ساخت یک GenericValidationEngine بزرگ برای هر دو شاید آینده هر Domain رو محدود کنه.
+**Example** قانون محاسبه VAT در سه endpoint رو به یک TaxPolicy منتقل می‌کنم. ولی برای پروژه‌ای که فعلاً فقط یک Payment Provider داره، یک Adapter ساده کافیه و ساخت Rule Engine چنددرگاهی قبل از مشخص شدن نیاز هزینه اضافه ایجاد می‌کنه.
 
 **Follow-up** Overengineering، Wrong Abstraction، WET، Refactoring و SOLID.
 
@@ -1454,7 +1563,7 @@ DRY، KISS و YAGNI چیستند و چه زمانی باید بین آن‌ها 
 
 تفاوت Creational، Structural و Behavioral Design Patterns چیست؟
 
-> این سه دسته Patternها رو بر اساس نوع مسئله‌ای که حل می‌کنن طبقه‌بندی می‌کنن. Creational روی نحوه ایجاد Object و انتخاب Implementation تمرکز داره، مثل Factory Method و Builder. Structural به ترکیب Class یا Object و Interfaceها مربوطه، مثل Adapter و Decorator. Behavioral نحوه توزیع مسئولیت، انتخاب Algorithm و ارتباط Objectها رو مشخص می‌کنه، مثل Strategy، Observer و State. در یک Use Case ممکنه از هر سه دسته همزمان استفاده کنم.
+> Creational، Structural و Behavioral سه دسته رایج از Design Patternهای GoF هستند. Creational Patternها نحوه ساخت و انتخاب Objectها را مدیریت می‌کنند، مانند Factory و Builder. Structural Patternها روی رابطه و ترکیب Objectها و Interfaceها تمرکز دارند، مانند Adapter و Decorator. Behavioral Patternها نحوه اجرای رفتار، توزیع مسئولیت و ارتباط بین Objectها را مشخص می‌کنند، مانند Strategy، Observer و State. این دسته‌بندی کمک می‌کند ابتدا نوع مسئله طراحی را تشخیص دهیم و سپس Pattern مناسب آن را انتخاب کنیم.
 
 **Example** در Checkout، Factory یک Gateway مناسب ایجاد می‌کنه، Adapter قرارداد بانک رو تبدیل می‌کنه و Strategy سیاست محاسبه هزینه پرداخت رو عوض می‌کنه. طبقه‌بندی کمک می‌کنه هدف هر Pattern رو بهتر تشخیص بدم.
 
@@ -1466,7 +1575,7 @@ DRY، KISS و YAGNI چیستند و چه زمانی باید بین آن‌ها 
 
 Singleton Design Pattern چیست و در Node.js چه محدودیتی دارد؟
 
-> Singleton الگویی برای کنترل تعداد Instanceهاست که در Scope تعریف‌شده یک Instance مشترک از یک Component فراهم می‌کنه. برای Config ثابت، Client دارای Pool یا Component بدون State مخصوص Request می‌تونه کاربردی باشه. در NestJS معمولاً Container این Lifecycle رو با Scope.DEFAULT مدیریت می‌کنه و نیاز به متغیر global یا static Singleton دستی ندارم. باید توجه کنم در چند Process، Worker یا Pod، Singleton هر Context مستقله؛ برای یکتایی سراسری به Coordination خارجی نیاز داریم.
+> Singleton یک Design Pattern برای کنترل تعداد Instanceهای یک Class در یک محدوده مشخص است. هدف این است که مصرف‌کنندگان از یک Instance مشترک استفاده کنند و ساخت Object در همان Scope مدیریت شود. در الگویی کلاسیک، خود Class مسیر ساخت و دسترسی به Instance را کنترل می‌کند. در Frameworkهایی مانند NestJS معمولاً DI Container عمر Provider مشترک را مدیریت می‌کند. محدوده این تضمین اهمیت دارد، چون Singleton یک Process به صورت خودکار بین Processها یا Podهای مختلف مشترک نمی‌شود. همچنین State وابسته به Request نباید در Instance مشترک نگهداری شود.
 
 **Example** برای اتصال PostgreSQL یک Pool مشترک به‌ازای هر Process می‌سازم. اگر ۴ Pod و Pool ۱۰تایی داشته باشم، مجموعاً ممکنه ۴۰ اتصال داشته باشم. Scope Singleton ظرفیت سراسری دیتابیس رو خودکار مدیریت نمی‌کنه.
 
@@ -1487,7 +1596,7 @@ class DbClient {
 
 Simple Factory چیست و چه کاربردی دارد؟
 
-> Simple Factory تصمیم ایجاد یا انتخاب Object رو در یک نقطه متمرکز می‌کنه. به جای اینکه هر Caller اسم Classهای Concrete، Constructor و Configهای متفاوت رو بدونه، ورودی مشخص مثل نوع Provider رو به Factory می‌ده و نتیجه رو از طریق Abstraction دریافت می‌کنه. این شکل ساده Factory لزوماً همان Factory Method کلاسیک GoF نیست. اگر تعداد Implementationها زیاد بشه و مدام تغییر کنه، به جای switch بزرگ می‌تونم Registry یا DI Configuration داشته باشم.
+> Simple Factory یک Function یا Component است که مسئول ساخت و انتخاب Object مناسب برای Client است. مصرف‌کننده اطلاعاتی مانند نوع محصول یا Provider را به Factory می‌دهد و یک Object سازگار با Contract موردانتظار دریافت می‌کند. Factory تصمیم می‌گیرد کدام کلاس Concrete و چه تنظیماتی برای ساخت آن لازم است. این جداسازی باعث می‌شود کد مصرف‌کننده با اضافه شدن Implementationهای جدید مجبور به شناخت Constructorهای مختلف نباشد. اگر انتخاب‌ها مرتب گسترش پیدا کنند، Factory می‌تواند از Registry یا Configuration برای مدیریت آن‌ها استفاده کند.
 
 **Example** NotificationService باید SMS، Email یا Push ارسال کنه. SenderFactory بر اساس کانال، Implementation مناسب رو از Registry انتخاب می‌کنه. NotificationService فقط send رو فراخوانی می‌کنه.
 
@@ -1511,7 +1620,7 @@ class SenderFactory {
 
 Factory Method چیست و با Simple Factory چه تفاوتی دارد؟
 
-> Factory Method الگویی برای جداسازی نحوه ساخت Product از منطق استفاده از اون هست. در مدل کلاسیک، Base Creator یک متد ساخت تعریف می‌کنه و Subclass مشخص می‌کنه چه نوع Productی برگرده. Base Creator می‌تونه الگوریتم مشترک رو اجرا کنه بدون اینکه Implementation نهایی رو بشناسه. Simple Factory معمولاً یک نقطه انتخاب بر اساس ورودی داره، اما Factory Method یک Extension Point برای Creation فراهم می‌کنه. در TypeScript می‌تونم Variation رو با Composition و Factory Function هم مدل کنم.
+> Factory Method الگویی است که تصمیم مربوط به ساخت یک Product را در یک Method قابل تغییر قرار می‌دهد. در ساختار کلاسیک، Creator اصلی منطق استفاده از محصول را دارد و Subclass از طریق Override کردن Factory Method مشخص می‌کند کدام محصول Concrete ساخته شود. چون Creator با Product Interface کار می‌کند، می‌توان نوع محصول را تغییر داد و مراحل اصلی Algorithm همچنان ثابت بمانند. تفاوت آن با Simple Factory در وجود یک نقطه Extension در Creator است. در TypeScript می‌توان در صورت مناسب بودن، همان جداسازی را با یک Factory Function تزریقی انجام داد.
 
 **Example** ExportJob مراحل تولید گزارش رو یکسان انجام می‌ده. CsvExportJob یک CsvWriter و PdfExportJob یک PdfWriter می‌سازه. Job اصلی از Contract Writer استفاده می‌کنه.
 
@@ -1536,7 +1645,7 @@ class CsvExport extends ExportJob {
 
 Abstract Factory چیست و چه تفاوتی با Factory Method دارد؟
 
-> Abstract Factory برای ایجاد مجموعه‌ای از Objectهای مرتبط و سازگار با هم استفاده می‌شه. Caller فقط یک Factory Contract رو می‌شناسه و می‌تونه Productهای لازم رو از اون بگیره. وقتی Provider عوض می‌شه، تمام Productهای مرتبط با هم عوض می‌شن. Factory Method معمولاً Variation تولید یک Product رو مدیریت می‌کنه، در حالی که Abstract Factory یک Product Family رو پوشش می‌ده. اضافه کردن خانواده جدید ساده‌تر می‌شه ولی افزودن نوع Product جدید به همه Factoryها تغییر ایجاد می‌کنه.
+> Abstract Factory یک Contract برای ایجاد مجموعه‌ای از محصولات مرتبط است که باید از نظر سازگاری با یکدیگر هماهنگ باشند. هر Concrete Factory یک خانواده مشخص از Objectها را می‌سازد و مصرف‌کننده فقط همان Factory Interface را می‌شناسد. این موضوع اجازه می‌دهد با تعویض Factory، Implementation تمام محصولات مربوط به یک Provider یا Environment با هم تغییر کند. افزودن خانواده جدید معمولاً ساده است، ولی اضافه کردن یک نوع محصول جدید به Contract ممکن است نیاز به اصلاح همه Concrete Factoryها داشته باشد.
 
 **Example** StorageModule می‌تونه برای S3 یا Object Storage داخلی یک خانواده Client داشته باشه که شامل ObjectStore، MultipartUploader و SignedUrlService هماهنگ با هم باشن. در Production خانواده S3 و در Integration Test خانواده S3-compatible ثبت می‌شه.
 
@@ -1560,7 +1669,7 @@ class S3Factory implements StorageFactory {
 
 Builder Design Pattern چیست و چه زمانی استفاده از آن منطقی است؟
 
-> Builder وقتی مفیده که ساخت Object چند مرحله، تعداد زیادی Option اختیاری یا Validation وابسته به چند Field داشته باشه. به‌جای Constructor طولانی با پارامترهای مبهم، اطلاعات رو با Methodهای مشخص یا API مرحله‌ای تنظیم می‌کنم و در build خروجی نهایی رو می‌سازم. Cross-field Validation در build انجام می‌شه و Product باید بعد ساخت معتبر باشه. برای Object ساده با چند Field، Options Object می‌تونه از Builder خواناتر باشه.
+> Builder فرآیند ساخت Object دارای گزینه‌ها یا مراحل متعدد را از خود Object جدا می‌کند. به جای نیاز به یک Constructor طولانی، Builder اطلاعات موردنیاز را مرحله‌به‌مرحله دریافت می‌کند و در پایان با build یک محصول کامل ایجاد می‌کند. این ساختار به‌خصوص برای تنظیمات وابسته به هم، مقادیر اختیاری و Validation نهایی مفید است. در زمان build باید همه شرایط لازم بررسی شوند و محصول نهایی وضعیت معتبر و مستقل داشته باشد. برای Object با چند فیلد ساده، یک Options Object می‌تواند همان نیاز را با ساختار کمتر پوشش دهد.
 
 **Example** ReportBuilder اجازه می‌ده بازه تاریخ، نوع خروجی، ستون‌ها و فیلترها رو مرحله‌ای انتخاب کنم. قبل ساخت، سازگاری Format و بازه تاریخ رو بررسی می‌کنم. Builder نباید State یک Request رو به Request بعدی منتقل کنه.
 
@@ -1585,7 +1694,7 @@ class ReportBuilder {
 
 Prototype Design Pattern چیست و با Prototype در JavaScript چه فرقی دارد؟
 
-> Prototype Pattern به ما اجازه می‌ده Object جدید رو با Clone کردن نمونه از قبل ساخته‌شده ایجاد کنیم. وقتی ساخت اولیه Object پرهزینه‌ست یا Configurationهای مشابه زیادی داریم، کپی کردن الگوی معتبر می‌تونه مناسب باشه. مسئولیت Clone باید مشخص باشه، چون Shallow Copy ممکنه State mutable داخلی رو مشترک نگه داره. Prototype Chain در JavaScript سازوکار Inheritance و Property Lookup زبان هست و الزاماً ربطی به Prototype Pattern نداره.
+> Prototype Pattern روشی برای ایجاد Object جدید از طریق Clone کردن یک نمونه از قبل موجود است. وقتی ساخت یک Object از صفر پرهزینه است یا می‌خواهیم نمونه‌های مشابهی با تغییرات محدود بسازیم، یک Prototype به عنوان مبنای ساخت نگه می‌داریم و از روی آن نمونه جدید ایجاد می‌کنیم. Clone باید مشخص کند کدام Stateها مستقل کپی می‌شوند و کدام Resourceها یا Referenceها عمداً مشترک می‌مانند. انتخاب Shallow Copy یا Deep Copy به ساختار داده، Domain و Lifecycle آن بستگی دارد.
 
 **Example** در سامانه مدیریت اسناد، Template معتبر گزارش رو نگه می‌دارم و برای گزارش مشتری جدید یک Clone مستقل با metadata مخصوص ایجاد می‌کنم. Object اصلی Template نباید با تغییر گزارش جدید Mutate بشه.
 
@@ -1604,7 +1713,7 @@ invoice.fields.push('tax');
 
 Adapter Design Pattern چیست و چرا در ارتباط با سرویس‌های خارجی استفاده می‌شود؟
 
-> Adapter برای سازگار کردن دو Contract متفاوت کاربرد داره. وقتی API یا SDK خارجی Interface موردنیاز Domain رو پشتیبانی نمی‌کنه، به‌جای پخش کردن جزئیات اون در کل Application یک Adapter می‌نویسم که Mapping ورودی، خروجی و خطای خارجی رو انجام بده. این باعث می‌شه تغییر Provider یا نسخه API اثر کمتری روی منطق تجاری داشته باشه. Adapter باید واحد پول، نوع داده و معنای خطا رو دقیق تبدیل کنه و Invariantهای تجاری داخل Domain باقی بمونن.
+> Adapter Pattern برای ایجاد سازگاری بین دو Interface متفاوت استفاده می‌شود. وقتی یک سیستم به Contract مشخصی وابسته است ولی Component خارجی نام Method، فرمت داده یا رفتار متفاوتی دارد، Adapter Contract مورد انتظار سیستم را پیاده‌سازی می‌کند و فراخوانی‌ها را به API خارجی تبدیل می‌کند. نتیجه و خطاهای سیستم خارجی نیز به شکل قرارداد داخلی برگردانده می‌شوند. با این روش می‌توان Componentهای خارجی یا Legacy را وارد سیستم کرد و Business Logic را از تغییر جزئیات SDK و پروتکل مستقل نگه داشت.
 
 **Example** سیستم ما charge({amount,orderId}) می‌شناسه ولی بانک متد purchase با reference و ساختار پاسخ متفاوت داره. MellatAdapter ورودی رو تبدیل و Response بانک رو به PaymentResult مشترک Map می‌کنه.
 
@@ -1627,7 +1736,7 @@ class MellatAdapter implements PaymentGateway {
 
 Facade Design Pattern چیست و چه مشکلی در معماری حل می‌کند؟
 
-> Facade یک Interface سطح بالاتر روی چند Component یا Subsystem قرار می‌ده تا Caller برای یک Use Case درگیر جزئیات هماهنگی اون‌ها نشه. در پشت Facade اجزا همچنان مسئولیت‌های مستقل خودشون رو دارن. من از Facade برای کوچک کردن Public API و کاهش Coupling مصرف‌کننده با ساختار داخلی استفاده می‌کنم. اگر همه Business Logic پروژه وارد یک Facade بشه، خودش تبدیل به God Service می‌شه و Boundary قبلی بی‌اثر خواهد شد.
+> Facade یک Interface سطح بالاتر برای ساده کردن استفاده از یک Subsystem است. بعضی عملیات‌ها به فراخوانی چند Component و رعایت ترتیب مشخص بین آن‌ها نیاز دارند. Facade یک نقطه ورود معنادار ارائه می‌دهد و هماهنگی این اجزا را پشت API ساده خود انجام می‌دهد. مصرف‌کننده برای انجام Use Case نیازی به شناخت همه مراحل داخلی ندارد. لازم است مسئولیت Facade به هماهنگی مناسب محدود باشد تا Business Ruleهای نامرتبط در آن جمع نشوند و خودش به God Service تبدیل نشود.
 
 **Example** CheckoutFacade یک متد checkout داره که Application Workflow ثبت سفارش، رزرو موجودی و شروع پرداخت رو پشت یک API مشخص قرار می‌ده. InventoryModule و PaymentModule همچنان Invariantها و عملیات داخلی خودشون رو کنترل می‌کنن.
 
@@ -1647,7 +1756,7 @@ class CheckoutFacade {
 
 Decorator Design Pattern چیست و چطور با Composition رفتار اضافه می‌کند؟
 
-> Decorator یک Object رو با Wrapperی احاطه می‌کنه که همون Contract رو ارائه می‌ده. Wrapper می‌تونه قبل یا بعد از Delegate کردن رفتار جدید مثل Logging، Metrics، Cache یا Retry اضافه کنه. چون Client به Interface مشترک وابسته‌ست، می‌شه چند Decorator رو متناسب با نیاز ترکیب کرد. ترتیب Wrapperها و حفظ نتیجه و Error Contract اهمیت داره؛ مثلاً Retry می‌تونه اثر جانبی یک عملیات رو چند بار اجرا کنه، پس برای Payment احتیاج به Idempotency داریم.
+> Decorator Pattern امکان افزودن رفتار به یک Object را از طریق Composition فراهم می‌کند. Decorator همان Interface اصلی را پیاده‌سازی می‌کند و یک Instance از Component موردنظر را دریافت می‌کند. هنگام اجرا می‌تواند قبل از فراخوانی Component، بعد از آن یا هنگام Failure رفتار تکمیلی انجام دهد. به این ترتیب رفتارهایی مانند Logging، Metrics یا Retry می‌توانند مستقل ترکیب شوند و Core Logic بدون تغییر استفاده شود. حفظ Contract و تعیین ترتیب Decoratorها برای جلوگیری از تغییر ناخواسته نتیجه اهمیت دارد.
 
 **Example** در Gateway پرداخت بدون دست زدن به MellatGateway، یک MetricsGateway دور اون می‌ذارم تا زمان پاسخ رو اندازه بگیره. بعد می‌تونم TimeoutPolicy رو هم در Wrapper مناسب اضافه کنم.
 
@@ -1670,7 +1779,7 @@ class MetricsGateway implements PaymentGateway {
 
 Proxy Design Pattern چیست و چه انواعی دارد؟
 
-> Proxy یک Object واسطه فراهم می‌کنه که دسترسی به Target اصلی رو از طریق Contract مشابه مدیریت می‌کنه. Protection Proxy برای کنترل دسترسی، Virtual Proxy برای Lazy Initialization و Remote Proxy برای ارتباط با Component خارج Process کاربرد دارن. Cache Proxy هم می‌تونه نتیجه Read رو Cache کنه، با حفظ Consistency قراردادی. تمرکز Proxy روی نحوه دسترسی و نمایندگی Target هست. JavaScript Proxy یک قابلیت زبان برای Intercept کردن عملیات Objectه که می‌تونم باهاش بعضی پیاده‌سازی‌های این Pattern رو بسازم.
+> Proxy Pattern یک Object نماینده برای دسترسی به Object یا Resource اصلی ایجاد می‌کند. Client از Interface Proxy استفاده می‌کند و Proxy تصمیم می‌گیرد فراخوانی چه زمانی، با چه شرایطی یا از چه مسیری به Target منتقل شود. Virtual Proxy ساخت Resource را به تأخیر می‌اندازد، Protection Proxy دسترسی را کنترل می‌کند و Remote Proxy جزئیات ارتباط با Object بیرونی را مدیریت می‌کند. هدف Proxy کنترل دسترسی و Lifecycle مربوط به Target است و قرارداد نتیجه و Failure باید برای مصرف‌کننده روشن باقی بماند.
 
 **Example** DocumentAccessProxy قبل از درخواست File Storage، مجوز User و Tenant رو بررسی می‌کنه. بعد از تأیید، درخواست رو به DocumentService Delegate می‌کنه. دسترسی مستقیم به Storage هم باید محدود باشه تا Policy قابل دور زدن نباشه.
 
@@ -1694,7 +1803,7 @@ class ProtectedDocuments implements DocumentReader {
 
 Bridge Design Pattern چیست و چه زمانی از آن استفاده می‌شود؟
 
-> Bridge برای مسئله‌ای مفیده که دو محور مستقل تغییر داریم؛ مثلاً نوع درخواست تجاری و Platform اجرای اون. به‌جای ساخت Subclass برای تمام ترکیب‌های ممکن، Abstraction رو از Implementation جدا و با Composition به هم متصل می‌کنم. به این شکل هر سمت مستقل از سمت دیگه توسعه پیدا می‌کنه. اگر فقط یک محور ساده Variation دارم، Strategy یا Interface ساده شاید کافی باشه. Bridge زمانی ارزشش رو بیشتر نشون می‌ده که دو خانواده واقعاً مستقل رشد کنن.
+> Bridge Pattern دو محور مستقل تغییر را از یکدیگر جدا می‌کند تا Abstraction و Implementation بتوانند مستقل گسترش پیدا کنند. بخش Abstraction رفتار سطح بالای موردنیاز Client را تعریف می‌کند و به یک Implementor Interface وابسته است که جزئیات اجرا را فراهم می‌کند. با Composition می‌توان هر Abstraction را با Implementation مناسب ترکیب کرد. اگر این دو محور در Inheritance واحد قرار بگیرند، ممکن است برای هر ترکیب به کلاس جدید نیاز داشته باشیم. Bridge افزایش تعداد کلاس‌ها و وابستگی بین دو محور تغییر را کنترل می‌کند.
 
 **Example** انواع اعلان InvoiceNotification و SecurityNotification داریم و روش ارسال ممکنه SMS، Email یا Push باشه. اگر برای هر نوع اعلان و کانال ارسال Class جدا بسازم ترکیب‌ها زیاد می‌شن. نوع Notification رو با Channel Implementation ترکیب می‌کنم.
 
@@ -1717,7 +1826,7 @@ class SecurityAlert extends Notification {
 
 Composite Design Pattern چیست و برای ساختار درختی چه کاربردی دارد؟
 
-> Composite برای مدل کردن ساختارهای Tree مناسبه که هم عنصر ساده و هم گروهی از عنصرها باید از Contract مشترکی پشتیبانی کنن. Leaf رفتار نهایی رو انجام می‌ده و Composite عملیات رو به Childها Delegate و نتیجه رو ترکیب می‌کنه. Caller می‌تونه با یک Node منفرد یا یک Subtree به شکل یکسان کار کنه. برای Tree بزرگ باید عمق Recursion، Cycle و هزینه پیمایش رو کنترل کنم.
+> Composite Pattern برای مدل کردن ساختارهای درختی استفاده می‌شود که در آن‌ها یک Object می‌تواند عضو ساده یا گروهی از Objectهای مشابه باشد. Leaf و Composite یک Interface مشترک دارند و Composite اجرای عملیات را به فرزندان خود منتقل می‌کند. در نتیجه Client می‌تواند با یک عنصر یا کل مجموعه از طریق همان قرارداد کار کند. اگر Composite قابلیت‌هایی مثل اضافه کردن Child دارد که برای Leaf معنی ندارند، نحوه مدل کردن آن قابلیت باید مشخص باشد تا Contract مشترک به عملیات نامعتبر وابسته نشود.
 
 **Example** در موتور محاسبه تخفیف، هر شرط می‌تونه یک Rule ساده یا یک گروه AND/OR از Ruleهای دیگه باشه. Checkout فقط evaluate(Context) رو فراخوانی می‌کنه و از ساختار درخت داخلی خبر نداره.
 
@@ -1741,7 +1850,7 @@ class AllRules implements Rule {
 
 Flyweight Design Pattern چیست و چطور مصرف حافظه را کاهش می‌دهد؟
 
-> Flyweight در شرایطی کاربرد داره که تعداد زیادی Object داده مشترک و تکراری دارن. بخش ثابت و قابل اشتراک یا Intrinsic State رو در یک Object مشترک نگه می‌دارم و داده مخصوص هر Instance یا Extrinsic State رو جدا منتقل می‌کنم. به این ترتیب لازم نیست هزاران بار داده سنگین یکسان Allocation بشه. Shared State باید Immutable یا کنترل‌شده باشه. Cache مربوط به Flyweight هم باید Key و Lifetime مشخص داشته باشه تا خودش عامل Memory Leak نشه.
+> Flyweight Pattern برای کاهش مصرف حافظه در سیستم‌هایی با تعداد زیاد Object مشابه طراحی شده است. اطلاعات پایدار و قابل اشتراک بین Objectها در یک Flyweight مشترک نگهداری می‌شود و داده مخصوص هر استفاده‌کننده به صورت مجزا به عملیات منتقل می‌شود. در این الگو Intrinsic State باید قابل اشتراک و معمولاً Immutable باشد و Extrinsic State متعلق به Context استفاده‌کننده است. اگر داده قابل تغییر چند Object ناخواسته مشترک شود، رفتار آن‌ها روی هم اثر می‌گذارد. سود این الگو باید با Profile حافظه و هزینه دسترسی اندازه‌گیری شود.
 
 **Example** در سیستم تولید گزارش، هزاران رکورد ممکنه از یک Template ثابت شامل ستون‌ها و فرمت‌ها استفاده کنن. Template رو برای هر نوع یک بار نگه می‌دارم و مقدار واقعی رکورد رو هنگام Render پاس می‌دم. برای Templateهای Dynamic یک Cache محدود لازم دارم.
 
@@ -1753,7 +1862,7 @@ Flyweight Design Pattern چیست و چطور مصرف حافظه را کاهش 
 
 Strategy Design Pattern چیست و چه زمانی به‌جای if و switch مناسب است؟
 
-> Strategy برای حالتی مناسبه که یک عملیات مشخص داریم ولی چند Algorithm یا Policy مستقل می‌تونن اون رو انجام بدن. هر Behavior رو پشت یک Contract مشترک می‌ذارم و Context فقط با اون Contract کار می‌کنه. انتخاب Strategy می‌تونه با Caller، DI یا Registry بر اساس اطلاعات درخواست انجام بشه. اگر Variant جدید اضافه بشه، منطق اصلی استفاده‌کننده کمتر تغییر می‌کنه. وقتی تعداد حالت‌ها کم و ثابت و رفتار ساده‌ست، switch هم می‌تونه خوانا و کافی باشه.
+> Strategy Pattern برای زمانی مناسب است که یک عملیات می‌تواند با چند Algorithm یا روش مستقل انجام شود. هر Strategy قرارداد مشترکی را پیاده‌سازی می‌کند و Context اجرای عملیات را به Strategy انتخاب‌شده واگذار می‌کند. بنابراین Context نیازی به داشتن منطق داخلی تمام الگوریتم‌ها ندارد. انتخاب Strategy می‌تواند هنگام ساخت یا در زمان اجرا بر اساس شرایط انجام شود. با اضافه شدن یک رفتار جدید، Implementation مستقل تعریف می‌کنیم و بخش ثابت عملیات همچنان از همان Interface استفاده می‌کند.
 
 **Example** در تعیین هزینه Shipping، ارسال عادی و فوری دو قانون مستقل دارن. بعداً حمل سازمانی با Policy جدید اضافه می‌شه. Checkout فقط calculate(weight,destination) رو اجرا می‌کنه و جزئیات تعرفه رو نمی‌شناسه.
 
@@ -1772,7 +1881,7 @@ const quote = (strategy: ShippingStrategy, weight: number) => strategy(weight);
 
 State Design Pattern چیست و با State Machine چه ارتباطی دارد؟
 
-> در State Pattern، Behavior یک Object بر اساس وضعیت داخلی فعلیش تغییر می‌کنه. می‌تونم هر State رو با Implementation مستقل مدل کنم تا شرط‌های پراکنده مربوط به status متمرکز بشن. State Machine مدل وضعیت‌ها و Transitionهای مجاز رو تعریف می‌کنه و State Pattern یکی از راه‌های پیاده‌سازی رفتار وابسته به State هست. برای Workflow ساده، Transition Table یا Enum به همراه Guard کافی می‌تونه باشه. اگر تغییر State همزمان انجام می‌شه، DB باید Transition رو اتمیک کنترل کنه.
+> State Pattern رفتار یک Object را بر اساس State فعلی آن مدیریت می‌کند. برای هر وضعیت، یک State Object یا رفتار مشخص تعریف می‌شود و Context عملیات را به State فعلی واگذار می‌کند. Stateها یا Context قوانین Transition به وضعیت بعدی را نیز مدیریت می‌کنند. این ساختار در سیستم‌هایی مفید است که رفتار یک عملیات با وضعیت جاری تغییر می‌کند و شرط‌های مرتبط با وضعیت مرتب در کد تکرار می‌شوند. برای مدل‌های ساده‌تر، State Machine با Transition Table می‌تواند همین قوانین را با پیچیدگی کمتر بیان کند.
 
 **Example** Order در pending اجازه pay/cancel داره، در paid ممکنه refund و ship مجاز باشن و در shipped قوانین متفاوت می‌شن. می‌تونم Behavior هر وضعیت رو جدا کنم و State Machine رو با Optimistic Lock محافظت کنم تا پرداخت و لغو همزمان هر دو موفق نشن.
 
@@ -1800,7 +1909,7 @@ class Paid implements OrderState {
 
 Observer Design Pattern چیست و چگونه وابستگی بین اجزا را کاهش می‌دهد؟
 
-> Observer یک رابطه یک‌به‌چند بین Subject و Observerها فراهم می‌کنه. Observerها علاقه خودشون به یک تغییر رو ثبت می‌کنن و هنگام رخ دادن Event، Subject اطلاع‌رسانی می‌کنه. به این شکل Subject لازم نیست منطق هر واکنش رو در خودش پیاده‌سازی کنه. در پیاده‌سازی‌های داخل Process ممکنه Handlerها Synchronous باشن، پس Lifecycle ثبت و حذف Listener، مدیریت خطا و کار سنگین داخل Handler مهمه. ارسال Event در حافظه هم تحویل Durable بین سرویس‌ها رو تضمین نمی‌کنه.
+> Observer Pattern یک رابطه یک‌به‌چند بین Subject و Observerها تعریف می‌کند. Observerها علاقه خود به دریافت یک رخداد یا تغییر وضعیت را با ثبت Listener اعلام می‌کنند و Subject در زمان تغییر به آن‌ها اطلاع می‌دهد. در نتیجه رفتار واکنشی هر Observer می‌تواند مستقل از Subject توسعه پیدا کند. نحوه ثبت و حذف Subscription، ترتیب اجرا و مدیریت Failure به پیاده‌سازی بستگی دارند. در Node.js استفاده از EventEmitter نمونه‌ای از این مدل ارتباط داخلی است.
 
 **Example** بعد از تغییر وضعیت Config، چند Component محلی باید Cache یا تنظیماتشون رو به‌روزرسانی کنن. به‌جای صدا زدن مستقیم همه Serviceها از یک EventEmitter داخلی استفاده می‌کنم و هر Listener خودش واکنش مناسب رو انجام می‌ده.
 
@@ -1821,7 +1930,7 @@ subject.off('config.updated', onUpdate);
 
 Publish/Subscribe Pattern چیست و چه تفاوتی با Observer دارد؟
 
-> در Pub/Sub، Publisher پیام یا Event رو روی Topic، Subject یا Exchange منتشر می‌کنه و Subscriberها از طریق یک واسط به جریان مربوطه متصل می‌شن. Publisher معمولاً نیازی به شناخت تعداد یا هویت Consumerها نداره. Observer ساده معمولاً Subject فهرست Listenerها رو مستقیماً مدیریت می‌کنه. Pub/Sub می‌تونه داخل Process یا از طریق Broker توزیع‌شده اجرا بشه؛ Durability، Delivery Guarantee و Ordering به نوع Implementation بستگی دارن.
+> Publish/Subscribe یک الگوی ارتباطی است که تولیدکننده پیام و مصرف‌کنندگان آن را از طریق کانال یا Topic از یکدیگر جدا می‌کند. Publisher پیام را منتشر می‌کند و Subscriberهایی که برای آن Topic ثبت شده‌اند آن را دریافت می‌کنند. Publisher نیازی به شناخت مستقیم Consumerها یا تعداد آن‌ها ندارد. در حالت توزیع‌شده، Message Broker می‌تواند Routing، Persistence و Delivery را مدیریت کند. قابلیت‌هایی مانند ACK، Retry، ترتیب و دوام پیام باید متناسب با تضمین‌های Broker و نیاز تجاری طراحی شوند.
 
 **Example** OrderService بعد از Commit رویداد OrderCreated رو از Outbox منتشر می‌کنه و NotificationService و AnalyticsService مستقل مصرف می‌کنن. اگر یکی Down باشه، Broker با تنظیم مناسب پیام رو نگه می‌داره و Consumer Idempotent دوباره پردازشش می‌کنه.
 
@@ -1833,7 +1942,7 @@ Publish/Subscribe Pattern چیست و چه تفاوتی با Observer دارد؟
 
 Command Design Pattern چیست و چگونه در NestJS Backend استفاده می‌شود؟
 
-> Command یک درخواست یا Intent انجام عملیات رو به Object یا Message مستقل تبدیل می‌کنه. Command داده موردنیاز رو حمل می‌کنه و Handler مسئول اجرا، Validation تجاری و Dependencyهاست. این جداسازی برای Queue، Scheduling، Retry Policy و تفکیک Controller از Use Case مفیده. در CQRS هم Command برای تغییر State استفاده می‌شه، ولی استفاده از Command Pattern الزاماً معنی جدا کردن مدل Read و Write رو نمی‌ده. اگر Command غیرهمزمان Retry بشه، لازم داریم اثر تجاریش Idempotent باشه.
+> Command Pattern یک درخواست انجام عملیات را به شکل یک Object یا Message مستقل در سیستم مدل می‌کند. آن Command شامل اطلاعات لازم برای شناسایی عملیات و پارامترهای آن است و اجرای رفتار توسط خود Command کلاسیک یا یک Handler جدا انجام می‌شود. با این ساختار، فرستنده درخواست به جزئیات اجرای عملیات وابسته نمی‌شود. همچنین Command را می‌توان در Bus، Queue، History یا Scheduler مدیریت کرد. عملیات قابل Retry یا دارای اثر خارجی باید قرارداد Idempotency و Failure مشخص داشته باشند.
 
 **Example** Controller یک CreateOrderCommand می‌سازه و به CommandBus می‌ده. Handler رزرو موجودی، ساخت Order و ثبت Outbox رو مدیریت می‌کنه. همین Command می‌تونه از API یا Job Processor وارد Use Case بشه.
 
@@ -1856,7 +1965,7 @@ class CreateOrderHandler {
 
 Chain of Responsibility Design Pattern چیست و کجا استفاده می‌شود؟
 
-> Chain of Responsibility درخواست رو از زنجیره‌ای از Handlerهای مستقل عبور می‌ده. هر Handler طبق Contract تصمیم می‌گیره درخواست رو پردازش کنه، رد کنه یا به Handler بعدی واگذار کنه. به این ترتیب برای افزودن یک بررسی یا مرحله، منطق Caller تغییر زیادی نمی‌کنه. ترتیب Handlerها روی نتیجه و Performance اثر داره و باید رفتار Short-circuit مشخص باشه. HTTP Middleware و برخی Pipelineها شکل‌های مرتبط این ایده هستن.
+> Chain of Responsibility مسئولیت پردازش یک درخواست را بین چند Handler سازمان‌دهی می‌کند. هر Handler وظیفه مشخصی دارد و می‌تواند درخواست را پردازش کند، رد کند یا به Handler بعدی منتقل کند. ترتیب Chain خارج از Consumer تعریف می‌شود، بنابراین Client فقط نقطه ورود زنجیره را می‌شناسد. این الگو برای فرآیندهایی مانند Validation و بررسی Policy مفید است، به شرط اینکه قواعد توقف، ادامه جریان و مدیریت خطا واضح باشند. تغییر یک مرحله نیاز کمتری به دستکاری سایر Handlerها ایجاد می‌کند.
 
 **Example** برای ثبت سفارش، ابتدا ورودی رو Validate، سپس Authentication، Authorization و محدودیت نرخ رو بررسی می‌کنم. اگر مجوز وجود نداشت، درخواست قبل از اجرای CheckoutUseCase متوقف می‌شه.
 
@@ -1882,7 +1991,7 @@ async function runChain(ctx: RequestContext, handlers: Handler[], i = 0) {
 
 Template Method Design Pattern چیست و با Strategy چه تفاوتی دارد؟
 
-> Template Method ترتیب کلی یک Algorithm رو در یک Operation مشترک تعریف می‌کنه و اجازه می‌ده بعضی مرحله‌ها با Hook یا Methodهای مشخص تغییر کنن. در مدل کلاسیک Base Class اسکلت اجرا رو نگه می‌داره و Subclass بعضی مرحله‌ها رو Override می‌کنه. Strategy معمولاً یک Algorithm یا Behavior قابل تعویض رو با Composition ارائه می‌ده. اگر اسکلت روند ثابته و فقط جزئیات مرحله‌ای عوض می‌شن، Template Method مفیده؛ اگر ترکیب مرحله‌ها زیاد و مستقلن، Pipeline یا Composition می‌تونه ساده‌تر باشه.
+> Template Method ساختار کلی یک Algorithm را در یک کلاس پایه تعریف می‌کند و اجازه می‌دهد جزئیات بعضی مراحل در Subclass تغییر کنند. Method اصلی ترتیب و جریان کار را کنترل می‌کند و Hookها نقاطی هستند که رفتار متفاوت می‌تواند در آن‌ها قرار بگیرد. این الگو باعث می‌شود چند فرآیند مشابه قسمت‌های ثابت و ترتیب مشترک خود را حفظ کنند. مرحله‌هایی که برای تضمین Invariant ضروری هستند باید تحت کنترل اسکلت اصلی باقی بمانند تا Extension نتواند رفتار مورد انتظار را دور بزند.
 
 **Example** فرآیند Import شامل خواندن فایل، Parse، Validate و Persist هست. CsvImport و JsonImport تنها Parse متفاوت دارن اما Validation خطا، Transaction Policy و Reporting مشترک باقی می‌مونه.
 
@@ -1906,7 +2015,7 @@ abstract class ImportJob<T> {
 
 Mediator Design Pattern چیست و چه زمانی مفید است؟
 
-> Mediator ارتباط و هماهنگی بین چند Component رو در یک نقطه مشخص مدیریت می‌کنه تا هر Component مجبور نباشه مستقیماً بقیه رو بشناسه. وقتی رابطه‌های بسیاری‌به‌بسیاری بین اجزا داریم، این Pattern می‌تونه Coupling مستقیم رو کم کنه. مهمه مسئولیت Mediator فقط Coordination مشخص باشه؛ اگر تمام Ruleهای Domain و جزئیات همه Componentها بهش منتقل بشه تبدیل به God Object می‌شه. در جریان توزیع‌شده هم باید Failure و State Workflow رو جدا طراحی کنیم.
+> Mediator Pattern ارتباط بین چند Component را از طریق یک واسط هماهنگ‌کننده مدیریت می‌کند. به جای اینکه هر Component مستقیماً با تعداد زیادی Component دیگر ارتباط داشته باشد، اطلاعات یا درخواستش را به Mediator می‌دهد و Mediator هماهنگی لازم را انجام می‌دهد. به این ترتیب Coupling مستقیم بین اجزا کاهش پیدا می‌کند و تغییر نحوه همکاری در یک محل مشخص مدیریت می‌شود. Mediator باید روی هماهنگی یک فرآیند یا گروه مشخص تمرکز کند تا Business Logic و مسئولیت تمام اجزا در یک God Object جمع نشود.
 
 **Example** در Checkout، OrderService و InventoryService و PaymentService به جای داشتن Circular Dependency مستقیم، توسط CheckoutCoordinator هماهنگ می‌شن. Coordinator ترتیب Use Case رو مدیریت می‌کنه ولی هر Service قوانین خودش رو نگه می‌داره.
 
@@ -1918,7 +2027,7 @@ Mediator Design Pattern چیست و چه زمانی مفید است؟
 
 Iterator Design Pattern چیست و چه تفاوتی با Iterator Protocol در JavaScript دارد؟
 
-> Iterator قرارداد پیمایش مجموعه داده رو طوری تعریف می‌کنه که Caller ساختار ذخیره‌سازی داخلی مجموعه رو ندونه. می‌تونیم عناصر رو تدریجی دریافت کنیم، چه داخل Array باشن چه Tree، Cursor یا Stream. در JavaScript، Iterator Protocol این ایده رو با next و خروجی value/done پشتیبانی می‌کنه؛ Iterable با Symbol.iterator امکان استفاده از for...of رو فراهم می‌کنه. برای داده‌ای که I/O تدریجی داره Async Iterator مناسب‌تره.
+> Iterator Pattern روشی برای پیمایش عناصر یک Collection فراهم می‌کند بدون اینکه مصرف‌کننده نیاز به شناخت ساختار داخلی آن Collection داشته باشد. Iterator وضعیت پیمایش را نگه می‌دارد و به ترتیب Element بعدی یا پایان داده‌ها را اعلام می‌کند. در JavaScript، قرارداد Iterator با متد next و مقادیر value و done بیان می‌شود و Iterable سازوکار ساخت Iterator را فراهم می‌کند. برای داده‌های غیرهمزمان نیز Async Iterator امکان خواندن مرحله‌ای از Stream، Cursor یا منبع Async را ارائه می‌دهد.
 
 **Example** برای Export سفارش‌ها، روی Cursor دیتابیس Async Iterator می‌سازم تا Writer هر Page رو پردازش کنه و همه رکوردها همزمان وارد حافظه نشن.
 
@@ -1941,7 +2050,7 @@ for (const items of batch([1, 2, 3, 4, 5], 2)) {
 
 Memento Design Pattern چیست و چه زمانی کاربرد دارد؟
 
-> Memento برای ذخیره Snapshot مشخصی از State یک Object و بازیابی اون در آینده کاربرد داره، در حالی که جزئیات داخلی State برای استفاده‌کننده فاش نشه. Originator Snapshot رو تولید و Restore می‌کنه و Caretaker مسئول نگه‌داری Snapshotهاست. این Pattern برای Undo، Draft History و Rollback محدود State مناسبه. باید Snapshot شامل داده mutable مشترک نباشه و مقدار ذخیره‌شده و سیاست Retention کنترل بشه. برای اثر خارجی مثل پرداخت، Undo صرفاً با بازگرداندن Object کافی نیست و Compensation لازمه.
+> Memento Pattern برای ذخیره وضعیت یک Object و بازیابی آن در زمان بعد استفاده می‌شود، در حالی که Encapsulation مدل حفظ می‌شود. Object اصلی یا Originator یک Snapshot از State لازم ایجاد می‌کند و Component دیگری آن را نگه می‌دارد. هنگام Restore، Originator وضعیت معتبر خودش را از روی Memento بازیابی می‌کند. این الگو برای Undo یا Checkpoint مفید است، ولی اگر State به داده‌های حجیم یا منابع بیرونی وابسته باشد، هزینه ذخیره Snapshot و نحوه سازگاری Restore باید در طراحی مشخص شود.
 
 **Example** در ویرایش پیش‌نویس یک سند، قبل از تغییر یک Snapshot immutable می‌گیرم. اگر کاربر Undo زد، Draft به نسخه قبل برمی‌گرده. تاریخچه تغییرات رو با تعداد محدود نگه می‌دارم و برای تغییر سند منتشرشده Audit مستقل دارم.
 
@@ -1953,7 +2062,7 @@ Memento Design Pattern چیست و چه زمانی کاربرد دارد؟
 
 Visitor Design Pattern چیست و چه زمانی انتخاب خوبی است؟
 
-> Visitor زمانی مفیده که مجموعه نوع‌های Component تقریباً پایدار باشه ولی نیاز داریم عملیات جدید زیادی روی اون‌ها اضافه کنیم. به‌جای تغییر هر Class برای هر Operation، Behavior جدید رو در Visitor مستقل قرار می‌دیم و Element با accept اجازه اجرای متد مناسب رو می‌ده. در مدل کلاسیک، Double Dispatch کمک می‌کنه Operation وابسته به نوع واقعی Element انتخاب بشه. Trade-off اینه که افزودن نوع Element تازه معمولاً نیاز به تغییر Visitorهای موجود داره. در TypeScript برای Union بسته می‌شه از Exhaustive switch هم استفاده کرد.
+> Visitor Pattern عملیات قابل انجام روی یک مجموعه از Objectهای دارای نوع متفاوت را از ساختار خود آن Objectها جدا می‌کند. هر Element متدی مانند accept دارد که Visitor را دریافت می‌کند و اجازه می‌دهد عملیات متناسب با نوع همان Element اجرا شود. به این ترتیب می‌توان عملیات جدیدی تعریف کرد بدون اینکه منطق همه عملیات‌ها داخل کلاس‌های اصلی مدل جمع شود. این الگو زمانی مناسب‌تر است که نوع Elementها نسبتاً پایدار باشند و عملیات جدید مرتب اضافه شوند. افزودن Element جدید معمولاً نیاز به تغییر Contract و پیاده‌سازی Visitorها دارد.
 
 **Example** مدل گزارش مالی شامل InvoiceNode، PaymentNode و RefundNode هست. برای تولید CSV، محاسبه Audit Summary و اعتبارسنجی می‌تونم Visitorهای مستقل بسازم، به شرط اینکه نوع Nodeها کم و باثبات باشن.
 
@@ -1980,7 +2089,7 @@ class RefundNode {
 
 Interpreter Design Pattern چیست و چه زمانی برای Rule Engine مناسب است؟
 
-> Interpreter برای یک Grammar یا زبان کوچک تعریف می‌شه که عبارت‌هاش رو می‌تونیم به Object یا Node تبدیل و بعد Evaluate کنیم. هر Expression مسئول تفسیر بخش مشخصی از زبان هست و ساختار درختی می‌تونه Expressionهای پیچیده‌تر رو ترکیب کنه. برای Ruleهای محدود و قابل پیش‌بینی مناسبه، اما Grammar بزرگ یا نیاز به Parsing پیچیده ممکنه Parser Generator یا Rule Engine تخصصی بخواد. ورودی کاربر رو به eval پاس نمی‌دم و تعداد Nodeها و عمق درخت رو محدود می‌کنم.
+> Interpreter Pattern برای مدل کردن قواعد یک زبان یا Expression ساده و اجرای معنی آن استفاده می‌شود. هر بخش از Grammar یا Expression با Component مشخصی نمایش داده می‌شود و Interpreter این اجزا را بر اساس Context ارزیابی می‌کند. با ترکیب Expressionها می‌توان عبارت‌های پیچیده‌تری تولید کرد. کاربرد رایج آن Rule Language کوچک یا شرط‌های قابل ترکیب است. اگر Grammar پیچیده، حجم Expression زیاد یا نیاز به امنیت و محدودیت اجرای دقیق وجود داشته باشد، استفاده از Parser یا Rule Engine مناسب و ارزیابی کنترل‌شده می‌تواند ضروری باشد.
 
 **Example** مدیر کمپین تخفیف قانون «مبلغ بیشتر از ۱۰۰۰ و مشتری VIP» رو در ساختار مجاز ذخیره می‌کنه. Parser یک AST کنترل‌شده می‌سازه و Interpreter با داده Order اون رو Evaluate می‌کنه.
 
@@ -2006,7 +2115,7 @@ class And implements Expression {
 
 Repository Design Pattern چیست و چرا در DDD استفاده می‌شود؟
 
-> Repository یک Abstraction برای دسترسی و ذخیره Objectهای Domain مثل Aggregate فراهم می‌کنه تا منطق تجاری درگیر SQL، ORM و ساختار جدول نباشه. ترجیح می‌دم Contractش با زبان Domain تعریف بشه، مثل findById یا save(Order)، و Queryهای گزارش پیچیده از QueryService یا Read Model ارائه بشن. Repository لزوماً یک CRUD Wrapper عمومی روی هر Entity نیست. Transaction Boundary هم باید مشخص باشه تا چند Repository در عملیات تجاری سازگار کار کنن.
+> Repository Pattern یک Contract برای دسترسی به داده‌های موردنیاز مدل تجاری فراهم می‌کند. به جای وابسته کردن Use Case به Queryهای SQL یا Methodهای اختصاصی ORM، Repository عملیات بازیابی و ذخیره Objectهای Domain را با زبان خود مدل تعریف می‌کند. پیاده‌سازی در Infrastructure مسئول تبدیل این عملیات به Persistence واقعی است. این جداسازی تغییر جزئیات ذخیره‌سازی و تست Business Logic را ساده‌تر می‌کند. در DDD معمولاً Repository برای Aggregate تعریف می‌شود و گزارش‌های Read-only پیچیده می‌توانند Query Service جدا داشته باشند.
 
 **Example** OrderApplicationService به OrderRepository وابسته‌ست و OrderRepository در Infrastructure با TypeORM پیاده‌سازی می‌شه. در Unit Test می‌تونم Fake Repository حافظه‌ای استفاده کنم، ولی تست Lock و Transaction رو روی PostgreSQL واقعی انجام می‌دم.
 
@@ -2034,7 +2143,7 @@ class CancelOrder {
 
 Unit of Work Design Pattern چیست و چگونه Transaction را مدیریت می‌کند؟
 
-> Unit of Work تغییرات مرتبط با یک Business Transaction رو هماهنگ می‌کنه تا در یک مرز کاری Persist بشن. بعضی ORMها Objectهای تغییرکرده رو Track و موقع Commit یا Flush هماهنگ می‌کنن. در TypeORM برای اجرای چند عملیات با مرز Transaction مشترک از EntityManager همون Transaction استفاده می‌کنم؛ Repositoryهای تزریق‌شده معمولی ممکنه خارج اون Context اجرا بشن. اگر بخشی از عملیات مربوط به سیستم خارجی باشه، باید Outbox، Saga یا Compensation متناسب طراحی کنیم.
+> Unit of Work مجموعه تغییرات مربوط به یک Business Operation را در یک مرز کاری مشخص هماهنگ می‌کند. اگر یک عملیات شامل تغییر چند Entity یا Repository باشد، باید همه تغییرات موفق ثبت شوند یا در صورت Failure، تغییرات ناقص Rollback شوند. Unit of Work کنترل هماهنگی این تغییرات و پایان Transaction را بر عهده دارد. در TypeORM می‌توان Transactional EntityManager را در تمام عملیات مرتبط استفاده کرد. برای Side Effect خارجی، مانند انتشار پیام یا ارتباط با سرویس دیگر، باید سازوکار سازگاری جداگانه مانند Transactional Outbox طراحی شود.
 
 **Example** ثبت Order، اصلاح موجودی و ساخت Outbox Message باید یا با هم Commit یا با هم Rollback بشن. همه عملیات DB داخل dataSource.transaction اجرا می‌شن و Event بعد از Commit از Relay منتشر می‌شه.
 
@@ -2058,7 +2167,7 @@ await dataSource.transaction(async manager => {
 
 Specification Design Pattern چیست و چگونه قواعد تجاری را ترکیب می‌کند؟
 
-> Specification یک شرط یا Rule تجاری رو پشت Contract استانداردی مثل isSatisfiedBy تعریف می‌کنه. می‌تونم Specificationهای کوچک رو با AND، OR و NOT ترکیب و برای Validation یا Selection مجدداً استفاده کنم. این روش کمک می‌کنه Business Ruleها نام و معنی مشخص داشته باشن. اگر Specification برای Query دیتابیس مصرف می‌شه، باید امکان تبدیل شرط به SQL یا Query Expression رو طراحی کنم؛ بارگذاری همه رکوردها و Filter در حافظه برای داده بزرگ مناسب نیست.
+> Specification Pattern یک شرط تجاری را به یک Component مستقل و قابل استفاده مجدد تبدیل می‌کند. Specification می‌تواند بررسی کند که یک Object شرایط لازم برای انجام رفتار یا انتخاب شدن در یک Query را دارد یا خیر. چند Specification نیز می‌توانند به صورت منطقی با یکدیگر ترکیب شوند. چنین طراحی‌ای کمک می‌کند Business Ruleها در یک نقطه معتبر بمانند و قابل تست باشند. اگر قرار است شرط در Database اجرا شود، تبدیل Specification به Query یا مدل قابل استفاده در Persistence باید مشخص باشد.
 
 **Example** قانون تخفیف به این بستگی داره که Customer فعال باشه، عضو VIP باشه و مبلغ سفارش از حداقل تعیین‌شده بیشتر باشه. هر شرط Specification مستقله و کمپین می‌تونه ترکیب متفاوتی از اون‌ها استفاده کنه.
 
@@ -2079,7 +2188,7 @@ const eligibleAmount = and(minimum, maximum);
 
 Null Object Design Pattern چیست و چه زمانی مفید است؟
 
-> Null Object یک Implementation معتبر از Contract ارائه می‌ده که برای حالت نبود یک قابلیت، رفتار خنثی مشخصی داره. به این ترتیب Consumer لازم نیست در همه Methodها بررسی کنه Dependency null هست یا نه. این الگو زمانی مناسبه که رفتار بدون اثر واقعاً از نظر Domain معتبر باشه. برای Capability حساس یا الزامی مثل Payment، نباید نبود Implementation رو با موفقیت صوری پنهان کنم؛ در اون حالت خطای Config یا رفتار صریح لازم هست.
+> Null Object Pattern برای زمانی به کار می‌رود که یک Dependency ممکن است غیرفعال یا بدون رفتار باشد و Client در نقاط مختلف مجبور به بررسی null یا undefined است. یک Implementation معتبر از همان Interface تعریف می‌کنیم که رفتار خنثی یا پیش‌فرض مشخصی دارد. سپس مصرف‌کننده می‌تواند طبق Contract با آن کار کند و تصمیم مربوط به غیرفعال بودن قابلیت در زمان Composition گرفته شود. این رفتار خنثی باید از نظر تجاری معتبر باشد و Failure مهمی که باید به Caller گزارش شود را پنهان نکند.
 
 **Example** برای Notification Metrics در محیط تست می‌تونم NoopMetrics ارائه بدم و Service بدون شرط اضافی observe رو فراخوانی کنه. ولی NoopPaymentGateway که پرداخت انجام‌نشده رو موفق گزارش بده طراحی درستی نیست.
 
@@ -2098,7 +2207,7 @@ class NoopMetrics implements Metrics {
 
 Object Pool Pattern چیست و چه زمانی استفاده از آن ارزش دارد؟
 
-> Object Pool مجموعه‌ای محدود از Resourceهای قابل استفاده مجدد رو مدیریت می‌کنه. به‌جای ساخت و Destroy کردن Resource پرهزینه برای هر Operation، Caller یکی از Pool می‌گیره و بعد از استفاده برمی‌گردونه. ظرفیت Pool، Wait Timeout، Cleanup و سلامت Resource اهمیت دارن. این Pattern برای Connection و Worker کاربردیه، ولی Pooling Objectهای JS سبک بدون اندازه‌گیری می‌تونه Allocation و پیچیدگی نگه‌داری رو بدتر کنه.
+> Object Pool مجموعه محدودی از Objectها یا Resourceهای آماده استفاده را مدیریت می‌کند. وقتی ساخت و آزادسازی مکرر یک Resource هزینه بالایی دارد، مصرف‌کننده می‌تواند Instance موجود را Acquire کند و بعد از پایان کار آن را Release کند. Pool تعداد Instanceهای همزمان، نحوه انتظار در زمان پر بودن و Lifecycle Resourceها را کنترل می‌کند. Resource باید قبل از تحویل مجدد در وضعیت معتبر باشد. Connection Pool و Worker Pool از کاربردهای شناخته‌شده این مفهوم هستند.
 
 **Example** PostgreSQL Pool اتصال‌های DB رو Reuse می‌کنه. اگر Client رو در Exception Path آزاد نکنم، Pool کم‌کم اشباع می‌شه و Acquisition Wait بالا می‌ره. همیشه release رو در finally می‌ذارم و Pool Size رو با تعداد Podها هماهنگ می‌کنم.
 
@@ -2120,7 +2229,7 @@ async function loadOrder(pool, id) {
 
 DTO یا Data Transfer Object چیست و چرا Entity را مستقیماً برنمی‌گردانیم؟
 
-> DTO ساختار داده‌ای برای انتقال اطلاعات از یک Boundary به Boundary دیگه هست، مثلاً HTTP Request، Response یا پیام بین سرویس‌ها. با DTO شکل داده API رو مستقل از مدل Persistence و Domain تعریف می‌کنم. این کار کمک می‌کنه تغییر Entity باعث Breaking Change ناخواسته نشه و Fieldهای داخلی یا حساس لو نرن. DTO ممکنه Validation ورودی داشته باشه، ولی تصمیم تجاری و Invariant اصلی در Application/Domain باقی می‌مونن.
+> Data Transfer Object یا DTO ساختاری برای انتقال داده بین دو Boundary است، مانند Request ورودی و Response خروجی API. DTO مشخص می‌کند چه فیلدهایی، با چه Type و چه قراردادی باید بین بخش‌ها منتقل شوند. این مدل می‌تواند از Domain Model یا Entity ذخیره‌سازی مستقل باشد تا اطلاعات داخلی، فیلدهای حساس و ساختار دیتابیس مستقیماً به مصرف‌کننده وابسته نشوند. Validation ساختار ورودی در مرز انجام می‌شود و Business Rule و Invariant مدل تجاری همچنان در لایه مناسب خود بررسی می‌شوند.
 
 **Example** User Entity دارای passwordHash، role و meta داخلی هست. در Response فقط id و displayName رو به UserDto Map می‌کنم و برای PATCH از DTO جدا با Fieldهای مجاز استفاده می‌کنم.
 
@@ -2139,7 +2248,7 @@ function toUserDto(user: UserEntity): UserDto {
 
 Ports and Adapters چیست و در Architecture چه کاربردی دارد؟
 
-> در Ports and Adapters یا Hexagonal Architecture، منطق اصلی برنامه حول Use Case و Domain طراحی می‌شه. Port قرارداد ارتباط Application با بیرون رو مشخص می‌کنه و Adapter اون Contract رو با HTTP، دیتابیس، Broker یا SDK واقعی پیاده‌سازی می‌کنه. Dependencyها طوری قرار می‌گیرن که منطق اصلی به Framework و جزئیات Infrastructure وابسته نباشه. این معماری تست و تعویض Technology رو ساده‌تر می‌کنه، ولی Boundary و Mapper اضافه هم هزینه دارن؛ برای Domain پیچیده ارزش بیشتری پیدا می‌کنه.
+> Ports and Adapters یا Hexagonal Architecture معماری‌ای است که منطق اصلی Application را از جزئیات ارتباطی و زیرساخت جدا می‌کند. Port یک Contract است که رفتار ورودی Use Case یا نیاز خروجی آن به منابع دیگر را مشخص می‌کند. Adapter پیاده‌سازی یا ترجمه این Contract به بستری مانند HTTP، Database یا Message Broker را انجام می‌دهد. در نتیجه Application از نوع Provider یا روش Transport مستقل می‌ماند. Composition Root تعیین می‌کند کدام Adapter برای هر Port در محیط فعلی استفاده شود.
 
 **Example** CreateOrderUseCase از طریق Inbound Port هم از Controller HTTP و هم از Consumer پیام قابل اجراست. در Infrastructure، OrderRepository با TypeORM، PaymentGateway با BankAdapter و EventPublisher با RabbitMQ پیاده‌سازی می‌شن.
 
@@ -2151,7 +2260,7 @@ Ports and Adapters چیست و در Architecture چه کاربردی دارد؟
 
 Circuit Breaker Pattern چیست و حالت‌های Closed، Open و Half-Open چه معنایی دارند؟
 
-> Circuit Breaker برای جلوگیری از ادامه درخواست به Dependencyای استفاده می‌شه که احتمال شکستش بالاست. در Closed درخواست‌ها عادی عبور می‌کنن و خطاها اندازه‌گیری می‌شن. وقتی آستانه مشخص در بازه زمانی نقض شد، Circuit وارد Open می‌شه و درخواست‌ها سریع Reject یا طبق Fallback مناسب مدیریت می‌شن. بعد از Cooldown چند Request محدود در Half-Open برای بررسی Recovery عبور می‌کنن. انتخاب Errorهای مؤثر، Threshold، Deadline و Health Probe اهمیت داره. Circuit Breaker رفتار Dependency را بهتر مدیریت می‌کنه، خودش عامل رفع خرابی نیست.
+> Circuit Breaker الگویی برای کنترل فراخوانی Dependency ناپایدار است. زمانی که تعداد Failureها یا شرایط مشخص از آستانه عبور کند، Circuit از حالت Closed به Open می‌رود و برای مدتی از ارسال درخواست جدید به Dependency جلوگیری می‌کند. بعد از زمان تعیین‌شده وارد Half-open می‌شود تا با تعداد محدودی درخواست آزمایشی وضعیت بهبود را بررسی کند. اگر رفتار سرویس پایدار شود دوباره Closed خواهد شد. این الگو از اشغال مداوم منابع توسط درخواست‌های ناموفق جلوگیری می‌کند و باید همراه Timeout و Policy مشخص برای Failure یا Fallback استفاده شود.
 
 **Example** اگر API بانک به‌صورت مداوم Timeout بده، CheckoutService نباید Pool اتصال و منابع رو با تلاش‌های بی نتیجه پر کنه. Circuit Open باعث پاسخ سریع و ثبت وضعیت قابل بازیابی پرداخت می‌شه. وقتی Provider دوباره سالم شد، Probeهای محدود مسیر رو به Closed برمی‌گردونن.
 
@@ -2163,7 +2272,7 @@ Circuit Breaker Pattern چیست و حالت‌های Closed، Open و Half-Open
 
 Bulkhead Pattern چیست و چگونه جلوی Cascading Failure را می‌گیرد؟
 
-> Bulkhead منابع یا ظرفیت پردازش چند بخش سیستم رو از هم ایزوله می‌کنه تا اشباع یا خرابی یک بخش کل سرویس رو از کار نندازه. این Isolation می‌تونه با Connection Pool جدا، Semaphore، Queue مستقل، Worker Pool یا Deployment و Cell جدا پیاده بشه. برای هر بخش ظرفیت و رفتار هنگام پر شدن رو مشخص می‌کنم. Trade-off اینه که ظرفیت رزروشده ممکنه همیشه کامل استفاده نشه، اما Blast Radius شکست محدودتر می‌شه.
+> Bulkhead Pattern منابع مورد استفاده Workloadها یا Dependencyهای مختلف را به بخش‌های مستقل تقسیم می‌کند. اگر یکی از این بخش‌ها دچار افزایش بار یا Failure شود، نباید بتواند تمام Threadها، Connectionها، Queue یا Memory سایر بخش‌ها را مصرف کند. این جداسازی می‌تواند با Poolهای مستقل، Queue محدود یا Processها و سرویس‌های جدا انجام شود. ظرفیت هر بخش باید متناسب با اهمیت و Workload آن تعیین شود. هدف Bulkhead محدود کردن دامنه اثر Failure و حفظ ظرفیت عملیات حیاتی است.
 
 **Example** سرویس سفارش هم API Recommendation اختیاری و هم Payment حیاتی داره. برای هر کدوم Pool و Concurrency جدا می‌ذارم تا Timeoutهای Recommendation تمام Connectionها رو اشغال نکنه و پرداخت همچنان امکان پیشرفت داشته باشه.
 
@@ -2175,7 +2284,7 @@ Bulkhead Pattern چیست و چگونه جلوی Cascading Failure را می‌�
 
 Retry Pattern چیست و چه زمانی Retry کردن عملیات امن است؟
 
-> Retry برای خطاهای موقتی مثل قطعی کوتاه شبکه یا 503 مناسب هست، به شرطی که تعداد Attemptها، Total Deadline و Backoff مشخص باشه. برای جلوگیری از Retry Storm از Exponential Backoff با Jitter استفاده می‌کنم. خطاهای Permanent مثل Validation Error معمولاً Retry نمی‌شن. در عملیات دارای Side Effect باید بدونم Retry دوباره اثر تجاری ایجاد نمی‌کنه؛ به‌خصوص Timeout ممکنه فقط پاسخ رو از بین برده باشه، نه خود عملیات رو.
+> Retry Pattern یک عملیات ناموفق را تحت شرایط کنترل‌شده دوباره اجرا می‌کند تا Failureهای موقت مانند اختلال کوتاه شبکه قابل بازیابی باشند. قبل از Retry باید نوع خطا را تشخیص دهیم و مطمئن شویم اجرای مجدد از نظر اثر تجاری امن است. تعداد Attempt، Deadline و فاصله تلاش‌ها با Backoff و Jitter مشخص می‌شوند تا Retry باعث فشار بیشتر روی سیستم ناپایدار نشود. عملیات دارای Side Effect مانند پرداخت به Idempotency یا استعلام وضعیت نیاز دارند، چون Timeout ممکن است بعد از اجرای موفق در سیستم مقصد رخ داده باشد.
 
 **Example** اگر درخواست پرداخت Timeout شد ممکنه بانک مبلغ رو برداشته باشه. با Idempotency Key ثابت و بررسی وضعیت تراکنش Retry کنترل می‌شه. اگر Provider قرارداد Idempotency نداره، ابتدا Reconciliation انجام می‌دم و نتیجه رو نامعلوم ثبت می‌کنم.
 
@@ -2202,7 +2311,7 @@ async function retryTransient(action, canRetry, attempts = 3) {
 
 Transactional Outbox Pattern چیست و مشکل Dual Write را چگونه حل می‌کند؟
 
-> وقتی یک Business Transaction در دیتابیس انجام می‌شه و باید Event هم به Broker منتشر بشه، دو عملیات مستقل DB Commit و Publish ممکنه یکی موفق و دیگری ناموفق بشه. در Transactional Outbox، تغییر Domain و رکورد Event رو در یک Local Transaction ذخیره می‌کنم. Relay رکوردهای Outbox رو بعد از Commit می‌خونه و منتشر می‌کنه. اگر Relay بعد از Publish و قبل ثبت sent خراب بشه ممکنه پیام دوباره منتشر بشه، پس Consumer باید Idempotent باشه. این طراحی Atomicity ثبت Intent پیام با داده رو فراهم می‌کنه و Delivery نهایی به Relay و Broker وابسته‌ست.
+> Transactional Outbox الگویی برای هماهنگی ثبت تغییر تجاری در Database و انتشار Event به Message Broker است. در یک Transaction، هم داده تجاری و هم رکورد Event در جدول Outbox ثبت می‌شوند. پس از Commit، یک Relay مستقل رکوردهای Outbox را می‌خواند و به Broker منتشر می‌کند. بنابراین Failure Broker یا توقف Process پس از ثبت داده باعث از دست رفتن دائمی Event نمی‌شود. چون Relay ممکن است بعد از Publish و پیش از ثبت وضعیت موفق دوباره تلاش کند، Consumer باید پیام تکراری را با Idempotency مدیریت کند.
 
 **Example** وقتی Order ثبت شد، OrderCreated در جدول outbox ذخیره می‌شه. اگر Kafka موقتاً Down باشه، Order Commitشده باقی می‌مونه و Relay بعد از بازگشت Kafka پیام رو منتشر می‌کنه. InvoiceConsumer با eventId تکرار رو کنترل می‌کنه.
 
@@ -2224,7 +2333,7 @@ await dataSource.transaction(async manager => {
 
 در یک پروژه واقعی چطور Pattern مناسب را انتخاب می‌کنید و از Overengineering جلوگیری می‌کنید؟
 
-> اول مسئله رو به شکل دقیق تعریف می‌کنم؛ آیا مشکل پیچیدگی ساخت Object هست، رفتار قابل تغییر داریم، Componentهای ناسازگار داریم یا Workflow چند مرحله‌ای؟ بعد میزان تغییر واقعی، هزینه Dependency و Testability رو بررسی می‌کنم. ساده‌ترین طراحی که Contract و Invariant رو حفظ می‌کنه انتخاب می‌کنم و اگر Variation واقعی شکل گرفت Pattern مناسب رو معرفی می‌کنم. Pattern برای توضیح و مدیریت مسئله‌ست، نه یک هدف مستقل برای زیاد کردن تعداد Classها. بعد از Refactor، تست و Impact روی مصرف‌کننده‌ها رو بررسی می‌کنم.
+> برای انتخاب Design Pattern ابتدا مسئله مشخصی را که در طراحی داریم بررسی می‌کنیم. باید روشن باشد کدام رفتار مرتب تغییر می‌کند، کدام Dependency مانع تست مستقل است یا کدام Component وظایف نامرتبط دارد. سپس الگویی را انتخاب می‌کنیم که همان مسئله را با کمترین ساختار لازم حل کند. هر Interface، Wrapper یا Layer جدید هزینه فهم و نگهداری دارد، پس وجود Pattern باید با نیاز واقعی قابل دفاع باشد. بعد از پیاده‌سازی نیز بررسی می‌کنیم تغییرات مورد انتظار ساده‌تر شده‌اند و رفتار فعلی سیستم حفظ شده است.
 
 **Example** اگر Checkout فقط یک Gateway ثابت داره، DI با Contract ساده ممکنه کافی باشه. با ورود Providerهای مختلف، Adapter و Registry مفید می‌شن. اگر Retry و Metrics مشترک شد، Decorator اضافه می‌کنم. همه این مراحل رو بر اساس تغییرات واقعی انجام می‌دم.
 
@@ -2236,7 +2345,7 @@ await dataSource.transaction(async manager => {
 
 برای یک سیستم پرداخت با چند Gateway و امکان اضافه شدن بانک جدید چه Patternهایی انتخاب می‌کنید؟
 
-> ابتدا PaymentGateway Port رو بر اساس Contract تجاری پرداخت تعریف می‌کنم. برای هر Bank SDK یک Adapter می‌سازم تا Request، Response و خطاها به مدل استاندارد تبدیل بشن. یک Registry یا Factory بر اساس Config و شرایط تجاری Gateway مناسب رو انتخاب می‌کنه. Timeout، Metrics و Retry کنترل‌شده می‌تونن در Decorator یا Policy زیرساختی پیاده‌سازی بشن. مهم‌ترین تصمیم در Failure اینه که اگر وضعیت Charge نامعلومه، نباید خودکار درخواست به بانک دیگه بفرستم و احتمال پرداخت دوباره بسازم. Idempotency Key و Reconciliation لازمن.
+> در طراحی پرداخت چنددرگاهی ابتدا یک Contract مشترک برای قابلیت پرداخت تعریف می‌کنیم که ورودی، نتیجه و Failureهای استاندارد را مشخص کند. Adapter هر درگاه جزئیات SDK و نحوه ارتباط با بانک را به آن Contract تبدیل می‌کند. Resolver یا Factory، Adapter مناسب را طبق تنظیمات و Policy تجاری انتخاب می‌کند و CheckoutService فقط از Abstraction استفاده می‌کند. قابلیت‌های مستقل مانند Refund می‌توانند Interface جدا داشته باشند. انتخاب Failover و Retry باید بر اساس وضعیت قطعی تراکنش، Idempotency و قرارداد بانک باشد تا تغییر درگاه باعث برداشت تکراری نشود.
 
 **Example** PaymentApplicationService با GatewaySelector یک Provider انتخاب می‌کنه. اگر Gateway A قبل از ارسال Charge به‌طور قطعی unavailable بود، Policy می‌تونه Gateway B رو انتخاب کنه. اگر A ارسال شد و Timeout داد، تراکنش pending می‌مونه تا وضعیتش مشخص بشه.
 
@@ -2262,7 +2371,7 @@ class GatewaySelector {
 
 اگر سامانه ارسال SMS، Email و Push داشته باشید، چطور با Patternها طراحی می‌کنید؟
 
-> برای هر کانال یک Contract مناسب مثل NotificationSender دارم و Providerهای خارجی رو با Adapter به اون وصل می‌کنم. اگر روش انتخاب کانال بر اساس Preference یا درجه اهمیت عوض می‌شه، یک Strategy برای DeliveryPolicy تعریف می‌کنم. برای ارسال غیرهمزمان از Command/Job Queue و Worker با Retry Budget استفاده می‌کنم. Template Rendering و ارسال Message دو مسئولیت جدا هستن. اگر Notification چند کانال داره باید وضعیت مستقل هر Delivery و شناسه Deduplication داشته باشه.
+> برای Notification Service قابل توسعه، مسیر مشترک درخواست اعلان را از نحوه ارسال هر کانال جدا می‌کنیم. یک Contract مشخص برای Sender تعریف می‌شود و هر کانال مانند Email، SMS یا Push پیاده‌سازی مستقل خودش را دارد. Adapter جزئیات Provider خارجی را مدیریت می‌کند و Strategy یا Registry کانال مناسب را طبق Preference و Policy کاربر انتخاب می‌کند. قالب‌بندی داده، ثبت نتیجه، Retry و جلوگیری از ارسال تکراری نیز مسئولیت‌های مشخصی هستند. اضافه شدن کانال جدید باید عمدتاً به ساخت Sender و ثبت آن نیاز داشته باشد.
 
 **Example** OrderPaid Event پردازش رو آغاز می‌کنه. DeliveryPolicy می‌گه رسید مالی با Email و اعلان سریع با Push ارسال بشه. هر Delivery Job جدا ثبت می‌شه و خرابی SMS اثر مستقیمی روی Email و عملیات اصلی ثبت سفارش نداره.
 
@@ -2274,7 +2383,7 @@ class GatewaySelector {
 
 یک God Service با مسئولیت‌های متعدد دارید؛ چطور با SOLID و Patternها آن را Refactor می‌کنید؟
 
-> اول رفتار موجود رو با Trace، تست Regression و مرور Use Caseها ثبت می‌کنم. بعد مسئولیت‌های مستقل و Dependencyهای مستقیم رو پیدا می‌کنم. Logic منسجم Domain رو از I/O جدا می‌کنم و برای مرز خارجی در صورت نیاز Port/Adapter تعریف می‌کنم. رفتارهای متنوع رو با Strategy جدا می‌کنم و برای مصرف‌کننده‌های فعلی Facade موقت نگه می‌دارم تا Migration مرحله‌ای باشه. هدف کاهش Coupling و پیچیدگی تغییره و تعداد کلاس بیشتر به‌تنهایی موفقیت محسوب نمی‌شه.
+> برای Refactor یک God Service ابتدا رفتار فعلی و Use Caseهایی را که داخل آن قرار دارند مشخص و با تست‌های مناسب تثبیت می‌کنیم. سپس مسئولیت‌ها را بر اساس دلیل تغییر، مالکیت داده و Business Ruleهای مشترک از هم جدا می‌کنیم. منطق تجاری مستقل، ارتباط با Infrastructure پشت Abstraction مناسب و هماهنگی مراحل در Application Service قرار می‌گیرد. در بخش‌هایی که واقعاً چند Behavior قابل جایگزینی دارند می‌توان Strategy یا Adapter تعریف کرد. Refactor را مرحله‌ای انجام می‌دهیم تا مسیر استفاده قبلی و Invariantهای سیستم حفظ شوند.
 
 **Example** UserService هم Authentication، Profile Update، Email و Billing رو مدیریت می‌کنه. Auth و Profile و Billing رو به Moduleهای مشخص تقسیم می‌کنم و به‌تدریج Endpointها رو به Use Caseهای جدید هدایت می‌کنم. Contract API و Testهای قبلی در طول تغییر بررسی می‌شن.
 
@@ -2286,7 +2395,7 @@ class GatewaySelector {
 
 Timeout، Retry و Circuit Breaker را با چه ترتیب و محدودیتی ترکیب می‌کنید؟
 
-> قبل از انتخاب ترتیب، Deadline کلی Use Case و رفتار هر Attempt رو مشخص می‌کنم. Timeout هر Attempt مانع انتظار طولانی می‌شه، Retry تعداد محدود خطاهای Transient رو تکرار می‌کنه و Circuit Breaker وضعیت سلامت Dependency رو مدیریت می‌کنه. بسته به اینکه Breaker باید شکست هر Attempt یا نتیجه عملیات منطقی رو بسنجه، می‌تونه داخل یا بیرون Retry قرار بگیره. Breaker Open معمولاً علامت توقف Retry هست. برای جلوگیری از Retry Amplification، مسئولیت تلاش مجدد در یک Boundary مشخص و با Budget کلی انجام می‌شه.
+> Timeout حداکثر زمان انتظار برای یک عملیات را مشخص می‌کند. Retry اجازه می‌دهد Failure موقت تحت شرایط کنترل‌شده دوباره بررسی شود و Circuit Breaker زمانی که Dependency ناپایدار است از فراخوانی‌های بیشتر جلوگیری می‌کند. در ترکیب این الگوها باید مشخص کنیم Timeout مربوط به هر Attempt است یا Deadline کل Operation و Circuit Breaker هر تلاش را می‌بیند یا نتیجه نهایی را. Retry باید محدود به Deadline، Budget و عملیات امن باشد. ترکیب و ترتیب Policyها باید با رفتار مورد انتظار Dependency سازگار باشد تا زمان پاسخ و تعداد درخواست‌ها به‌صورت کنترل‌شده باقی بماند.
 
 **Example** Checkout به بانک ۸۰۰ms Budget می‌ده. هر تماس زیر Deadline خودش Timeout می‌شه و فقط در صورت خطای قابل Retry و باقی ماندن Budget، Attempt تازه انجام می‌شه. Metrics برای تعداد Attempt، وضعیت Circuit و Latency منطقی جدا ثبت می‌شن.
 
@@ -2298,7 +2407,7 @@ Timeout، Retry و Circuit Breaker را با چه ترتیب و محدودیتی
 
 چطور در State Pattern از Transition ناسازگار تحت Concurrency زیاد جلوگیری می‌کنید؟
 
-> State Pattern و State Machine منطق مجاز بودن Transition رو بیان می‌کنن، اما برای رفتار همزمان در چند Process، بررسی status در حافظه به‌تنهایی کافی نیست. باید Transition و Invariant نهایی در Persistence با Transaction، Conditional Update یا Optimistic Lock محافظت بشن. برای Command تکراری، Identity ثابت و نتیجه قبلی رو مدیریت می‌کنم و Event مربوط به Transition موفق در همان Transaction داخل Outbox ثبت می‌شه. اگر Update هیچ رکوردی تغییر نداد، State جدید رو بررسی و طبق Contract Conflict یا نتیجه Idempotent می‌دم.
+> State Pattern رفتار مجاز در هر وضعیت را مشخص می‌کند، اما درخواست‌های همزمان ممکن است یک State اولیه را بخوانند و هر دو Transition معتبر به نظر برسند. برای جلوگیری از Transition ناسازگار باید بررسی State و ثبت State جدید به شکل اتمیک یا با کنترل Concurrency انجام شود. با Conditional Update بر اساس State/Version یا Transaction و Lock مناسب می‌توان تشخیص داد کدام درخواست موفق به تغییر وضعیت شده است. انتشار Event یا Side Effect باید وابسته به تغییر موفق باشد و در مواجهه با Retry اثر تکراری ایجاد نکند.
 
 **Example** دو درخواست pay و cancel همزمان روی Order pending می‌رسن. اگر هر دو ابتدا pending بخونن، باید در DB فقط یکی بتونه شرط status='pending' رو تغییر بده. Event PaymentCaptured هم فقط بعد تغییر معتبر منتشر می‌شه.
 
@@ -2316,7 +2425,7 @@ RETURNING id, status, version;
 
 چطور اطمینان می‌دهید استفاده از یک Design Pattern کیفیت کد را بهتر کرده است؟
 
-> Pattern وقتی مفیده که تغییرات مورد انتظار رو ساده‌تر کنه و Contract روشن‌تری ایجاد کنه. قبل Refactor تست رفتار موجود رو ثبت می‌کنم و بعد بررسی می‌کنم افزودن Implementation جدید چه مقدار تغییر در منطق باثبات نیاز داره. Unit Test برای Strategyهای بدون I/O، Contract Test برای Adapterهای قابل جایگزینی و Integration Test برای Persistence یا Broker واقعی استفاده می‌کنم. Coupling و پیچیدگی مسیر اجرا رو هم در Review می‌سنجم و اگر Pattern فقط Wrapperهای بدون مسئولیت ساخته باشه، ممکنه ساده‌سازی مناسب‌تر بشه.
+> ارزش یک Design Pattern در ساده‌تر کردن تغییر یا حل مسئله طراحی قابل مشاهده است. قبل از Refactor باید رفتار موجود را با تست مناسب ثبت کنیم. پس از تغییر بررسی می‌کنیم که افزودن Implementation، تست مستقل یک Component و تغییر جزئیات داخلی به میزان کمتری روی کدهای باثبات اثر بگذارد. Contract Test برای Interfaceهای قابل جایگزینی و Integration Test برای Infrastructure اهمیت دارند. اگر Pattern فقط تعداد لایه‌ها را افزایش داده باشد و تغییر موردنظر را آسان‌تر نکرده باشد، طراحی نیازمند بازبینی است.
 
 **Example** بعد از استخراج PaymentGateway، Gateway جدید رو با Contract Testهای مشترک بررسی می‌کنم و می‌بینم CheckoutService بدون تغییر بانک تست‌ها رو پاس می‌کنه. سپس Integration بانک Sandbox، Timeout و Idempotency رو اعتبارسنجی می‌کنم.
 
@@ -2328,7 +2437,7 @@ RETURNING id, status, version;
 
 در یک Workflow واقعی چگونه بین Strategy، State و Command تصمیم می‌گیرید؟
 
-> اول مشخص می‌کنم Variation مربوط به چیه. اگر چند Algorithm برای انجام عملیات دارم، Strategy مناسبه. اگر خود رفتار بر اساس وضعیت فعلی Object و Transition عوض می‌شه، State Pattern یا State Machine کمک می‌کنه. اگر می‌خوام درخواست انجام کار رو مستقل از زمان و نحوه اجرا مدل کنم، Command انتخاب طبیعی هست. این الگوها می‌تونن در یک Use Case کنار هم کار کنن، اما انتخابشون باید بر اساس مسئولیت هر Component باشه.
+> Strategy، State و Command در یک Workflow نقش‌های متفاوتی دارند. Strategy زمانی انتخاب می‌شود که چند روش برای انجام یک عملیات واحد وجود داشته باشد. State رفتار و عملیات مجاز یک Object را در طول Lifecycle و Transitionهای بین وضعیت‌ها مدیریت می‌کند. Command درخواست انجام یک عمل را مستقل از زمان یا نحوه اجرای آن به شکل Object یا Message بیان می‌کند. بنابراین یک Command می‌تواند با رسیدن به Handler، State فعلی را بررسی کند و برای بخشی از اجرا از Strategy مناسب استفاده کند.
 
 **Example** در OrderModule، ShippingCostStrategy روش محاسبه هزینه ارسال رو تعیین می‌کنه. OrderState مشخص می‌کنه آیا سفارش اجازه cancel داره. CancelOrderCommand Intent لغو رو به Handler می‌بره و Handler Transition رو با Transaction انجام می‌ده.
 
@@ -2340,7 +2449,7 @@ RETURNING id, status, version;
 
 در سیستم Multi-provider تفاوت Adapter، Bridge و Facade چیست؟
 
-> Adapter وقتی لازمه که Contract خارجی با Contract داخلی سازگار نیست. Bridge وقتی مفیده که دو محور مستقل Variation مثل Channel و NotificationType داریم و می‌خوایم جدا توسعه پیدا کنن. Facade یک عملیات سطح بالاتر ارائه می‌ده تا Caller با پیچیدگی چند Subsystem درگیر نشه. هر سه می‌تونن از Composition استفاده کنن، ولی مسئله انتخاب الگو فرق داره. اول Intent رو مشخص می‌کنم و بعد شکل ساختار Classها رو انتخاب می‌کنم.
+> Adapter قرارداد اختصاصی یک Provider را به Interface مشترک سیستم تبدیل می‌کند. Bridge زمانی کاربرد دارد که دو محور رفتار به صورت مستقل تغییر می‌کنند و باید بتوانیم ترکیب آن‌ها را بدون ایجاد Class برای هر ترکیب بسازیم. Facade یک API سطح بالاتر برای عملیات پیچیده ارائه می‌دهد و هماهنگی چند Component را پشت آن قرار می‌دهد. در سیستم چند Provider می‌توان ابتدا سازگاری هر Provider را با Adapter ایجاد کرد، محورهای مستقل تغییر را با Bridge مدیریت کرد و مسیر استفاده Client را با Facade ساده‌تر کرد.
 
 **Example** EmailProviderAdapter API خارجی SendGrid رو به Sender Contract تبدیل می‌کنه. Notification و Channel با Bridge مستقل ترکیب می‌شن. NotificationFacade برای Caller متد notifyOrderStatus داره و انتخاب Template و کانال و Job Queue رو هماهنگ می‌کنه.
 
@@ -2352,7 +2461,7 @@ RETURNING id, status, version;
 
 چه زمانی کد تکراری را به یک Abstraction تبدیل می‌کنید و چه زمانی جدا نگه می‌دارید؟
 
-> تکرار ظاهری کد همیشه معنی تکرار یک Rule رو نمی‌ده. بررسی می‌کنم آیا دو بخش یک دلیل تغییر و قرارداد مشترک دارن یا صرفاً در حال حاضر مشابه هستن. اگر قانون تجاری واحده، DRY و استخراج Component مشترک جلوی Drift رو می‌گیره. اگر Domainها مستقلن، Abstraction اشتباه می‌تونه هر تغییر یک طرف رو به طرف دیگه منتقل کنه. معمولاً بعد از فهم Variation و نیاز واقعی به Reuse، Refactor تدریجی انجام می‌دم.
+> برای تشخیص تکرار کد ابتدا بررسی می‌کنیم آیا دو بخش واقعاً یک Business Rule یا دانش مشترک را بیان می‌کنند یا فقط در وضعیت فعلی ظاهر مشابهی دارند. اگر دلیل تغییر یکسان باشد، استخراج منطق مشترک باعث می‌شود اصلاح یک Rule در یک محل انجام شود. اگر دو Domain مستقل با نیازهای متفاوت در آینده تغییر کنند، Abstraction مشترک می‌تواند آن‌ها را بی‌دلیل به هم وابسته کند. معیار DRY حذف تکرار دانش است و تصمیم Reuse باید بر اساس Contract، مالکیت و الگوی تغییر گرفته شود.
 
 **Example** محاسبه totalAmount سفارش در چند Use Case باید از یک Policy مشترک استفاده کنه. اما وضعیت تأیید Document و وضعیت تأیید Payment که هر دو approve دارن ممکنه معنای تجاری متفاوتی داشته باشن، پس اون‌ها رو صرف شباهت نام در BaseApprovalService ادغام نمی‌کنم.
 
@@ -2364,7 +2473,7 @@ RETURNING id, status, version;
 
 اگر بعضی Providerها متدهای یک Interface را پشتیبانی نکنند، چطور LSP و ISP را رعایت می‌کنید؟
 
-> ابتدا رفتار تضمین‌شده Contract رو مشخص می‌کنم. اگر چند Capability مستقل مثل Charge، Refund و Capture داخل یک Interface قرار دارن، Consumerها فقط باید به قابلیت موردنیازشون وابسته باشن. Interfaceها رو به Contractهای کوچک و معنادار تقسیم می‌کنم و برای هر Provider همون Capabilityهای واقعی رو ثبت می‌کنم. سپس Contract Test جدا برای هر قابلیت اجرا می‌کنم تا Precondition، Postcondition و Errorها رعایت بشن. اگر یک Capability واقعاً Optional هست، در قرارداد انتخاب و شکستش رو صریح مدل می‌کنم.
+> وقتی یک Interface هم قابلیت‌های نامرتبط دارد و هم بعضی از Implementationها نمی‌توانند رفتار وعده‌داده‌شده را حفظ کنند، ابتدا نیاز مصرف‌کنندگان واقعی را شناسایی می‌کنیم. طبق ISP، قابلیت‌های مستقل به Contractهای منسجم‌تر منتقل می‌شوند. سپس طبق LSP، ورودی معتبر، تضمین خروجی و Failureهای هر Contract را دقیق تعریف می‌کنیم و پیاده‌سازی‌هایی را ثبت می‌کنیم که واقعاً آن رفتار را ارائه دهند. Contract Test مشترک به بررسی سازگاری کمک می‌کند و مصرف‌کنندگان نیز فقط Interface موردنیاز خودشان را دریافت می‌کنند.
 
 **Example** یک درگاه GiftCard فقط charge داره اما قبلاً RefundGateway رو implements کرده و refund همیشه Exception می‌داده. توکن REFUND_GATEWAY فقط برای بانک‌های پشتیبان ثبت می‌شه و RefundUseCase قبل عملیات Capability رو بررسی می‌کنه.
 
@@ -2376,7 +2485,7 @@ RETURNING id, status, version;
 
 Saga Pattern چیست و چطور یک Business Transaction بین چند سرویس را مدیریت می‌کند؟
 
-> Saga یک Workflow تجاری رو به چند Local Transaction در سرویس‌های مختلف تقسیم می‌کنه. هر مرحله داده خودش رو Commit می‌کنه و اگر مرحله بعد شکست بخوره، Compensation مناسب برای اصلاح اثر مرحله‌های قبلی اجرا می‌شه. در Orchestration یک Coordinator مراحل و State رو مدیریت می‌کنه و در Choreography سرویس‌ها به Eventهای همدیگه واکنش می‌دن. Saga به معنی ACID Transaction سراسری نیست؛ باید وضعیت میانی، Timeout، Retry، Duplicate و Failure خود Compensation رو طراحی کنیم.
+> Saga الگویی برای مدیریت یک عملیات تجاری چندمرحله‌ای در سیستم توزیع‌شده است که هر مرحله در سرویس خودش یک Transaction محلی انجام می‌دهد. اگر مرحله‌ای Failure داشته باشد، بر اساس وضعیت فرآیند و قوانین تجاری، مراحل جبرانی یا ادامه عملیات تعریف می‌شوند. Saga می‌تواند با Orchestration، یعنی هماهنگ‌کننده مرکزی، یا Choreography، یعنی واکنش سرویس‌ها به Eventها، اجرا شود. این الگو یک Transaction سراسری اتمیک ایجاد نمی‌کند و باید وضعیت‌های میانی، Retry، Duplicate و Failure در Compensation را به صورت مشخص مدیریت کرد.
 
 **Example** برای ثبت سفارش ابتدا Inventory رزرو می‌شه، بعد بانک Charge می‌کنه و Order تأیید می‌شه. اگر پرداخت ناموفق بود Inventory آزاد می‌شه. اگر پرداخت Settled ولی تأیید سفارش شکست خورد، بر اساس قرارداد Refund/Recovery تعریف‌شده اقدام می‌کنم و هر مرحله Idempotent هست.
 
@@ -2388,7 +2497,7 @@ Saga Pattern چیست و چطور یک Business Transaction بین چند سرو
 
 CQRS Pattern چیست و چه زمانی جدا کردن Read و Write ارزش دارد؟
 
-> CQRS اصل جداسازی مدل و مسئولیت Commandها که State رو تغییر می‌دن، از Queryها که داده رو می‌خونن، مطرح می‌کنه. وقتی نیازهای Read و Write متفاوتن، می‌تونم روی مسیر Write Invariant و Transaction رو متمرکز و برای Read ساختار Projection بهینه تعریف کنم. CQRS الزاماً دو دیتابیس یا Event Sourcing نمی‌خواد و می‌تونه در یک Monolith با دو مدل کد پیاده بشه. اگر Read Model با Event به‌روز می‌شه باید Lag و Eventual Consistency رو مدیریت کنم.
+> CQRS مخفف Command Query Responsibility Segregation است و مدل تغییر State را از مدل خواندن داده جدا می‌کند. Commandها مسئول اجرای Business Rule، Validation و تغییر معتبر وضعیت هستند. Queryها داده موردنیاز مصرف‌کننده را از طریق مدل مناسب خواندن ارائه می‌کنند. این تفکیک اجازه می‌دهد ساختار Write Model برای Invariant و Transaction و Read Model برای جست‌وجو یا نمایش بهینه شود. CQRS می‌تواند داخل یک برنامه و یک Database اجرا شود. اگر دو مدل با Event هماهنگ شوند، نیاز به مدیریت Eventual Consistency و تأخیر Read Model خواهیم داشت.
 
 **Example** برای ثبت Order از Domain Aggregate و Transaction استفاده می‌کنم. برای Dashboard فروش یک Read Model خلاصه با Queryها و Indexهای مناسب دارم. ایجاد Order پیچیدگی گزارش رو وارد Domain نمی‌کنه.
 
@@ -2400,7 +2509,7 @@ CQRS Pattern چیست و چه زمانی جدا کردن Read و Write ارزش 
 
 Event Sourcing چیست و چه تفاوتی با ذخیره State معمولی دارد؟
 
-> در Event Sourcing تاریخچه Eventهای Domain منبع اصلی State محسوب می‌شه. به جای اینکه فقط وضعیت فعلی Aggregate رو Update کنم، Eventهایی مثل OrderCreated، OrderPaid و OrderCancelled به شکل Append ثبت می‌شن و State فعلی از Fold/Replay اون‌ها به دست میاد. برای Stream طولانی می‌تونم Snapshot داشته باشم. Version، Ordering و Schema Evolution Eventها حیاتی هستن. Event Sourcing فراتر از Audit Log ساده‌ست، چون بازسازی State واقعاً به Eventها وابسته‌ست و هزینه طراحی و عملیات بیشتری داره.
+> Event Sourcing روشی برای نگهداری State است که در آن Eventهای معتبر Domain به عنوان منبع اصلی حقیقت ثبت می‌شوند. به جای ذخیره فقط وضعیت نهایی، هر تغییر معنادار به صورت Append در Event Stream مربوط به Entity یا Aggregate ذخیره می‌شود و State فعلی از اجرای آن رخدادها به ترتیب به دست می‌آید. این روش تاریخچه تغییر را به صورت طبیعی فراهم می‌کند و برای Streamهای طولانی می‌توان Snapshot داشت. مدیریت Version، Ordering، Concurrency و Schema Evolution بخش مهم طراحی است، چون بازسازی همیشه به صحت Eventهای ذخیره‌شده وابسته است.
 
 **Example** برای سیستم Ledger که تاریخچه دقیق تصمیم‌ها مهمه، جریان Eventهای حساب رو با Expected Version ثبت می‌کنم و Projection موجودی رو از Eventها محاسبه می‌کنم. هنگام تغییر Schema Event قدیمی باید Replay سازگار بمونه.
 
@@ -2412,7 +2521,7 @@ Event Sourcing چیست و چه تفاوتی با ذخیره State معمولی 
 
 Anti-Corruption Layer چیست و چه مشکلی هنگام Integration حل می‌کند؟
 
-> Anti-Corruption Layer یا ACL در DDD مرزی برای ترجمه مدل و معنای داده بین دو Bounded Context یا سیستم مستقل هست. هدف اینه که مدل Legacy یا Provider خارجی مفاهیم Domain داخلی رو تحت تأثیر قرار نده. می‌تونه از Adapter، Mapper، Facade و Service هماهنگ‌کننده تشکیل بشه. ترجمه Semantic اهمیت زیادی داره؛ مثلاً status=SUCCESS در سیستم خارجی ممکنه فقط پذیرش درخواست باشه و در Domain ما به معنی Settled نباشه.
+> Anti-Corruption Layer یا ACL مرزی برای ارتباط بین دو مدل مستقل، مثلاً Bounded Contextهای مختلف یا یک سیستم Legacy و برنامه جدید است. این لایه مسئول ترجمه اصطلاحات، ساختار داده و معنای Business Operation بین دو طرف است تا مدل داخلی مجبور به پذیرش قراردادهای نامتناسب سیستم بیرونی نباشد. ممکن است ACL از Adapter، Mapper و Facade تشکیل شود. توجه به معنی تجاری داده ضروری است، چون یک مقدار یا Status ظاهراً مشابه ممکن است در دو مدل متفاوت معنا داشته باشد.
 
 **Example** هنگام اتصال به سیستم حسابداری Legacy، OrderDomain از مفهوم InvoiceIssued خودش استفاده می‌کنه. ACL کدهای وضعیت، واحد مبلغ و مدل تاریخ سیستم حسابداری رو به Contract داخلی تبدیل می‌کنه و داده نامعتبر رو مدیریت می‌کنه.
 
@@ -2424,7 +2533,7 @@ Anti-Corruption Layer چیست و چه مشکلی هنگام Integration حل م
 
 Service Locator چیست و چه تفاوتی با Constructor Injection دارد؟
 
-> Service Locator یک سازوکار Resolve کردن Dependency از داخل کد فراهم می‌کنه. Class می‌تونه در زمان نیاز از Locator یک Service بگیره، ولی در این حالت Dependencyهای واقعی از Constructor و Contract Class مشخص نیستن. در Constructor Injection، نیاز Class صریح اعلام می‌شه و Container Object Graph رو می‌سازه. برای Testability و فهم Dependency، Constructor Injection معمولاً بهتره. Resolve پویا در Plugin Registry یا Boundaryهایی که نوع Dependency واقعاً در Runtime مشخص می‌شه می‌تونه کاربرد داشته باشه.
+> Service Locator سازوکاری است که به یک Class امکان می‌دهد Dependency موردنیاز خود را از یک Registry یا Container پیدا کند. چون Class در داخل منطق خود Dependency را Resolve می‌کند، بعضی نیازهای آن در Constructor دیده نمی‌شوند. در Constructor Injection تمام Dependencyهای لازم به صورت صریح تعریف می‌شوند و Component بیرونی آن‌ها را تأمین می‌کند. این کار فهم ساختار وابستگی، ساخت تست و جایگزینی Implementation را ساده‌تر می‌کند. اگر انتخاب Dependency واقعاً در Runtime انجام می‌شود، بهتر است Resolve پویا در یک Boundary مشخص مانند Plugin Registry متمرکز شود.
 
 **Example** اگر CheckoutService در متد charge خودش container.get('payment') صدا بزنه، تست سازنده Dependency پنهان رو نمی‌بینه. Constructor با PaymentGateway مشخص طراحی قابل فهم‌تری داره. Resolver پویا برای انتخاب Strategy در یک Component تخصصی باقی می‌مونه.
 
@@ -2436,7 +2545,7 @@ Service Locator چیست و چه تفاوتی با Constructor Injection دار�
 
 Polymorphism چیست و چه ارتباطی با Design Patternها دارد؟
 
-> Polymorphism یعنی بخش استفاده‌کننده بتونه با یک Contract مشترک کار کنه، در حالی که چند Implementation رفتار متفاوتی ارائه می‌دن. در TypeScript معمولاً با Interface یا شکل ساختاری سازگار این رابطه رو بیان می‌کنم و در Runtime متد Implementation واقعی اجرا می‌شه. این قابلیت پایه طراحی Patternهایی مثل Strategy، State و Adapter هست. صرف اینکه Classها Signature مشترک دارن کافی نیست؛ رفتار قراردادی و Invariantها هم باید سازگار باشن تا جایگزینی واقعاً امن باشه.
+> Polymorphism یعنی مصرف‌کننده بتواند با یک Contract مشترک کار کند و Implementationهای مختلف رفتار متناسب خودشان را اجرا کنند. نوع واقعی Object تعیین می‌کند هنگام فراخوانی Method چه پیاده‌سازی‌ای اجرا شود، در حالی که Client فقط رفتار مورد انتظار را می‌شناسد. در TypeScript این قرارداد را می‌توان با Interface یا سازگاری ساختاری بیان کرد. این قابلیت اساس الگوهایی مانند Strategy و State است و برای جایگزینی امن، همه پیاده‌سازی‌ها باید معنی ورودی، نتیجه و Failure را مطابق Contract حفظ کنند.
 
 **Example** CheckoutService به PaymentGateway وابسته‌ست. برای بانک A و B از Implementationهای متفاوت استفاده می‌کنم و در تست یک Fake می‌دم. خود Checkout برای هر بانک شرط مخصوص نداره و فقط charge رو طبق Contract مشترک فراخوانی می‌کنه.
 
@@ -2459,7 +2568,7 @@ function notify(sender: Sender) { sender.send('Order created'); }
 
 Separation of Concerns چیست و چه ارتباطی با SRP دارد؟
 
-> Separation of Concerns یعنی جنبه‌های متفاوت یک سیستم مثل Transport، Business Rule، Persistence و Cross-cutting Concerns رو در مرزهای قابل فهم نگه داریم. SRP روی دلیل تغییر یک Component تمرکز داره، در حالی که Separation of Concerns در سطح Module، Layer یا Function هم قابل اعماله. می‌خوام تغییری در API Controller الزاماً باعث تغییر Domain Logic نشه و منطق تجاری به شکل مستقل قابل تست باشه.
+> Separation of Concerns یعنی بخش‌های متفاوت یک سیستم را بر اساس نوع مسئولیتی که دارند در مرزهای قابل فهم جدا کنیم. ارتباط HTTP، Business Logic، Persistence و رفتارهای عمومی مانند Logging و Authorization می‌توانند مسئولیت‌های مشخص خود را داشته باشند. در نتیجه تغییر یک پروتکل یا Driver کمتر روی قوانین اصلی کسب‌وکار اثر می‌گذارد و تست هر بخش ساده‌تر می‌شود. SRP این ایده را از زاویه دلیل تغییر یک Component بررسی می‌کند، در حالی که Separation of Concerns می‌تواند در سطح Function، Class، Module یا Architecture اعمال شود.
 
 **Example** در NestJS، Controller ورودی HTTP و DTO رو دریافت می‌کنه، Application Service روند Use Case رو مدیریت می‌کنه، Domain Ruleهای سفارش رو حفظ می‌کنه و Repository در Infrastructure داده رو ذخیره می‌کنه. Logging و Trace هم می‌تونن Interceptor مشترک داشته باشن.
 
@@ -2471,7 +2580,7 @@ Separation of Concerns چیست و چه ارتباطی با SRP دارد؟
 
 Dependency Injection به‌عنوان Design Pattern چیست و چه چیزی را از کلاس جدا می‌کند؟
 
-> Dependency Injection یعنی مسئولیت ساخت و تأمین Dependencyها رو از خود Component می‌گیریم و Dependency از بیرون بهش داده می‌شه. می‌تونه به شکل Constructor Injection، Parameter Injection یا Property Injection انجام بشه و الزاماً به Framework یا Container خاص نیاز نداره. این کار ساخت Object Graph، Testability و مدیریت Lifetime رو ساده‌تر می‌کنه. IoC مفهوم کلی واگذاری کنترل به بیرون Component هست و DI یکی از Mechanismهای پیاده‌سازی اون محسوب می‌شه. برای کاهش وابستگی Source Code به Implementationها، DIP رو هم جدا رعایت می‌کنم.
+> Dependency Injection یعنی مسئولیت ساخت و تأمین وابستگی‌های یک Component به بیرون آن منتقل شود. Class وابستگی موردنیاز را در Constructor، Parameter یا شکل مناسب دیگری اعلام می‌کند و یک Composition Root یا Container Implementation موردنظر را در اختیارش قرار می‌دهد. این طراحی باعث شفافیت Dependencyها، ساده‌تر شدن تست و امکان مدیریت Lifecycle می‌شود. برای پیاده‌سازی DI الزاماً به Framework نیاز نداریم و می‌توان Objectها را به‌صورت دستی هم به هم متصل کرد. اگر Class علاوه بر دریافت بیرونی Dependency به Abstraction وابسته باشد، می‌توان جهت طراحی را طبق DIP نیز مدیریت کرد.
 
 **Example** CheckoutService برای Charge به PaymentGateway نیاز داره. اگر خودش new MellatGateway انجام بده، تغییر و Mock کردن بانک دشوارتره. Gateway رو در Constructor می‌گیره و در Composition Root یا NestJS Module، Gateway واقعی یا Mock ثبت می‌کنم.
 
@@ -2492,7 +2601,7 @@ const testing = new CheckoutService(fakeGateway);
 
 تفاوت Active Record و Data Mapper چیست و TypeORM از کدام پشتیبانی می‌کند؟
 
-> در Active Record یک Object علاوه بر داده‌ها و رفتار مرتبط، عملیات Persistence خودش مثل save یا remove رو ارائه می‌ده. در Data Mapper، Objectهای Domain/Data از نحوه ذخیره جدا هستن و یک Component بیرونی Mapping بین Object و دیتابیس رو انجام می‌ده. TypeORM امکان استفاده از هر دو سبک رو می‌ده، مثلاً BaseEntity برای Active Record و Repository/DataSource برای Data Mapper Style. برای Domain پیچیده و تست مستقل، تفکیک Persistence از Behavior معمولاً ارزش بیشتری داره.
+> در Active Record، Objectی که داده و رفتار مدل را دارد، عملیات Persistence خودش را هم ارائه می‌دهد، مانند save یا remove. در Data Mapper، Object از نحوه ثبت در Database مستقل نگه داشته می‌شود و یک Component بیرونی مسئول تبدیل داده بین Object و Persistence است. Active Record برای مدل‌های ساده و CRUD مستقیم می‌تواند خوانا باشد. Data Mapper برای Domain پیچیده‌تر، جداسازی Business Rule از Storage و تست مستقل مدل مزیت دارد. در TypeORM می‌توان از BaseEntity یا Repository/DataSource برای این سبک‌های متفاوت استفاده کرد.
 
 **Example** در پروژه ساده ممکنه user.save() استفاده کنم. در Order Domain پیچیده، Order رفتار cancel رو داره و OrderRepository در لایه Infrastructure تغییر رو ذخیره می‌کنه. Transaction چند Repository با Context مشترک مدیریت می‌شه.
 
@@ -2504,13 +2613,145 @@ const testing = new CheckoutService(fakeGateway);
 
 تفاوت DAO و Repository چیست و آیا هر Repository همان DAO است؟
 
-> DAO یا Data Access Object بیشتر روی عملیات دسترسی به منبع داده و پنهان کردن جزئیات Query تمرکز داره. Repository در طراحی Domain نقش Contract دسترسی به Aggregate و مجموعه Objectهای تجاری رو ایفا می‌کنه. این دو در پروژه‌های ساده ممکنه شباهت زیادی داشته باشن و نام‌گذاری به معماری بستگی داره. برای Domain پیچیده Repository رو با زبان Use Case و Boundary Aggregate تعریف می‌کنم و عملیات جدول یا Mapping می‌تونه در Infrastructure/DAO قرار بگیره.
+> DAO یا Data Access Object روی دسترسی به منبع داده و پنهان کردن جزئیات Query یا Storage تمرکز دارد. Repository یک نمای شبیه مجموعه‌ای از Objectهای تجاری در اختیار Domain یا Application قرار می‌دهد و قرارداد آن معمولاً بر اساس نیاز مدل تجاری تعریف می‌شود. در یک طراحی Domain محور، Repository می‌تواند از یک DAO یا Mapper زیرساختی برای اجرای عملیات استفاده کند. این دو مفهوم در پروژه‌های ساده ممکن است همپوشانی داشته باشند و تفاوت اصلی در سطح Abstraction و مسئولیتی است که Contract بیان می‌کند.
 
 **Example** OrderDAO متد selectRowsByStatus برای Query جدول داره، اما OrderRepository می‌تونه findById و save(Order) ارائه بده و Entity و Relationهای لازم برای Aggregate رو بازیابی کنه. گزارش فروش رو از QueryService با DTO می‌خونم تا Aggregate کامل بی‌دلیل Load نشه.
 
 **Follow-up** DAO، Repository، Data Mapper، Aggregate، CQRS و Unit of Work.
 
 **کلیدواژه‌ها** DAO repository difference data access object domain repository
+
+## 1968. What is the DRY principle (Don't Repeat Yourself)?
+
+اصل DRY چیست و چه زمانی تکرار کد را باید حذف کنیم؟
+
+> DRY مخفف Don't Repeat Yourself است و می‌گوید هر دانش یا Business Rule مشترک باید یک منبع معتبر در سیستم داشته باشد. وقتی یک قانون در چند جای مستقل پیاده‌سازی می‌شود، تغییر آن ممکن است فقط در بعضی مسیرها اعمال شود و رفتار سیستم ناسازگار شود. با استخراج یک Component یا Function مشترک می‌توان آن قانون را از یک نقطه مدیریت کرد. باید قبل از ادغام بررسی کنیم آیا دو بخش واقعاً نماینده یک قانون و دلیل تغییر مشترک هستند یا فقط فعلاً شکل کد مشابهی دارند.
+
+**Example** قیمت نهایی سفارش رو هم API و هم Worker از PricingPolicy می‌گیرن. با تغییر درصد تخفیف، یک Unit Test و یک Implementation تغییر می‌کنه. ولی Validation نام کاربر و نام شرکت رو صرفاً به خاطر شباهت Stringها در یک Policy مشترک نمی‌ذارم.
+
+**Follow-up** Single Source of Truth، Duplicate Knowledge، WET، Wrong Abstraction و Cohesion.
+
+**کلیدواژه‌ها** DRY Don't Repeat Yourself duplication تکرار کد اصول طراحی
+
+## 1969. What is the KISS principle (Keep It Simple)?
+
+اصل KISS چیست و چطور در معماری Backend رعایت می‌شود؟
+
+> KISS اصلی برای انتخاب طراحی ساده، قابل فهم و متناسب با نیاز واقعی مسئله است. پیچیدگی اضافی در ساختار کلاس‌ها، تعداد سرویس‌ها یا ابزارهای زیرساختی هزینه توسعه، تست و عیب‌یابی ایجاد می‌کند. برای رعایت این اصل ابتدا رفتار لازم، محدودیت‌ها و Failureهای مهم را تعیین می‌کنیم و حداقل ساختاری را انتخاب می‌کنیم که همه آن‌ها را به درستی پوشش دهد. اگر در آینده نیاز یا شواهد جدیدی ایجاد شد، می‌توان طراحی را تکامل داد. سادگی باید همراه با حفظ درستی، امنیت و قابلیت نگهداری باشد.
+
+**Example** برای ارسال یک اعلان بعد از ثبت سفارش، یک Handler و Retry محدود ممکنه کافی باشه. اگر ارسال باید پس از Crash هم تضمین بشه، Outbox و Worker اضافه می‌کنم. انتخاب رو بر اساس نیاز Reliability انجام می‌دم و قبل از اون یک Workflow Engine عمومی نمی‌سازم.
+
+**Follow-up** Overengineering، YAGNI، Maintainability، Trade-off و Modularity.
+
+**کلیدواژه‌ها** KISS keep it simple simplicity simple design سادگی اصول طراحی
+
+## 1970. What is the YAGNI principle (You Aren't Gonna Need It)?
+
+اصل YAGNI چیست و چه تفاوتی با KISS دارد؟
+
+> YAGNI مخفف You Aren't Gonna Need It است و می‌گوید قابلیت‌هایی را که هنوز نیاز واقعی و مشخصی برای آن‌ها وجود ندارد، پیشاپیش پیاده‌سازی نکنیم. هر قابلیت اضافه به کد، تست، مستندات و نگهداری نیاز دارد و ممکن است در آینده جهت نیاز واقعی متفاوت باشد. می‌توانیم طراحی را طوری انجام دهیم که تغییر آینده امکان‌پذیر باشد و جزئیات قابلیت نامشخص را زمانی توسعه دهیم که درخواست واقعی روشن شده است. KISS روی سادگی راه‌حل فعلی و YAGNI روی زمان مناسب افزودن قابلیت تمرکز دارد.
+
+**Example** اگر سامانه فعلاً یک درگاه پرداخت داره، یک PaymentGateway کوچک برای تست و جدا کردن SDK تعریف می‌کنم. Routing پیچیده بین ده درگاه، Currency Conversion و Failover چندبانکی رو زمانی می‌سازم که Product واقعاً به اون‌ها نیاز داشته باشه.
+
+**Follow-up** Overengineering، Premature Abstraction، OCP، Technical Debt و Evolutionary Design.
+
+**کلیدواژه‌ها** YAGNI you aren't gonna need it future requirement اصول طراحی
+
+## 1971. What is tight coupling and how can you recognize it?
+
+Tight Coupling چیست و چطور آن را در یک پروژه تشخیص می‌دهید؟
+
+> Tight Coupling زمانی ایجاد می‌شود که یک Component به جزئیات داخلی، Implementation خاص یا نحوه اجرای بخش دیگری وابسته باشد. در این حالت تغییر یک کلاس یا Schema می‌تواند باعث تغییر تعداد زیادی از مصرف‌کنندگان شود. همچنین ساخت Unit Test مستقل یا Deploy جداگانه ممکن است سخت‌تر شود. برای تشخیص آن Dependency Graph، میزان Importهای بین Moduleها و تعداد بخش‌هایی را که برای یک Feature تغییر می‌کنند بررسی می‌کنیم. تعریف Contractهای مشخص و حفظ مالکیت رفتار و داده کمک می‌کند وابستگی به جزئیات داخلی کاهش پیدا کند.
+
+**Example** OrderService مستقیم با MellatSDK کار می‌کنه و کد وضعیت اختصاصی بانک رو در Business Rule بررسی می‌کنه. اگر بانک SDK رو تغییر بده، منطق سفارش هم می‌شکنه. یک PaymentGateway با نتیجه استاندارد تعریف می‌کنم و تبدیل پاسخ بانک رو به Adapter می‌سپرم.
+
+**Follow-up** Loose Coupling، DIP، Contract Testing، Change Coupling و Encapsulation.
+
+**کلیدواژه‌ها** tight coupling dependency concrete implementation وابستگی شدید کوپلینگ
+
+## 1972. What is loose coupling and how do you achieve it?
+
+Loose Coupling چیست و چگونه در معماری Backend به آن می‌رسیم؟
+
+> Loose Coupling یعنی Componentها برای همکاری فقط به یک Contract مشخص و محدود وابسته باشند و نیاز کمتری به شناخت ساختار داخلی یکدیگر داشته باشند. با تغییر Implementation در یک طرف، تا زمانی که قرارداد رعایت شود، مصرف‌کننده می‌تواند بدون تغییر کار کند. Interface، Encapsulation، Dependency Inversion و Public API ابزارهای رسیدن به این هدف هستند. در سیستم توزیع‌شده ارتباط مبتنی بر Event نیز می‌تواند وابستگی زمانی را کاهش دهد، اما معنی پیام و سازگاری Contract همچنان باید مدیریت شود.
+
+**Example** OrderService بعد از Commit رویداد OrderPlaced منتشر می‌کنه؛ NotificationService رویداد رو مصرف می‌کنه و روش ارسال خودش رو انتخاب می‌کنه. قرارداد eventId و orderId ثابت می‌مونه و تغییر SMS به Email نیازی به تغییر OrderService نداره.
+
+**Follow-up** Contract Evolution، Temporal Coupling، Pub/Sub، Outbox، Idempotency و DIP.
+
+**کلیدواژه‌ها** loose coupling low coupling interface contract استقلال ماژول کاهش وابستگی
+
+## 1973. What is temporal coupling in service design?
+
+Temporal Coupling چیست و چه ربطی به ارتباط synchronous دارد؟
+
+> Temporal Coupling نوعی وابستگی است که در آن انجام یک عملیات به زمان اجرا یا در دسترس بودن Component دیگری وابسته است. در ارتباط Synchronous، مصرف‌کننده معمولاً باید منتظر پاسخ طرف مقابل بماند و کندی یا خرابی آن می‌تواند روی عملیات خودش اثر بگذارد. اگر نتیجه فوری برای تصمیم تجاری لازم نباشد، Queue و پردازش Async می‌توانند زمان اجرای دو بخش را از هم جدا کنند. در این حالت دوام پیام، Retry و سازگاری نهایی داده‌ها باید طراحی شوند. نیاز به نتیجه همزمان تعیین می‌کند چه سطحی از Temporal Coupling قابل قبول است.
+
+**Example** بعد از Commit سفارش با Outbox رویداد OrderCreated رو منتشر می‌کنم. ارسال ایمیل می‌تونه بعداً با Retry انجام بشه. اما تأیید موجودی که برای جلوگیری از Oversell لازمه قبل از نهایی شدن سفارش بررسی می‌شه.
+
+**Follow-up** Synchronous vs Asynchronous، Eventual Consistency، Saga، Timeout و Transactional Outbox.
+
+**کلیدواژه‌ها** temporal coupling time dependency synchronous asynchronous event وابستگی زمانی
+
+## 1974. What is the Law of Demeter?
+
+Law of Demeter چیست و چه ارتباطی با Encapsulation دارد؟
+
+> Law of Demeter یا Principle of Least Knowledge می‌گوید یک Object برای انجام وظیفه خودش بهتر است فقط با همکاران مستقیم موردنیاز در ارتباط باشد و درباره ساختار داخلی Objectهای دیگر دانش غیرضروری نداشته باشد. وقتی یک Component برای انجام Business Rule زنجیره‌ای از داده‌ها و Objectهای داخلی را پیمایش می‌کند، تغییر ساختار آن‌ها می‌تواند روی منطق مصرف‌کننده اثر بگذارد. قرار دادن رفتار نزدیک مالک داده و ارائه Method معنادار باعث کاهش این وابستگی می‌شود. معیار اصلی میزان دانش و Coupling است. تعداد نقطه‌های یک عبارت به تنهایی معیار نقض این اصل نیست.
+
+**Example** به جای اینکه Checkout از customer.account.plan.discountRules مقدار تخفیف رو استخراج کنه، از PricingPolicy می‌خوام تخفیف مجاز مشتری رو حساب کنه. تغییر مدل Account نیاز به تغییر Checkout نداره.
+
+**Follow-up** Tell Don't Ask، Encapsulation، Facade، Message Chain و Coupling.
+
+**کلیدواژه‌ها** law of demeter LoD least knowledge tell don't ask message chain
+
+## 1975. What is encapsulation and why does it matter in domain models?
+
+Encapsulation چیست و چرا در Domain Model اهمیت دارد؟
+
+> Encapsulation یعنی State و جزئیات اجرای یک Object درون مرزی تحت کنترل خود آن قرار بگیرند. مصرف‌کنندگان به جای تغییر مستقیم وضعیت داخلی، از Methodهایی استفاده می‌کنند که قوانین لازم برای تغییر معتبر را اجرا می‌کنند. هدف مهم این مفهوم حفظ Invariant است، یعنی شرطی که باید برای تمام وضعیت‌های معتبر مدل برقرار بماند. داشتن فیلد private به تنهایی کافی نیست. رابط عمومی کلاس نیز باید مانع ایجاد وضعیت نامعتبر شود. این طراحی امکان تغییر Implementation داخلی بدون اثر گسترده روی Clientها را فراهم می‌کند.
+
+**Example** Order.cancel فقط وقتی سفارش هنوز ارسال نشده اجازه تغییر وضعیت می‌ده. بیرون از کلاس مستقیماً state رو روی cancelled نمی‌ذاره. در Database هم در برابر تغییر همزمان با Version یا Lock از همون Invariant محافظت می‌کنم.
+
+**Follow-up** Invariant، Aggregate، private field، Abstraction و Tell Don't Ask.
+
+**کلیدواژه‌ها** encapsulation information hiding private invariant کپسوله سازی
+
+## 1976. What is abstraction in software design?
+
+Abstraction چیست و کجا در Backend به آن نیاز داریم؟
+
+> Abstraction یعنی از یک Component رفتار و مفاهیم موردنیاز مصرف‌کننده را مشخص کنیم و جزئیات غیرضروری Implementation را پشت یک Contract نگه داریم. Client با استفاده از نام عملیات، ورودی، خروجی و تضمین‌های آن می‌تواند کارش را انجام دهد بدون اینکه روش دقیق اجرا را بداند. یک Abstraction می‌تواند به صورت Interface، Function یا API شکل بگیرد. چنین طراحی‌ای وابستگی به جزئیات متغیر را کاهش می‌دهد و امکان جایگزینی و تست مستقل را فراهم می‌کند. Contract باید به اندازه کافی واضح باشد تا Client بتواند رفتار درست را از آن انتظار داشته باشد.
+
+**Example** در سامانه اسناد از StorageGateway با متد put استفاده می‌کنم. Application فقط شناسه ذخیره‌سازی رو می‌شناسه؛ انتخاب MinIO یا S3 و تبدیل خطاهای SDK به مدل مشخص، مسئولیت Adapter هست.
+
+**Follow-up** Interface، DIP، Encapsulation، Port/Adapter و Leaky Abstraction.
+
+**کلیدواژه‌ها** abstraction contract interface implementation انتزاع
+
+## 1977. What is a leaky abstraction?
+
+Leaky Abstraction چیست و چطور می‌توان از آن جلوگیری کرد؟
+
+> Leaky Abstraction زمانی رخ می‌دهد که یک Contract قرار است جزئیات Implementation را پنهان کند، ولی مصرف‌کننده برای استفاده صحیح از آن هنوز مجبور به شناخت همان جزئیات باشد. این نشت ممکن است در شکل Error، روش Persistence، نحوه انجام عملیات یا تضمین Consistency دیده شود. در این حالت تغییر Implementation می‌تواند همچنان کد مصرف‌کننده را درگیر کند. برای اصلاح، Contract را بر اساس نیاز واقعی Client و قابلیت‌های واقعی پیاده‌سازی‌ها طراحی می‌کنیم و تفاوت‌هایی را که در رفتار قابل مشاهده اهمیت دارند به‌صراحت بیان می‌کنیم.
+
+**Example** PaymentGateway ظاهراً عمومی هست ولی Checkout هنوز خطای اختصاصی بانک و وضعیت Pending اختصاصی SDK رو بررسی می‌کنه. Adapter نتیجه رو به مدل استاندارد paid، rejected یا pending تبدیل می‌کنه و محدودیت‌های Refund رو در Contract جدا مشخص می‌کنم.
+
+**Follow-up** Adapter، LSP، Contract Testing، Error Mapping و Capability Interface.
+
+**کلیدواژه‌ها** leaky abstraction contract implementation leakage dependency معماری
+
+## 1978. What is overengineering and how do you identify it during code review?
+
+Overengineering چیست و یک Technical Lead چطور آن را تشخیص می‌دهد؟
+
+> Overengineering یعنی طراحی نسبت به نیاز و پیچیدگی واقعی مسئله، ساختار و هزینه بیشتری ایجاد کرده باشد. زمانی رخ می‌دهد که برای Use Case ساده چندین لایه یا Framework اضافه کنیم یا برای تغییرات فرضی آینده تعداد زیادی Extension Point بسازیم. نتیجه می‌تواند افزایش تعداد Dependencyها، کند شدن توسعه و دشوار شدن عیب‌یابی باشد. در Review بررسی می‌کنیم هر Abstraction چه مسئولیت یا نوع تغییر مشخصی را مدیریت می‌کند و هزینه آن نسبت به ارزشش چقدر است. در صورت وجود نیاز واقعی می‌توان طراحی را مرحله‌ای گسترش داد.
+
+**Example** یک تیم چهار نفره ابتدا Catalog ساده رو در Modular Monolith نگه می‌داره. اگر بعدها نتایج Load Test یا نیاز Release مستقل جداسازی Search رو ضروری کنه، Boundary مشخص اجازه استخراج مرحله‌ای رو می‌ده. از ابتدا چند Microservice فقط برای نمایش Scalability نمی‌سازم.
+
+**Follow-up** KISS، YAGNI، ADR، Premature Optimization و Modular Monolith.
+
+**کلیدواژه‌ها** overengineering premature abstraction architecture decision پیچیدگی اضافی
 
 ---
 

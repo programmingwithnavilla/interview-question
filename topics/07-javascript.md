@@ -1834,7 +1834,7 @@ Promise.any چیست و چه زمانی AggregateError می‌دهد؟
 
 مدل Concurrency در Node.js و مدیریت Backpressure چگونه است؟
 
-> کد هر Event Loop روی Thread خودش اجرا می‌شه و I/O با سیستم‌عامل یا libuv Thread Pool مدیریت می‌شه. برای CPU سنگین Worker Thread و برای Isolation یا ابزار خارجی Child Process مناسب‌تره. Concurrency زیاد می‌تونه Pool و حافظه رو Saturate کنه؛ با محدودیت In-flight و Stream Backpressure نرخ Producer و Consumer رو هماهنگ می‌کنم.
+> Node.js کد JavaScript هر Event Loop رو روی Thread خودش اجرا می‌کنه. وقتی عملیات I/O غیرمسدودکننده مثل درخواست شبکه شروع می‌شه، libuv اون رو با سازوکار سیستم‌عامل یا برای بعضی عملیات با Thread Pool مدیریت می‌کنه و Event Loop می‌تونه به Requestهای دیگه رسیدگی کنه. وقتی نتیجه آماده شد، Callback یا Promise Continuation در Loop اجرا می‌شه. برای CPU-bound سنگین Worker Thread و برای Isolation پردازشی یا اجرای ابزار خارجی Child Process مناسب‌تره. اگر Concurrency از ظرفیت DB یا حافظه بیشتر بشه، با In-flight Limit، Queue محدود و Stream Backpressure نرخ ورود کار رو کنترل می‌کنم.
 
 **Example** در Import CSV به‌جای خواندن کل فایل، Stream و Batchهای محدود می‌سازم و برای Write به دیتابیس ظرفیت Pool رو کنترل می‌کنم.
 

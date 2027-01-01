@@ -8,9 +8,9 @@
 
 معماری رویدادمحور چیست و چه زمانی انتخابش می‌کنیم؟
 
-Event-driven Architecture رو وقتی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن و لازم نباشه ناشر منتظر نتیجه همه اون‌ها بمونه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هر کدوم رفتار خودشون رو دارن. مزیت اصلی کاهش Temporal Coupling و امکان Scale مستقل هست. در عوض Eventual Consistency، مدیریت خطا، Ordering و Idempotency رو باید از ابتدا طراحی کنیم.
+Event-driven Architecture رو زمانی انتخاب می‌کنم که چند قابلیت مستقل باید به یک اتفاق کسب‌وکار واکنش نشون بدن، بدون اینکه Producer به نحوه اجرا یا نتیجه Consumerها وابسته باشه. Producer اتفاقی مثل OrderPaid رو منتشر می‌کنه و Consumerها هرکدوم مستقل مسئولیت خودشون رو انجام می‌دن. مزیت اصلی این معماری کاهش Temporal Coupling، افزایش Extensibility و امکان Scale مستقل Consumerهاست. در مقابل، باید چالش‌هایی مثل Eventual Consistency، مدیریت خطا، Message Ordering و Idempotency رو از ابتدا طراحی کنیم.
 
-**Example** اگر بعد از پرداخت، انبار، حسابداری و سیستم امتیازدهی همگی باید کار کنن، یک Integration Event منتشر می‌کنم. اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
+**Example** فرض کن بعد از پرداخت سفارش، انبار، حسابداری، سیستم امتیازدهی و Notification باید عملیات خودشون رو انجام بدن. به‌جای اینکه PaymentService مستقیماً تمام این سرویس‌ها رو فراخوانی کنه، یک Integration Event مثل OrderPaid منتشر می‌کنم و هر سرویس مستقل اون رو مصرف می‌کنه. در این حالت اضافه شدن Consumer جدید نیازی به تغییر PaymentService نداره.
 
 **Follow-up** Event vs Command، Pub/Sub، Outbox، Idempotent Consumer و Saga.
 
@@ -827,9 +827,9 @@ class Checkout {
 
 ترتیب Middleware، Guard، Interceptor، Pipe و Filter چیست؟
 
-در HTTP Request Lifecycle نست، اول Middleware اجرا می‌شه، بعد Guardها تصمیم می‌گیرن Request اجازه ادامه داره یا نه. بعد بخش قبل از Handler در Interceptor اجرا می‌شه، Pipeها ورودی رو Transform و Validate می‌کنن و در نهایت متد Controller اجرا می‌شه. موقع برگشت Interceptorها به ترتیب معکوس اجرا می‌شن. Exception Filter فقط وقتی وارد عمل می‌شه که یک Exception مدیریت‌نشده بهش برسه.
+در HTTP Request Lifecycle نست، Middleware اول Request رو آماده می‌کنه، بعد Guard تصمیم می‌گیره درخواست اجازه ادامه داره یا نه. Interceptor بخش Before رو اجرا می‌کنه و Pipeها ورودی Handler رو Validate/Transform می‌کنن، بعد Controller و Use Case اجرا می‌شن. Guard و مسیر ورود Interceptor از Global به Controller و Route هست و مسیر برگشت Interceptor معکوس اجرا می‌شه. Exception Filter برای Exception مدیریت‌نشده وارد عمل می‌شه و اولویت Filter از Route به Controller و Global هست؛ یک Exception به همه Filterها به شکل زنجیره‌ای تحویل داده نمی‌شه. Interceptor می‌تونه با Cache Response حتی Handler رو اجرا نکنه.
 
-**Example** در ثبت سفارش Middleware یک Request ID می‌سازه، AuthGuard هویت رو چک می‌کنه، Interceptor زمان‌گیری رو شروع می‌کنه، ValidationPipe فیلدهای سفارش رو بررسی می‌کنه و بعد Controller متد CheckoutService رو صدا می‌زنه.
+**Example** در ثبت سفارش Middleware یک Request ID می‌سازه، AuthGuard هویت رو چک می‌کنه، Interceptor زمان‌گیری رو شروع می‌کنه، ValidationPipe فیلدهای سفارش رو بررسی می‌کنه و بعد Controller متد CheckoutService رو صدا می‌زنه. چون Guard قبل از Pipe هست، تصمیم امنیتی Guard رو بر مبنای DTOیی که هنوز Transform نشده قرار نمی‌دم.
 
 ```text
 Middleware → Guards → Interceptors (before) → Pipes → Handler
@@ -873,9 +873,21 @@ Scope تعیین می‌کنه Container یک Provider رو چند بار و ت�
 
 فرق useValue و useClass و useFactory و useExisting چیست؟
 
-Custom Provider مشخص می‌کنه یک Injection Token چطور Resolve بشه. با useValue یک Value یا Instance آماده می‌دم، useClass به Container می‌گه از کدوم کلاس Instance بسازه و useFactory اجازه می‌ده مقدار Provider رو با Config یا Dependencyهای دیگه تولید کنم. useExisting یک Alias برای همون Provider ثبت‌شده می‌سازه.
+Custom Provider مشخص می‌کنه یک Injection Token چطور Resolve بشه. useValue یک مقدار یا Instance آماده مثل Mock ارائه می‌ده، useClass برای انتخاب Implementation و ساخت Instance توسط Container هست. useFactory وقتی مناسب‌تره که ساخت Dependency به Config، Dependencyهای دیگه یا Initialize کردن SDK وابسته باشه؛ Factory می‌تونه async باشه و Nest قبل از Resolve مصرف‌کننده منتظر نتیجه اون می‌مونه. useExisting یک Alias برای Provider موجود می‌سازه و در Scope Singleton هر دو Token به همون Instance اشاره می‌کنن. Factory طبق Scope اجرا می‌شه و مسئول آماده‌سازی Dependency و Lifecycle اون هست.
 
 **Example** برای تست PaymentGateway از useValue با Mock استفاده می‌کنم، برای بانک واقعی useClass و برای ساخت Client از ConfigService متد useFactory رو می‌ذارم. دو Token که باید به همون Logger اشاره کنن با useExisting تعریف می‌شن.
+
+```ts
+const storageProvider = {
+  provide: STORAGE_CLIENT,
+  inject: [ConfigService],
+  useFactory: (config: ConfigService) => new StorageClient({
+    endpoint: config.getOrThrow<string>('STORAGE_ENDPOINT'),
+    timeoutMs: config.getOrThrow<number>('STORAGE_TIMEOUT_MS'),
+  }),
+};
+// Register provider and inject it with @Inject(STORAGE_CLIENT).
+```
 
 **Follow-up** Async Factory، آرایه inject، Symbol Token و فرق useExisting با ثبت دوباره useClass.
 
@@ -893,11 +905,15 @@ Custom Provider مشخص می‌کنه یک Injection Token چطور Resolve ب�
 
 ValidationPipe با DTO چه می‌کند؟
 
-ValidationPipe ورودی خام درخواست رو قبل از Handler بر اساس DTO و Validatorها بررسی می‌کنه. transform در صورت پیکربندی مناسب ورودی رو به Type یا Instance مورد انتظار تبدیل می‌کنه. whitelist فیلدهای خارج از قرارداد اعتبارسنجی‌شده رو حذف می‌کنه و forbidNonWhitelisted باعث می‌شه همون ورودی نامعتبر با خطا رد بشه.
+ValidationPipe ورودی خام رو قبل از Handler بر اساس DTO Class و Validation Decoratorها بررسی می‌کنه. whitelist:true فیلدهایی رو که Validation Decorator مجاز ندارن حذف می‌کنه؛ صرف تعریف Property در TypeScript کافی نیست و برای فیلد مجاز بدون Rule می‌تونم @Allow بذارم. forbidNonWhitelisted:true همراه whitelist به جای حذف، درخواست دارای فیلد غیرمجاز رو معمولاً با 400 رد می‌کنه. transform برای تبدیل ورودی به Instance DTO و Typeهای پشتیبانی‌شده کاربرد داره. برای ساختار Nested از @ValidateNested و @Type استفاده می‌کنم. این تنظیمات به جلوگیری از Mass Assignment کمک می‌کنن و Authorization روی Role و Tenant همچنان لازمه.
 
-**Example** در RegisterDto فقط email و password تعریف می‌کنم. اگر کاربر isAdmin=true هم بفرسته، نمی‌خوام این فیلد به Entity منتقل بشه. با whitelist و forbidNonWhitelisted و نگاشت صریح DTO این ورودی رد می‌شه.
+**Example** در CreateUserDto فقط email و name با Validator مجازن. اگر Client فیلد isAdmin=true رو بفرسته، با تنظیمات زیر درخواست 400 می‌گیره. Entity رو با DTO Mapping صریح می‌سازم و Role رو از Policy معتبر Server تعیین می‌کنم.
 
 ```ts
+class CreateUserDto {
+  @IsEmail() email!: string;
+  @IsString() name!: string;
+}
 app.useGlobalPipes(new ValidationPipe({
   transform: true, whitelist: true, forbidNonWhitelisted: true
 }))
@@ -1645,7 +1661,7 @@ Sentinel مسئول پیدا کردن primary سالم و هماهنگی failove
 
 SOLID را در یک مثال پرداخت توضیح دهید.
 
-SOLID پنج Design Principle برای کاهش Coupling و کنترل تغییرات نرم‌افزاره. Single Responsibility Principle یا SRP مسئولیت‌هایی با دلیل تغییر متفاوت رو جدا می‌کنه. Open/Closed Principle یا OCP امکان توسعه Behavior با Extension Point مناسب رو می‌ده. Liskov Substitution Principle یا LSP می‌گه Implementation باید قرارداد Base Type رو حفظ کنه. Interface Segregation Principle یا ISP، Interfaceها رو متناسب با نیاز Client کوچک می‌کنه. Dependency Inversion Principle یا DIP باعث می‌شه لایه‌های High-level و Low-level به Abstraction وابسته باشن.
+SOLID مجموعه پنج اصل طراحی نرم‌افزار است که هدف آن کاهش وابستگی بین اجزا و ساده‌تر کردن تغییرات آینده است. در یک سیستم پرداخت، SRP یعنی محاسبه مبلغ، پردازش پرداخت و ارسال رسید مسئولیت‌های جداگانه داشته باشند. OCP یعنی افزودن درگاه جدید با اضافه کردن پیاده‌سازی جدید ممکن باشد. LSP تضمین می‌کند همه درگاه‌ها قرارداد رفتاری مشترکی را رعایت کنند. ISP قابلیت‌هایی مانند پرداخت و بازپرداخت را در Interfaceهای متناسب با نیاز مصرف‌کننده قرار می‌دهد. DIP هم باعث می‌شود منطق پرداخت به Abstraction وابسته باشد و انتخاب درگاه واقعی خارج از Business Logic انجام شود. نتیجه این طراحی، امکان توسعه و تست مستقل هر بخش است.
 
 **Example** Checkout فقط به PaymentGateway وابسته‌ست. MellatGateway و SamanGateway از طریق DI قابل جایگزینی هستن، Refund یک Capability جداست و محاسبه مبلغ و ارسال رسید هرکدوم مسئولیت مستقل دارن.
 
@@ -1669,7 +1685,7 @@ class CheckoutService {
 
 فرق Strategy و Factory و Adapter چیست؟
 
-Strategy یک خانواده Behavior قابل تعویض تحت Contract مشترک تعریف می‌کنه. Factory تصمیم مربوط به ساخت یا انتخاب Implementation رو متمرکز می‌کنه. Adapter قرارداد موجود یک Component خارجی رو به Contract مورد انتظار سیستم تبدیل می‌کنه. می‌تونم هر سه رو کنار هم استفاده کنم، چون مسائل متفاوتی حل می‌کنن.
+Strategy برای تغییر الگوریتم یا رفتار یک عملیات طراحی شده است. Factory مسئول انتخاب و ساخت Object مناسب است و Adapter وظیفه تبدیل Interface ناسازگار به Interface موردنیاز سیستم را دارد. بنابراین Strategy مشخص می‌کند عملیات چگونه انجام شود، Factory مشخص می‌کند کدام پیاده‌سازی ساخته شود و Adapter ارتباط آن پیاده‌سازی را با یک سیستم یا کتابخانه خارجی ممکن می‌کند. این سه Pattern می‌توانند همزمان در یک سیستم استفاده شوند، چون هرکدام مسئله مستقلی را حل می‌کنند.
 
 **Example** ShippingFactory بر اساس نوع ارسال، StandardShipping یا ExpressShipping Strategy انتخاب می‌کنه. PostAdapter درخواست داخلی CalculateShipping رو به فرمت API شرکت پست تبدیل می‌کنه.
 
@@ -1679,7 +1695,7 @@ Strategy یک خانواده Behavior قابل تعویض تحت Contract مشت
 
 Decorator و Proxy و Facade چه فرقی دارند؟
 
-Decorator یک Component رو با همون Interface Wrap می‌کنه و رفتار اضافه می‌کنه. Proxy به‌عنوان نماینده دسترسی به Target رو مدیریت می‌کنه، مثلاً Lazy Load، Permission یا ارتباط Remote. Facade یک Interface ساده و سطح بالاتر روی Subsystem پیچیده ارائه می‌ده. Intent الگو در انتخابش مهمه.
+Decorator با قرار گرفتن دور یک Object، رفتار آن را گسترش می‌دهد و Interface اصلی را حفظ می‌کند. Proxy نیز نماینده Object اصلی است، اما هدف اصلی آن مدیریت نحوه دسترسی به Object است، مانند کنترل مجوز یا ایجاد آن در اولین استفاده. Facade یک Interface ساده‌تر و سطح بالاتر در اختیار مصرف‌کننده قرار می‌دهد تا برای انجام یک عملیات درگیر چندین Component داخلی نشود. از نظر ساختار، هر سه می‌توانند از Composition استفاده کنند. هدف و مسئولیتی که برای Wrapper تعریف شده است مشخص می‌کند کدام Pattern به کار رفته است.
 
 **Example** LoggingPaymentGateway زمان و نتیجه پرداخت رو ثبت می‌کنه، AuthorizationProxy اجازه Download رو بررسی می‌کنه و CheckoutFacade هماهنگی Order و Payment رو پشت یک API تجاری می‌ذاره.
 
@@ -1689,7 +1705,7 @@ Decorator یک Component رو با همون Interface Wrap می‌کنه و رف
 
 چگونه مرز ماژول را حفظ می‌کنید؟
 
-در Modular Architecture هر Module مالک داده و رفتار Domain خودش هست و بقیه Moduleها فقط از Public Contract اون استفاده می‌کنن. Boundary رو با imports/exports، Dependency Direction، Lint Rule و Architecture Test اجرا می‌کنم. دسترسی مستقیم به Repository داخلی Module دیگر، Coupling به Schema و دور زدن Invariant ایجاد می‌کنه.
+Module Boundary مشخص می‌کند کدام رفتار و داده تحت مالکیت یک Module است و کدام بخش از آن برای سایر Moduleها قابل استفاده است. اجزای داخلی Module باید بتوانند مستقل تغییر کنند و مصرف‌کنندگان بیرونی فقط از Public Interface آن استفاده کنند. در NestJS با imports و exports دسترسی Providerها را مشخص می‌کنیم، ولی برای حفظ کامل Boundary باید جهت Importها و دسترسی به Repositoryهای داخلی را هم کنترل کنیم. Lint Rule و Architecture Test می‌توانند این محدودیت‌ها را بررسی کنند. نتیجه این است که تغییر Schema یا Business Rule یک Module به سایر بخش‌های سیستم سرایت نمی‌کند.
 
 **Example** OrdersModule به جای UPDATE مستقیم جدول Inventory، از reserve(productId, quantity) روی Public API انبار استفاده می‌کنه. تغییر ساختار داخلی انبار نباید OrdersService رو مجبور به تغییر کنه.
 
@@ -1699,7 +1715,7 @@ Decorator یک Component رو با همون Interface Wrap می‌کنه و رف
 
 Observer با Pub/Sub چه تفاوتی دارد؟
 
-Observer رابطه Subject و Observerها رو تعریف می‌کنه؛ Subject تغییر رو به Listenerهای ثبت‌شده اطلاع می‌ده. Pub/Sub معمولاً Publisher رو از Subscriber با Topic یا Broker جدا می‌کنه. هر دو برای واکنش به Event مفیدن، ولی Delivery، Persistence و Error Handling به Implementation بستگی داره. Observer درون Process اغلب مستقیم و Synchronous اجرا می‌شه.
+Observer یک رابطه مستقیم بین Subject و Observerهای ثبت‌شده روی آن ایجاد می‌کند. زمانی که وضعیت Subject تغییر می‌کند، Observerها از طریق Callback یا Listener مطلع می‌شوند. در Pub/Sub، Publisher پیام را به یک Topic یا کانال منتشر می‌کند و Subscriberها از طریق واسطی مثل Broker پیام را دریافت می‌کنند. Publisher نیازی به شناخت گیرنده‌ها ندارد. تفاوت مهم، میزان Coupling و نحوه تحویل پیام است. Observer برای ارتباطات داخلی یک Process رایج است، در حالی که Pub/Sub می‌تواند ارتباط بین سرویس‌های مستقل را پوشش دهد. دوام پیام، ترتیب و Retry به امکانات پیاده‌سازی بستگی دارد.
 
 **Example** برای تغییر محلی Config از Observer/EventEmitter استفاده می‌کنم. برای ارسال Invoice بعد از OrderCreated بین سرویس‌ها از Broker، Outbox و Idempotent Consumer استفاده می‌کنم تا Crash باعث از دست رفتن Event نشه.
 
@@ -1709,9 +1725,9 @@ Observer رابطه Subject و Observerها رو تعریف می‌کنه؛ Subj
 
 آیا DI و DIP یک مفهوم هستند؟
 
-Dependency Injection و Dependency Inversion دو مفهوم متفاوتن. DI Mechanism تأمین Dependency از بیرون Class هست؛ DIP Design Principleیه که می‌گه Moduleهای High-level و Low-level به Abstraction وابسته باشن. ممکنه با DI همچنان یک Concrete Implementation رو Inject کنم و DIP رعایت نشده باشه.
+Dependency Injection یک Mechanism است که تعیین می‌کند Class چگونه Dependency موردنیاز خود را دریافت کند. با انتقال مسئولیت ساخت وابستگی به یک Container یا Component بیرونی، Class می‌تواند بدون ساختن Dependency از آن استفاده کند. Dependency Inversion یک Design Principle از SOLID است که تعیین می‌کند لایه‌های High-level و Low-level به چه چیزی وابسته باشند. ممکن است یک Class از طریق Constructor یک Concrete Implementation دریافت کند و DI داشته باشد، اما همچنان به همان کلاس مشخص وابسته باشد. برای رعایت DIP، هر دو سمت به Abstraction وابسته می‌شوند و DI پیاده‌سازی مناسب را در زمان اجرا به مصرف‌کننده تحویل می‌دهد.
 
-**Example** به‌جای constructor(private gateway: MellatGateway)، Checkout به PaymentGateway Interface و یک Injection Token وابسته می‌شه. در تست Mock و در Production Adapter واقعی ثبت می‌کنم.
+**Example** اگر Constructor به شکل `constructor(private gateway: MellatGateway)` باشه، NestJS می‌تونه همان کلاس رو تزریق کنه و DI رعایت شده. برای رعایت DIP، Type وابستگی رو PaymentGateway قرار می‌دم. چون Interface در Runtime جاوااسکریپت وجود نداره، یک Symbol به عنوان Injection Token تعریف می‌کنم و Container در Production سرویس بانک و در Test یک Mock رو با همون Token تحویل می‌ده. منطق CheckoutService ثابت می‌مونه و نیاز به نصب یا فراخوانی SDK بانک داخل Unit Test ندارم.
 
 ```ts
 interface PaymentGateway {
@@ -1726,13 +1742,13 @@ class CheckoutService {
 // providers: [{ provide: PAYMENT_GATEWAY, useClass: MellatGateway }]
 ```
 
-**Follow-up** IoC Container، Composition Root، token، Abstraction و Coupling.
+**Follow-up** DI یعنی نحوه تأمین Dependency، DIP یعنی جهت Dependency در طراحی. IoC Container، Injection Token، Composition Root، Mock و Coupling موضوع‌های تکمیلی مهمن.
 
 ### 1154. State machine — How do you model allowed transitions?
 
 چطور گذارهای مجاز State Machine را مدل کنیم؟
 
-State Machine وضعیت‌های مجاز و Transitionها رو صریح مدل می‌کنه. هر Transition می‌تونه Guard، Effect و Error Contract داشته باشه. Invariant تجاری باید در Domain و Persistence به صورت سازگار حفظ بشه.
+State Machine مدلی است که وضعیت‌های معتبر یک Object و مسیرهای مجاز تغییر بین آن‌ها را مشخص می‌کند. هر Transition از یک State مشخص و یک Action شروع می‌شود و باید شرایط لازم را بررسی کند تا به State بعدی برسد. اگر عملیات در وضعیت فعلی مجاز نباشد، سیستم خطای قابل پیش‌بینی برمی‌گرداند. علاوه بر مدل داخل حافظه، تغییر State و Side Effectهای وابسته باید در برابر درخواست‌های همزمان و Failure نیز سازگار باقی بمانند.
 
 **Example** Order pending می‌تونه paid یا cancelled بشه. Order paid فقط با refund workflow به refunded می‌ره. مستقیم تغییر status از cancelled به paid رو رد می‌کنم.
 
@@ -1747,7 +1763,7 @@ WHERE id=$1 AND status='pending' RETURNING id;
 
 Factory Method چطور نوع شیء ساخته‌شده را تغییر می‌دهد؟
 
-Factory Method یک Extension Point برای ساخت Object تعریف می‌کنه که Subclass یا Implementation می‌تونه نوع Product رو تغییر بده؛ منطق استفاده از Product در سطح Base باقی می‌مونه. در TypeScript می‌تونم این Variation رو با Factory Function یا Composition ساده‌تر پیاده‌سازی کنم.
+Factory Method یک Method ایجاد محصول در یک Creator تعریف می‌کند و اجازه می‌دهد سازنده‌های مختلف نوع محصول واقعی را تغییر دهند. منطق اصلی Creator می‌تواند محصول را از طریق Interface مشترک استفاده کند و جزئیات ساخت آن به Factory Method واگذار شود. در پیاده‌سازی کلاسیک این تغییر با Override در Subclass انجام می‌شود. وقتی Variation محدود به نحوه ساخت Object است، یک Factory Function تزریقی نیز می‌تواند در TypeScript همان هدف طراحی را به شکل Composition دنبال کند.
 
 **Example** ExportJobBase فرآیند Export رو اجرا می‌کنه و createWriter در CsvExportJob و JsonExportJob Writer متفاوت می‌سازه.
 
@@ -1770,7 +1786,7 @@ class CsvExportJob extends ExportJob {
 
 Unit of Work چیست؟
 
-Unit of Work مجموعه تغییرات چند Entity/Repository رو در یک مرز کاری هماهنگ می‌کنه و امکان Commit یا Rollback واحد می‌ده. ORMها ممکنه Mechanismهای متفاوتی داشته باشن؛ برای TypeORM با Transactional EntityManager همه Repositoryها باید Context مشترک استفاده کنن.
+Unit of Work الگویی برای هماهنگی مجموعه تغییراتی است که باید در یک واحد کاری ثبت شوند. این الگو مشخص می‌کند تغییرات مربوط به یک Use Case چگونه جمع‌آوری یا به یک Context مشترک متصل شوند و در نهایت همه با هم Commit یا در صورت Failure Rollback شوند. در ORMها نحوه پیاده‌سازی متفاوت است. در TypeORM وقتی چند Repository در یک Transaction کار می‌کنند، باید Transactional EntityManager یکسان را استفاده کنند. این مرز مانع ثبت بخشی از یک عملیات چندمرحله‌ای می‌شود.
 
 **Example** در Checkout رزرو Inventory، ثبت Order و Outbox داخل یک DataSource.transaction انجام می‌شه. اگر یکی شکست خورد همه تغییرات DB Rollback می‌شن.
 
@@ -1792,7 +1808,7 @@ await dataSource.transaction(async manager => {
 
 Singleton در یک Process چه تضمینی می‌دهد؟
 
-Singleton در Node.js معمولاً یک Instance در Scope Container یا Module/Process تعریف‌شده داره. این تضمین به Process، Worker Thread یا Pod دیگر تعمیم پیدا نمی‌کنه و ثبت جدا در Container هم Instance جدا می‌سازه.
+Singleton تضمین می‌کند در محدوده مشخصی از برنامه فقط یک Instance از Object مربوطه ساخته یا استفاده شود. در Node.js این محدوده معمولاً یک Process، Module Cache یا DI Container مشخص است. Worker Thread، Process و Pod دیگر محیط اجرایی مستقلی دارند و Singleton آن‌ها می‌تواند Instance جداگانه‌ای باشد. بنابراین باید محدوده Singleton را مشخص کنیم و برای هماهنگی بین Replicaها از یک سازوکار مشترک بیرون از حافظه Process استفاده کنیم.
 
 **Example** ApiConfigService یک Singleton در Nest Context هست، اما سه Pod سه Instance مستقل دارن. برای Job یکتا به Coordination مشترک نیاز داریم.
 
@@ -1804,9 +1820,9 @@ Singleton در Node.js معمولاً یک Instance در Scope Container یا Mo
 
 وقتی API نود کند می‌شود از کجا شروع می‌کنید؟
 
-اول Baseline می‌گیرم و p95/p99، Throughput، Error Rate، CPU، RSS/heapUsed و Event Loop Delay رو به تفکیک Endpoint و Pod بررسی می‌کنم. بعد Distributed Trace کمک می‌کنه Latency به Queue Wait، Database، Network یا CPU تفکیک بشه. CPU Profile برای محاسبه سنگین و Heap Snapshot برای Retention مفیدن. تغییر رو بر اساس Bottleneck انجام می‌دم و با همان Workload و Error Budget دوباره اندازه می‌گیرم.
+اول مشخص می‌کنم کندی محدود به یک Endpoint، یک Pod یا کل سیستم هست و از چه زمانی شروع شده. p95/p99، Throughput و Error Rate رو کنار CPU، RSS، Heap، Event Loop Delay و وضعیت Connection Pool بررسی می‌کنم. با Distributed Trace زمان Request رو به Queue Wait، Database، Network و پردازش داخل Node تقسیم می‌کنم. اگر CPU یا Event Loop مسئله باشه CPU Profile می‌گیرم و اگر حافظه در حال رشده Heap Snapshot و مسیر Retention رو بررسی می‌کنم. بعد روی Bottleneck واقعی تغییر می‌دم و قبل و بعدش رو با Workload یکسان می‌سنجم.
 
-**Example** اگر API پرداخت ۹۰۰ms طول می‌کشه ولی Query واقعی ۳۰ms و Pool Wait حدود ۷۰۰ms هست، اول Transaction طولانی و Connection Saturation رو اصلاح می‌کنم. اضافه کردن Index به Query سریع مشکل اصلی رو حل نمی‌کنه.
+**Example** فرض کن p99 ثبت سفارش از ۲۰۰ms به ۹۰۰ms رسیده. Trace نشون می‌ده Query فقط ۳۰ms طول می‌کشه ولی درخواست ۷۰۰ms منتظر Connection هست. Transactionهای طولانی و Pool Saturation رو اصلاح و تعداد Connectionهای هر Pod رو با ظرفیت DB هماهنگ می‌کنم. اگر کمبود ظرفیت تأیید شد، Scale Out رو بر اساس بار واقعی انتخاب می‌کنم.
 
 **Follow-up** Profiling، APM، Event Loop Utilization، p99، Connection Pooling و Load Testing.
 
@@ -1814,9 +1830,9 @@ Singleton در Node.js معمولاً یک Instance در Scope Container یا Mo
 
 فرق Worker Threads و Cluster و libuv چیست؟
 
-Worker Threads برای اجرای JavaScript موازی در Threadهای جدا داخل یک Process هستن و هر Worker محیط V8/Event Loop خودش رو داره. Cluster چند Process مستقل Node.js با حافظه جدا ایجاد می‌کنه که می‌تونن روی Port مشترک ترافیک بگیرن. libuv Thread Pool برای بعضی APIهای داخلی مثل File System، Crypto و DNS lookup استفاده می‌شه. Network I/O معمولاً با Kernel مدیریت می‌شه.
+در Node.js کد JavaScript هر Event Loop روی Thread خودش اجرا می‌شه. libuv کارهای I/O غیرمسدودکننده شبکه رو با سیستم عامل مدیریت می‌کنه و برای بعضی عملیات مثل FS، Crypto و dns.lookup یک Thread Pool داره. Worker Threads برای اجرای JavaScript CPU-bound در Thread جدا و داخل همون Process کاربرد دارن و هر Worker V8 Isolate خودش رو داره. Cluster چند Process مستقل با حافظه و Event Loop مستقل ایجاد می‌کنه که می‌تونن ترافیک HTTP رو بین خودشون تقسیم کنن. در Kubernetes معمولاً چند Pod با Process مستقل هم این نقش Scale Out رو انجام می‌دن.
 
-**Example** برای محاسبه CPU-bound گزارش، Worker Pool محدود می‌ذارم. برای افزایش ظرفیت HTTP چند Pod/Process می‌ذارم و تعداد کل Connectionهای DB رو متناسب تنظیم می‌کنم. I/O معمولی نیازی به Worker اضافی نداره.
+**Example** برای گزارش‌گیری CPU-bound از Worker Pool محدود استفاده می‌کنم، اما برای سرویس HTTP پرترافیک چند Pod قرار می‌دم و Pool دیتابیس رو با تعداد Replicaها تنظیم می‌کنم. برای Query یا HTTP معمولی معمولاً Worker Thread اضافه لازم نیست.
 
 **Follow-up** Worker Threads، Cluster، UV_THREADPOOL_SIZE، SharedArrayBuffer، IPC و Horizontal Scaling.
 
@@ -1824,9 +1840,9 @@ Worker Threads برای اجرای JavaScript موازی در Threadهای جد�
 
 چطور فایل چند گیگابایتی را با حافظهٔ محدود انتقال دهیم؟
 
-Stream داده رو مرحله‌ای منتقل می‌کنه تا مجبور نباشم کل فایل رو در RAM نگه دارم. Backpressure سرعت Producer رو با توان Consumer هماهنگ می‌کنه. با pipeline جریان Error، پایان و Destroy منابع بهتر مدیریت می‌شه. highWaterMark یک Threshold برای Buffering هست و Memory Limit قطعی کل Pipeline نیست. Disconnect و Cancellation رو هم پوشش می‌دم.
+وقتی فایل حجیم رو کامل در Buffer بخونم، حافظه هر Request متناسب با اندازه فایل رشد می‌کنه. Stream اجازه می‌ده داده رو در قطعه‌های کوچک دریافت و به مقصد ارسال کنم. Backpressure سرعت خواندن منبع رو با توان Writable هماهنگ می‌کنه تا صف داخلی نامحدود نشه. pipeline هم Error، پایان و Cleanup Streamها رو مدیریت می‌کنه. highWaterMark آستانه Buffering هست و برای سقف واقعی حافظه باید تعداد Streamهای همزمان و بافرهای همه مراحل رو در نظر بگیرم.
 
-**Example** در API دانلود گزارش ۳GB از createReadStream و pipeline به HTTP Response استفاده می‌کنم. اگر Client کندتر بخونه، Bufferها به شکل کنترل‌شده رفتار می‌کنن و خواندن سریع‌تر از ظرفیت مصرف متوقف/کند می‌شه.
+**Example** در API دانلود سند چند گیگابایتی از createReadStream و pipeline به HTTP Response استفاده می‌کنم. اگر Client کند باشه سرعت دریافت داده از Disk متناسب کم می‌شه و ۳GB وارد RAM Process نمی‌شه. برای قطع اتصال Client و خطای Stream هم Cleanup انجام می‌شه.
 
 ```js
 const {pipeline}=require('node:stream/promises')
@@ -1842,9 +1858,9 @@ async function download(path,res){
 
 چرا async کردن تابع سنگین مشکل را حل نمی‌کند؟
 
-async/await اجرای ادامه Function رو برای Promise Suspend می‌کنه، ولی کد Synchronous داخل Function هنوز روی همون Thread اجرا می‌شه. اگر JSON.parse بزرگ، Loop سنگین یا Sync I/O داشته باشم، Event Loop نمی‌تونه سایر Callbackها رو اجرا کنه. برای کار CPU-bound از Worker Pool یا تقسیم حساب‌شده به Chunk استفاده می‌کنم.
+async/await باعث می‌شه Function بتونه هنگام انتظار برای Promise اجرای خودش رو موقتاً متوقف کنه و Thread آزاد بشه. اما کد Synchronous قبل و بعد از await روی همان Event Loop اجرا می‌شه. مثالش JSON.parse یا Loop سنگین داخل یک async Function هست که سایر Requestها رو تا پایان محاسبه معطل می‌کنه. برای CPU-bound سنگین Worker Thread یا Job مستقل در نظر می‌گیرم و برای محاسبه قابل تقسیم از Chunkهای محدود و Yield واقعی به Event Loop استفاده می‌کنم.
 
-**Example** یک Endpoint با JSON بزرگ حتی اگر async باشه p99 بقیه درخواست‌ها رو بالا می‌بره. ابتدا محدودیت اندازه و Profile می‌گیرم و بعد Parsing جریانی یا Worker رو انتخاب می‌کنم.
+**Example** اگر یک Endpoint فایل JSON ۱۰۰MB رو parse کنه، async بودن Handler کمکی به آزاد شدن Thread هنگام parse نمی‌کنه. حجم ورودی رو محدود می‌کنم و Parse مرحله‌ای یا Worker متناسب با Workload ارزیابی می‌کنم.
 
 **Follow-up** Call Stack، Microtask starvation، CPU-bound vs I/O-bound، Event Loop Delay.
 
@@ -1852,7 +1868,7 @@ async/await اجرای ادامه Function رو برای Promise Suspend می‌
 
 p99 و throughput و میانگین چه تفاوتی دارند؟
 
-Latency زمان تکمیل یک Request هست و Throughput تعداد عملیات تکمیل‌شده در واحد زمان. Average به Outlier حساسه و توزیع را کامل نشون نمی‌ده. p99 مقداریه که تقریباً ۹۹ درصد نمونه‌ها کمتر یا مساوی اونن. Threshold باید بر اساس SLO و Endpoint مشخص بشه و Error Rate هم کنار Latency گزارش بشه.
+Latency زمان تکمیل هر Request هست، Throughput تعداد Requestهای پردازش‌شده در واحد زمانه و Percentile مثل p99 رفتار کندترین بخش کاربران رو قابل مشاهده می‌کنه. p99 برابر مقداریه که حدود ۹۹ درصد نمونه‌ها حداکثر در اون زمان تکمیل شدن. Average ممکنه تعداد کمی Timeout یا Request خیلی کند رو پنهان کنه. در بررسی Performance معمولاً p50 و p95/p99 رو کنار Throughput و Error Rate می‌ذارم تا سرعت به قیمت افزایش خطا ارزیابی نشه.
 
 **Example** در ۱۰۰هزار درخواست با p99=800ms تقریباً هزار مورد در Tail کند قرار دارن. اگر Throughput زیاد شده ولی p99 و Timeout بدتر شدن، ظرفیت واقعی مورد قبول SLO افزایش پیدا نکرده.
 
@@ -1862,7 +1878,7 @@ Latency زمان تکمیل یک Request هست و Throughput تعداد عمل�
 
 Event Loop Delay چیست؟
 
-Event Loop Delay نشان می‌ده Callback زمان‌بندی‌شده چقدر دیرتر از فرصت مورد انتظار اجرا می‌شه. افزایشش می‌تونه از CPU-bound Callback، GC Pause، Blocking I/O یا Scheduler Pressure باشه. با monitorEventLoopDelay می‌تونم Distribution Lag رو اندازه بگیرم و با CPU و Trace تفسیر کنم.
+Event Loop Delay یا Lag نشون می‌ده Event Loop چقدر دیر می‌تونه کار زمان‌بندی‌شده رو اجرا کنه. اگر یک Callback طولانی، GC Pause یا عملیات Sync داشته باشم، Timerها و I/O Callbackهای منتظر دیرتر اجرا می‌شن. در Node با monitorEventLoopDelay توزیع Delay رو ثبت می‌کنم و p95/p99 اون رو کنار CPU، ELU و Latency API بررسی می‌کنم. Delay بالا نشونه وجود فشار یا Blocking هست و برای پیدا کردن Function مشکل‌دار ممکنه به CPU Profile نیاز داشته باشم.
 
 **Example** اگر p99 Event Loop Delay همزمان با p99 API بالا بره و CPU Profile یک JSON.parse سنگین نشون بده، Parsing یا اندازه ورودی رو کنترل می‌کنم.
 
@@ -1872,7 +1888,7 @@ Event Loop Delay نشان می‌ده Callback زمان‌بندی‌شده چق
 
 کدام عملیات معمولاً از Thread Pool مربوط به libuv استفاده می‌کنند؟
 
-libuv Thread Pool برای عملیات خاصی از Node مانند بسیاری از Async File System APIها، dns.lookup و برخی Crypto/Zlib APIها استفاده می‌شه. همه I/Oها از Pool نمی‌رن؛ Network Socket معمولاً توسط Kernel و Event Loop مدیریت می‌شه. Pool مشترک بین کارهای مرتبط ظرفیت محدودی داره.
+libuv Thread Pool در Node.js برای عملیات مشخصی مثل بخش زیادی از APIهای Async فایل، بعضی Cryptoها مثل pbkdf2 و scrypt، zlib و dns.lookup به کار می‌ره. Network Socket معمولاً از I/O غیرمسدودکننده سیستم عامل استفاده می‌کنه و برای هر Connection یک Worker نیاز نداره. این Pool در Process مشترکه و اندازه پیش‌فرض معمولاً چهار Thread هست. وقتی چند API سنگین همزمان ازش استفاده کنن باید Concurrency رو کنترل کنم.
 
 **Example** اگر همزمان هزار pbkdf2 async انجام بدم، fs.readFile هم ممکنه به خاطر Queue Pool دیر شروع بشه.
 
@@ -1882,7 +1898,7 @@ libuv Thread Pool برای عملیات خاصی از Node مانند بسیار
 
 تفاوت RSS و heapUsed چیست؟
 
-heapUsed حافظه Objectهای JS در Heap و heapTotal ظرفیت فعلی V8 Heap رو نشان می‌ده. RSS کل صفحات حافظه Resident Process شامل Heap، Stack، Native Allocation و Code هست. external و arrayBuffers برای Buffer/Native data هم مهمن. افزایش RSS همیشه Leak در JS Heap نیست.
+heapUsed مقدار حافظه مصرفی Objectهای JavaScript داخل V8 Heap رو نشون می‌ده، heapTotal اندازه Heap تخصیص‌یافته و RSS کل حافظه Resident Process شامل Heap، Native Memory، Code و Stack رو شامل می‌شه. external و arrayBuffers هم برای بررسی Buffer و حافظه بیرون از Heap مهمن. اگر RSS رشد می‌کنه ولی heapUsed ثابت مونده، علاوه بر JS Objectها سراغ Buffer، Native Addon و Memory Allocator می‌رم.
 
 **Example** در Upload بزرگ heapUsed ثابت ولی external و RSS بالا می‌رن. Stream Buffering و Retention Native Bufferها رو بررسی می‌کنم.
 
@@ -1897,7 +1913,7 @@ console.log({ rss, heapUsed, external, arrayBuffers })
 
 در Connection Pool ابتدا کدام Metric را بررسی کنیم؟
 
-برای Bottleneck دیتابیس اول Acquisition Wait و تعداد Connection Active/Idle/Pending رو کنار زمان واقعی Query و Transaction بررسی می‌کنم. Pool Wait زیاد می‌تونه نشانه Connection Leak، Query کند، Transaction طولانی یا Pool/DB محدود باشه.
+وقتی API کند شده و Trace زمان DB بالایی نشون می‌ده، قبل از تغییر Query زمان انتظار دریافت Connection از Pool رو از Query Execution Time جدا می‌کنم. Pool Wait، Active/Idle Connection و طول Transactionها می‌گن آیا ظرفیت Connection در اشغاله یا SQL واقعاً کند اجرا می‌شه. افزایش Pool بدون بررسی ظرفیت Database می‌تونه تعداد Queryهای رقابتی و Lock Wait رو بیشتر کنه.
 
 **Example** در PostgreSQL Query p95=20ms ولی انتظار Pool=600ms هست. Long Transactionها و Client release رو بررسی می‌کنم قبل از افزایش max pool.
 
@@ -1907,7 +1923,7 @@ console.log({ rss, heapUsed, external, arrayBuffers })
 
 Open Workload Model در تست بار چیست؟
 
-در Open Workload Model ورود Requestها با نرخ زمانی مستقل از زمان پاسخ سیستم تعریف می‌شه. در Closed Workload تعداد کاربر ثابت معمولاً بعد از پایان Request بعدی رو شروع می‌کنن. برای مدل کردن RPS واقعی زیر Overload، Open Model اغلب مفیده.
+در Open Workload Model نرخ شروع درخواست‌ها مستقل از سرعت پاسخ سرور تعیین می‌شه. اگر سرویس کند بشه، بار ورودی همچنان سعی می‌کنه با نرخ هدف وارد بشه و Queue و Overload دیده می‌شن. در Closed Model تعداد Userهای فعال مشخصه و هر User معمولاً بعد از پایان درخواست قبلی دوباره درخواست می‌ده. برای سرویس با RPS ورودی ثابت، Open Model نماینده بهتریه و Dropped Iteration رو هم گزارش می‌کنم.
 
 **Example** در k6 از constant-arrival-rate برای ۱۰۰۰ RPS استفاده می‌کنم تا اگر API کند شد نرخ ورودی به شکل مصنوعی کم نشه؛ Dropped Iteration را هم بررسی می‌کنم.
 
@@ -2045,9 +2061,9 @@ Writable Property Allowlist برای جلوگیری از Mass Assignment لاز�
 
 Unit و Integration و E2E چه تفاوتی دارند؟
 
-Unit Test یک واحد منطق رو با Dependencyهای کنترل‌شده بررسی می‌کنه. Integration Test همکاری Componentها یا Infrastructure واقعی مثل DB و Broker رو می‌سنجه. E2E از Entry Point واقعی تا نتیجه قابل مشاهده پیش می‌ره. ترکیبشون بر اساس Risk و هزینه اجرای Test انتخاب می‌شه.
+وقتی Test Strategy طراحی می‌کنم، اول مشخص می‌کنم هر نوع Test چه ریسکی رو باید پوشش بده. Unit Test روی یک Function یا Service و Business Rule اون با Dependencyهای کنترل‌شده تمرکز داره. Integration Test تعامل واقعی اجزا مثل DataSource، Transaction یا Message Broker رو بررسی می‌کنه. E2E Test از ورودی واقعی سیستم مثل HTTP Request تا نتیجه‌ای که Client می‌بینه ادامه پیدا می‌کنه. ترکیب این سه به من Feedback سریع برای تغییرات کوچک و اطمینان از رفتار واقعی سیستم می‌ده.
 
-**Example** در Checkout، محاسبه Discount رو Unit، Rollback و Lock روی PostgreSQL رو Integration و ثبت سفارش از HTTP تا وضعیت نهایی رو E2E می‌زنم.
+**Example** در Checkout ده‌ها حالت تخفیف رو Unit تست می‌کنم، رزرو موجودی همزمان و Rollback رو با PostgreSQL واقعی Integration می‌زنم و چند سناریوی اصلی مثل ثبت و پرداخت سفارش رو از HTTP تا وضعیت نهایی سفارش E2E بررسی می‌کنم.
 
 **Follow-up** Test Pyramid، Testcontainers، Supertest، Mocking.
 
@@ -2055,9 +2071,9 @@ Unit Test یک واحد منطق رو با Dependencyهای کنترل‌شده 
 
 برای مصرف‌کنندهٔ پیام چه تستی می‌نویسید؟
 
-Consumer رو در حالت عادی، Duplicate Delivery، خرابی قبل/بعد Commit، Retry و Poison Message تست می‌کنم. مهم‌ترین Invariant اینه که هر Event منطقی فقط یک اثر تجاری ایجاد کنه، حتی اگر ACK از دست بره.
+در Message Consumer مهم‌ترین مسئله اینه که Redelivery یا Crash باعث دوباره انجام شدن Business Operation نشه. برای حالت عادی قرارداد پیام و نتیجه Transaction رو بررسی می‌کنم. بعد پیام تکراری، Failure قبل از Commit، Failure بعد از Commit و قبل از ACK، Timeout و Poison Message رو با Broker واقعی شبیه‌سازی می‌کنم. در تست Idempotency صرفاً تعداد ACKها رو نمی‌شمرم؛ State نهایی دیتابیس و Side Effectهای واقعی باید درست باشن.
 
-**Example** بعد از ثبت Invoice و قبل ACK، Worker رو در محیط تست Stop می‌کنم. با Redelivery باید فقط یک Invoice در DB وجود داشته باشه.
+**Example** برای Invoice Consumer یک eventId مشخص Publish می‌کنم. بعد از Commit و قبل از ACK، اتصال Worker رو قطع می‌کنم. پیام بعد از اتصال دوباره تحویل داده می‌شه ولی Unique Constraint یا Inbox اجازه نمی‌ده Invoice دوم ساخته بشه. پیام خراب هم طبق Retry Policy به DLQ می‌ره.
 
 **Follow-up** At-least-once، Idempotency، DLQ، real broker.
 
@@ -2065,9 +2081,9 @@ Consumer رو در حالت عادی، Duplicate Delivery، خرابی قبل/ب
 
 Mock و Stub و Fake چه فرقی دارند؟
 
-Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بررسی Interaction/Expectation استفاده می‌شه و Fake یک Implementation ساده دارای رفتار واقعی محدوده. برای تست منطق Domain Test Double مناسب انتخاب می‌کنم و رفتار DB را با Fake استنتاج نمی‌کنم.
+Mock، Stub و Fake همه نوعی Test Double هستن و کاربردهای متفاوتی دارن. Stub پاسخ قابل پیش‌بینی تولید می‌کنه تا مسیر خاصی رو تست کنم. Mock اجازه می‌ده تعامل و انتظارم از Callها رو بررسی کنم. Fake یک Implementation ساده ولی دارای رفتار واقعی محدوده. در Jest یک jest.fn می‌تونه هم Stub باشه هم Mock، بسته به اینکه فقط پاسخ می‌ده یا روی فراخوانی‌هاش Assertion می‌ذارم.
 
-**Example** بانک Stub خطای رد پرداخت می‌ده و Mock بررسی می‌کنه Shipment فراخوانی نشده. Fake Repository حافظه برای Domain مناسب ولی تست Lock نیاز به DB واقعی داره.
+**Example** برای Checkout، بانک Stub خطای InsufficientBalance می‌ده، Mock بررسی می‌کنه ShipmentGateway صدا زده نشده و Fake Repository سفارش‌ها رو در حافظه نگه می‌داره. رفتار Lock و Unique Constraint رو جدا با دیتابیس واقعی تست می‌کنم.
 
 **Follow-up** Spy، Test Double، jest.fn، Integration Test.
 
@@ -2075,9 +2091,9 @@ Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بر
 
 تست ناپایدار را چگونه درست می‌کنید؟
 
-برای Flaky Test اول الگوی Fail، Seed، زمان‌بندی، محیط و Shared State رو ثبت می‌کنم و تست رو تنها و همراه Suite و ترتیب متفاوت اجرا می‌کنم. Sleep ثابت رو با انتظار شرط واقعی و Deadline جایگزین، Clock و Fixture رو مستقل می‌کنم.
+Flaky Test یعنی بدون تغییر منطقی در کد، یک بار Pass و یک بار Fail بشه. اول Failureهای CI، Seed، زمان اجرا و ترتیب تست‌ها رو نگه می‌دارم و تست رو هم مستقل و هم در Suite تکرار می‌کنم. معمولاً علت Race Condition، زمان واقعی، Shared State یا Dependency غیرقابل پیش‌بینیه. به جای زیاد کردن Sleep، منتظر شرط واقعی با Timeout مشخص می‌مونم و Fixture، Clock و منابع هر Test رو مستقل می‌کنم.
 
-**Example** در Message Consumer به‌جای sleep(1000)، تا مدت محدود منتظر وجود سطر Invoice می‌مونم و برای هر Test eventId یکتا می‌سازم.
+**Example** در تست Message Consumer به جای sleep ثابت یک ثانیه، تا Deadline مشخص بررسی می‌کنم Invoice با eventId همان تست ایجاد شده باشه. برای جلوگیری از تداخل Workerهای موازی، ID یکتا و منابع مجزا تعریف می‌کنم.
 
 **Follow-up** Test isolation، fake timers، race condition، quarantine.
 
@@ -2085,7 +2101,7 @@ Stub خروجی از پیش تعیین‌شده می‌ده، Mock برای بر
 
 Boundary Value Analysis در تست چیست؟
 
-Boundary Value Analysis ورودی نزدیک مرزهای معتبر و نامعتبر رو تست می‌کنه، چون Off-by-one و اشتباه مقایسه معمولاً اونجا رخ می‌دن.
+Boundary Value Analysis رو برای ورودی‌هایی به کار می‌برم که محدوده معتبر مشخص دارن. احتمال اشتباه‌های Off-by-one، شرط < و <= یا خطای Rounding در دو طرف مرز زیاده. مقدار دقیق مرز، یک واحد قبل و یک واحد بعد رو بر اساس نوع داده بررسی می‌کنم. علاوه بر خروجی معتبر، خطای کنترل‌شده و نداشتن Side Effect برای ورودی نامعتبر رو هم Assert می‌کنم.
 
 **Example** برای محدودیت quantity بین ۱ و ۱۰۰، مقدارهای ۰،۱،۲،۹۹،۱۰۰ و ۱۰۱ رو تست می‌کنم.
 
@@ -2095,7 +2111,7 @@ Boundary Value Analysis ورودی نزدیک مرزهای معتبر و نام�
 
 چطور Payment Provider را در تست Nest جایگزین کنیم؟
 
-با overrideProvider(Token).useValue(mock) قبل از compile می‌تونم Provider واقعی رو با Test Double جایگزین کنم. Token باید همون Token واقعی DI باشه.
+برای تست Checkout لازم نیست به بانک واقعی وصل بشم. با Test.createTestingModule ماژول سرویس رو می‌سازم و Injection Token درگاه پرداخت رو با overrideProvider و useValue به Test Double وصل می‌کنم. Override باید قبل از compile انجام بشه تا Container همون Instance آزمایشی رو تزریق کنه. بعد خروجی Checkout و تعامل مهم با Gateway رو Assert می‌کنم.
 
 **Example** PAYMENT_GATEWAY را با jest.fn charge که Success/Failure کنترل‌شده می‌ده Override می‌کنم.
 
@@ -2111,7 +2127,7 @@ const mod = await Test.createTestingModule({ imports: [CheckoutModule] })
 
 چطور Nest Application را برای تست راه‌اندازی کنیم؟
 
-TestingModule رو Compile و createNestApplication می‌کنم، تنظیمات مشترک واقعی مثل Pipeها رو اعمال و app.init رو await می‌کنم. بعد از Test app.close انجام می‌دم.
+برای HTTP Test در NestJS ابتدا TestingModule رو Compile می‌کنم، بعد createNestApplication و app.init رو اجرا می‌کنم. تنظیمات مهم Production مثل ValidationPipe و Global Filter باید در تست هم برقرار باشن. Supertest روی HTTP Server برنامه Request می‌زنه و Status، Header و Body رو بررسی می‌کنه. پس از Suite هم app.close رو await می‌کنم تا منابع آزاد بشن.
 
 **Example** با Supertest از app.getHttpServer برای درخواست POST /orders استفاده می‌کنم.
 
@@ -2130,7 +2146,7 @@ await app.close()
 
 تست رقابت بر سر آخرین موجودی چه چیزهایی را بررسی کند؟
 
-تست فروش موجودی باید تعداد موفق‌ها، تعداد شکست کنترل‌شده و State نهایی رو بررسی کنه. موجودی نباید منفی و تعداد سفارش موفق نباید بیشتر از ظرفیت بشه.
+در تست فروش آخرین موجودی، باید Invariant دیتابیس رو ثابت کنم. دو Request همزمان برای یک کالای با stock=1 ارسال می‌کنم و مطابق قرارداد انتظار دارم یکی موفق و دیگری با Conflict یا خطای موجودی رد بشه. علاوه بر Response، از DB می‌خونم که stock صفر، تعداد رزرو معتبر یک و هیچ موجودی منفی وجود نداشته باشه. برای پوشش Race واقعی از Database Engine و Connectionهای مستقل استفاده می‌کنم.
 
 **Example** با موجودی ۱ و ۱۰ Request concurrent فقط یک Reserve موفق، موجودی صفر و یک Order معتبر باید داشته باشیم.
 
@@ -2149,7 +2165,7 @@ expect(await reservations.countBy({ productId })).toBe(1);
 
 Consumer-Driven Contract Test چیست؟
 
-Consumer-driven Contract انتظار واقعی Consumer از API/Event رو به صورت تست ذخیره می‌کنه. Provider این Contractها رو Verify می‌کنه تا تغییر ناسازگار قبل Release مشخص بشه.
+Consumer-driven Contract Testing یعنی تیم Consumer انتظار واقعی خودش از API یا Event Provider رو به شکل یک Contract قابل اجرا ثبت کنه. Provider در CI بررسی می‌کنه Implementation جدید هنوز اون انتظار رو برآورده می‌کنه. این روش برای تیم‌هایی که مستقل Deploy می‌کنن مفیده چون Breaking Change قبل از Release پیدا می‌شه. Health کل سیستم و رفتار واقعی Dependencyها همچنان با Integration و E2E سنجیده می‌شه.
 
 **Example** Checkout انتظار transactionId و status از Payment API داره و Provider در CI Pact مربوطه رو اجرا می‌کنه.
 
@@ -2159,7 +2175,7 @@ Consumer-driven Contract انتظار واقعی Consumer از API/Event رو ب
 
 چرا Coverage بالا ممکن است گمراه‌کننده باشد؟
 
-Coverage بالا فقط اجرای کد رو نشان می‌ده. اگر Assertion ضعیف باشه یا ورودی‌ها مرزهای مهم رو پوشش ندن تست همچنان می‌تونه باگ رو از دست بده.
+Coverage درصد اجرای کده، نه درصد درست بودن رفتار. ممکنه Test تمام خط‌های یک Function رو اجرا کنه ولی حتی یک Assertion معنادار روی نتیجه نداشته باشه. برای Business Rule مهم، Boundary، خطا و اثر جانبی رو بررسی می‌کنم و کنار Coverage از Mutation Testing برای سنجش قدرت Assertion کمک می‌گیرم. افزایش عدد Coverage به تنهایی دلیل کافی برای Merge نیست.
 
 **Example** تست Checkout تمام خط‌ها رو اجرا می‌کنه ولی مبلغ واقعی رو Assert نکرده. Mutation Testing این شکاف رو آشکار می‌کنه.
 
