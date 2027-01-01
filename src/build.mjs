@@ -39,7 +39,8 @@ for(const file of readdirSync('topics').filter(f=>f.endsWith('.md')).sort()){
     const id=Number(num), starred=name.endsWith(' ★')
     const q=name.replace(/ ★$/,'')
     const group=q.includes(' — ')?q.split(' — ')[0]:''
-    if(fields[0]?.startsWith('**Scenario** '))scenarios.set(group,fields.shift().slice(13))
+    const ownScenario=fields[0]?.startsWith('**Scenario** ')?fields.shift().slice('**Scenario** '.length):''
+    if(ownScenario)scenarios.set(group,ownScenario)
     const context=scenarios.get(group)||''
     const question=fields[0]?.startsWith('> ')?'':fields.shift()
     const answer=fields.shift()
@@ -48,7 +49,9 @@ for(const file of readdirSync('topics').filter(f=>f.endsWith('.md')).sort()){
     const relatedIndex=fields.findIndex(field=>field.startsWith('**Follow-up questions** '))
     const related=relatedIndex<0?[]:[...fields.splice(relatedIndex,1)[0].matchAll(/#(\d{3,4})\b/g)].map(match=>Number(match[1]))
     const example=fields[0]?.startsWith('```')?'':fields.shift()||''
-    const detail=example.startsWith('**Example** ')&&followup?example.slice('**Example** '.length):[context,example.replace(/^\*\*Example\*\* /,'')].filter(Boolean).join(' ')
+    const detail=example.startsWith('**Example** ')
+      ?[ownScenario,example.slice('**Example** '.length)].filter(Boolean).join(' ')
+      :[context,example].filter(Boolean).join(' ')
     const block=fields.join('\n\n')
     const a=answer.slice(2)
     const match=block?.match(/^```(\w+)\n([\s\S]+)\n```$/)

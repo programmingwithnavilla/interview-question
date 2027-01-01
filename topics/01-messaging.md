@@ -906,7 +906,9 @@ Watermark در Stream Processing چه چیزی را نشان می‌دهد؟
 
 فرق correlationId و causationId چیست؟
 
-> با correlation ID همهٔ رویدادهای یک خرید رو کنار هم می‌بینم. با causation ID می‌فهمم مثلاً درخواست ارسال رسید دقیقاً در پاسخ به کدام پیام صادر شده است.
+> Correlation ID شناسه مشترکیه که پیام‌ها و رویدادهای مرتبط با یک فرآیند رو به هم وصل می‌کنه و در طول اون فرآیند ثابت می‌مونه. Causation ID به شناسه پیام یا رویدادی اشاره می‌کنه که مستقیماً باعث ایجاد پیام فعلی شده. تفاوتشون اینه که با Correlation ID می‌فهمم چه رویدادهایی به یک فرآیند تعلق دارن، اما با Causation ID می‌فهمم هر رویداد در نتیجه پردازش کدوم پیام ایجاد شده. استفاده از هر دو در سیستم‌های توزیع‌شده به Tracing، Debugging و پیدا کردن علت خطا کمک می‌کنه.
+
+**Example** در فرآیند خرید، رویدادهای OrderCreated، PaymentCompleted و ReceiptSent همگی Correlation ID یکسانی دارن. اما Causation ID رویداد PaymentCompleted به Message ID رویداد OrderCreated و Causation ID رویداد ReceiptSent به Message ID رویداد PaymentCompleted اشاره می‌کنه، به شرطی که هر رویداد مستقیماً در نتیجه پردازش رویداد قبلی ایجاد شده باشه.
 
 **Follow-up questions** #232 برای Payload باینری حجیم در پیام‌رسانی چه راهی مناسب است؟ · #234 چطور مطمئن شویم اصلاح Routing پیام درست کار می‌کند؟
 
