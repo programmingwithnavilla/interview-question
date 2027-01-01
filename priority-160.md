@@ -18,9 +18,9 @@ Event-driven Architecture رو زمانی انتخاب می‌کنم که چند
 
 فرق Queue با Pub/Sub و Event Stream چیست؟
 
-در Work Queue چند Consumer برای برداشتن کار از یک صف رقابت می‌کنن، بنابراین هدف اینه هر Job توسط یک Worker انجام بشه. Pub/Sub یک Event رو برای چند Subscription مستقل منتشر می‌کنه و Event Stream یک Log ماندگار و قابل Replay در اختیار Consumer Groupها می‌ذاره. انتخاب بستگی به نوع تحویل و نیاز به تاریخچه داره.
+تفاوت اصلی Queue، Pub/Sub و Event Stream در مدل مصرف پیام، چرخه عمر پیام و امکان Replay است. در Work Queue چند Consumer برای دریافت Job رقابت می‌کنن و هدف توزیع بار بین Workerهاست. پیام معمولاً بعد از پردازش موفق و ACK از صف حذف می‌شه، اما Retry ممکنه باعث پردازش تکراری بشه. در Pub/Sub یک Event به چند Subscription مستقل منتشر می‌شه تا سرویس‌های مختلف بتونن بدون وابستگی مستقیم به یکدیگر به اون واکنش نشون بدن. در Event Stream پیام‌ها در یک Append-only Log بر اساس سیاست Retention نگهداری می‌شن و مصرف پیام باعث حذف اون‌ها نمی‌شه. هر Consumer Group دارای Offset مستقله و می‌تونه در محدوده تاریخچه موجود، Eventها رو مجدداً پردازش کنه. این الگوها الزاماً از یکدیگر جدا نیستن و انتخاب بین اون‌ها به نیازهای Fan-out، Replay، Ordering، Delivery Guarantee و پیچیدگی عملیاتی بستگی داره.
 
-**Example** برای تولید PDF یک Queue کاری کافی هست. برای اینکه مالی و انبار هر دو از OrderPaid خبردار بشن Subscription مستقل می‌سازم. اگر مدل گزارش باید دوباره از تاریخچه ساخته بشه، Stream مثل Kafka مناسب‌تره.
+**Example** برای تولید PDF از Work Queue، برای اطلاع‌رسانی رویداد OrderPaid به سرویس‌های مالی و انبار از Pub/Sub و برای بازسازی Read Model گزارش‌گیری از Event Stream مثل Kafka استفاده می‌کنم. البته این الگوها الزاماً از یکدیگر جدا نیستند و یک Message Broker می‌تواند چند الگو را پشتیبانی کند. در انتخاب نهایی، نیاز به Fan-out، Replay، Ordering، Delivery Guarantee و پیچیدگی عملیاتی را بررسی می‌کنم.
 
 **Follow-up** Queue vs Topic، Consumer Group، Routing، Offset و Replay.
 
@@ -38,9 +38,9 @@ Kafka و RabbitMQ هر دو Message Broker هستن ولی مدل عملیاتی
 
 سه تضمین تحویل پیام چه تفاوتی دارند؟
 
-At-most-once یعنی پیام ممکنه از دست بره ولی در محدوده تعریف‌شده دوباره تحویل داده نمی‌شه. At-least-once احتمال Duplicate Delivery رو می‌پذیره تا پیام با Retry قابل بازیابی باشه. Exactly-once باید محدوده مشخص داشته باشه، یعنی اثر پردازش در اون محدوده یک بار ثبت بشه. Broker به‌تنهایی اثر خارجی مثل عملیات بانکی رو Exactly-once نمی‌کنه.
+در At-most-once پیام حداکثر یک بار تحویل داده می‌شه، بنابراین احتمال از دست رفتن پیام وجود داره اما تحویل تکراری نداریم. در At-least-once پیام با مکانیزم‌هایی مثل ACK و Retry حداقل یک بار تحویل داده می‌شه، اما ممکنه چند بار دریافت بشه؛ بنابراین Consumer باید برای پردازش تکراری آماده باشه. در Exactly-once هدف اینه که اثر منطقی پردازش هر پیام در یک محدوده مشخص دقیقاً یک بار ثبت بشه، نه اینکه لزوماً کد Consumer فقط یک بار اجرا بشه. دستیابی به این تضمین نیازمند مکانیزم‌هایی مثل Idempotency، Deduplication یا Atomic Transaction است. تضمین Exactly-once در سطح Broker الزاماً به سیستم‌های خارجی منتقل نمی‌شه و برای تضمین End-to-End باید کل مسیر پردازش در نظر گرفته بشه.
 
-**Example** تراکنش Kafka می‌تونه Offset ورودی و رکورد خروجی Kafka رو با هم Commit کنه. اما برای برداشت از بانک، Idempotency Key و استعلام نتیجه پرداخت مستقل لازم هست.
+**Example** در الگوی Consume-Process-Produce، تراکنش Kafka می‌تونه Offset پیام ورودی و رکوردهای خروجی رو به‌صورت Atomic با هم Commit کنه تا Consumerهای دارای read_committed خروجی پردازش تکراری رو مشاهده نکنن. اما اگر Consumer درخواست برداشت وجه رو به یک سرویس بانکی ارسال کنه و قبل از ثبت نتیجه دچار Crash بشه، پردازش مجدد پیام ممکنه باعث برداشت دوباره بشه. برای جلوگیری از این مشکل، باید از Idempotency Key با پشتیبانی سرویس پرداخت و مکانیزم استعلام و تطبیق نتیجه تراکنش (Reconciliation) استفاده کرد.
 
 **Follow-up** Exactly-once semantics vs Effect-once، commit/ACK، Inbox و Transactional Outbox.
 
