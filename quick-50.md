@@ -190,7 +190,7 @@ await ds.transaction(async (em) => {
 
 در Prisma فرق migrate dev و deploy و db push چیست؟
 
-در توسعه با migrate dev تغییر مدل رو به فایل migration تبدیل می‌کنم. فایل رو بازبینی و همراه کد commit می‌کنم. در انتشار، migrate deploy فقط تغییرات معوق رو اجرا می‌کنه. db push برای نمونه‌سازی سریع مناسبه چون تاریخچهٔ migration نمی‌سازد.
+در Prisma برای محیط Development از prisma migrate dev استفاده می‌کنم تا تغییرات Schema به فایل Migration تبدیل و روی دیتابیس توسعه اعمال بشن. فایل Migration رو بازبینی و همراه کد Commit می‌کنم. در محیط Staging و Production از prisma migrate deploy در CI/CD Pipeline استفاده می‌کنم تا فقط Migrationهای Pending اجرا بشن. دستور prisma db push رو برای Prototyping یا محیط‌های آزمایشی موقت استفاده می‌کنم، چون Schema دیتابیس رو مستقیماً تغییر می‌ده و Migration History ایجاد نمی‌کنه.
 
 **Example** برای اضافه کردن sku یکتا، ابتدا داده‌های تکراری رو پیدا می‌کنم و SQL تولیدی رو بازبینی می‌کنم. فایل migration رو با کد commit می‌کنم. تولید Prisma Client رو در build جداگانه انجام می‌دم.
 
@@ -532,9 +532,9 @@ Content-Type: application/json
 
 چطور High Availability برای سرویس سفارش طراحی می‌کنید؟
 
-High Availability یعنی سیستم در برابر خرابی‌های تعریف‌شده همچنان قابلیت پاسخ معتبر داشته باشه. برای API از Replicaهای Stateless در Failure Domainهای مختلف و Load Balancer استفاده می‌کنم. دیتابیس هم باید Replication، Failover و جلوگیری از Split Brain داشته باشه. ظرفیت بعد از خرابی و وابستگی‌های مشترک رو هم اندازه می‌گیرم.
+در Vertical Scaling منابع سخت‌افزاری یک ماشین رو افزایش می‌دم، مثلاً CPU، RAM یا ظرفیت Disk رو بیشتر می‌کنم تا همون ماشین توان پردازش بالاتری داشته باشه. پیاده‌سازی ساده‌تری داره، اما محدودیت سخت‌افزاری داره و به‌تنهایی مشکل Single Point of Failure رو حل نمی‌کنه.در Horizontal Scaling به‌جای قوی‌تر کردن یک ماشین، تعداد Nodeها یا Instanceها رو افزایش می‌دم و بار رو بین اون‌ها توزیع می‌کنم. این روش ظرفیت پردازش و در صورت طراحی مناسب، Availability رو افزایش می‌ده، اما مدیریت سیستم توزیع‌شده پیچیده‌تر می‌شه.در Replication نسخه‌هایی از داده‌های یک دیتابیس روی Nodeهای دیگه نگهداری می‌شن. معمولاً از Read Replica برای توزیع بار خواندن و از Replicaها برای High Availability و Failover استفاده می‌کنم. البته در Asynchronous Replication باید Replication Lag و احتمال خواندن داده قدیمی رو در نظر بگیرم. در معماری Primary-Replica معمولی، ظرفیت نوشتن مستقیماً افزایش پیدا نمی‌کنه.در Sharding داده‌ها براساس یک Shard Key بین چند دیتابیس مستقل تقسیم می‌شن و هر Shard بخشی از کل داده‌ها رو نگهداری می‌کنه. هدف افزایش ظرفیت ذخیره‌سازی و توزیع بار Read و Write هست. چالش اصلی انتخاب Shard Key مناسب، جلوگیری از Hot Shard و مدیریت Cross-Shard Query و Distributed Transaction هست.
 
-**Example** اگه سه Zone داریم و بعد از خروج یک Zone ظرفیت سرویس به ۱۶۰۰ RPS می‌رسه اما پیک ۱۸۰۰ RPS هست، طرح با وجود Replica کافی نیست و باید ظرفیت یا سیاست Load Shedding رو اصلاح کنیم.
+**Example** فرض کن یک فروشگاه آنلاین داریم که ۹۵٪ درخواست‌های دیتابیس مربوط به خواندن محصولات هست. ابتدا Query Plan، Indexها و Cache رو بررسی می‌کنم و در صورت نیاز Read Replica اضافه می‌کنم. اما اگر Bottleneck مربوط به حجم داده یا Write Throughput باشه، Sharding رو بررسی می‌کنم. در انتخاب Shard Key هم به الگوی واقعی بار توجه می‌کنم، چون مثلاً Sharding براساس tenantId لزوماً فشار یک Tenant پرترافیک رو بین چند Shard توزیع نمی‌کنه.
 
 **Follow-up** SLA/SLO، RTO/RPO، Failure Domain، Quorum و Failover.
 
@@ -542,9 +542,17 @@ High Availability یعنی سیستم در برابر خرابی‌های تعر
 
 فرق Scaling عمودی، افقی، Replica و Sharding چیست؟
 
-اگر به همان ماشین CPU و RAM اضافه کنم مقیاس عمودی است. اگر تعداد ماشین‌ها رو بیشتر کنم افقی است. Replica کپی همان داده است و به خواندن و بازیابی کمک می‌کنه. در Sharding هر گره بخشی از داده رو نگه می‌دارد تا بار ذخیره و نوشتن پخش شود.
+**Vertical Scaling:** منابع سخت‌افزاری یک ماشین مثل CPU و RAM رو افزایش می‌دم. پیاده‌سازی ساده‌تری داره، اما محدودیت سخت‌افزاری داره و مشکل Single Point of Failure رو حل نمی‌کنه.
+>
+> **Horizontal Scaling:** تعداد Nodeها یا Instanceها رو افزایش می‌دم و بار رو بین اون‌ها توزیع می‌کنم. ظرفیت پردازش رو افزایش می‌ده، اما مدیریت سیستم توزیع‌شده پیچیده‌تر می‌شه.
+>
+> **Replication:** نسخه‌هایی از داده‌های یک دیتابیس روی Nodeهای دیگه نگهداری می‌شن تا Read Scalability، High Availability و Failover فراهم بشه. در Asynchronous Replication باید Replication Lag رو در نظر بگیرم.
+>
+> **Sharding:** داده‌ها براساس یک Shard Key بین چند دیتابیس تقسیم می‌شن تا ظرفیت ذخیره‌سازی و بار Read و Write توزیع بشه. چالش اصلی انتخاب Shard Key، جلوگیری از Hot Shard و مدیریت Cross-Shard Transaction هست.
+>
+> **Difference:** در Vertical Scaling منابع ماشین رو افزایش می‌دم، در Horizontal Scaling تعداد ماشین‌ها رو بیشتر می‌کنم، در Replication داده‌ها رو تکثیر می‌کنم و در Sharding داده‌ها رو تقسیم می‌کنم.
 
-**Example** برای کاتالوگ با ۹۵٪ خواندن ابتدا plan و cache، سپس read replica رو بررسی می‌کنم. اگر نوشتن یک tenant بسیار داغ است، شارد صرفاً با tenantId فشار او رو پخش نمی‌کنه. کلید رو از الگوی بار انتخاب می‌کنم.
+**Example** فرض کن یک فروشگاه آنلاین داریم که ۹۵٪ درخواست‌های دیتابیس مربوط به خواندن محصولات هست. ابتدا Query Plan، Indexها و Cache رو بررسی می‌کنم و در صورت نیاز Read Replica اضافه می‌کنم. اما اگر Bottleneck مربوط به حجم داده یا Write Throughput باشه، Sharding رو بررسی می‌کنم. در انتخاب Shard Key هم به الگوی واقعی بار توجه می‌کنم، چون مثلاً Sharding براساس tenantId لزوماً فشار یک Tenant پرترافیک رو بین چند Shard توزیع نمی‌کنه.
 
 **Follow-up questions**
 
