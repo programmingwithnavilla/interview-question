@@ -73,6 +73,8 @@ promise|promises|پرامیس|پرومیس
 concurrency|همزمانی|هم زمانی
 parallel|پردازش موازی|موازی
 ddd|domain driven design|domain driven|دامین درایون|دامنه محور
+data driven|data driven design|data driven architecture|data driven development|دیتا درایون|داده محور
+tdd|test driven development|test driven design|test driven|تست درایون|تست محور
 cqrs|command query responsibility segregation
 aggregate|aggregates|اگریکیت|تجمیع
 monolith|monolithic|monolityth|مونولیت|مونو لیت|مونولیتیک
@@ -114,6 +116,9 @@ rabbitmq|rabbit mq|ربیت|ربیت ام کیو|رابیت ام کیو
 consumer group|consumer groups|گروه مصرف کننده
 offset|offsets|آفست|افست
 partition|partitions|پارتیشن
+partitioning|table partitioning|پارتیشن بندی
+explain|اکسپلین|اکسپلین پلن
+isolation level|transaction isolation level|سطح ایزولیشن|سطح جداسازی
 outbox|اوت باکس|اوتباکس
 idempotency|idempotent|اید مپوتنسی|اید مپوتنت|ایدیمپوتنسی|تکرارپذیری
 deduplication|duplicate|duplicates|تکراری
@@ -286,7 +291,7 @@ export function createSearch(bank, topics, subtopics) {
   })
   const byId = new Map(indexed.map(entry => [entry.question.id, entry]))
   const top = new Map(Object.entries({
-    'dependency injection':78, 'ddd':99, 'guard':79, 'order guard':79, 'proxy':88,
+    'dependency injection':78, 'ddd':1941, 'guard':79, 'order guard':79, 'proxy':88,
     'typescript':90, 'generic':90, 'memory leak':89, 'unit test':144, 'high availability':66,
     'binary search':33, 'multiple pod':108, 'kubernetes multiple pod':108,
     'migration':19, 'jwt':140, 'n+1':21, 'sort algorithm':37, 'algorithm sort':37,
@@ -338,6 +343,24 @@ export function createSearch(bank, topics, subtopics) {
     'event sourcing pattern':1896, 'anti corruption layer':1897, 'service locator':1898,
     'polymorphism':1899, 'separation of concerns':1900, 'dependency injection pattern':1901,
     'active record data mapper':1902, 'dao repository':1903,
+    'index':1904, 'database index':1904, 'explain':1905, 'explain analyze':1906,
+    'transaction':1907, 'database transaction':1907, 'acid':1908, 'isolation level':1909,
+    'lock':1910, 'database lock':1910, 'deadlock':1911, 'mvcc':1912,
+    'replication':1913, 'sharding':1914, 'partitioning':1915,
+    'clustered index':1916, 'composite index':1917, 'index types':1918,
+    'seq scan index scan':1919, 'actual rows loops':1920,
+    'atomicity':1921, 'acid consistency':1922, 'acid isolation':1923, 'durability':1924,
+    'read committed':1926, 'repeatable read':1927, 'serializable':1928,
+    'optimistic pessimistic':24, 'optimistic locking pessimistic locking':1929,
+    'advisory lock':1930, 'skip locked':1931, 'pg_locks':1932, 'vacuum':1933,
+    'synchronous replication':1934, 'replication sharding partitioning':1935,
+    'distributed transaction':1936, 'bank transfer transaction':1938,
+    'replication lag':1939, 'partition key':1940,
+    'strategic ddd':1942, 'tactical ddd':1942, 'bounded context':1944,
+    'ubiquitous language':1945, 'aggregate root':1946, 'data driven':1948,
+    'data driven decision making':1949, 'configuration driven':1950, 'ddd data driven':1951,
+    'tdd':1952, 'red green refactor':1952, 'tdd example':1953,
+    'tdd bdd atdd':1954, 'ddd data driven tdd':1955,
     'event loop delay':1229, 'event loop utilization':1230, 'elu':1230,
     'monitoreventloopdelay':1231, 'cpu profile':1225, 'uv threadpool size':1237,
     'highwatermark':1254, 'coordinated omission':1285, 'saturation knee':1291
@@ -353,12 +376,20 @@ export function createSearch(bank, topics, subtopics) {
     'retry':1881, 'outbox':1882, 'saga':1894, 'cqrs':1895, 'event sourcing':1896,
     'active record':1902, 'data mapper':1902, 'dao':1903
   }))
+  const databaseTop = new Map(Object.entries({
+    'isolation':1909, 'read committed':1926, 'repeatable read':1927,
+    'serializable':1928, 'consistency':1922, 'optimistic':1929,
+    'pessimistic':1929, 'optimistic pessimistic':1929,
+    'optimistic locking':1929, 'pessimistic locking':1929, 'for update':1931,
+    'partition':1915, 'index scan':1919, 'index only scan':1919,
+    'replica':1913, 'synchronous asynchronous replication':1934
+  }))
 
   function search(query, options={}) {
-    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, must=false, withCode=false}=options
+    const {mode='keywords', topic=null, subtopic='', priority=false, review=false, bookmarks=null, documented=false, supplemental=false, seniorJavaScript=false, patternEssentials=false, databaseEssentials=false, architectureEssentials=false, must=false, withCode=false}=options
     const include = r => (topic===null || r.topic===topic) && (!subtopic || r.subtopic===subtopic)
       && (!priority || r.priority) && (!review || r.starred) && (!bookmarks || bookmarks.has(r.id))
-      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!must||r.must) && (!withCode || r.code)
+      && (!documented || r.ref) && (!supplemental || r.supplemental) && (!seniorJavaScript || (r.id>=1666&&r.id<=1695)) && (!patternEssentials || (r.topic===11&&r.supplemental)) && (!databaseEssentials || (r.topic===9&&r.supplemental)) && (!architectureEssentials || (r.topic===7&&r.supplemental)) && (!must||r.must) && (!withCode || r.code)
 
     const raw = normalize(query)
     const id = raw && /^\d+$/.test(raw) ? Number(raw) : null
@@ -396,7 +427,7 @@ export function createSearch(bank, topics, subtopics) {
         else if (fields[1].canonical.includes(' '+consecutive+' ')) score += 42
         else if (entry.group.name && fields[2].canonical.includes(' '+consecutive+' ')) score += 12
       }
-      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id || ((topic===11||patternEssentials)&&patternTop.get(whole)===question.id)) score+=110
+      if (top.get(whole)===question.id || top.get(parts.map(p=>p.value).join(' '))===question.id || ((topic===11||patternEssentials)&&patternTop.get(whole)===question.id) || ((topic===9||databaseEssentials)&&databaseTop.get(whole)===question.id)) score+=110
       if (question.priority) score+=5
       if (question.starred) score+=2
       const result = {question,score,matched}

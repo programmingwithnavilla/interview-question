@@ -1089,9 +1089,9 @@ async function bounded(ids, load) {
 
 Domain-Driven Design را با مثال فروشگاه توضیح دهید.
 
-Domain-Driven Design رویکردی برای طراحی نرم‌افزار بر اساس Domain و قواعد واقعی کسب‌وکار هست. به‌جای اینکه ساختار سیستم رو صرفاً از روی جدول‌های DB تعیین کنیم، مدل و مرزها رو با Ubiquitous Language و Bounded Context مشخص می‌کنیم. در سطح مدل، Entity و Value Object و Aggregate کمک می‌کنن Invariantهای کسب‌وکار در جای درست باقی بمونن.
+برای اجرای DDD در فروشگاه از مدل کردن Domain و فهم Ruleها با افراد کسب‌وکار شروع می‌کنم. در Strategic DDD، Subdomainهایی مثل Ordering، Inventory، Payment و Shipping را شناسایی و Bounded Contextهای دارای مدل و Ubiquitous Language مستقل طراحی می‌کنم. در Tactical DDD، Entity، Value Object و Aggregate کمک می‌کنن رفتار و Invariant داخل مرز Consistency خودش حفظ بشه. Repository و Domain Event ارتباط Application را با Persistence و Contextهای دیگر مشخص می‌کنن. این مرزها می‌تونن ابتدا در Modular Monolith ایجاد بشن و در صورت نیاز جدا Deploy بشن.
 
-**Example** در فروشگاه، Product در Context فروش قیمت و تخفیف داره ولی در Context انبار با SKU، تعداد و محل نگهداری شناخته می‌شه. نباید این دو مدل رو بی‌دلیل در یک کلاس جهانی جمع کنیم.
+**Example** Product در Context فروش قیمت و تخفیف داره ولی در Inventory از نظر SKU، موجودی و محل نگهداری مهمه. Order Aggregate قانون تغییر اقلام و مبلغ کل رو حفظ می‌کنه. ثبت Order و انتشار OrderCreated از Outbox باعث می‌شه Inventory و Payment با Contract مشخص واکنش بدن، بدون اینکه مستقیم Repository داخلی همدیگه رو تغییر بدن.
 
 **Follow-up** Strategic و Tactical DDD، Bounded Context، Aggregate Root، Domain Event و Context Mapping.
 
@@ -1129,14 +1129,11 @@ Monolith و Microservices رو براساس مرز دامنه، اندازه ت�
 
 فرق Entity و Value Object و Aggregate Root چیست؟
 
-اگر آدرس سفارش عوض شود هنوز همان سفارش است، چون Order هویت دارد. دو مبلغ با عدد و ارز برابر برای ما یک ارزش دارند، پس Money یک Value Object است. تغییر اقلام رو هم از خود Order انجام می‌دیم تا قواعد کل سفارش رعایت شود. اینجا Order ریشهٔ Aggregate است.
+Entity دارای Identity پایدار و Lifecycleه، پس با تغییر اطلاعاتش هویت اصلی حفظ می‌شه. Value Object با مقدار مشخص می‌شه و بهتره Immutable باشه، مثل Money با مبلغ و ارز. Aggregate مجموعه Entity و Value Objectهایی هست که باید Invariant تجاری مشترک رو در یک مرز Consistency حفظ کنن. Aggregate Root ورودی کنترل‌شده تغییر این مجموعه هست و بیرون مرز نباید فرزندها رو مستقیم Mutate کنیم. برای جلوگیری از Lock بزرگ، اندازه Aggregate رو بر اساس Ruleهای واقعی طراحی می‌کنم.
 
-**Example** Order با شناسه‌اش، Money با مبلغ و ارز و Order به عنوان ریشهٔ اقلام مثال‌اند. برای حفظ محدودیت مجموع، قلم رو مستقیم از بیرون تغییر نمی‌دم.
+**Example** Order با orderId یک Entity و Aggregate Root هست. Money بر اساس amount/currency Value Object هست و OrderItem می‌تونه Entity داخلی باشه. برای تغییر quantity، order.changeQuantity(itemId, quantity) رو اجرا می‌کنم تا موجود بودن Item، وضعیت Order و مبلغ نهایی بررسی بشن.
 
-**Follow-up questions**
-
-- [765. Aggregate design — What defines an aggregate boundary?](topics/08-architecture.md#765-aggregate-design--what-defines-an-aggregate-boundary) · چه چیزی مرز Aggregate را تعیین می‌کند؟
-- [766. Aggregate design — Why modify children through the root?](topics/08-architecture.md#766-aggregate-design--why-modify-children-through-the-root) · چرا فرزندان Aggregate را از طریق Root تغییر می‌دهیم؟
+**Follow-up** Identity، Value Equality، Immutability، Aggregate Boundary، Invariant و Repository.
 
 ### 104. How do clean and hexagonal architectures isolate business logic?
 
@@ -1357,9 +1354,9 @@ concurrencyPolicy: Forbid در CronJob چه کاری انجام می‌دهد؟
 
 کوئری کند را چطور تحلیل و ایندکس مناسب انتخاب می‌کنید؟
 
-اول با همان پارامترهایی که کند بوده‌اند plan رو می‌گیرم. اگر برای آخرین ۲۰ سفارش یک مشتری کل جدول اسکن و مرتب می‌شه، Indexی با customer_id و بعد زمان و شناسهٔ نزولی رو امتحان می‌کنم. معیارم تغییر زمان اجرا و تعداد صفحه‌های خوانده‌شده است.
+اول Query کند رو از Trace یا pg_stat_statements با Parameter و Workload نماینده پیدا می‌کنم. EXPLAIN ANALYZE و BUFFERS رو بررسی می‌کنم تا بفهمم مشکل از Scan زیاد، Sort، Join، Cardinality Estimate یا I/O هست. Index رو بر اساس شرط WHERE، ترتیب ORDER BY، Selectivity و تعداد Row خروجی انتخاب می‌کنم. ایجاد Index هزینه Storage و Write داره، پس فقط با بررسی Plan و Benchmark قبل و بعد تصمیم می‌گیرم. اگر Table کوچک یا Query بخش بزرگی از داده رو بخواد ممکنه Seq Scan ارزان‌تر باشه.
 
-**Example** برای آخرین ۲۰ سفارش یک مشتری، کلید برابر customer_id و بعد زمان و شناسهٔ نزولی مناسبه. برای فیلتر کم‌انتخاب اسکن ترتیبی ممکنه ارزان‌تر باشه. ANALYZE واقعاً Query رو اجرا می‌کنه و هر Index هزینهٔ نوشتن دارد.
+**Example** برای آخرین ۲۰ سفارش یک مشتری، customer_id شرط Equality و created_at و id ترتیب قطعی نتایج رو می‌سازن. Composite Index مناسب رو در محیط کنترل‌شده ایجاد و p95 Query، Buffer read و اثر روی Insert رو مقایسه می‌کنم.
 
 ```sql
 CREATE INDEX orders_recent ON orders(customer_id,created_at DESC,id DESC);
@@ -1368,49 +1365,37 @@ SELECT id,created_at FROM orders WHERE customer_id=42
 ORDER BY created_at DESC,id DESC LIMIT 20;
 ```
 
-**Follow-up questions**
-
-- [937. Index design — How do you order composite index columns?](topics/10-database.md#937-index-design--how-do-you-order-composite-index-columns) · ترتیب ستون‌ها در Composite Index را چطور انتخاب کنیم؟
-- [938. Index design — What is a covering index?](topics/10-database.md#938-index-design--what-is-a-covering-index) · Covering Index چیست؟
+**Follow-up** EXPLAIN ANALYZE، Composite Index، Covering Index، Selectivity، Cardinality Estimate و Write Amplification.
 
 ### 117. How does ACID apply to a bank transfer?
 
 ACID را با انتقال پول توضیح دهید.
 
-در انتقال پول نباید از حساب اول کم شود ولی به دومی اضافه نشود. این اتمی بودن است. قواعدی مثل منفی نشدن مانده باید حفظ شوند. جداسازی تعیین می‌کنه دو انتقال هم‌زمان چه اثری روی هم ببینند. دوام هم یعنی بعد از commit نتیجه طبق تضمین ذخیره‌سازی باقی بماند.
+در انتقال وجه، Atomicity یعنی Debit و Credit با هم Commit یا Rollback بشن. Consistency یعنی بعد عملیات قواعدی مثل عدم موجودی منفی و توازن Ledger حفظ بشن. Isolation تعیین می‌کنه دو انتقال concurrent نتونن از یک موجودی دوبار خرج کنن؛ برای این کار Lock یا Conditional Update مناسب انتخاب می‌کنم. Durability یعنی پس از Commit موفق، تغییر طبق تضمین Storage و WAL در Recovery حفظ بشه. خود Transaction قانون موجودی غیرمنفی یا مبلغ مثبت رو تعریف نمی‌کنه؛ این قواعد رو در Schema و Domain مشخص و Enforce می‌کنم.
 
-**Example** تراکنش به تنهایی قانون موجودی غیرمنفی رو اختراع نمی‌کنه. مبلغ مثبت، قید و به‌روزرسانی شرطی لازم است.
+**Example** در انتقال از A به B، هر دو حساب رو به ترتیب ID قفل و موجودی A رو بررسی می‌کنم. سپس Debit، Credit و Transfer Record با شناسه یکتا ثبت می‌شن. اگر یک عملیات خطا بده، همه Rollback می‌شن و Retry همون شناسه انتقال نباید اثر جدید بسازه.
 
-**Follow-up questions**
-
-- [974. Transaction boundaries — What does BEGIN establish?](topics/10-database.md#974-transaction-boundaries--what-does-begin-establish) · BEGIN در SQL چه مرزی ایجاد می‌کند؟
-- [975. Transaction boundaries — What is a savepoint?](topics/10-database.md#975-transaction-boundaries--what-is-a-savepoint) · Savepoint در تراکنش چیست؟
+**Follow-up** Atomicity، Consistency، Isolation، Durability، Idempotency Key، Deadlock و WAL.
 
 ### 118. How do PostgreSQL transaction isolation levels differ?
 
 سطوح Isolation چه فرقی دارند؟
 
-در PostgreSQL با Read Committed دو SELECT در یک تراکنش ممکنه جواب متفاوتی بدهند. در Repeatable Read تصویر داده ثابت می‌مونه ولی هنوز دو نویسنده می‌تونن با تغییر دو ردیف جدا یک قاعدهٔ مشترک رو بشکنند. Serializable در چنین تعارضی ممکنه یکی رو مجبور به تکرار کند.
+PostgreSQL چهار سطح استاندارد Isolation رو قبول می‌کنه، اما Read Uncommitted عملاً مثل Read Committed رفتار می‌کنه. Read Committed برای هر Statement Snapshot جدید می‌گیره و ممکنه دو SELECT یک Transaction داده متفاوت ببینن. Repeatable Read Snapshot باثبات داره و Dirty، Non-repeatable و Phantom Read معمول رو حذف می‌کنه، اما Write Skew ممکنه رخ بده. Serializable نتیجه Transactionهای موفق رو با یک ترتیب سری معتبر سازگار می‌کنه و در تعارض می‌تونه خطای Serialization Failure بده. برای انتخاب سطح باید Invariant، هزینه Contention و Retry رو بررسی کنم.
 
-**Example** دو پزشک هر دو می‌بینند دیگری کشیک است و هم‌زمان خارج می‌شن. برای قانون حداقل یک نفر از قفل مشترک روی ردیف شیفت یا Serializable با retry کل تراکنش استفاده می‌کنم. در PostgreSQL حالت Read Uncommitted مانند Read Committed است.
+**Example** دو پزشک هر دو در Snapshot می‌بینن دیگری در شیفته و همزمان از شیفت خارج می‌شن. برای حفظ قانون حداقل یک پزشک، یا یک رکورد مشترک شیفت رو با ترتیب مناسب Lock می‌کنم یا از Serializable با Retry کامل Transaction و بررسی مجدد Rule استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [979. Isolation anomalies — What is a dirty read?](topics/10-database.md#979-isolation-anomalies--what-is-a-dirty-read) · Dirty Read چیست؟
-- [980. Isolation anomalies — What is a non-repeatable read?](topics/10-database.md#980-isolation-anomalies--what-is-a-non-repeatable-read) · Non-Repeatable Read چیست؟
+**Follow-up** Dirty Read، Non-repeatable Read، Phantom Read، Lost Update، Write Skew، MVCC و SQLSTATE 40001.
 
 ### 119. How do deadlocks arise and how can you prevent them?
 
 Deadlock چگونه ایجاد و مهار می‌شود؟
 
-اگر یک انتقال حساب A رو قفل کرده و منتظر B باشه و انتقال دیگر برعکس، هیچ‌کدام جلو نمی‌رود. برای همین همیشه حساب‌ها رو به ترتیب شناسه قفل می‌کنم. اگر دیتابیس یکی رو به خاطر deadlock لغو کرد، کل آن تراکنش رو با سقف تلاش از نو اجرا می‌کنم.
+Deadlock چرخه انتظار بین Transactionهایی هست که هر کدوم Lock موردنیاز دیگری رو نگه داشتن. PostgreSQL چرخه رو تشخیص می‌ده و یکی از Transactionها رو با 40P01 Abort می‌کنه. گرفتن Lockها با ترتیب ثابت، کوتاه نگه داشتن Transaction و پرهیز از Network I/O داخل مرز Lock احتمال وقوع رو کم می‌کنه. اگر Deadlock رخ داد کل Transaction رو با تعداد Retry محدود و Backoff تکرار می‌کنم و Idempotency اثر تجاری رو حفظ می‌کنم. برای تشخیص، pg_stat_activity، pg_locks و Deadlock Log رو بررسی می‌کنم.
 
-**Example** در انتقال وجه، هر دو حساب رو به ترتیب شناسه قفل می‌کنم، کار شبکه رو بیرون تراکنش می‌برم و در خطای قابل تکرار کل تراکنش رو با سقف تلاش از نو انجام می‌دم.
+**Example** در انتقال A به B و B به A، هر دو Transaction حساب با ID کوچک‌تر رو اول با FOR UPDATE قفل می‌کنن. Lockها به ترتیب ثابت گرفته می‌شن و بعد از Commit آزاد می‌شن. در خطای 40P01، Caller با همون Transfer ID و Transaction تازه تلاش می‌کنه.
 
-**Follow-up questions**
-
-- [988. Locking — Does locking a missing row prevent insertion?](topics/10-database.md#988-locking--does-locking-a-missing-row-prevent-insertion) · آیا قفل کردن ردیف ناموجود جلوی Insert را می‌گیرد؟
-- [118. How do PostgreSQL transaction isolation levels differ?](topics/10-database.md#118-how-do-postgresql-transaction-isolation-levels-differ) · سطوح Isolation چه فرقی دارند؟
+**Follow-up** Wait-for Graph، FOR UPDATE، SQLSTATE 40P01، lock_timeout، pg_blocking_pids و Retry Budget.
 
 ### 120. How do you choose between SQL and NoSQL?
 

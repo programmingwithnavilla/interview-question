@@ -41,12 +41,14 @@ const collectionLabels = {
   must: 'Must Review',
   javascript: 'JavaScript 30',
   patterns: 'Pattern Essentials',
+  database: 'Database Essentials',
+  architecture: 'Architecture Essentials',
   drills: 'Interview drills',
   saved: 'Bookmarks',
   recent: 'Recent answers',
   cases: 'Documented examples'
 }
-const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', patterns:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
+const collectionIcons = { all:'≡', priority:'★', review:'◷', must:'✓', javascript:'◆', patterns:'◆', database:'◆', architecture:'◆', drills:'◆', saved:'☆', recent:'↶', cases:'▤' }
 const popularKeywords = ['dependency injection','circular dependency','forwardRef','event driven','noAck','prefetchCount','Kafka','RabbitMQ','migration','N+1','binary search','memory leak','high availability','WebSocket','DDD','Kubernetes']
 const bookmarkKey = 'tech-lead-stars'
 const recentKey = 'tech-lead-recent-v1'
@@ -72,6 +74,8 @@ function collectionIncludes(question, collection=state.collection) {
     case 'must': return question.must
     case 'javascript': return question.id>=1666&&question.id<=1695
     case 'patterns': return question.topic===11&&question.supplemental
+    case 'database': return question.topic===9&&question.supplemental
+    case 'architecture': return question.topic===7&&question.supplemental
     case 'drills': return question.supplemental
     case 'saved': return saved.has(question.id)
     case 'recent': return recent.includes(question.id)
@@ -89,6 +93,8 @@ function filterOptions() {
     supplemental: state.collection==='drills',
     seniorJavaScript: state.collection==='javascript',
     patternEssentials: state.collection==='patterns',
+    databaseEssentials: state.collection==='database',
+    architectureEssentials: state.collection==='architecture',
     must: state.collection==='must',
     bookmarks: state.collection==='saved' ? saved : state.collection==='recent' ? new Set(recent) : null,
     documented: state.collection==='cases',
@@ -123,11 +129,13 @@ function renderNavigation() {
   $('#menu').value=state.topic===null?'':String(state.topic)
 }
 function renderSubtopics() {
-  const scopedTopic=state.topic===null&&state.collection==='patterns'?11:state.topic
-  const available=scopedTopic===null?subtopics:subtopics.filter(group=>group.topic===scopedTopic)
+  const collectionTopics={patterns:11,database:9,architecture:7}
+  const scopedTopic=state.topic??collectionTopics[state.collection]??null
+  const topicGroups=scopedTopic===null?subtopics:subtopics.filter(group=>group.topic===scopedTopic)
   const scopeBank=bank.filter(question=>collectionIncludes(question)&&(!state.withCode||question.code))
   const counts=new Map()
   for(const question of scopeBank) counts.set(question.subtopic,(counts.get(question.subtopic)||0)+1)
+  const available=collectionTopics[state.collection]!==undefined?topicGroups.filter(group=>counts.has(group.id)):topicGroups
   const option=group=>'<option value="'+group.id+'">'+escapeHtml(group.name)+' ('+(counts.get(group.id)||0)+')</option>'
   subtopicSelect.innerHTML='<option value="">All subtopics</option>'+
     (scopedTopic===null?topics.map((topic,i)=>'<optgroup label="'+escapeHtml(topic.en)+'">'+available.filter(group=>group.topic===i).map(option).join('')+'</optgroup>').join(''):available.map(option).join(''))
@@ -140,6 +148,8 @@ function renderKeywords() {
   if(group) keywords=group.keywords
   else if(state.topic!==null)keywords=subtopics.filter(g=>g.topic===state.topic).flatMap(g=>g.keywords.slice(0,2))
   else if(state.collection==='patterns')keywords=['SOLID','strategy pattern','factory method','adapter pattern','decorator pattern','proxy pattern','bridge pattern','composite pattern','unit of work','circuit breaker pattern','bulkhead pattern','transactional outbox pattern','CQRS pattern']
+  else if(state.collection==='database')keywords=['Index','EXPLAIN','EXPLAIN ANALYZE','Transaction','ACID','Isolation Level','Lock','Deadlock','MVCC','Replication','Sharding','Partitioning']
+  else if(state.collection==='architecture')keywords=['DDD','Data-driven','TDD','Strategic DDD','Tactical DDD','Bounded Context','Ubiquitous Language','Aggregate','Domain Service','Red Green Refactor','BDD']
   const scope={...filterOptions(),mode:'keywords'}
   const suggestions=[...new Set(keywords)].filter(keyword=>searchEngine.search(keyword,scope).length>0).slice(0,13)
   $('#suggestions').replaceChildren(...suggestions.map(keyword=>{

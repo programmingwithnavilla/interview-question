@@ -698,9 +698,9 @@ const id = pickField(order,'id') // number
 
 Domain-Driven Design را با مثال فروشگاه توضیح دهید.
 
-Domain-Driven Design رویکردی برای طراحی نرم‌افزار بر اساس Domain و قواعد واقعی کسب‌وکار هست. به‌جای اینکه ساختار سیستم رو صرفاً از روی جدول‌های DB تعیین کنیم، مدل و مرزها رو با Ubiquitous Language و Bounded Context مشخص می‌کنیم. در سطح مدل، Entity و Value Object و Aggregate کمک می‌کنن Invariantهای کسب‌وکار در جای درست باقی بمونن.
+برای اجرای DDD در فروشگاه از مدل کردن Domain و فهم Ruleها با افراد کسب‌وکار شروع می‌کنم. در Strategic DDD، Subdomainهایی مثل Ordering، Inventory، Payment و Shipping را شناسایی و Bounded Contextهای دارای مدل و Ubiquitous Language مستقل طراحی می‌کنم. در Tactical DDD، Entity، Value Object و Aggregate کمک می‌کنن رفتار و Invariant داخل مرز Consistency خودش حفظ بشه. Repository و Domain Event ارتباط Application را با Persistence و Contextهای دیگر مشخص می‌کنن. این مرزها می‌تونن ابتدا در Modular Monolith ایجاد بشن و در صورت نیاز جدا Deploy بشن.
 
-**Example** در فروشگاه، Product در Context فروش قیمت و تخفیف داره ولی در Context انبار با SKU، تعداد و محل نگهداری شناخته می‌شه. نباید این دو مدل رو بی‌دلیل در یک کلاس جهانی جمع کنیم.
+**Example** Product در Context فروش قیمت و تخفیف داره ولی در Inventory از نظر SKU، موجودی و محل نگهداری مهمه. Order Aggregate قانون تغییر اقلام و مبلغ کل رو حفظ می‌کنه. ثبت Order و انتشار OrderCreated از Outbox باعث می‌شه Inventory و Payment با Contract مشخص واکنش بدن، بدون اینکه مستقیم Repository داخلی همدیگه رو تغییر بدن.
 
 **Follow-up** Strategic و Tactical DDD، Bounded Context، Aggregate Root، Domain Event و Context Mapping.
 
@@ -762,9 +762,9 @@ kubectl get endpointslices -l kubernetes.io/service-name=orders
 
 کوئری کند را چطور تحلیل و ایندکس مناسب انتخاب می‌کنید؟
 
-اول با همان پارامترهایی که کند بوده‌اند plan رو می‌گیرم. اگر برای آخرین ۲۰ سفارش یک مشتری کل جدول اسکن و مرتب می‌شه، Indexی با customer_id و بعد زمان و شناسهٔ نزولی رو امتحان می‌کنم. معیارم تغییر زمان اجرا و تعداد صفحه‌های خوانده‌شده است.
+اول Query کند رو از Trace یا pg_stat_statements با Parameter و Workload نماینده پیدا می‌کنم. EXPLAIN ANALYZE و BUFFERS رو بررسی می‌کنم تا بفهمم مشکل از Scan زیاد، Sort، Join، Cardinality Estimate یا I/O هست. Index رو بر اساس شرط WHERE، ترتیب ORDER BY، Selectivity و تعداد Row خروجی انتخاب می‌کنم. ایجاد Index هزینه Storage و Write داره، پس فقط با بررسی Plan و Benchmark قبل و بعد تصمیم می‌گیرم. اگر Table کوچک یا Query بخش بزرگی از داده رو بخواد ممکنه Seq Scan ارزان‌تر باشه.
 
-**Example** برای آخرین ۲۰ سفارش یک مشتری، کلید برابر customer_id و بعد زمان و شناسهٔ نزولی مناسبه. برای فیلتر کم‌انتخاب اسکن ترتیبی ممکنه ارزان‌تر باشه. ANALYZE واقعاً Query رو اجرا می‌کنه و هر Index هزینهٔ نوشتن دارد.
+**Example** برای آخرین ۲۰ سفارش یک مشتری، customer_id شرط Equality و created_at و id ترتیب قطعی نتایج رو می‌سازن. Composite Index مناسب رو در محیط کنترل‌شده ایجاد و p95 Query، Buffer read و اثر روی Insert رو مقایسه می‌کنم.
 
 ```sql
 CREATE INDEX orders_recent ON orders(customer_id,created_at DESC,id DESC);
@@ -773,10 +773,7 @@ SELECT id,created_at FROM orders WHERE customer_id=42
 ORDER BY created_at DESC,id DESC LIMIT 20;
 ```
 
-**Follow-up questions**
-
-- [937. Index design — How do you order composite index columns?](topics/10-database.md#937-index-design--how-do-you-order-composite-index-columns) · ترتیب ستون‌ها در Composite Index را چطور انتخاب کنیم؟
-- [938. Index design — What is a covering index?](topics/10-database.md#938-index-design--what-is-a-covering-index) · Covering Index چیست؟
+**Follow-up** EXPLAIN ANALYZE، Composite Index، Covering Index، Selectivity، Cardinality Estimate و Write Amplification.
 
 ## [Caching and Redis](topics/11-cache.md)
 

@@ -86,7 +86,10 @@ Monolith and microservices|100,106,790-804,820-824|modular monolith,microservice
 CQRS and projections|105,805-809|CQRS,read model,write model,projection,materialized view,مدل خواندن,مدل نوشتن
 Node.js workload placement|101,810-814|Node.js,worker,background job,queue,CPU bound,I/O bound,معماری نود,پردازش پس زمینه
 Multi-tenancy|815-819|multi tenancy,tenant,isolation,noisy neighbor,چند مستاجری,جداسازی مشتری
-Architecture decisions and governance|107,825-844|ADR,technical lead,tradeoff,service ownership,API evolution,circuit breaker,تیم لید,مدیر فنی,تصمیم معماری`,
+Architecture decisions and governance|107,825-844|ADR,technical lead,tradeoff,service ownership,API evolution,circuit breaker,تیم لید,مدیر فنی,تصمیم معماری
+DDD interview essentials|1941-1947|DDD,domain driven,strategic DDD,tactical DDD,bounded context,ubiquitous language,aggregate,domain service
+Data-driven design and decisions|1948-1951|data driven,data model,access pattern,data driven decisions,configuration driven,CQRS,OLTP,OLAP
+Test-driven development and comparison|1952-1955|TDD,test driven development,red green refactor,BDD,ATDD,unit test,DDD,data driven`,
 `Kubernetes deployments and probes|108,110,113,845-856|Kubernetes,k8s,Pod,Deployment,ReplicaSet,Service,readiness,liveness,startup probe,endpoint,کوبرنتیز,پاد,پروب
 Networking and ingress|857-861,927-931|Ingress,ClusterIP,NodePort,LoadBalancer,DNS,NetworkPolicy,شبکه,اینگرس
 Resources and autoscaling|111-112,862-876|HPA,VPA,CPU limit,memory request,OOMKilled,autoscaling,PDB,replicas,افزایش پاد,اسکیل
@@ -102,7 +105,13 @@ Isolation, locks and MVCC|118-119,979-993|isolation,read committed,repeatable re
 Constraints and normalization|123,994-1003|primary key,foreign key,unique,CHECK,normalization,denormalization,3NF,نرمال سازی,کلید خارجی
 Partitioning, replicas and recovery|1004-1013|partition,replication,replica,primary,WAL,PITR,تقسیم داده,ریپلیکا,بازیابی
 Connections and pooling|1014-1018|connection pool,timeout,transaction pooling,PostgreSQL,کانکشن,استخر اتصال
-SQL, NoSQL and data modeling|120,1019-1028|SQL,NoSQL,MongoDB,document,OLTP,OLAP,materialized view,مدل داده,دیتابیس`,
+SQL, NoSQL and data modeling|120,1019-1028|SQL,NoSQL,MongoDB,document,OLTP,OLAP,materialized view,مدل داده,دیتابیس
+Index and EXPLAIN essentials|1904-1906,1916-1920,1937|index,EXPLAIN,EXPLAIN ANALYZE,B-tree,composite index,Index Scan,Seq Scan,BUFFERS,پلن کوئری,ایندکس
+Transaction and ACID essentials|1907-1908,1921-1924,1936,1938|transaction,ACID,atomicity,consistency,isolation,durability,WAL,2PC,bank transfer
+Isolation level essentials|1909,1925-1928|isolation level,read committed,repeatable read,serializable,write skew,40001
+Locking and deadlock essentials|1910-1911,1929-1932|lock,deadlock,optimistic,pessimistic,row lock,table lock,FOR UPDATE,NOWAIT,SKIP LOCKED,40P01
+MVCC and vacuum essentials|1912,1933|MVCC,multi version concurrency control,snapshot,VACUUM,dead tuple
+Replication, sharding and partitioning essentials|1913-1915,1934-1935,1939-1940|replication,read replica,sharding,partitioning,partition pruning,shard key,replication lag,RPO`,
 `Caching strategies and economics|124,126,128,1029-1033,1119-1123|cache aside,write through,write behind,L1,L2,hit ratio,کش,نرخ هیت
 Cache keys, TTL and invalidation|1034-1048|cache key,TTL,expiry,invalidation,jitter,stale data,انقضا,کلید کش,حذف کش
 Stampede and negative caching|125,1049-1058|stampede,penetration,avalanche,singleflight,Bloom filter,negative cache,استمپید,کش منفی

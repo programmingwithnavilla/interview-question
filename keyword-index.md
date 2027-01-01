@@ -2385,6 +2385,51 @@
 - [844. Reliability trade-offs — When is fallback incorrect?](topics/08-architecture.md#844-reliability-trade-offs--when-is-fallback-incorrect)
   چه زمانی Fallback پاسخ اشتباه تولید می‌کند؟
 
+### DDD interview essentials (7)
+
+**Keywords** DDD · domain driven · strategic DDD · tactical DDD · bounded context · ubiquitous language · aggregate · domain service
+
+- [1941. What is Domain-Driven Design (DDD)?](topics/08-architecture.md#1941-what-is-domain-driven-design-ddd)
+  Domain-Driven Design یا DDD چیست و در پروژه Backend چگونه اجرا می‌شود؟
+- [1942. What is the difference between Strategic and Tactical DDD?](topics/08-architecture.md#1942-what-is-the-difference-between-strategic-and-tactical-ddd)
+  Strategic DDD و Tactical DDD چه تفاوتی دارند؟
+- [1943. What is the difference between a Domain, Subdomain and Bounded Context?](topics/08-architecture.md#1943-what-is-the-difference-between-a-domain-subdomain-and-bounded-context)
+  تفاوت Domain، Subdomain و Bounded Context در DDD چیست؟
+- [1944. What is Bounded Context and how would you identify it in a real DDD project?](topics/08-architecture.md#1944-what-is-bounded-context-and-how-would-you-identify-it-in-a-real-ddd-project)
+  Bounded Context چیست و چگونه مرز آن را در یک پروژه واقعی تعیین می‌کنید؟
+- [1945. What is Ubiquitous Language in Domain-Driven Design?](topics/08-architecture.md#1945-what-is-ubiquitous-language-in-domain-driven-design)
+  Ubiquitous Language در DDD چیست و چرا در طراحی اهمیت دارد؟
+- [1946. How do Entity, Value Object, Aggregate and Aggregate Root differ in DDD?](topics/08-architecture.md#1946-how-do-entity-value-object-aggregate-and-aggregate-root-differ-in-ddd)
+  تفاوت Entity، Value Object، Aggregate و Aggregate Root در DDD چیست؟
+- [1947. What are Domain Service, Application Service and Infrastructure Service in DDD?](topics/08-architecture.md#1947-what-are-domain-service-application-service-and-infrastructure-service-in-ddd)
+  Domain Service، Application Service و Infrastructure Service در DDD چه تفاوتی دارند؟
+
+### Data-driven design and decisions (4)
+
+**Keywords** data driven · data model · access pattern · data driven decisions · configuration driven · CQRS · OLTP · OLAP
+
+- [1948. What is Data-Driven Design or Data-Driven Architecture?](topics/08-architecture.md#1948-what-is-data-driven-design-or-data-driven-architecture)
+  Data-driven Design یا Data-driven Architecture چیست و در طراحی Backend چه کاربردی دارد؟
+- [1949. How does data-driven decision making influence software architecture?](topics/08-architecture.md#1949-how-does-data-driven-decision-making-influence-software-architecture)
+  Data-driven Decision Making در تصمیم‌گیری معماری یک Technical Lead چگونه اجرا می‌شود؟
+- [1950. What is data-driven or configuration-driven business logic?](topics/08-architecture.md#1950-what-is-data-driven-or-configuration-driven-business-logic)
+  Data-driven Business Logic چیست و چه تفاوتی با Hard-coded Business Rules دارد؟
+- [1951. How do Domain-Driven Design and Data-Driven Design differ?](topics/08-architecture.md#1951-how-do-domain-driven-design-and-data-driven-design-differ)
+  تفاوت Domain-driven Design و Data-driven Design چیست و کجا از هر دو استفاده می‌کنیم؟
+
+### Test-driven development and comparison (4)
+
+**Keywords** TDD · test driven development · red green refactor · BDD · ATDD · unit test · DDD · data driven
+
+- [1952. What is Test-Driven Development (TDD)?](topics/08-architecture.md#1952-what-is-test-driven-development-tdd)
+  Test-Driven Development یا TDD چیست و چرخه Red، Green، Refactor چگونه است؟
+- [1953. How would you apply TDD to a real backend feature?](topics/08-architecture.md#1953-how-would-you-apply-tdd-to-a-real-backend-feature)
+  چطور یک قابلیت واقعی Backend را با TDD از Test تا Implementation توسعه می‌دهید؟
+- [1954. What is the difference between TDD, BDD and ATDD?](topics/08-architecture.md#1954-what-is-the-difference-between-tdd-bdd-and-atdd)
+  تفاوت TDD، BDD و ATDD چیست؟
+- [1955. How can Domain-driven, Data-driven and Test-driven approaches be combined?](topics/08-architecture.md#1955-how-can-domain-driven-data-driven-and-test-driven-approaches-be-combined)
+  چطور Domain-driven، Data-driven و Test-driven را در یک پروژه واقعی کنار هم استفاده می‌کنید؟
+
 ## DevOps and Kubernetes
 
 ### Kubernetes deployments and probes (15)
@@ -2868,6 +2913,110 @@
   Star Schema چیست؟
 - [1028. Data modeling choices — How do you check reporting correctness?](topics/10-database.md#1028-data-modeling-choices--how-do-you-check-reporting-correctness)
   چطور صحت گزارش‌های تجمیعی را بررسی کنیم؟
+
+### Index and EXPLAIN essentials (9)
+
+**Keywords** index · EXPLAIN · EXPLAIN ANALYZE · B-tree · composite index · Index Scan · Seq Scan · BUFFERS · پلن کوئری · ایندکس
+
+- [1904. What is a database Index and how does it work?](topics/10-database.md#1904-what-is-a-database-index-and-how-does-it-work)
+  Index در Database چیست و چگونه سرعت Query را بهبود می‌دهد؟
+- [1905. What is EXPLAIN in PostgreSQL and how do you read the plan?](topics/10-database.md#1905-what-is-explain-in-postgresql-and-how-do-you-read-the-plan)
+  EXPLAIN در PostgreSQL چیست و چطور Query Plan را تحلیل می‌کنید؟
+- [1906. What is the difference between EXPLAIN and EXPLAIN ANALYZE?](topics/10-database.md#1906-what-is-the-difference-between-explain-and-explain-analyze)
+  EXPLAIN با EXPLAIN ANALYZE چه تفاوتی دارد و BUFFERS چه اطلاعاتی می‌دهد؟
+- [1916. What are clustered and non-clustered indexes?](topics/10-database.md#1916-what-are-clustered-and-non-clustered-indexes)
+  تفاوت Clustered Index و Non-clustered Index چیست و PostgreSQL چگونه عمل می‌کند؟
+- [1917. What is a Composite Index and how do you choose column order?](topics/10-database.md#1917-what-is-a-composite-index-and-how-do-you-choose-column-order)
+  Composite Index چیست و ترتیب ستون‌های آن چه اهمیتی دارد؟
+- [1918. How do B-tree, Hash, GIN, GiST and BRIN indexes differ in PostgreSQL?](topics/10-database.md#1918-how-do-b-tree-hash-gin-gist-and-brin-indexes-differ-in-postgresql)
+  تفاوت Indexهای B-tree، Hash، GIN، GiST و BRIN در PostgreSQL چیست؟
+- [1919. What is the difference between Seq Scan, Index Scan and Index Only Scan?](topics/10-database.md#1919-what-is-the-difference-between-seq-scan-index-scan-and-index-only-scan)
+  تفاوت Seq Scan، Index Scan و Index Only Scan در Query Plan چیست؟
+- [1920. How do you read actual rows, estimated rows, loops and cost in EXPLAIN ANALYZE?](topics/10-database.md#1920-how-do-you-read-actual-rows-estimated-rows-loops-and-cost-in-explain-analyze)
+  در EXPLAIN ANALYZE، cost، rows، actual rows و loops چه مفهومی دارند؟
+- [1937. How would you design indexes for a slow query in a real production project?](topics/10-database.md#1937-how-would-you-design-indexes-for-a-slow-query-in-a-real-production-project)
+  در یک پروژه واقعی چگونه برای Query کند Index طراحی و نتیجه را بررسی می‌کنید؟
+
+### Transaction and ACID essentials (8)
+
+**Keywords** transaction · ACID · atomicity · consistency · isolation · durability · WAL · 2PC · bank transfer
+
+- [1907. What is a Database Transaction?](topics/10-database.md#1907-what-is-a-database-transaction)
+  Transaction در Database چیست و چه زمانی باید استفاده شود؟
+- [1908. What is ACID in database transactions?](topics/10-database.md#1908-what-is-acid-in-database-transactions)
+  ACID چیست و چهار خاصیت Atomicity، Consistency، Isolation و Durability چه مفهومی دارند؟
+- [1921. What is Atomicity in ACID?](topics/10-database.md#1921-what-is-atomicity-in-acid)
+  Atomicity در ACID چیست و چگونه از داده ناقص جلوگیری می‌کند؟
+- [1922. What is Consistency in ACID?](topics/10-database.md#1922-what-is-consistency-in-acid)
+  Consistency در ACID چیست و چه تفاوتی با Consistency در CAP دارد؟
+- [1923. What is Isolation in ACID?](topics/10-database.md#1923-what-is-isolation-in-acid)
+  Isolation در ACID چیست و چه ارتباطی با اجرای همزمان دارد؟
+- [1924. What is Durability in ACID and what role does WAL play?](topics/10-database.md#1924-what-is-durability-in-acid-and-what-role-does-wal-play)
+  Durability در ACID چیست و Write-Ahead Log چه نقشی دارد؟
+- [1936. Can ACID transactions span multiple microservices or shards?](topics/10-database.md#1936-can-acid-transactions-span-multiple-microservices-or-shards)
+  آیا Transaction دارای ACID می‌تواند بین چند Microservice یا Shard برقرار شود؟
+- [1938. How would you implement a safe money transfer using a transaction?](topics/10-database.md#1938-how-would-you-implement-a-safe-money-transfer-using-a-transaction)
+  چگونه انتقال وجه ایمن بین دو حساب را با Transaction، Lock و ACID پیاده‌سازی می‌کنید؟
+
+### Isolation level essentials (5)
+
+**Keywords** isolation level · read committed · repeatable read · serializable · write skew · 40001
+
+- [1909. What is a Transaction Isolation Level?](topics/10-database.md#1909-what-is-a-transaction-isolation-level)
+  Isolation Level چیست و چرا در Transactionهای همزمان اهمیت دارد؟
+- [1925. How do the four normal transaction isolation levels compare in PostgreSQL?](topics/10-database.md#1925-how-do-the-four-normal-transaction-isolation-levels-compare-in-postgresql)
+  چهار سطح Isolation Level در PostgreSQL از نظر Dirty Read، Non-repeatable Read و Phantom چه تفاوتی دارند؟
+- [1926. What is the Read Committed isolation level?](topics/10-database.md#1926-what-is-the-read-committed-isolation-level)
+  Read Committed چیست و چه Anomalyهایی در آن ممکن است رخ دهند؟
+- [1927. What is the Repeatable Read isolation level in PostgreSQL?](topics/10-database.md#1927-what-is-the-repeatable-read-isolation-level-in-postgresql)
+  Repeatable Read در PostgreSQL چیست و چه تفاوتی با Read Committed دارد؟
+- [1928. What is the Serializable isolation level?](topics/10-database.md#1928-what-is-the-serializable-isolation-level)
+  Serializable Isolation Level چیست و PostgreSQL چگونه آن را پیاده‌سازی می‌کند؟
+
+### Locking and deadlock essentials (6)
+
+**Keywords** lock · deadlock · optimistic · pessimistic · row lock · table lock · FOR UPDATE · NOWAIT · SKIP LOCKED · 40P01
+
+- [1910. What is a database Lock and how does it work?](topics/10-database.md#1910-what-is-a-database-lock-and-how-does-it-work)
+  Lock در Database چیست و چرا برای کنترل Concurrency استفاده می‌شود؟
+- [1911. What is a database Deadlock and how do you prevent it?](topics/10-database.md#1911-what-is-a-database-deadlock-and-how-do-you-prevent-it)
+  Deadlock در Database چیست و چه زمانی اتفاق می‌افتد؟
+- [1929. What is the difference between Optimistic and Pessimistic Locking?](topics/10-database.md#1929-what-is-the-difference-between-optimistic-and-pessimistic-locking)
+  تفاوت Optimistic Locking و Pessimistic Locking چیست و کدام را انتخاب می‌کنید؟
+- [1930. How do Row-level, Table-level and Advisory locks differ in PostgreSQL?](topics/10-database.md#1930-how-do-row-level-table-level-and-advisory-locks-differ-in-postgresql)
+  تفاوت Row-level Lock، Table-level Lock و Advisory Lock در PostgreSQL چیست؟
+- [1931. What do SELECT FOR UPDATE, NOWAIT and SKIP LOCKED do?](topics/10-database.md#1931-what-do-select-for-update-nowait-and-skip-locked-do)
+  SELECT FOR UPDATE، NOWAIT و SKIP LOCKED چه کاری انجام می‌دهند؟
+- [1932. How do you investigate lock waits and deadlocks in PostgreSQL?](topics/10-database.md#1932-how-do-you-investigate-lock-waits-and-deadlocks-in-postgresql)
+  چطور Lock Wait و Deadlock در PostgreSQL را عیب‌یابی می‌کنید؟
+
+### MVCC and vacuum essentials (2)
+
+**Keywords** MVCC · multi version concurrency control · snapshot · VACUUM · dead tuple
+
+- [1912. What is MVCC (Multi-Version Concurrency Control)?](topics/10-database.md#1912-what-is-mvcc-multi-version-concurrency-control)
+  MVCC چیست و چگونه Read و Write همزمان را مدیریت می‌کند؟
+- [1933. How does VACUUM relate to MVCC in PostgreSQL?](topics/10-database.md#1933-how-does-vacuum-relate-to-mvcc-in-postgresql)
+  VACUUM چیست و چرا MVCC به آن نیاز دارد؟
+
+### Replication, sharding and partitioning essentials (7)
+
+**Keywords** replication · read replica · sharding · partitioning · partition pruning · shard key · replication lag · RPO
+
+- [1913. What is Database Replication?](topics/10-database.md#1913-what-is-database-replication)
+  Replication در Database چیست و چه کاربردی دارد؟
+- [1914. What is Database Sharding?](topics/10-database.md#1914-what-is-database-sharding)
+  Sharding در Database چیست و چرا برای Scaling استفاده می‌شود؟
+- [1915. What is Database Partitioning in PostgreSQL?](topics/10-database.md#1915-what-is-database-partitioning-in-postgresql)
+  Partitioning در Database چیست و چگونه با Partition Pruning کار می‌کند؟
+- [1934. What is the difference between synchronous and asynchronous replication?](topics/10-database.md#1934-what-is-the-difference-between-synchronous-and-asynchronous-replication)
+  تفاوت Synchronous Replication و Asynchronous Replication چیست؟
+- [1935. How do Replication, Sharding and Partitioning differ?](topics/10-database.md#1935-how-do-replication-sharding-and-partitioning-differ)
+  Replication، Sharding و Partitioning چه تفاوتی دارند و کدام برای چه نوع Scaling مناسب است؟
+- [1939. How do you handle Replication Lag and read-your-writes consistency?](topics/10-database.md#1939-how-do-you-handle-replication-lag-and-read-your-writes-consistency)
+  Replication Lag چیست و چطور تضمین می‌کنید کاربر تغییرات خودش را بعد از Write ببیند؟
+- [1940. How do you choose a partition key and partition strategy for a large table?](topics/10-database.md#1940-how-do-you-choose-a-partition-key-and-partition-strategy-for-a-large-table)
+  برای یک جدول بزرگ چگونه Partition Key و نوع Partitioning مناسب را تعیین می‌کنید؟
 
 ## Caching and Redis
 

@@ -8,26 +8,32 @@ const engine = createSearch(bank, topics, subtopics)
 const ids = (query, options) => engine.search(query,options).map(result => result.question.id)
 const first = (query, expected, options) => assert.equal(ids(query,options)[0],expected,query)
 
-assert.equal(bank.length,1903)
-assert.equal(new Set(bank.map(r=>r.id)).size,1903)
-assert.equal(subtopics.reduce((n,s)=>n+s.count,0),1903)
-assert.equal(bank.filter(r=>/[\u0600-\u06ff]/.test(r.question)).length,1903)
+assert.equal(bank.length,1955)
+assert.equal(new Set(bank.map(r=>r.id)).size,1955)
+assert.equal(subtopics.reduce((n,s)=>n+s.count,0),1955)
+assert.equal(bank.filter(r=>/[\u0600-\u06ff]/.test(r.question)).length,1955)
 assert.equal(bank.filter(r=>r.topic===5&&r.followup).length,129)
 assert(bank.every(r=>r.followup||r.related.length))
 assert(bank.every(r=>r.related.every(id=>id!==r.id&&bank.find(other=>other.id===id)?.subtopic===r.subtopic)))
 assert.equal(bank.filter(r=>r.topic===6&&r.followup).length,144)
-assert.equal(ids('',{supplemental:true}).length,303)
+assert.equal(ids('',{supplemental:true}).length,355)
 assert.equal(ids('',{must:true}).length,bank.filter(r=>r.must).length)
 assert.equal(ids('',{must:true}).length,216)
 assert(bank.filter(r=>r.id>=1696&&r.id<=1833).every(r=>r.must&&r.followup&&r.d))
-assert(bank.filter(r=>r.id>=1834).every(r=>r.topic===11&&r.supplemental&&r.followup&&r.d))
+assert(bank.filter(r=>r.id>=1834&&r.id<=1903).every(r=>r.topic===11&&r.supplemental&&r.followup&&r.d))
+assert(bank.filter(r=>r.id>=1904&&r.id<=1940).every(r=>r.topic===9&&r.supplemental&&r.followup&&r.d))
+assert(bank.filter(r=>r.id>=1941).every(r=>r.topic===7&&r.supplemental&&r.followup&&r.d))
+assert.deepEqual(ids('',{databaseEssentials:true}),Array.from({length:37},(_,i)=>1904+i))
+assert.deepEqual(ids('',{architectureEssentials:true}),Array.from({length:15},(_,i)=>1941+i))
+assert.equal(ids('',{databaseEssentials:true,topic:7}).length,0)
+assert.equal(ids('',{architectureEssentials:true,topic:9}).length,0)
 assert.deepEqual(ids('',{patternEssentials:true}),Array.from({length:70},(_,i)=>1834+i))
 assert.equal(ids('',{patternEssentials:true,topic:12}).length,0)
 for(const topic of [11,12,13,14,15]) assert(bank.filter(r=>r.topic===topic).every(r=>r.followup&&r.d))
 assert.deepEqual(ids('',{seniorJavaScript:true}),Array.from({length:30},(_,i)=>1666+i))
 assert.equal(ids('',{seniorJavaScript:true,topic:5}).length,0)
 assert.equal(normalize('تَايپ‌اسكريپت ۱۲٣'),'تایپ اسکریپت 123')
-const chapterCounts=[150,100,100,100,137,129,144,100,100,100,100,170,100,136,110,127]
+const chapterCounts=[150,100,100,100,137,129,144,115,100,137,100,170,100,136,110,127]
 for (let i=0;i<topics.length;i++) {
   assert.equal(ids('',{topic:i}).length,chapterCounts[i])
   assert.equal(ids('',{topic:i,priority:true}).length,10)
@@ -37,7 +43,7 @@ for(const g of subtopics) {
   assert(ids('',{subtopic:g.id}).every(id=>bank.find(r=>r.id===id).topic===g.topic))
 }
 assert.equal(ids('',{review:true}).length,50)
-assert.equal(ids('',{withCode:true}).length,219)
+assert.equal(ids('',{withCode:true}).length,245)
 assert.equal(ids('',{bookmarks:new Set([79])}).length,1)
 assert.deepEqual(ids('#۰۷۹'),[79])
 assert.deepEqual(ids('#1600'),[1600])
@@ -47,7 +53,7 @@ assert.deepEqual(ids('guard migration pterodactyl'),[])
 assert.deepEqual(ids('"guard migration"'),[])
 assert.deepEqual(ids('unrelatednonsense'),[])
 for(const [query,id] of [
-  ['DI',78],['ترتیب گارد',79],['middleware quard pip',79],['DDD',99],
+  ['DI',78],['ترتیب گارد',79],['middleware quard pip',79],['DDD',1941],
   ['memory leak',89],['نشت حافظه',89],['binary search',33],['باینری سرچ',33],
   ['چند پاد',108],['generic',90],['N+1',21],['migration',19],['HA',66],
   ['JWT',140],['proxy',88],['migration:run',19],['کافکا',3],
@@ -63,7 +69,7 @@ assert.equal(ids('WebSocket').length<30,true)
 assert.deepEqual(ids('unrelatednonsense',{mode:'full'}),[])
 first('nest order guards',79)
 first('سرویس چند پاد',108)
-first('ایندکس ترکیبی',937)
+first('ایندکس ترکیبی',1917)
 first('event driven architecture',1601)
 first('circular dependecy',1651)
 first('forwardRef',1653)
@@ -121,6 +127,19 @@ first('proxy',1856,{patternEssentials:true})
 first('polymorphism',1899,{patternEssentials:true})
 first('active record',1902,{patternEssentials:true})
 first('DAO',1903,{patternEssentials:true})
+for(const [query,id] of [
+  ['Index',1904],['EXPLAIN',1905],['EXPLAIN ANALYZE',1906],['Transaction',1907],
+  ['ACID',1908],['Isolation Level',1909],['Lock',1910],['Deadlock',1911],
+  ['MVCC',1912],['Replication',1913],['Sharding',1914],['Partitioning',1915],
+  ['atomicity',1921],['consistency',1922],['isolation',1909],['ACID isolation',1923],['durability',1924],
+  ['read committed',1926],['repeatable read',1927],['serializable',1928],
+  ['optimistic pessimistic',1929],['skip locked',1931],['replication lag',1939]
+]) first(query,id,{databaseEssentials:true})
+for(const [query,id] of [
+  ['domain driven',1941],['strategic DDD',1942],['bounded context',1944],
+  ['data driven',1948],['TDD',1952],['test driven',1952],['red green refactor',1952],
+  ['DDD data driven TDD',1955]
+]) first(query,id,{architectureEssentials:true})
 for(const [query,id] of [
   ['CPU profile',1225],['Event Loop Delay',1229],['ELU',1230],['monitorEventLoopDelay',1231],
   ['UV_THREADPOOL_SIZE',1237],['heap snapshot',1247],['highWaterMark',1254],

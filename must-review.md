@@ -1443,14 +1443,11 @@ bus.off('order.updated', handler);
 
 سطوح Isolation چه فرقی دارند؟
 
-در PostgreSQL با Read Committed دو SELECT در یک تراکنش ممکنه جواب متفاوتی بدهند. در Repeatable Read تصویر داده ثابت می‌مونه ولی هنوز دو نویسنده می‌تونن با تغییر دو ردیف جدا یک قاعدهٔ مشترک رو بشکنند. Serializable در چنین تعارضی ممکنه یکی رو مجبور به تکرار کند.
+PostgreSQL چهار سطح استاندارد Isolation رو قبول می‌کنه، اما Read Uncommitted عملاً مثل Read Committed رفتار می‌کنه. Read Committed برای هر Statement Snapshot جدید می‌گیره و ممکنه دو SELECT یک Transaction داده متفاوت ببینن. Repeatable Read Snapshot باثبات داره و Dirty، Non-repeatable و Phantom Read معمول رو حذف می‌کنه، اما Write Skew ممکنه رخ بده. Serializable نتیجه Transactionهای موفق رو با یک ترتیب سری معتبر سازگار می‌کنه و در تعارض می‌تونه خطای Serialization Failure بده. برای انتخاب سطح باید Invariant، هزینه Contention و Retry رو بررسی کنم.
 
-**Example** دو پزشک هر دو می‌بینند دیگری کشیک است و هم‌زمان خارج می‌شن. برای قانون حداقل یک نفر از قفل مشترک روی ردیف شیفت یا Serializable با retry کل تراکنش استفاده می‌کنم. در PostgreSQL حالت Read Uncommitted مانند Read Committed است.
+**Example** دو پزشک هر دو در Snapshot می‌بینن دیگری در شیفته و همزمان از شیفت خارج می‌شن. برای حفظ قانون حداقل یک پزشک، یا یک رکورد مشترک شیفت رو با ترتیب مناسب Lock می‌کنم یا از Serializable با Retry کامل Transaction و بررسی مجدد Rule استفاده می‌کنم.
 
-**Follow-up questions**
-
-- [979. Isolation anomalies — What is a dirty read?](topics/10-database.md#979-isolation-anomalies--what-is-a-dirty-read) · Dirty Read چیست؟
-- [980. Isolation anomalies — What is a non-repeatable read?](topics/10-database.md#980-isolation-anomalies--what-is-a-non-repeatable-read) · Non-Repeatable Read چیست؟
+**Follow-up** Dirty Read، Non-repeatable Read، Phantom Read، Lost Update، Write Skew، MVCC و SQLSTATE 40001.
 
 ## [Caching and Redis](topics/11-cache.md)
 
